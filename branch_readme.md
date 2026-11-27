@@ -21,6 +21,12 @@ Includes:
 
 | Target | Issue | State |
 |---|---|---|
+| `speed`: throughput between two of your machines, both running shint - TCP goodput per stream and in total, UDP loss and jitter, both directions | [#118](https://github.com/dmartsapp/shint/issues/118) | Not started |
+| `disk`: sequential and random I/O on a directory or a raw device - direct I/O, never writing to a disk that is in use or not blank | [#85](https://github.com/dmartsapp/shint/issues/85) | Not started |
+| `fc`: Fibre Channel path checks - the remote port logged in and online, its LUNs running - without privileges | [#81](https://github.com/dmartsapp/shint/issues/81) | Not started |
+| `ipinfo`: who owns an address and where it is registered, answered offline from data in the binary | [#104](https://github.com/dmartsapp/shint/issues/104) | Not started - the name, the data's sources and its size are still to decide |
+| One Release workflow instead of seven - jobs that depend on each other, every result passed on | [#117](https://github.com/dmartsapp/shint/issues/117) | Done on `main` - [`351f9dc`](https://github.com/dmartsapp/shint/commit/351f9dc), and [`8efe1c8`](https://github.com/dmartsapp/shint/commit/8efe1c8) after two rehearsals in a scratch repository; this release is its first real run |
+| `ss` on FreeBSD and NetBSD, on Solaris 11, and on illumos | [#105](https://github.com/dmartsapp/shint/issues/105), [#113](https://github.com/dmartsapp/shint/issues/113), [#114](https://github.com/dmartsapp/shint/issues/114) | Moved to v4.6.0 (2026-11-26), to keep this release to `speed`, `disk`, `fc` and `ipinfo` |
 
 ## Bugs
 
