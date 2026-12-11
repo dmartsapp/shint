@@ -9,13 +9,17 @@ package lib
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/dmartsapp/go-net/telnet"
 )
 
 const (
@@ -91,18 +95,72 @@ func SortTimeDurationSlice(stats *[]time.Duration) {
 // caller scanning many ports - nmap's port range in particular - can cancel
 // or expire ctx once and have every in-flight and not-yet-started dial stop
 // promptly, instead of each one running out its full per-dial timeout.
+//
+// host must be an address (callers look names up first, so each address is
+// checked on its own); the check is go-net's telnet.Checker.Check, from the
+// --interface address when there is one.
 func IsPortUp(ctx context.Context, host string, port int, timeout int) (bool, error) {
-	var dialer = net.Dialer{Timeout: time.Duration(timeout) * time.Second}
-	address := net.JoinHostPort(host, strconv.Itoa(port))
-	if err := BindSource(&dialer, Protocol, address); err != nil {
-		return false, err
-	}
-	conn, err := dialer.DialContext(ctx, Protocol, address)
+	addr, err := netip.ParseAddr(host)
 	if err != nil {
-		return false, err
+		return false, fmt.Errorf("%q is not an IP address", host)
 	}
-	defer func() { _ = conn.Close() }()
-	return true, nil
+	if port < 1 || port > 65535 {
+		return false, fmt.Errorf("port must be between 1 and 65535, got %d", port)
+	}
+	c := telnet.Checker{Timeout: time.Duration(timeout) * time.Second, Source: SourcePicker()}
+	r := c.Check(ctx, netip.AddrPortFrom(addr, uint16(port)))
+	return r.Err == nil, r.Err
+}
+
+// ResolveAddrs looks host up within ctx, keeping to -4/-6 (NetworkType), and
+// returns each address once. An address is used as given: the resolver would
+// drop a link-local address's zone (fe80::1%eth0), and without it the system
+// cannot tell which link to use - so one without a zone is refused, saying
+// so, unless --interface names the link.
+func ResolveAddrs(ctx context.Context, host string) ([]netip.Addr, error) {
+	if a, err := netip.ParseAddr(host); err == nil {
+		a = a.Unmap()
+		if !FamilyAllows(net.IP(a.AsSlice())) {
+			return nil, fmt.Errorf("%s has no %s address", host, FamilyName())
+		}
+		if a.Is6() && a.IsLinkLocalUnicast() && a.Zone() == "" && sourceAddrs == nil {
+			return nil, fmt.Errorf("%s is a link-local address: name the interface it is on, as %s%%eth0 (shint ip lists them), or use --interface", host, host)
+		}
+		return []netip.Addr{a}, nil
+	}
+	ips, err := ResolveNameToIPs(ctx, host)
+	if err != nil {
+		var dnsErr *net.DNSError
+		if NetworkType != "ip" && errors.As(err, &dnsErr) && strings.Contains(dnsErr.Err, "no suitable address") {
+			return nil, fmt.Errorf("%s has no %s address", host, FamilyName())
+		}
+		return nil, err
+	}
+	seen := map[netip.Addr]bool{}
+	var out []netip.Addr
+	for _, ip := range ips {
+		a, ok := netip.AddrFromSlice(ip)
+		if !ok || !FamilyAllows(ip) {
+			continue
+		}
+		if a = a.Unmap(); !seen[a] {
+			seen[a] = true
+			out = append(out, a)
+		}
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("%s has no %s address", host, FamilyName())
+	}
+	return out, nil
+}
+
+// AddrStrings is addrs as text, for log lines and JSON.
+func AddrStrings(addrs []netip.Addr) []string {
+	out := make([]string, len(addrs))
+	for i, a := range addrs {
+		out[i] = a.String()
+	}
+	return out
 }
 
 // ValidatePort parses raw as a TCP/UDP port number and ensures it falls within the valid range.

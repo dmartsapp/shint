@@ -1,6 +1,7 @@
 package telnet
 
 import (
+	"context"
 	"encoding/json"
 	"regexp"
 	"strconv"
@@ -41,8 +42,9 @@ func TestTelnetHandlerInterruptedReportsHowFarItGot(t *testing.T) {
 	}
 }
 
-// The --delay before an attempt is cut short too: a long delay must not make
-// Ctrl+C wait it out.
+// The --delay between attempts is cut short too: a long delay must not make
+// Ctrl+C wait it out. The first attempt starts at once (go-net's pacing), so
+// the run is interrupted in the wait after it.
 func TestTelnetHandlerInterruptCutsTheDelayShort(t *testing.T) {
 	port, closeFn := testutil.EchoListener(t)
 	defer closeFn()
@@ -52,11 +54,46 @@ func TestTelnetHandlerInterruptCutsTheDelayShort(t *testing.T) {
 		Run(ctx, &jsonOutput, 5, 30000, &throttle, 2, 4, port, "127.0.0.1")
 	})
 	completed, planned := testutil.InterruptedCounts(t, out)
-	if completed != 0 || planned != 5 {
-		t.Errorf("completed %d of %d, want 0 of 5 (still in the first 30 s delay)", completed, planned)
+	if completed != 1 || planned != 5 {
+		t.Errorf("completed %d of %d, want 1 of 5 (the first at once, then in the 30 s delay)", completed, planned)
 	}
-	if !strings.Contains(out, "Requests sent: 0") {
-		t.Errorf("no attempt ran:\n%s", out)
+}
+
+// --delay 0 runs the attempts at once; any other delay one at a time, each
+// --delay after the previous one ended (#86); --throttle one at a time with a
+// random wait.
+func TestNewCheckerPacing(t *testing.T) {
+	if c := newChecker(5, 0, false, 2); c.FromEnd || c.Interval >= 0 || c.MaxInFlight < 1 {
+		t.Errorf("--delay 0: %+v, want concurrent attempts with no wait", c)
+	}
+	if c := newChecker(5, 250, false, 2); !c.FromEnd || c.Interval != 250*time.Millisecond {
+		t.Errorf("--delay 250: %+v, want one at a time, 250ms after each ended", c)
+	}
+	if c := newChecker(5, 250, true, 2); !c.FromEnd || c.Interval >= 0 || c.Jitter != 10*time.Second {
+		t.Errorf("--throttle: %+v, want one at a time with a random 0-10s wait", c)
+	}
+	if c := newChecker(5, 0, false, 3); c.Timeout != 3*time.Second || c.Count != 5 {
+		t.Errorf("--timeout/--count not applied: %+v", c)
+	}
+}
+
+// With a delay, attempts never overlap however slow the target: the next
+// starts --delay after the previous one ended (#86).
+func TestTelnetHandlerDelayIsFromTheEnd(t *testing.T) {
+	// A port nothing answers on in time: 192.0.2.1 (TEST-NET-1) is never
+	// routed, so each attempt runs its full 1 s timeout.
+	jsonOutput, throttle := true, false
+	start := time.Now()
+	out := testutil.CaptureStdout(t, func() {
+		Run(context.Background(), &jsonOutput, 2, 200, &throttle, 1, 4, 9, "192.0.2.1")
+	})
+	took := time.Since(start)
+	if !strings.Contains(out, `"module_name": "telnet"`) {
+		t.Fatalf("no JSON document:\n%s", out)
+	}
+	// start-to-start pacing would take about 1.2s; from the end, 2 x 1s + 200ms
+	if took < 2100*time.Millisecond {
+		t.Errorf("2 attempts of 1s, 200ms apart from the end, took %v: they overlapped", took)
 	}
 }
 

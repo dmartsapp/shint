@@ -4,6 +4,7 @@ go 1.27.5
 
 require (
 	github.com/dmartsapp/go-net/ping v0.1.1-0.20261211062042-2b24205a76d5
+	github.com/dmartsapp/go-net/telnet v0.1.1-0.20261211062042-2b24205a76d5
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/net v0.64.0
 	golang.org/x/sys v0.50.0

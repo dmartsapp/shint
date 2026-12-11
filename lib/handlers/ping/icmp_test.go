@@ -185,12 +185,12 @@ func TestResolveKeepsFamily(t *testing.T) {
 	old := lib.NetworkType
 	defer func() { lib.NetworkType = old }()
 	lib.NetworkType = "ip4"
-	addrs, err := resolve(context.Background(), "127.0.0.1")
+	addrs, err := lib.ResolveAddrs(context.Background(), "127.0.0.1")
 	if err != nil || len(addrs) != 1 || addrs[0] != netip.MustParseAddr("127.0.0.1") {
 		t.Errorf("-4 127.0.0.1: %v %v", addrs, err)
 	}
 	lib.NetworkType = "ip6"
-	if _, err := resolve(context.Background(), "127.0.0.1"); err == nil {
+	if _, err := lib.ResolveAddrs(context.Background(), "127.0.0.1"); err == nil {
 		t.Error("-6 with an IPv4 address must fail")
 	}
 }
@@ -199,14 +199,14 @@ func TestResolveKeepsFamily(t *testing.T) {
 // send then failed with "invalid argument" - and one without a zone says what
 // is missing.
 func TestResolveLinkLocal(t *testing.T) {
-	addrs, err := resolve(context.Background(), "fe80::1%lo0")
+	addrs, err := lib.ResolveAddrs(context.Background(), "fe80::1%lo0")
 	if err != nil || len(addrs) != 1 || addrs[0].Zone() != "lo0" {
 		t.Errorf("fe80::1%%lo0: %v %v, want the zone kept", addrs, err)
 	}
-	if _, err := resolve(context.Background(), "fe80::1"); err == nil || !strings.Contains(err.Error(), "link-local") {
+	if _, err := lib.ResolveAddrs(context.Background(), "fe80::1"); err == nil || !strings.Contains(err.Error(), "link-local") {
 		t.Errorf("fe80::1 without a zone: %v, want a link-local error", err)
 	}
-	if addrs, err := resolve(context.Background(), "::ffff:127.0.0.1"); err != nil || addrs[0] != netip.MustParseAddr("127.0.0.1") {
+	if addrs, err := lib.ResolveAddrs(context.Background(), "::ffff:127.0.0.1"); err != nil || addrs[0] != netip.MustParseAddr("127.0.0.1") {
 		t.Errorf("a mapped address: %v %v, want 127.0.0.1", addrs, err)
 	}
 }

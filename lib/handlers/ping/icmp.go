@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net"
 	"net/netip"
 	"strconv"
 	"strings"
@@ -146,56 +145,6 @@ func newPinger(iterations, delay int, throttle bool, timeout, payloadSize int) *
 	return p
 }
 
-// resolve looks host up within ctx, keeping to -4/-6, and returns each
-// address once.
-func resolve(ctx context.Context, host string) ([]netip.Addr, error) {
-	// An address is used as given: the resolver would drop a link-local
-	// address's zone (fe80::1%eth0), and without it the system cannot tell
-	// which link to send on.
-	if a, err := netip.ParseAddr(host); err == nil {
-		a = a.Unmap()
-		if !lib.FamilyAllows(net.IP(a.AsSlice())) {
-			return nil, fmt.Errorf("%s has no %s address", host, lib.FamilyName())
-		}
-		if a.Is6() && a.IsLinkLocalUnicast() && a.Zone() == "" && lib.SourcePicker() == nil {
-			return nil, fmt.Errorf("%s is a link-local address: name the interface it is on, as %s%%eth0 (shint ip lists them), or use --interface", host, host)
-		}
-		return []netip.Addr{a}, nil
-	}
-	ips, err := lib.ResolveNameToIPs(ctx, host)
-	if err != nil {
-		var dnsErr *net.DNSError
-		if lib.NetworkType != "ip" && errors.As(err, &dnsErr) && strings.Contains(dnsErr.Err, "no suitable address") {
-			return nil, fmt.Errorf("%s has no %s address", host, lib.FamilyName())
-		}
-		return nil, err
-	}
-	seen := map[netip.Addr]bool{}
-	var out []netip.Addr
-	for _, ip := range ips {
-		a, ok := netip.AddrFromSlice(ip)
-		if !ok || !lib.FamilyAllows(ip) {
-			continue
-		}
-		if a = a.Unmap(); !seen[a] {
-			seen[a] = true
-			out = append(out, a)
-		}
-	}
-	if len(out) == 0 {
-		return nil, fmt.Errorf("%s has no %s address", host, lib.FamilyName())
-	}
-	return out, nil
-}
-
-func addrStrings(addrs []netip.Addr) []string {
-	out := make([]string, len(addrs))
-	for i, a := range addrs {
-		out[i] = a.String()
-	}
-	return out
-}
-
 // Run pings every address host resolves to and reports true only if every
 // echo request got its reply. timeout (seconds) bounds the name lookup and
 // each request's wait for its reply. When ctx ends (Ctrl+C) it stops and
@@ -228,7 +177,7 @@ func Run(ctx context.Context, host string, jsonoutput *bool, iterations int, del
 	wait := time.Duration(timeout) * time.Second
 
 	lookupCtx, cancel := context.WithTimeout(ctx, wait)
-	addrs, err := resolve(lookupCtx, host)
+	addrs, err := lib.ResolveAddrs(lookupCtx, host)
 	cancel()
 	resolveTime := time.Since(start)
 	if err != nil {
@@ -247,13 +196,13 @@ func Run(ctx context.Context, host string, jsonoutput *bool, iterations int, del
 	if *jsonoutput {
 		authoritative = dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout))
 	} else {
-		fmt.Println(lib.LogWithTimestamp(icmpModule, "dns resolved "+lib.Fields("host", host, "addresses", len(addrs), "ips", "["+strings.Join(addrStrings(addrs), ",")+"]", "time", resolveTime), false))
+		fmt.Println(lib.LogWithTimestamp(icmpModule, "dns resolved "+lib.Fields("host", host, "addresses", len(addrs), "ips", "["+strings.Join(lib.AddrStrings(addrs), ",")+"]", "time", resolveTime), false))
 		dns.PrintAuthoritative(icmpModule, dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout)))
 	}
 	output.DNSLookup = lib.DNSLookup{
 		Hostname:          host,
 		Success:           true,
-		ResolvedAddresses: addrStrings(addrs),
+		ResolvedAddresses: lib.AddrStrings(addrs),
 		TimeTaken:         resolveTime.Microseconds(),
 		Authoritative:     authoritative,
 	}
