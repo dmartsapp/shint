@@ -16,11 +16,21 @@ from runner import add, add_func, fmt, spawn
 
 
 def free_port():
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    p = s.getsockname()[1]
-    s.close()
-    return p
+    """A port that is free for TCP and for UDP alike: listen udp needs the UDP
+    one, and the battery's own UDP servers hold ports a TCP probe cannot see."""
+    while True:
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        p = s.getsockname()[1]
+        u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            u.bind(("127.0.0.1", p))
+            return p
+        except OSError:
+            continue
+        finally:
+            u.close()
+            s.close()
 
 
 def start_listener(args):

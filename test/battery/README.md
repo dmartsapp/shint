@@ -1,6 +1,6 @@
 # The black-box battery
 
-About 350 cases that run the **real `shint` binary** the way a user does and judge what comes out:
+About 620 cases that run the **real `shint` binary** the way a user does and judge what comes out:
 exit status, output, `--json` validity, timing, crashes. They complement the Go tests (which call the
 code directly) by attacking from the outside: hostile HTTP servers, hosts and ports written every
 odd way, flags at their limits, servers that reset or stall or lie, signals and closed pipes.

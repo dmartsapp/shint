@@ -196,6 +196,44 @@ def udp_big(s):
     while True:
         d, a = s.recvfrom(65536); s.sendto(b"B" * 4000, a)
 
+# ---------------------------------------------------------------- NTP servers
+# Each answers a client request (mode 3) the way its name says: ntp_ok is a
+# synchronized stratum-2 server with the right time, ntp_far is 10 s ahead,
+# ntp_kod sends a kiss-o'-death (RATE), ntp_unsync reports leap indicator 3,
+# ntp_wrong_origin answers with an originate timestamp that is not the request's.
+NTP_EPOCH = 2208988800
+
+
+def ntp_ts(t):
+    secs = int(t) + NTP_EPOCH
+    return struct.pack("!II", secs & 0xffffffff, int((t % 1) * (1 << 32)))
+
+
+def ntp_server(kind):
+    def handler(s):
+        while True:
+            d, a = s.recvfrom(512)
+            if len(d) < 48:
+                continue
+            now = time.time() + (10 if kind == "far" else 0)
+            leap, stratum, refid = (3 if kind == "unsync" else 0), (0 if kind == "kod" else 2), (b"RATE" if kind == "kod" else bytes([192, 0, 2, 123]))
+            origin = b"\x00" * 8 if kind == "wrong_origin" else d[40:48]
+            pkt = bytes([leap << 6 | 4 << 3 | 4, stratum, 6, 0xEC]) + struct.pack("!II", 0, 0) + refid + ntp_ts(now - 60) + origin + ntp_ts(now) + ntp_ts(now)
+            s.sendto(pkt, a)
+    return handler
+
+
+# ---------------------------------------------------------------- a Wake-on-LAN sink
+# Keeps every datagram it gets, so a case can check the magic packet itself.
+WOL_RECEIVED = []
+
+
+def wol_sink(s):
+    while True:
+        d, a = s.recvfrom(65536)
+        WOL_RECEIVED.append(d)
+
+
 # ---------------------------------------------------------------- a DNS server
 # UDP and TCP on one port. What a name does is in its first label: ok.example
 # answers properly, nx.example is NXDOMAIN, big.example is truncated over UDP and
@@ -378,6 +416,9 @@ def start(certdir):
     serve("udp_echo", udp_echo, kind=socket.SOCK_DGRAM)
     serve("udp_silent", udp_silent, kind=socket.SOCK_DGRAM)
     serve("udp_big", udp_big, kind=socket.SOCK_DGRAM)
+    for kind in ("ok", "far", "kod", "unsync", "wrong_origin"):
+        serve("ntp_" + kind, ntp_server(kind), kind=socket.SOCK_DGRAM)
+    serve("wol_sink", wol_sink, kind=socket.SOCK_DGRAM)
     # a closed UDP and TCP port: bind, note the number, release
     for name, kind in (("udp_closed", socket.SOCK_DGRAM), ("tcp_closed", socket.SOCK_STREAM)):
         t = socket.socket(socket.AF_INET, kind)
