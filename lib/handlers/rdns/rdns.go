@@ -86,11 +86,12 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 	}
 
 	var resolved, failures, completed int
+	gap := pace.NewGap(delay, *throttle) // the first attempt starts at once
 attempts:
 	for i := 0; i < iterations; i++ {
 		attempt := i + 1
 		for _, address := range addresses {
-			if ctx.Err() != nil || !pace.Pause(ctx, pace.Delay(delay, *throttle)) {
+			if !gap.Wait(ctx) {
 				break attempts
 			}
 			query := address

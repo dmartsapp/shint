@@ -1,6 +1,7 @@
 package pace
 
 import (
+	"context"
 	"crypto/rand"
 	"math/big"
 	"time"
@@ -14,10 +15,8 @@ import (
 // three thousand.
 const maxInFlightAttempts = 500
 
-// Delay is how long to pause before an attempt: --delay milliseconds,
+// Delay is how long to pause between two attempts: --delay milliseconds,
 // or with --throttle a random 0-10 seconds instead, to imitate uneven traffic.
-// Like every command, it is applied before each attempt, including the first
-// (see "Flags shared by every command" in docs/src/usage.md).
 func Delay(delayMs int, throttle bool) time.Duration {
 	if throttle {
 		n, err := rand.Int(rand.Reader, big.NewInt(10000))
@@ -26,6 +25,35 @@ func Delay(delayMs int, throttle bool) time.Duration {
 		}
 	}
 	return time.Duration(delayMs) * time.Millisecond
+}
+
+// Gap paces a run that does its attempts one at a time in its own loop (tls,
+// ntp, rdns, dns, wol): no wait before the first attempt, then Delay before
+// each next one, so it runs from the end of the previous attempt - the way
+// go-net paces telnet, web and udp with any --delay but 0.
+type Gap struct {
+	delayMs  int
+	throttle bool
+	started  bool
+}
+
+// NewGap is the Gap for --delay and --throttle.
+func NewGap(delayMs int, throttle bool) *Gap {
+	return &Gap{delayMs: delayMs, throttle: throttle}
+}
+
+// Wait returns once the next attempt may start: at once for the first, after
+// Delay for every later one. It reports false, without waiting further, once
+// ctx is done (Ctrl+C): the run should stop.
+func (g *Gap) Wait(ctx context.Context) bool {
+	if ctx.Err() != nil {
+		return false
+	}
+	if !g.started {
+		g.started = true
+		return true
+	}
+	return Pause(ctx, Delay(g.delayMs, g.throttle))
 }
 
 // Pacing is how go-net paces a run of telnet, udp or web attempts (#86): its

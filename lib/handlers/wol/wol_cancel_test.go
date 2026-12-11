@@ -21,14 +21,16 @@ func TestWOLHandlerInterruptCutsTheDelayShort(t *testing.T) {
 	out := testutil.RunWithin(t, 1500*time.Millisecond, func() {
 		ok = Run(ctx, &jsonOutput, 5, 30000, &throttle, 2, mac, netip.MustParseAddr("127.0.0.1"), port)
 	})
-	if ok || len(packets()) != 0 {
-		t.Errorf("ok=%v; nothing should have been sent during the first 30 s delay", ok)
+	// The first packet goes at once; Ctrl+C then cuts the 30 s wait for the
+	// second short.
+	if ok || len(packets()) != 1 {
+		t.Errorf("ok=%v, %d packets; want the first packet only", ok, len(packets()))
 	}
 	completed, planned := testutil.InterruptedCounts(t, out)
-	if completed != 0 || planned != 5 {
-		t.Errorf("completed %d of %d, want 0 of 5", completed, planned)
+	if completed != 1 || planned != 5 {
+		t.Errorf("completed %d of %d, want 1 of 5", completed, planned)
 	}
-	if !strings.Contains(out, "[wol] OK done packets_sent=0") {
+	if !strings.Contains(out, "[wol] OK done packets_sent=1") {
 		t.Errorf("the done line still follows:\n%s", out)
 	}
 }

@@ -119,9 +119,10 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 	stats := make([]lib.WOLStats, 0, iterations)
 
 	sent, attempted := 0, 0
+	gap := pace.NewGap(delay, *throttle) // the first packet goes at once
 	for i := 0; i < iterations; i++ {
 		attempt := i + 1
-		if ctx.Err() != nil || !pace.Pause(ctx, pace.Delay(delay, *throttle)) {
+		if !gap.Wait(ctx) {
 			break
 		}
 		attempted++

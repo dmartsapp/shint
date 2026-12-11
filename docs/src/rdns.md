@@ -19,7 +19,7 @@ Forward DNS turns a name into addresses. **Reverse DNS** goes the other way: giv
 shint rdns <ip-or-host> [--count N] [--timeout S] [--delay MS] [--interface NAME|ADDR] [--json]
 ```
 
-The [shared flags](usage.md#flags-shared-by-every-command) apply: `--timeout` is how long each lookup gets, `--count` repeats them, `--delay` pauses before each. There are no flags of its own.
+The [shared flags](usage.md#flags-shared-by-every-command) apply: `--timeout` is how long each lookup gets, `--count` repeats them, `--delay` pauses between them (the first starts at once). There are no flags of its own.
 
 ## Examples
 
@@ -30,9 +30,9 @@ shint rdns 8.8.8.8
 ```
 
 ```text
-Sun Sep 20 17:30:33 MDT 2026: [rdns] OK dns resolved host=8.8.8.8 addresses=1 ips=[8.8.8.8] time=109.292µs
-Sun Sep 20 17:30:34 MDT 2026: [rdns] OK reverse lookup address=8.8.8.8 query=8.8.8.8.in-addr.arpa. attempt=1/1 names=[dns.google.] time=5.165042ms
-Sun Sep 20 17:30:34 MDT 2026: [rdns] OK done lookups=1 resolved=1 total_time=1.006806792s
+Fri Dec 11 08:59:14 CST 2026: [rdns] OK dns resolved host=8.8.8.8 addresses=1 ips=[8.8.8.8] time=29.125µs
+Fri Dec 11 08:59:14 CST 2026: [rdns] OK reverse lookup address=8.8.8.8 query=8.8.8.8.in-addr.arpa. attempt=1/1 names=[dns.google.] time=45.371417ms
+Fri Dec 11 08:59:14 CST 2026: [rdns] OK done lookups=1 resolved=1 total_time=45.5995ms
 ```
 
 `names=[dns.google.]` is the answer. `query=` is the name that was actually asked for - the address reversed under `in-addr.arpa.` - so the result can be checked against `dig -x 8.8.8.8` or any other tool. The trailing dot is DNS's way of writing a name in full.
@@ -44,9 +44,9 @@ shint rdns 192.0.2.1
 ```
 
 ```text
-Sun Sep 20 17:30:34 MDT 2026: [rdns] OK dns resolved host=192.0.2.1 addresses=1 ips=[192.0.2.1] time=98.541µs
-Sun Sep 20 17:30:35 MDT 2026: [rdns] ERROR reverse lookup failed address=192.0.2.1 query=1.2.0.192.in-addr.arpa. attempt=1/1 time=4.320042ms error="lookup 192.0.2.1: no such host"
-Sun Sep 20 17:30:35 MDT 2026: [rdns] OK done lookups=1 resolved=0 total_time=1.005892916s
+Fri Dec 11 08:59:14 CST 2026: [rdns] OK dns resolved host=192.0.2.1 addresses=1 ips=[192.0.2.1] time=75.167µs
+Fri Dec 11 08:59:14 CST 2026: [rdns] ERROR reverse lookup failed address=192.0.2.1 query=1.2.0.192.in-addr.arpa. attempt=1/1 time=41.140292ms error="lookup 192.0.2.1: no such host"
+Fri Dec 11 08:59:14 CST 2026: [rdns] OK done lookups=1 resolved=0 total_time=41.499209ms
 ```
 
 Many addresses have no PTR record, and knowing that is often the point of asking. It is reported as a **failed check**: an `ERROR` line and exit status `1`.
@@ -58,13 +58,13 @@ shint rdns one.one.one.one
 ```
 
 ```text
-Sun Sep 20 17:30:35 MDT 2026: [rdns] OK dns resolved host=one.one.one.one addresses=4 ips=[2606:4700:4700::1001,2606:4700:4700::1111,1.1.1.1,1.0.0.1] time=5.194167ms
-Sun Sep 20 17:30:35 MDT 2026: [rdns] OK dns authoritative zone=one.one.one nameservers=[dorthy.ns.cloudflare.com,terin.ns.cloudflare.com] time=43.177ms
-Sun Sep 20 17:30:36 MDT 2026: [rdns] OK reverse lookup address=2606:4700:4700::1001 query=1.0.0.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.7.4.0.0.7.4.6.0.6.2.ip6.arpa. attempt=1/1 names=[one.one.one.one.] time=9.695625ms
-Sun Sep 20 17:30:37 MDT 2026: [rdns] OK reverse lookup address=2606:4700:4700::1111 query=1.1.1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.7.4.0.0.7.4.6.0.6.2.ip6.arpa. attempt=1/1 names=[one.one.one.one.] time=43.543958ms
-Sun Sep 20 17:30:38 MDT 2026: [rdns] OK reverse lookup address=1.1.1.1 query=1.1.1.1.in-addr.arpa. attempt=1/1 names=[one.one.one.one.] time=39.611ms
-Sun Sep 20 17:30:39 MDT 2026: [rdns] OK reverse lookup address=1.0.0.1 query=1.0.0.1.in-addr.arpa. attempt=1/1 names=[one.one.one.one.] time=2.445208ms
-Sun Sep 20 17:30:39 MDT 2026: [rdns] OK done lookups=4 resolved=4 total_time=4.107195958s
+Fri Dec 11 08:59:14 CST 2026: [rdns] OK dns resolved host=one.one.one.one addresses=4 ips=[2606:4700:4700::1001,2606:4700:4700::1111,1.0.0.1,1.1.1.1] time=50.767708ms
+Fri Dec 11 08:59:14 CST 2026: [rdns] OK dns authoritative zone=one.one.one nameservers=[dorthy.ns.cloudflare.com,terin.ns.cloudflare.com] time=89.078ms
+Fri Dec 11 08:59:14 CST 2026: [rdns] OK reverse lookup address=2606:4700:4700::1001 query=1.0.0.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.7.4.0.0.7.4.6.0.6.2.ip6.arpa. attempt=1/1 names=[one.one.one.one.] time=43.713125ms
+Fri Dec 11 08:59:16 CST 2026: [rdns] OK reverse lookup address=2606:4700:4700::1111 query=1.1.1.1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.7.4.0.0.7.4.6.0.6.2.ip6.arpa. attempt=1/1 names=[one.one.one.one.] time=43.636125ms
+Fri Dec 11 08:59:17 CST 2026: [rdns] OK reverse lookup address=1.0.0.1 query=1.0.0.1.in-addr.arpa. attempt=1/1 names=[one.one.one.one.] time=46.881ms
+Fri Dec 11 08:59:18 CST 2026: [rdns] OK reverse lookup address=1.1.1.1 query=1.1.1.1.in-addr.arpa. attempt=1/1 names=[one.one.one.one.] time=50.726209ms
+Fri Dec 11 08:59:18 CST 2026: [rdns] OK done lookups=4 resolved=4 total_time=3.328697208s
 ```
 
 The name resolves to four addresses (two IPv6, two IPv4), and each one is asked. The IPv6 `query=` names are long: one label per hex digit of the address, in reverse, under `ip6.arpa.` (see [RFC 3596](https://www.rfc-editor.org/rfc/rfc3596)). The lookups are a second apart because of the default `--delay`; use `--delay 0` to run them back to back.

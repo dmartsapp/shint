@@ -83,7 +83,7 @@ These are defined once, so they mean the same thing everywhere they apply:
 
 - **`telnet`, `web` and `udp`: `--delay` decides whether attempts overlap** ([#86](https://github.com/dmartsapp/shint/issues/86)). `--delay 0` runs them all at once, as many as the in-flight limit allows: a load test. Any other delay runs them **strictly one at a time**, each starting `--delay` milliseconds after the previous one *ended*, so they never overlap however slow the target: a probe. `--throttle` is one at a time too, each wait a random 0-10 seconds. The first attempt starts at once.
 - **`ping`**: rounds start `--delay` apart, the first at once, without waiting for replies, as with the classic `ping`; `--delay 0` floods, as `ping -f` (see [Pacing](ping.md#syntax)).
-- **`tls`, `ntp`, `rdns`, `dns` and `wol`**: attempts one after another, with `--delay` before each, the first included - so add `--delay 0` for an immediate answer.
+- **`tls`, `ntp`, `rdns`, `dns` and `wol`**: attempts one after another, each starting `--delay` milliseconds after the previous one ended (with `--throttle`, a random 0-10 seconds); the first starts at once, so a single check answers straight away. With `--delay 0` they run back to back, still one at a time.
 - **`nmap`** scans its ports without pauses, except in a sweep of public addresses, which `--delay` paces. `cidr`, `ip` and `ss` do no attempts, so they have no delay.
 
 ### Verbose
@@ -95,9 +95,9 @@ shint rdns 127.0.0.1 --verbose
 ```
 
 ```text
-Wed Sep 23 23:08:11 MDT 2026: [resolve] VERBOSE starting host=127.0.0.1 family=ip
-Wed Sep 23 23:08:11 MDT 2026: [resolve] VERBOSE returned host=127.0.0.1 addresses=[127.0.0.1] time=104.125µs
-Wed Sep 23 23:08:12 MDT 2026: [rdns] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=383.458µs
+Fri Dec 11 08:59:03 CST 2026: [resolve] VERBOSE starting host=127.0.0.1 family=ip
+Fri Dec 11 08:59:03 CST 2026: [resolve] VERBOSE returned host=127.0.0.1 addresses=[127.0.0.1] time=67.209µs
+Fri Dec 11 08:59:03 CST 2026: [rdns] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=445.084µs
 ...
 ```
 
@@ -110,34 +110,34 @@ Not every command has something to add: verbose lines are about a shared interna
 A name with both IPv4 and IPv6 addresses is checked over **both**, and each address is reported on its own - that is how an IPv6 problem gets noticed. When you only care about one family, say so:
 
 ```bash
-shint telnet google.com 443
+shint telnet wikipedia.org 443
 ```
 
 ```text
-Sun Sep 20 22:33:54 MDT 2026: [telnet] OK dns resolved host=google.com addresses=2 ips=[2607:f8b0:400a:803::200e,142.251.46.78] time=46.0835ms
-Sun Sep 20 22:33:54 MDT 2026: [telnet] OK dns authoritative zone=google.com nameservers=[ns1.google.com,ns2.google.com,ns3.google.com,ns4.google.com] time=41.446ms
-Sun Sep 20 22:33:55 MDT 2026: [telnet] OK connect ok host=2607:f8b0:400a:803::200e port=443 attempt=1/1 time=30.424709ms
-Sun Sep 20 22:33:56 MDT 2026: [telnet] OK connect ok host=142.251.46.78 port=443 attempt=1/1 time=28.368791ms
+Fri Dec 11 09:00:08 CST 2026: [telnet] OK dns resolved host=wikipedia.org addresses=2 ips=[2620:0:863:ed1a::1,198.35.26.224] time=133.992751ms
+Fri Dec 11 09:00:08 CST 2026: [telnet] OK dns authoritative zone=wikipedia.org nameservers=[ns0.wikimedia.org,ns1.wikimedia.org,ns2.wikimedia.org] time=38.267ms
+Fri Dec 11 09:00:08 CST 2026: [telnet] OK connect ok host=2620:0:863:ed1a::1 port=443 attempt=1/1 time=69.476479ms
+Fri Dec 11 09:00:09 CST 2026: [telnet] OK connect ok host=198.35.26.224 port=443 attempt=1/1 time=71.358115ms
 
 ======================================= telnet STATISTICS =======================================
 Requests sent: 2, Response received: 2, Success: 100%
-Latency: minimum: 28.368791ms, average: 29.39675ms, maximum: 30.424709ms
-Sun Sep 20 22:33:56 MDT 2026: [telnet] OK done total_time=2.077337417s
+Latency: minimum: 69.476479ms, average: 70.417297ms, maximum: 71.358115ms
+Fri Dec 11 09:00:09 CST 2026: [telnet] OK done total_time=1.313669176s
 ```
 
 ```bash
-shint telnet google.com 443 -4
+shint telnet wikipedia.org 443 -4
 ```
 
 ```text
-Sun Sep 20 22:33:56 MDT 2026: [telnet] OK dns resolved host=google.com addresses=1 ips=[142.251.46.78] time=5.221708ms
-Sun Sep 20 22:33:56 MDT 2026: [telnet] OK dns authoritative zone=google.com nameservers=[ns1.google.com,ns2.google.com,ns3.google.com,ns4.google.com] time=41.446ms
-Sun Sep 20 22:33:57 MDT 2026: [telnet] OK connect ok host=142.251.46.78 port=443 attempt=1/1 time=30.681166ms
+Fri Dec 11 09:00:09 CST 2026: [telnet] OK dns resolved host=wikipedia.org addresses=1 ips=[198.35.26.224] time=76.5144ms
+Fri Dec 11 09:00:09 CST 2026: [telnet] OK dns authoritative zone=wikipedia.org nameservers=[ns0.wikimedia.org,ns1.wikimedia.org,ns2.wikimedia.org] time=38.411ms
+Fri Dec 11 09:00:09 CST 2026: [telnet] OK connect ok host=198.35.26.224 port=443 attempt=1/1 time=67.568878ms
 
 ======================================= telnet STATISTICS =======================================
 Requests sent: 1, Response received: 1, Success: 100%
-Latency: minimum: 30.681166ms, average: 30.681166ms, maximum: 30.681166ms
-Sun Sep 20 22:33:57 MDT 2026: [telnet] OK done total_time=1.037681542s
+Latency: minimum: 67.568878ms, average: 67.568878ms, maximum: 67.568878ms
+Fri Dec 11 09:00:09 CST 2026: [telnet] OK done total_time=182.761338ms
 ```
 
 `-4` resolves only the IPv4 address (`addresses=1`) and checks only that; `-6` does the same for IPv6. It is the right tool on a machine that has no IPv6 at all, where the IPv6 check would otherwise fail and turn the exit status into `1` even though the service is fine over IPv4 (see [Troubleshooting](troubleshooting.md#ping-and-telnet-report-an-ipv6-failure-but-the-host-works)).
@@ -200,13 +200,13 @@ Every command prints one line per event in the same shape:
 ```
 
 ```text
-Sun Sep 20 01:50:09 MDT 2026: [telnet] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=165.625µs
-Sun Sep 20 01:50:10 MDT 2026: [telnet] OK connect ok host=127.0.0.1 port=9000 attempt=1/1 time=4.606042ms
+Fri Dec 11 08:59:54 CST 2026: [telnet] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=19.625µs
+Fri Dec 11 08:59:54 CST 2026: [telnet] OK connect ok host=127.0.0.1 port=9000 attempt=1/1 time=267.125µs
 
 ======================================= telnet STATISTICS =======================================
 Requests sent: 1, Response received: 1, Success: 100%
-Latency: minimum: 4.606042ms, average: 4.606042ms, maximum: 4.606042ms
-Sun Sep 20 01:50:10 MDT 2026: [telnet] OK done total_time=1.006831458s
+Latency: minimum: 267.125µs, average: 267.125µs, maximum: 267.125µs
+Fri Dec 11 08:59:54 CST 2026: [telnet] OK done total_time=474.583µs
 ```
 - The **module** in brackets says which command spoke (`telnet`, `icmp`, `web`, `tls`, `nmap`, `udp`, `ntp`, `wol`, `rdns`, `dns`, `cidr`, `ip`, `ip-route`, `ip-arp`, `ss`, `listen-tcp`, `listen-udp`, `listen-http`).
 - **OK, ERROR or WARN** is the level of that one line. `ERROR` means a check failed, and the run exits 1; `WARN` is advisory and does not fail it (`web -k`, a certificate expiring within `tls --warn-days`); `web` marks a line that shows a response `Response Received`.
@@ -293,18 +293,18 @@ shint web http://127.0.0.1:18091/ --count 100
 ```
 
 ```text
-Sun Sep 20 23:14:31 MDT 2026: [web] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=48.791µs
-Sun Sep 20 23:14:32 MDT 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=98 bytes_received=160 speed=58.33KB/s attempt=1/100 time=2.678917ms
-Sun Sep 20 23:14:33 MDT 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=98 bytes_received=160 speed=83.95KB/s attempt=2/100 time=1.861292ms
-Sun Sep 20 23:14:34 MDT 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=98 bytes_received=160 speed=91.62KB/s attempt=3/100 time=1.705375ms
-Sun Sep 20 23:14:35 MDT 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=98 bytes_received=160 speed=92.28KB/s attempt=4/100 time=1.69325ms
-Sun Sep 20 23:14:36 MDT 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=98 bytes_received=160 speed=138.13KB/s attempt=5/100 time=1.131208ms
-Sun Sep 20 23:14:36 MDT 2026: [web] ERROR interrupted attempts_completed=5 attempts_planned=100 time=5.4974175s
+Fri Dec 11 08:59:54 CST 2026: [web] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=14.083µs
+Fri Dec 11 08:59:54 CST 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=127 bytes_received=1370 speed=852.36KB/s attempt=1/100 time=1.569625ms
+Fri Dec 11 08:59:55 CST 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=127 bytes_received=1370 speed=467.79KB/s attempt=2/100 time=2.86ms
+Fri Dec 11 08:59:56 CST 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=127 bytes_received=1370 speed=463.32KB/s attempt=3/100 time=2.887625ms
+Fri Dec 11 08:59:57 CST 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=127 bytes_received=1370 speed=477.66KB/s attempt=4/100 time=2.800917ms
+Fri Dec 11 08:59:58 CST 2026: [web] Response Received url=http://127.0.0.1:18091/ status=200 status_text=OK bytes_sent=127 bytes_received=1370 speed=356.40KB/s attempt=5/100 time=3.753875ms
+Fri Dec 11 08:59:58 CST 2026: [web] ERROR interrupted attempts_completed=5 attempts_planned=100 time=4.503912083s
 
 ========================================== web STATISTICS ==========================================
 Requests sent: 5, Response received: 5, Success: 100%
-Latency: minimum: 1.131208ms, average: 1.814008ms, maximum: 2.678917ms
-Sun Sep 20 23:14:36 MDT 2026: [web] OK done total_time=5.497643708s
+Latency: minimum: 1.569625ms, average: 2.774408ms, maximum: 3.753875ms
+Fri Dec 11 08:59:58 CST 2026: [web] OK done total_time=4.503995s
 ```
 
 The run ended after five of the hundred requests. What you get on `Ctrl+C`:

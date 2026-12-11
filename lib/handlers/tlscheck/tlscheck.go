@@ -287,12 +287,13 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 	}
 
 	var verifiedCount, failures, completed int
-	shown := map[string]bool{} // certificates already listed, by fingerprint: once per run is enough
+	shown := map[string]bool{}           // certificates already listed, by fingerprint: once per run is enough
+	gap := pace.NewGap(delay, *throttle) // the first attempt starts at once
 attempts:
 	for i := 0; i < iterations; i++ {
 		attempt := i + 1
 		for _, ip := range ipaddresses {
-			if ctx.Err() != nil || !pace.Pause(ctx, pace.Delay(delay, *throttle)) {
+			if !gap.Wait(ctx) {
 				break attempts
 			}
 			begin := time.Now()

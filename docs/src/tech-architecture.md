@@ -117,7 +117,7 @@ Everything else - DNS, TCP, UDP, HTTP, TLS, JSON, signal handling - is the stand
 
 | Command | How the work is spread |
 |---|---|
-| `tls`, `ntp`, `rdns`, `dns`, `wol` | Attempts run one after another, `--delay` before each: they are quick request/response (or send-only) exchanges, and measuring a clock offset is best done without other traffic of our own in the way. |
+| `tls`, `ntp`, `rdns`, `dns`, `wol` | Attempts run one after another in the command's own loop, paced by `pace.Gap`: the first at once, then `--delay` from the end of one attempt to the start of the next, as go-net does for `telnet`, `web` and `udp` with any delay but 0: they are quick request/response (or send-only) exchanges, and measuring a clock offset is best done without other traffic of our own in the way. |
 | `cidr`, `ip`, `ss` | Nothing to spread: pure computation, or one read of the interface table or the socket tables. |
 | `telnet`, `web`, `udp` | go-net's `Checker.Run` / `Prober.Run`, paced by `pace.Of` (#86): with `--delay 0` the attempts overlap, at most 500 at once (`pace.MaxInFlight`; fewer under a low descriptor limit), so `--count 3000 --delay 0` waits its turn instead of opening 3000 sockets; with any other delay, or `--throttle`, one at a time (`FromEnd`). Each result comes back through `OnResult` on the caller's goroutine, so no locking is needed. |
 | `ping` | go-net's `Pinger.Run` sends a round to every address each `--delay`, on one ICMP socket per family, and calls `OnReply` as each request finishes; shint prints the line there, on the caller's goroutine, so no locking is needed. |
