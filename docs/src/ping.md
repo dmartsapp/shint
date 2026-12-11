@@ -14,10 +14,12 @@ nav: ping
 ## Syntax
 
 ```bash
-shint ping <host> [--count N] [--delay MS] [--payload BYTES] [--throttle] [--json]
+shint ping <host> [--count N] [--delay MS] [--payload BYTES] [--throttle] [--interface NAME] [--json]
 ```
 
-The [shared flags](usage.md#flags-shared-by-every-command) apply. `--timeout` is how long each echo request waits for its reply before it counts as lost (default 5 seconds). It does not cover the name lookup, which keeps the ping library's own fixed 5-second limit. `--payload` must be between 0 and 1448 bytes.
+The [shared flags](usage.md#flags-shared-by-every-command) apply. `--timeout` bounds the name lookup, and then how long each echo request waits for its reply before it counts as lost (default 5 seconds) ([#14](https://github.com/dmartsapp/shint/issues/14)). `--payload` must be between 0 and 1448 bytes.
+
+**Pacing.** Requests go out in rounds, one request to every address, and `--delay` is the time from the start of one round to the start of the next - the first round goes out at once, and a round does not wait for the replies of the one before, as with the classic `ping`. So `--count 3 --delay 1000` to a host that never answers takes about 2 seconds plus `--timeout`, not three timeouts. `--delay 0` sends every round back to back; `--throttle` makes each wait a random 0-10 seconds instead.
 
 ## Examples
 
@@ -98,7 +100,7 @@ shint ping 192.0.2.1 --count 1 --delay 0 --timeout 2
 
 ```text
 Sun Sep 20 10:27:13 MDT 2026: [icmp] OK dns resolved host=192.0.2.1 addresses=1 ips=[192.0.2.1] time=92.917µs
-Sun Sep 20 10:27:15 MDT 2026: [icmp] ERROR no reply for request #1 from 192.0.2.1: read udp 0.0.0.0:0: raw-read udp 0.0.0.0:0: i/o timeout
+Sun Sep 20 10:27:15 MDT 2026: [icmp] ERROR no reply for request #1 from 192.0.2.1: no reply within 2s
 
 ========================================= icmp STATISTICS =========================================
 Requests sent: 1, Response received: 0
@@ -106,12 +108,12 @@ Latency: minimum: 0, average: 0, maximum: 0
 Sun Sep 20 10:27:15 MDT 2026: [icmp] OK done packets_lost=1 stddev_ms=0.000 resolve_time=92.917µs total_time=2.002622083s
 ```
 
-The lost request is logged as an `ERROR` line, like any other failed check, and the exit status is `1`. So is a request the system refuses to send at all (`ERROR error sending request #1 to 0.0.0.0: ... socket is not connected`, for an unspecified or unreachable destination): it used to be logged as `OK` while the run exited `1`. (`192.0.2.1` is a reserved documentation address that never answers.)
+The lost request is logged as an `ERROR` line, like any other failed check, and the exit status is `1`. So is a request the system refuses to send at all (`ERROR error sending request #1 to ...`, for an unspecified or unreachable destination). A router or the host that answers with an ICMP error instead of a reply - destination unreachable, time exceeded - is a lost request too, and its line says which: `ERROR no reply for request #1 from 10.0.0.9: host unreachable from 10.0.0.1`. (`192.0.2.1` is a reserved documentation address that never answers.)
 
 ## Reading the results
 
 - **`received reply ... in 29ms bytes=4`** - one echo request was answered; the time is the round trip, and `bytes` is the size of the echo payload (see below).
-- **`bytes=N`** is the **payload size** of the echo: what `--payload` sets (default 4). It does not count the 8-byte ICMP header or the IP header, so it reads like Windows `ping` (`bytes=32`); Unix `ping` prints payload + 8, so its familiar `64 bytes` is `--payload 56` here. shint shows the size it sent: the ping library does not report the length of the reply it read, but RFC 792 requires an echo reply to return the request's data unchanged, so the two are the same. A lost request has no reply, so it shows no size.
+- **`bytes=N`** is the **payload size** of the echo: what `--payload` sets (default 4). It does not count the 8-byte ICMP header or the IP header, so it reads like Windows `ping` (`bytes=32`); Unix `ping` prints payload + 8, so its familiar `64 bytes` is `--payload 56` here. shint shows the size it sent: RFC 792 requires an echo reply to return the request's data unchanged, so the two are the same. A lost request has no reply, so it shows no size.
 - **Statistics block** - requests sent, replies received, and minimum, average and maximum latency.
 - **`packets_lost`, `stddev_ms`** - on the final line: how many requests went unanswered and how much the latency varied (jitter).
 
@@ -119,18 +121,19 @@ The exit status is `0` only if every echo request was answered, and `1` if any w
 
 ## Permissions
 
-ICMP normally needs privileges. shint uses the unprivileged ICMP sockets some systems offer instead, so it needs no root - where such a socket exists:
+ICMP normally needs privileges. shint uses the unprivileged ICMP sockets some systems offer instead, so it needs no root - where such a socket exists. Where it does not, shint tries a raw socket, which works for root, as the system's own `ping` does; it never asks for privileges itself:
 
 - **macOS:** works for a normal user.
-- **Linux:** depends on the `net.ipv4.ping_group_range` setting. If `ping` fails with `socket: permission denied`, run it as root or widen the range with `sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"`.
-- **FreeBSD, NetBSD, OpenBSD and Solaris:** does not work, not even as root. None of them has an unprivileged ICMP socket (`socket: protocol not supported`), and shint does not use the raw socket that their own `ping` is setuid root for ([#112](https://github.com/dmartsapp/shint/issues/112)). DragonFly, illumos and AIX are probably the same, but have not been tried yet.
+- **Linux:** depends on the `net.ipv4.ping_group_range` setting. If `ping` fails with `permission denied`, run it as root (or with `CAP_NET_RAW`) or widen the range with `sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"`.
+- **FreeBSD, NetBSD, OpenBSD, DragonFly, Solaris, illumos and AIX:** only as root. None of them has an unprivileged ICMP socket, so a normal user gets `protocol not supported` (or `permission denied`); root gets the raw socket their own `ping` is setuid root for ([#112](https://github.com/dmartsapp/shint/issues/112)).
 - **Windows:** works for a normal user (seen on Windows 10, with and without administrator rights). shint uses a raw ICMP socket there, which Windows lets a normal user open for ICMP.
 - **Docker:** the same rules apply as on the host.
 
-When the socket cannot be opened, the run says so before its statistics - `ERROR ping failed host=127.0.0.1 error="socket: protocol not supported" note="could not open an ICMP socket: ..."` - and exits `1`. With `--json`, the document's `error` holds the same reason.
+When the socket cannot be opened, the run says so before its statistics - `ERROR ping failed host=127.0.0.1 error="cannot open an ICMP socket for IPv4: ...; raw socket: ..." note="could not open an ICMP socket: ..."` - with why each kind of socket was refused, and exits `1`. With `--json`, the document's `error` holds the same reason.
 
 ## Good to know
 
-- **`--interface` is not on `ping` yet.** The ping library opens its ICMP socket on every address of the machine (`0.0.0.0` and `::`, fixed in it) and cannot be told another, so shint cannot choose the source. It comes with `ping`'s new library, go-net ([#70](https://github.com/dmartsapp/shint/issues/70)), with its other fixes. The other commands that send take it already ([Sending from an interface](usage.md#sending-from-an-interface-interface)).
+- **`--interface` sends the echo requests from an interface or address** ([#70](https://github.com/dmartsapp/shint/issues/70)), as for the other commands ([Sending from an interface](usage.md#sending-from-an-interface-interface)): each address is pinged from the interface's address of its own family, and an address with none fails, saying so (`ERROR error sending request #1 to ::1: --interface 127.0.0.1 has no IPv6 address to send from`).
+- **`Ctrl+C` stops the run and still prints its statistics** ([#25](https://github.com/dmartsapp/shint/issues/25)), with an `ERROR interrupted` line, like the other commands ([Stopping early](usage.md#stopping-early)). A request still waiting for its reply is left out.
 - The size of each request's payload is `--payload` (default 4 bytes). It can be at most 1448 bytes, so an echo request never has to fragment; a larger or negative value is a usage error (exit status `2`) rather than being quietly changed.
 - Some networks block ICMP entirely. A failed ping does not always mean a host is down - try [`telnet`](telnet.md) against a port you know should be open.

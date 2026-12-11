@@ -37,7 +37,7 @@ What shint will **not** do is check up on its users: no telemetry, no phoning ho
 
 ## Dependencies
 
-shint is built with the [Go](https://go.dev) toolchain and its standard library - which carries nearly all of its networking: DNS, TCP, UDP, HTTP and TLS - and a few modules: `golang.org/x/net` and `golang.org/x/sys` (from the Go project), `github.com/spf13/cobra` with its own dependencies, and `github.com/dmartsapp/go-ping` (maintained by this project). The [dependency table](tech-architecture.md#dependencies) lists their versions.
+shint is built with the [Go](https://go.dev) toolchain and its standard library - which carries nearly all of its networking: DNS, TCP, UDP, HTTP and TLS - and a few modules: `golang.org/x/net` and `golang.org/x/sys` (from the Go project), `github.com/spf13/cobra` with its own dependencies, and `github.com/dmartsapp/go-net/ping` (maintained by this project). The [dependency table](tech-architecture.md#dependencies) lists their versions.
 
 **How their vulnerabilities are handled:**
 
@@ -70,7 +70,7 @@ and so on for every binary - one pair each, because what is compiled in differs 
 
 - **the binary itself**: its SHA-256, the platform it is for, the commit it was built from, and the build settings (`GOOS`, `GOARCH`, `CGO_ENABLED=0`, `-trimpath`);
 - **the Go standard library**, as the Go release that built it: `stdlib` at `go{{go}}` for this release, with the package URL `pkg:golang/stdlib@...` and the CPE `cpe:2.3:a:golang:go:...` that vulnerability scanners match the Go project's own advisories against - where every [advisory](#advisories) so far has come from;
-- **every Go module compiled in**, with its version and its `go.sum` hash: `golang.org/x/net`, `golang.org/x/sys`, `github.com/spf13/cobra`, `github.com/spf13/pflag` and `github.com/dmartsapp/go-ping`.
+- **every Go module compiled in**, with its version and its `go.sum` hash: `golang.org/x/net`, `golang.org/x/sys`, `github.com/spf13/cobra`, `github.com/spf13/pflag` and `github.com/dmartsapp/go-net/ping`.
 
 shint's own license is given (MIT); the modules' licenses are left unasserted.
 
