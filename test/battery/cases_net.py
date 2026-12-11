@@ -174,6 +174,8 @@ pg("broadcast", "--count", "1", "--delay", "0", "--timeout", "1", host="255.255.
 pg("unspecified", "--count", "1", "--delay", "0", "--timeout", "1", host="0.0.0.0", rc=None, max=12)
 pg("empty-host", "--count", "1", host="", rc=None); pg("count-30-fast", "--count", "30", "--delay", "0", "--timeout", "1", rc=0)
 pg("throttle-off-delay-0", "--count", "3", "--delay", "0", "--timeout", "1", rc=0)
+pg("flood-2000", "--count", "2000", "--delay", "0", "--timeout", "2", rc=0, contains=["Requests sent: 2000, Response received: 2000"])
+pg("link-local-no-zone", "--count", "1", host="fe80::1", rc=1, contains=["is a link-local address"])
 
 
 # A reply that belongs to some other ping must never make an unreachable address look reachable.

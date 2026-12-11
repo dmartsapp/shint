@@ -149,6 +149,19 @@ func newPinger(iterations, delay int, throttle bool, timeout, payloadSize int) *
 // resolve looks host up within ctx, keeping to -4/-6, and returns each
 // address once.
 func resolve(ctx context.Context, host string) ([]netip.Addr, error) {
+	// An address is used as given: the resolver would drop a link-local
+	// address's zone (fe80::1%eth0), and without it the system cannot tell
+	// which link to send on.
+	if a, err := netip.ParseAddr(host); err == nil {
+		a = a.Unmap()
+		if !lib.FamilyAllows(net.IP(a.AsSlice())) {
+			return nil, fmt.Errorf("%s has no %s address", host, lib.FamilyName())
+		}
+		if a.Is6() && a.IsLinkLocalUnicast() && a.Zone() == "" && lib.SourcePicker() == nil {
+			return nil, fmt.Errorf("%s is a link-local address: name the interface it is on, as %s%%eth0 (shint ip lists them), or use --interface", host, host)
+		}
+		return []netip.Addr{a}, nil
+	}
 	ips, err := lib.ResolveNameToIPs(ctx, host)
 	if err != nil {
 		var dnsErr *net.DNSError
