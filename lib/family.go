@@ -56,16 +56,6 @@ func FamilyAllows(ip net.IP) bool {
 	return true
 }
 
-// DialNetwork turns a plain "tcp" or "udp" into "tcp4"/"tcp6" (or "udp4"/"udp6")
-// when the run is restricted to one family, so a dialer that picks its own
-// address - the HTTP client's does - cannot wander into the other one.
-func DialNetwork(network string) string {
-	if (network == "tcp" || network == "udp") && (NetworkType == "ip4" || NetworkType == "ip6") {
-		return network + NetworkType[2:]
-	}
-	return network
-}
-
 // HostFamilyConflict says what is wrong when host is an IP address that the
 // chosen family rules out: an IPv6 address with -4, an IPv4 one with -6. A host
 // name is never a conflict - it is resolved for that family - and neither is an

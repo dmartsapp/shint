@@ -2,13 +2,10 @@ package dns
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net"
 	"net/netip"
 	"os"
@@ -16,11 +13,11 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"golang.org/x/net/dns/dnsmessage"
 
+	gonetdns "github.com/dmartsapp/go-net/dns"
 	"github.com/dmartsapp/shint/v4/lib"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
@@ -30,11 +27,6 @@ const dnsModule = "dns"
 
 // dnsDefaultPort is where a DNS server listens unless @server says otherwise.
 const dnsDefaultPort = "53"
-
-// ednsPayload is the UDP payload size announced in the EDNS0 option: 1232 bytes
-// is what the DNS community settled on (DNS Flag Day 2020) as the most that
-// crosses the internet without IP fragmentation.
-const ednsPayload = 1232
 
 // typeCAA has no constant in dnsmessage; it is decoded here (RFC 8659).
 const typeCAA = dnsmessage.Type(257)
@@ -219,27 +211,17 @@ func parseDNSServer(s string) (host, port string, err error) {
 // fails: that works the same on Linux, macOS and Windows, wherever the
 // configuration actually lives, and nothing is sent.
 var systemDNSServers = func(ctx context.Context) ([]string, error) {
-	var mu sync.Mutex
-	var found []string
-	seen := map[string]bool{}
-	probe := &net.Resolver{PreferGo: true, Dial: func(_ context.Context, _, address string) (net.Conn, error) {
-		mu.Lock()
-		defer mu.Unlock()
-		if !seen[address] {
-			seen[address] = true
-			found = append(found, address)
-		}
-		return nil, errors.New("shint: reading the resolver configuration")
-	}}
 	probeCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
-	_, _ = probe.LookupHost(probeCtx, "shint-resolver-probe.invalid.")
-	mu.Lock()
-	defer mu.Unlock()
-	if len(found) == 0 {
+	found, err := gonetdns.SystemServers(probeCtx)
+	if err != nil || len(found) == 0 {
 		return nil, errors.New("no DNS servers are configured on this machine")
 	}
-	return append([]string(nil), found...), nil
+	out := make([]string, len(found))
+	for i, s := range found {
+		out[i] = s.String()
+	}
+	return out, nil
 }
 
 // hostsFile is where the local hosts file lives. It is a variable so tests can
@@ -405,134 +387,6 @@ func serverList(ctx context.Context, q DNSQuery, timeout int) (servers []string,
 	return servers, nil, nil
 }
 
-// buildDNSQuery makes the question. The ID is random so a reply that was not
-// made for this question can be told from the one that was.
-func buildDNSQuery(name string, qtype dnsmessage.Type, recurse, edns bool) (dnsmessage.Message, error) {
-	dnsName, err := dnsmessage.NewName(name)
-	if err != nil {
-		return dnsmessage.Message{}, fmt.Errorf("invalid name %q: %w", name, err)
-	}
-	var id [2]byte
-	if _, err := rand.Read(id[:]); err != nil {
-		return dnsmessage.Message{}, err
-	}
-	msg := dnsmessage.Message{
-		Header:    dnsmessage.Header{ID: binary.BigEndian.Uint16(id[:]), RecursionDesired: recurse},
-		Questions: []dnsmessage.Question{{Name: dnsName, Type: qtype, Class: dnsmessage.ClassINET}},
-	}
-	if edns {
-		opt := dnsmessage.Resource{Header: dnsmessage.ResourceHeader{Name: dnsmessage.MustNewName(".")}, Body: &dnsmessage.OPTResource{}}
-		if err := opt.Header.SetEDNS0(ednsPayload, dnsmessage.RCodeSuccess, false); err != nil {
-			return dnsmessage.Message{}, err
-		}
-		msg.Additionals = []dnsmessage.Resource{opt}
-	}
-	return msg, nil
-}
-
-// answersQuestion says why reply is not the answer to req, or nil if it is: it
-// must carry the same ID, be a response, and repeat the question (a server that
-// cannot make sense of a query may leave the question out of an error reply).
-func answersQuestion(req, reply dnsmessage.Message) error {
-	switch {
-	case reply.ID != req.ID:
-		return errors.New("wrong ID")
-	case !reply.Response:
-		return errors.New("not a response")
-	case len(reply.Questions) == 0:
-		if reply.RCode == dnsmessage.RCodeSuccess {
-			return errors.New("no question repeated")
-		}
-		return nil
-	}
-	q, want := reply.Questions[0], req.Questions[0]
-	if q.Type != want.Type || q.Class != want.Class || !strings.EqualFold(q.Name.String(), want.Name.String()) {
-		return errors.New("a different question")
-	}
-	return nil
-}
-
-// udpExchange sends the query and waits for its answer. The socket is connected,
-// so the kernel already drops datagrams from anywhere but the server; anything
-// that still arrives and is not the answer to this question (a wrong ID, a
-// different question, garbage) is ignored and the wait goes on - a forged or
-// stray packet must not end the query - and counted, so a timeout can say so.
-func udpExchange(ctx context.Context, server string, req dnsmessage.Message, packed []byte, timeout time.Duration) (dnsmessage.Message, error) {
-	var d net.Dialer
-	if err := lib.BindSource(&d, lib.DialNetwork("udp"), server); err != nil {
-		return dnsmessage.Message{}, err
-	}
-	conn, err := d.DialContext(ctx, lib.DialNetwork("udp"), server)
-	if err != nil {
-		return dnsmessage.Message{}, err
-	}
-	defer func() { _ = conn.Close() }()
-	stop := pace.WatchCancel(ctx, conn)
-	defer stop()
-	_ = conn.SetDeadline(time.Now().Add(timeout))
-	if _, err := conn.Write(packed); err != nil {
-		return dnsmessage.Message{}, err
-	}
-	buf := make([]byte, 65535)
-	ignored := 0
-	for {
-		n, err := conn.Read(buf)
-		if err != nil {
-			if ignored > 0 {
-				return dnsmessage.Message{}, fmt.Errorf("%s (ignored %d reply(ies) that did not answer this question)", term.ShortError(err), ignored)
-			}
-			return dnsmessage.Message{}, err
-		}
-		var reply dnsmessage.Message
-		if reply.Unpack(buf[:n]) != nil || answersQuestion(req, reply) != nil {
-			ignored++
-			continue
-		}
-		return reply, nil
-	}
-}
-
-// tcpExchange is the same over TCP, which needs no forgery check (a stream from
-// the server cannot be joined by a stranger's packets), so a reply that is wrong
-// is an error, not something to wait past.
-func tcpExchange(ctx context.Context, server string, req dnsmessage.Message, packed []byte, timeout time.Duration) (dnsmessage.Message, error) {
-	dctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	var d net.Dialer
-	if err := lib.BindSource(&d, lib.DialNetwork("tcp"), server); err != nil {
-		return dnsmessage.Message{}, err
-	}
-	conn, err := d.DialContext(dctx, lib.DialNetwork("tcp"), server)
-	if err != nil {
-		return dnsmessage.Message{}, err
-	}
-	defer func() { _ = conn.Close() }()
-	stop := pace.WatchCancel(ctx, conn)
-	defer stop()
-	_ = conn.SetDeadline(time.Now().Add(timeout))
-	frame := make([]byte, 2, 2+len(packed))
-	binary.BigEndian.PutUint16(frame, uint16(len(packed)))
-	if _, err := conn.Write(append(frame, packed...)); err != nil {
-		return dnsmessage.Message{}, err
-	}
-	var size [2]byte
-	if _, err := io.ReadFull(conn, size[:]); err != nil {
-		return dnsmessage.Message{}, err
-	}
-	body := make([]byte, binary.BigEndian.Uint16(size[:]))
-	if _, err := io.ReadFull(conn, body); err != nil {
-		return dnsmessage.Message{}, err
-	}
-	var reply dnsmessage.Message
-	if err := reply.Unpack(body); err != nil {
-		return dnsmessage.Message{}, fmt.Errorf("malformed reply: %w", err)
-	}
-	if err := answersQuestion(req, reply); err != nil {
-		return dnsmessage.Message{}, fmt.Errorf("the reply does not answer the question: %w", err)
-	}
-	return reply, nil
-}
-
 // dnsAnswer is what one question got.
 type dnsAnswer struct {
 	Msg        dnsmessage.Message
@@ -544,76 +398,44 @@ type dnsAnswer struct {
 	Err        error // set when no server answered
 }
 
-// exchangeOne asks one server. Over UDP unless --tcp; a truncated UDP answer is
-// asked again over TCP. A server that rejects the EDNS option (FORMERR, NOTIMP,
-// BADVERS: some old or odd servers do) is asked again without it.
-func exchangeOne(ctx context.Context, server, name string, qtype dnsmessage.Type, opt Options, timeout time.Duration) (msg dnsmessage.Message, transport string, retried bool, err error) {
-	edns := true
-	for {
-		req, berr := buildDNSQuery(name, qtype, !opt.NoRecurse, edns)
-		if berr != nil {
-			return msg, "", false, berr
-		}
-		packed, perr := req.Pack()
-		if perr != nil {
-			return msg, "", false, perr
-		}
-		transport, retried = "udp", false
-		if opt.ForceTCP {
-			transport = "tcp"
-			msg, err = tcpExchange(ctx, server, req, packed, timeout)
-		} else {
-			msg, err = udpExchange(ctx, server, req, packed, timeout)
-			if err == nil && msg.Truncated {
-				transport, retried = "tcp", true
-				msg, err = tcpExchange(ctx, server, req, packed, timeout)
-			}
-		}
-		if err != nil {
-			return msg, transport, retried, err
-		}
-		if edns && rejectsEDNS(msg) {
-			edns = false
-			continue
-		}
-		return msg, transport, retried, nil
-	}
-}
-
-// rejectsEDNS reports whether an answer says "I do not understand EDNS".
-func rejectsEDNS(msg dnsmessage.Message) bool {
-	if msg.RCode == dnsmessage.RCodeFormatError || msg.RCode == dnsmessage.RCodeNotImplemented {
-		return true
-	}
-	for _, r := range msg.Additionals {
-		if r.Header.Type == dnsmessage.TypeOPT && r.Header.ExtendedRCode(msg.RCode) == 16 { // BADVERS
-			return true
-		}
-	}
-	return false
-}
-
-// queryServers asks the servers in order and stops at the first that answers at
-// all - any response code counts: NXDOMAIN is an answer. The servers that did
-// not answer (no reply in time, connection refused) are listed with why. This is
-// what a resolver does, and what dig does.
+// queryServers asks the servers in order, through go-net's dns.Client, and
+// stops at the first that answers at all - any response code counts: NXDOMAIN
+// is an answer. The servers that did not answer (no reply in time, connection
+// refused) are listed with why. This is what a resolver does, and what dig
+// does. Over UDP unless --tcp; a truncated UDP answer is asked again over TCP,
+// and a server that rejects the EDNS option is asked again without it.
 func queryServers(ctx context.Context, servers []string, name string, qtype dnsmessage.Type, opt Options, timeout time.Duration) dnsAnswer {
-	var skipped []string
-	for _, server := range servers {
-		if ctx.Err() != nil {
-			return dnsAnswer{Err: ctx.Err()}
+	addrs := make([]netip.AddrPort, 0, len(servers))
+	for _, s := range servers {
+		a, err := netip.ParseAddrPort(s)
+		if err != nil {
+			return dnsAnswer{Err: fmt.Errorf("server %q: %w", s, err)}
 		}
-		began := time.Now()
-		msg, transport, retried, err := exchangeOne(ctx, server, name, qtype, opt, timeout)
-		if err == nil {
-			return dnsAnswer{Msg: msg, Server: server, Transport: transport, RetriedTCP: retried, Skipped: skipped, Took: time.Since(began)}
-		}
-		if ctx.Err() != nil {
-			return dnsAnswer{Err: ctx.Err()}
-		}
-		skipped = append(skipped, fmt.Sprintf("%s (%s)", server, term.ShortError(err)))
+		addrs = append(addrs, a)
 	}
-	return dnsAnswer{Err: fmt.Errorf("no DNS server answered: %s", strings.Join(skipped, ", ")), Skipped: skipped}
+	c := gonetdns.Client{Servers: addrs, Timeout: timeout, TCP: opt.ForceTCP, NoRecurse: opt.NoRecurse, Source: lib.SourcePicker()}
+	a, err := c.Query(ctx, name, qtype)
+	var noAnswer *gonetdns.NoAnswerError
+	switch {
+	case errors.As(err, &noAnswer):
+		return dnsAnswer{Err: err, Skipped: skippedText(noAnswer.Skipped)}
+	case err != nil:
+		return dnsAnswer{Err: err}
+	}
+	return dnsAnswer{Msg: a.Msg, Server: a.Server.String(), Transport: a.Transport, RetriedTCP: a.RetriedTCP, Skipped: skippedText(a.Skipped), Took: a.Took}
+}
+
+// skippedText is each server that did not answer, and why: "192.0.2.1:53 (no
+// reply in time)".
+func skippedText(skipped []gonetdns.Skipped) []string {
+	if len(skipped) == 0 {
+		return nil
+	}
+	out := make([]string, len(skipped))
+	for i, s := range skipped {
+		out[i] = s.String()
+	}
+	return out
 }
 
 // recordOf writes a resource record the way dig does.

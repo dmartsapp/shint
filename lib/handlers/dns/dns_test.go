@@ -33,6 +33,11 @@ type fakeDNS struct {
 	seen []dnsRequest
 }
 
+// ednsPayload is the UDP payload size go-net announces in the EDNS0 option: 1232 bytes
+// is what the DNS community settled on (DNS Flag Day 2020) as the most that
+// crosses the internet without IP fragmentation.
+const ednsPayload = 1232
+
 func (f *fakeDNS) requests() []dnsRequest {
 	f.mu.Lock()
 	defer f.mu.Unlock()

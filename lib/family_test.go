@@ -37,16 +37,15 @@ func TestSetIPFamily(t *testing.T) {
 	}
 }
 
-func TestFamilyAllowsAndDialNetwork(t *testing.T) {
+func TestFamilyAllows(t *testing.T) {
 	v4, v6, mapped := net.ParseIP("192.0.2.1"), net.ParseIP("2001:db8::1"), net.ParseIP("::ffff:192.0.2.1")
 	for _, tc := range []struct {
 		v4Only, v6Only   bool
 		allows4, allows6 bool
-		tcp, udp         string
 	}{
-		{false, false, true, true, "tcp", "udp"},
-		{true, false, true, false, "tcp4", "udp4"},
-		{false, true, false, true, "tcp6", "udp6"},
+		{false, false, true, true},
+		{true, false, true, false},
+		{false, true, false, true},
 	} {
 		withFamily(t, tc.v4Only, tc.v6Only)
 		if FamilyAllows(v4) != tc.allows4 || FamilyAllows(v6) != tc.allows6 {
@@ -54,12 +53,6 @@ func TestFamilyAllowsAndDialNetwork(t *testing.T) {
 		}
 		if FamilyAllows(mapped) != tc.allows4 {
 			t.Errorf("%s: an IPv4-mapped address counts as IPv4", NetworkType)
-		}
-		if DialNetwork("tcp") != tc.tcp || DialNetwork("udp") != tc.udp {
-			t.Errorf("%s: DialNetwork = %q, %q; want %q, %q", NetworkType, DialNetwork("tcp"), DialNetwork("udp"), tc.tcp, tc.udp)
-		}
-		if got := DialNetwork("unix"); got != "unix" {
-			t.Errorf("DialNetwork(unix) = %q: only tcp and udp are rewritten", got)
 		}
 	}
 }
