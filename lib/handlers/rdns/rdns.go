@@ -4,11 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"net"
 	"net/netip"
 	"strings"
 	"time"
 
+	gonetdns "github.com/dmartsapp/go-net/dns"
 	"github.com/dmartsapp/shint/v4/lib"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
@@ -18,22 +18,17 @@ const rdnsModule = "rdns"
 
 // lookupAddr is the reverse lookup itself. It is a variable so tests can
 // substitute a resolver, the way probePort is for nmap; in the program it is
-// the system resolver's PTR query.
+// go-net's Reverser, asking the system resolver - or, with --interface, Go's
+// own resolver, sending its queries from that interface (the system's cannot
+// be told where to send from).
 var lookupAddr = func(ctx context.Context, address string) ([]string, error) {
-	var resolver net.Resolver
-	if name, _ := lib.SourceInterface(); name != "" {
-		// --interface: the PTR query leaves from it too, through Go's own
-		// resolver (the system's cannot be told where to send from).
-		resolver.PreferGo = true
-		resolver.Dial = func(ctx context.Context, network, server string) (net.Conn, error) {
-			var d net.Dialer
-			if err := lib.BindSource(&d, network, server); err != nil {
-				return nil, err
-			}
-			return d.DialContext(ctx, network, server)
-		}
+	addr, err := netip.ParseAddr(address)
+	if err != nil {
+		return nil, fmt.Errorf("%q is not an IP address", address)
 	}
-	return resolver.LookupAddr(ctx, address)
+	r := gonetdns.Reverser{Resolver: &gonetdns.Resolver{Source: lib.SourcePicker()}}
+	res := r.Lookup(ctx, addr)
+	return res.Names, res.Err
 }
 
 // Run looks up the host names each address of host maps back to
