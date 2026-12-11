@@ -3,6 +3,8 @@ github.com/dmartsapp/go-net/ping v0.1.1-0.20261211062042-2b24205a76d5 h1:tjZcC5b
 github.com/dmartsapp/go-net/ping v0.1.1-0.20261211062042-2b24205a76d5/go.mod h1:J61NdslqXm4pPmGxNzzgdLIbBE9DOXH78L9vhH32MCQ=
 github.com/dmartsapp/go-net/telnet v0.1.1-0.20261211062042-2b24205a76d5 h1:Vfj1ACIWbM/nlQ8VAxVueNElGxnWWx4E89KYb8cm1ag=
 github.com/dmartsapp/go-net/telnet v0.1.1-0.20261211062042-2b24205a76d5/go.mod h1:9lmqIit/30Jcmg19mVg8/nSfjENcbnJj/zr4UKNdbAU=
+github.com/dmartsapp/go-net/udp v0.1.1-0.20261211062042-2b24205a76d5 h1:Qx0WJT7rd0A4U/6/HnSNovf/YLEefkSV0vglTI25YKo=
+github.com/dmartsapp/go-net/udp v0.1.1-0.20261211062042-2b24205a76d5/go.mod h1:kE9U68jtDrH0sUxr9uZ7nMuzRNcZcy6Hx8vRCZF3BXY=
 github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/russross/blackfriday/v2 v2.1.0/go.mod h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM=

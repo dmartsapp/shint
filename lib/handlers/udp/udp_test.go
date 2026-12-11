@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"math"
 	"net"
+	"net/netip"
 	"strings"
 	"testing"
 	"time"
@@ -399,4 +400,11 @@ func TestUDPHandlerSendsBinaryPayloadExactly(t *testing.T) {
 	if stats[0].ResponsePreview != `\x00\x01\x02\xff\xfe\x80\nA` {
 		t.Errorf("response_preview = %q", stats[0].ResponsePreview)
 	}
+}
+
+// probeUDP is one probe, as Run makes it: its state as shint names it, what
+// came back, and why it failed.
+func probeUDP(ctx context.Context, ip string, port int, timeout int, payload []byte) (string, []byte, error) {
+	r := newProber(1, 0, false, timeout, payload).Probe(ctx, netip.AddrPortFrom(netip.MustParseAddr(ip), uint16(port)))
+	return stateName(r.State), r.Reply, r.Err
 }

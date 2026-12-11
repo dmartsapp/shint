@@ -49,3 +49,31 @@ func Delay(delayMs int, throttle bool) time.Duration {
 	}
 	return time.Duration(delayMs) * time.Millisecond
 }
+
+// Pacing is how go-net paces a run of telnet, udp or web attempts (#86): its
+// Checker's or Prober's FromEnd, Interval and Jitter.
+type Pacing struct {
+	FromEnd  bool
+	Interval time.Duration
+	Jitter   time.Duration
+}
+
+// Of is the pacing for --delay and --throttle. --delay 0 runs the attempts at
+// once, as many as the in-flight limit allows: a load test. Any other delay
+// runs them strictly one at a time, each starting --delay milliseconds after
+// the previous one ended, so they never overlap however slow the target: a
+// probe. --throttle is one at a time too, each wait a random 0-10 seconds. The
+// first attempt starts at once.
+func Of(delayMs int, throttle bool) Pacing {
+	switch {
+	case throttle:
+		return Pacing{FromEnd: true, Interval: -1, Jitter: 10 * time.Second}
+	case delayMs == 0:
+		return Pacing{Interval: -1} // go-net reads 0 as its 1 second default
+	default:
+		return Pacing{FromEnd: true, Interval: time.Duration(delayMs) * time.Millisecond}
+	}
+}
+
+// MaxInFlight is the most attempts a run with --delay 0 has waiting at once.
+func MaxInFlight() int { return lib.InFlightLimit(maxInFlightAttempts) }

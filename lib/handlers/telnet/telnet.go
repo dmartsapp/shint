@@ -16,34 +16,19 @@ import (
 
 const telnetModule = "telnet"
 
-// maxInFlightAttempts is the most attempts that wait for a connection at once
-// with --delay 0: each holds a socket, and --count 3000 --delay 0 would
-// otherwise open three thousand. lib.InFlightLimit lowers it where the process
-// may open few files.
-const maxInFlightAttempts = 500
-
-// newChecker turns the shared flags into a go-net Checker (#86). --delay 0
-// runs the attempts at once, as many as the in-flight limit allows: a load
-// test. Any other delay runs them strictly one at a time, each starting
-// --delay milliseconds after the previous one ended, so they never overlap
-// however slow the target: a probe. --throttle is one at a time too, each
-// wait a random 0-10 seconds. The first attempt starts at once.
+// newChecker turns the shared flags into a go-net Checker, paced as
+// pace.Of says (#86).
 func newChecker(iterations, delay int, throttle bool, timeout int) *telnet.Checker {
-	c := &telnet.Checker{
+	p := pace.Of(delay, throttle)
+	return &telnet.Checker{
 		Count:       iterations,
 		Timeout:     time.Duration(timeout) * time.Second,
-		MaxInFlight: lib.InFlightLimit(maxInFlightAttempts),
+		MaxInFlight: pace.MaxInFlight(),
 		Source:      lib.SourcePicker(),
+		FromEnd:     p.FromEnd,
+		Interval:    p.Interval,
+		Jitter:      p.Jitter,
 	}
-	switch {
-	case throttle:
-		c.FromEnd, c.Interval, c.Jitter = true, -1, 10*time.Second
-	case delay == 0:
-		c.Interval = -1 // go-net reads 0 as its 1 second default
-	default:
-		c.FromEnd, c.Interval = true, time.Duration(delay)*time.Millisecond
-	}
-	return c
 }
 
 // stat is one attempt's JSON entry.

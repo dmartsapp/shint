@@ -2,17 +2,14 @@ package udp
 
 import (
 	"context"
-	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"math/big"
-	"net"
-	"strconv"
+	"net/netip"
 	"strings"
-	"sync"
 	"time"
 
+	"github.com/dmartsapp/go-net/udp"
 	"github.com/dmartsapp/shint/v4/lib"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
@@ -20,55 +17,6 @@ import (
 )
 
 const udpModule = "udp"
-
-// probeUDP sends a single UDP datagram to ip:port and classifies the result
-// the way a basic UDP port scanner does, since UDP has no handshake to
-// confirm a listener is present:
-//   - "open": a reply datagram was received before the timeout.
-//   - "closed": the OS surfaced an ICMP port-unreachable (read fails with a
-//     "connection refused" style error) for the connected socket.
-//   - "open|filtered": nothing came back before the timeout. This is the
-//     common case for UDP services that don't reply to unexpected input, so
-//     it cannot be told apart from a firewall silently dropping the packet.
-func probeUDP(ctx context.Context, ip string, port int, timeout int, payload []byte) (state string, received []byte, err error) {
-	dialer := net.Dialer{Timeout: time.Duration(timeout) * time.Second}
-	target := net.JoinHostPort(ip, strconv.Itoa(port))
-	if err := lib.BindSource(&dialer, "udp", target); err != nil {
-		return "error", nil, err
-	}
-	conn, dialErr := dialer.DialContext(ctx, "udp", target)
-	if dialErr != nil {
-		return "error", nil, dialErr
-	}
-	defer func() { _ = conn.Close() }()
-	defer pace.WatchCancel(ctx, conn)() // Ctrl+C ends a wait for a reply at once
-
-	if _, werr := conn.Write(payload); werr != nil {
-		return "error", nil, werr
-	}
-
-	if ctx.Err() != nil {
-		return "error", nil, ctx.Err()
-	}
-	buf := make([]byte, 2048)
-	if derr := conn.SetReadDeadline(time.Now().Add(time.Duration(timeout) * time.Second)); derr != nil {
-		return "error", nil, derr
-	}
-	n, rerr := conn.Read(buf)
-	if rerr == nil {
-		return "open", buf[:n], nil
-	}
-	if ctx.Err() != nil { // cut off by Ctrl+C, not a timeout: say nothing about the port
-		return "error", nil, ctx.Err()
-	}
-	if netErr, ok := rerr.(net.Error); ok && netErr.Timeout() {
-		return "open|filtered", nil, nil
-	}
-	if strings.Contains(rerr.Error(), "refused") {
-		return "closed", nil, nil
-	}
-	return "error", nil, rerr
-}
 
 // MaxUDPPayload is the most one UDP datagram carries: 65535 minus the 8-byte UDP
 // header and the 20-byte IPv4 header. A bigger payload cannot be sent at all.
@@ -128,17 +76,46 @@ func ParseHexPayload(s string) ([]byte, error) {
 	return out, nil
 }
 
+// stateName is a probe's state as shint has always written it: open, closed,
+// open|filtered, or error when the probe could not be made.
+func stateName(st udp.State) string {
+	switch st {
+	case udp.Open:
+		return "open"
+	case udp.Closed:
+		return "closed"
+	case udp.OpenFiltered:
+		return "open|filtered"
+	default:
+		return "error"
+	}
+}
+
+// newProber turns the flags into a go-net Prober, paced as pace.Of says (#86).
+func newProber(iterations, delay int, throttle bool, timeout int, payload []byte) *udp.Prober {
+	p := pace.Of(delay, throttle)
+	return &udp.Prober{
+		Payload:     payload,
+		Count:       iterations,
+		Timeout:     time.Duration(timeout) * time.Second,
+		MaxInFlight: pace.MaxInFlight(),
+		Source:      lib.SourcePicker(),
+		FromEnd:     p.FromEnd,
+		Interval:    p.Interval,
+		Jitter:      p.Jitter,
+	}
+}
+
 // Run sends the probe iterations times to every address host resolves
 // to. It reports false if the lookup failed or any probe found the port closed
 // (the OS surfaced an ICMP port-unreachable) or hit an error. An "open|filtered"
 // probe - no reply, no ICMP error - is inconclusive rather than a failure: many
 // UDP services simply do not answer input they do not understand. ctx is
-// cancelled by Ctrl+C and nothing else - never a deadline; see interrupt.go for
-// how a cancelled run ends. data is the payload exactly as it is sent - text from
+// cancelled by Ctrl+C and nothing else - never a deadline; a cancelled run
+// reports how far it got. data is the payload exactly as it is sent - text from
 // --data, or the bytes --hex decoded (a Go string holds any bytes); when it is empty
 // the payload is payloadSize bytes of filler.
 func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throttle *bool, timeout int, payloadSize int, data string, port int, host string) (ok bool) {
-	var statsMutex sync.Mutex
 	output := lib.JSONOutput{}
 	payload := []byte(data)
 	if len(payload) == 0 {
@@ -160,112 +137,80 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 	output.ModuleName = udpModule
 	istart := time.Now()
 	dnsCtx, cancelDNS := context.WithTimeout(ctx, time.Duration(timeout)*time.Second)
-	defer cancelDNS()
-	ipaddresses, err := lib.ResolveName(dnsCtx, host)
+	addrs, err := lib.ResolveAddrs(dnsCtx, host)
+	cancelDNS()
 	if err != nil {
 		if *jsonoutput {
 			output.DNSLookup = lib.DNSLookup{Hostname: host, Success: false, Error: err.Error(), TimeTaken: time.Since(istart).Microseconds()}
+			JS, _ := json.MarshalIndent(output, "", "  ")
+			fmt.Println(string(JS))
 		} else {
 			fmt.Println(lib.LogWithTimestamp(udpModule, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", time.Since(istart)), true))
 		}
-		if *jsonoutput {
-			JS, _ := json.MarshalIndent(output, "", "  ")
-			fmt.Println(string(JS))
-		}
 		return false
 	}
-
+	ips := lib.AddrStrings(addrs)
 	if !*jsonoutput {
-		fmt.Println(lib.LogWithTimestamp(udpModule, "dns resolved "+lib.Fields("host", host, "addresses", len(ipaddresses), "ips", "["+strings.Join(ipaddresses, ",")+"]", "time", time.Since(istart)), false))
+		fmt.Println(lib.LogWithTimestamp(udpModule, "dns resolved "+lib.Fields("host", host, "addresses", len(addrs), "ips", "["+strings.Join(ips, ",")+"]", "time", time.Since(istart)), false))
 		dns.PrintAuthoritative(udpModule, dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout)))
 	} else {
-		output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: ipaddresses, TimeTaken: time.Since(istart).Microseconds(), Authoritative: dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout))}
-		output.Stats = make([]lib.UDPStats, 0)
+		output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: ips, TimeTaken: time.Since(istart).Microseconds(), Authoritative: dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout))}
 		output.StartTime = istart.UnixMicro()
 	}
 
-	var WG sync.WaitGroup
-	var openCount, failures, completed int
-	slots := pace.NewSlots()
-attempts:
-	for i := 0; i < iterations; i++ {
-		attempt := i + 1
-		for _, ip := range ipaddresses {
-			if ctx.Err() != nil {
-				break attempts
+	dsts := make([]netip.AddrPort, len(addrs))
+	for i, a := range addrs {
+		dsts[i] = netip.AddrPortFrom(a, uint16(port))
+	}
+	prober := newProber(iterations, delay, *throttle, timeout, payload)
+	if !*jsonoutput {
+		prober.OnResult = func(r udp.Result) {
+			ip, attempt := r.Addr.Addr().String(), fmt.Sprintf("%d/%d", r.Seq, iterations)
+			if r.State == udp.Failed {
+				fmt.Println(lib.LogWithTimestamp(udpModule, "probe error "+lib.Fields("host", ip, "port", port, "attempt", attempt, "time", r.Took, "error", lib.ExplainError(r.Err)), true))
+				return
 			}
-			if *throttle {
-				randDelay, err := rand.Int(rand.Reader, big.NewInt(10000))
-				if err != nil {
-					fmt.Println(err)
-				} else {
-					delay = int(randDelay.Int64())
-				}
-			}
-			if !pace.Pause(ctx, time.Millisecond*time.Duration(delay)) {
-				break attempts
-			}
-			if !slots.Acquire(ctx) {
-				break attempts
-			}
-			WG.Add(1)
-			go func(ip string, attempt int) {
-				defer WG.Done()
-				defer slots.Release()
-				start := time.Now()
-				state, received, err := probeUDP(ctx, ip, port, timeout, payload)
-				timeTaken := time.Since(start)
-				if err != nil && ctx.Err() != nil {
-					return // cut off by Ctrl+C: never finished, so it neither passed nor failed
-				}
-
-				statsMutex.Lock()
-				completed++
-				if state == "open" {
-					openCount++
-				}
-				if state == "closed" || state == "error" {
-					failures++
-				}
-				if *jsonoutput {
-					stat := lib.UDPStats{
-						Address:       ip,
-						Port:          port,
-						State:         state,
-						Success:       state != "error",
-						BytesSent:     len(payload),
-						BytesReceived: len(received),
-						SentTime:      start.UnixMicro(),
-						RecvTime:      time.Now().UnixMicro(),
-						TimeTaken:     timeTaken.Microseconds(),
-					}
-					if len(received) > 0 {
-						stat.ResponsePreview = term.Preview(received)
-					}
-					if err != nil {
-						stat.Error = lib.ExplainError(err)
-					}
-					output.Stats = append(output.Stats.([]lib.UDPStats), stat)
-				}
-				statsMutex.Unlock()
-
-				if !*jsonoutput {
-					if err != nil {
-						fmt.Println(lib.LogWithTimestamp(udpModule, "probe error "+lib.Fields("host", ip, "port", port, "attempt", fmt.Sprintf("%d/%d", attempt, iterations), "time", timeTaken, "error", lib.ExplainError(err)), true))
-					} else {
-						// A closed port makes the run exit 1, so it is logged as the failed check it is; open and
-						// open|filtered are not failures.
-						fmt.Println(lib.LogWithTimestamp(udpModule, "probe "+state+" "+lib.Fields("host", ip, "port", port, "attempt", fmt.Sprintf("%d/%d", attempt, iterations), "sent", len(payload), "received", len(received), "time", timeTaken), state == "closed"))
-					}
-				}
-			}(ip, attempt)
+			// A closed port makes the run exit 1, so it is logged as the failed check it is; open and
+			// open|filtered are not failures.
+			fmt.Println(lib.LogWithTimestamp(udpModule, "probe "+stateName(r.State)+" "+lib.Fields("host", ip, "port", port, "attempt", attempt, "sent", r.Sent, "received", len(r.Reply), "time", r.Took), r.State == udp.Closed))
 		}
 	}
-	WG.Wait()
-	planned := iterations * len(ipaddresses)
-	interrupted := completed < planned // only Ctrl+C keeps an attempt from being made
+	results, _ := prober.Run(ctx, dsts...)
+
+	planned := iterations * len(dsts)
+	completed := len(results)
+	interrupted := ctx.Err() != nil && completed < planned
+	var openCount, failures int
+	stats := make([]lib.UDPStats, 0, completed)
+	for _, r := range results {
+		switch r.State {
+		case udp.Open:
+			openCount++
+		case udp.Closed, udp.Failed:
+			failures++
+		}
+		stat := lib.UDPStats{
+			Address:       r.Addr.Addr().String(),
+			Port:          port,
+			State:         stateName(r.State),
+			Success:       r.State != udp.Failed,
+			BytesSent:     r.Sent,
+			BytesReceived: len(r.Reply),
+			SentTime:      r.Start.UnixMicro(),
+			RecvTime:      r.Start.Add(r.Took).UnixMicro(),
+			TimeTaken:     r.Took.Microseconds(),
+		}
+		if len(r.Reply) > 0 {
+			stat.ResponsePreview = term.Preview(r.Reply)
+		}
+		if r.Err != nil {
+			stat.Error = lib.ExplainError(r.Err)
+		}
+		stats = append(stats, stat)
+	}
 
 	if *jsonoutput {
+		output.Stats = stats
 		output.EndTime = time.Now().UnixMicro()
 		output.TotalTimeTaken = output.EndTime - output.StartTime
 		if interrupted {
