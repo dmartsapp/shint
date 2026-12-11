@@ -19,7 +19,7 @@ shint ping <host> [--count N] [--delay MS] [--payload BYTES] [--throttle] [--int
 
 The [shared flags](usage.md#flags-shared-by-every-command) apply. `--timeout` bounds the name lookup, and then how long each echo request waits for its reply before it counts as lost (default 5 seconds) ([#14](https://github.com/dmartsapp/shint/issues/14)). `--payload` must be between 0 and 1448 bytes.
 
-**Pacing.** Requests go out in rounds, one request to every address, and `--delay` is the time from the start of one round to the start of the next - the first round goes out at once, and a round does not wait for the replies of the one before, as with the classic `ping`. So `--count 3 --delay 1000` to a host that never answers takes about 2 seconds plus `--timeout`, not three timeouts. `--delay 0` sends every round back to back; `--throttle` makes each wait a random 0-10 seconds instead.
+**Pacing.** Requests go out in rounds, one request to every address, and `--delay` is the time from the start of one round to the start of the next - the first round goes out at once, and a round does not wait for the replies of the one before, as with the classic `ping`. So `--count 3 --delay 1000` to a host that never answers takes about 2 seconds plus `--timeout`, not three timeouts. `--delay 0` floods, as `ping -f` does: each round goes as soon as the one before is answered, and at most 10 ms after it, so a fast host is pinged as fast as it answers - sending them all at once would overrun the system's buffers and lose replies that did come back. (macOS limits ICMPv6 echo replies to a few hundred a second, even from `::1`, so an IPv6 flood there loses some.) `--throttle` makes each wait a random 0-10 seconds instead.
 
 ## Examples
 
@@ -134,6 +134,7 @@ When the socket cannot be opened, the run says so before its statistics - `ERROR
 ## Good to know
 
 - **`--interface` sends the echo requests from an interface or address** ([#70](https://github.com/dmartsapp/shint/issues/70)), as for the other commands ([Sending from an interface](usage.md#sending-from-an-interface-interface)): each address is pinged from the interface's address of its own family, and an address with none fails, saying so (`ERROR error sending request #1 to ::1: --interface 127.0.0.1 has no IPv6 address to send from`).
+- **A link-local IPv6 address needs its interface**, as with the classic `ping`: `shint ping fe80::1%eth0` (or `--interface eth0`). Without either it is a failed check that says so, since the system cannot tell which link to send on.
 - **`Ctrl+C` stops the run and still prints its statistics** ([#25](https://github.com/dmartsapp/shint/issues/25)), with an `ERROR interrupted` line, like the other commands ([Stopping early](usage.md#stopping-early)). A request still waiting for its reply is left out.
 - The size of each request's payload is `--payload` (default 4 bytes). It can be at most 1448 bytes, so an echo request never has to fragment; a larger or negative value is a usage error (exit status `2`) rather than being quietly changed.
 - Some networks block ICMP entirely. A failed ping does not always mean a host is down - try [`telnet`](telnet.md) against a port you know should be open.
