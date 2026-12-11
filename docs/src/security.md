@@ -150,12 +150,14 @@ jq -r '.matches[] | [.vulnerability.severity, .vulnerability.id, .artifact.name,
 | What to do | Nothing urgent: none of the four can be used against shint in a way that matters (below). Upgrade to v4.5.0 or later ([Install](install.md)) with the next update; a Docker image pulled by `latest` or `4` gets it on the next pull. |
 | Issue | [#119](https://github.com/dmartsapp/shint/issues/119) |
 
-**What happened.** The Go project fixed four vulnerabilities in its standard library in Go 1.27.5, published on December 8, after shint v4.4.0 (November 19) was built with Go 1.27.4. `govulncheck` found them on December 10, while v4.5.0 was being made, and v4.5.0 is built with the fixed Go.
+**What happened.** The Go project fixed six vulnerabilities in its standard library in Go 1.27.5, published on December 8, after shint v4.4.0 (November 19) was built with Go 1.27.4. `govulncheck` found four of them in code shint calls on December 10, while v4.5.0 was being made; the other two are in code shint never calls (HTTP form and multipart parsing), so `govulncheck` rightly does not report them, and they are listed here for completeness. v4.5.0 is built with the fixed Go, which fixes all six.
 
-**The vulnerabilities**, from the [Go vulnerability database](https://pkg.go.dev/vuln/):
+**The vulnerabilities**, from the [Go vulnerability database](https://pkg.go.dev/vuln/) - every one fixed in Go 1.27.5:
 
 | Advisory | CVE | What | Fixed in | Original sources |
 |---|---|---|---|---|
+| [GO-2026-7037](https://pkg.go.dev/vuln/GO-2026-7037) (2026-12-08) | [CVE-2026-97048](https://www.cve.org/CVERecord?id=CVE-2026-97048) | Excessive allocations in media type parsing in net/http, net/http/httputil, and mime/multipart | Go 1.26.12, Go 1.27.5 | [issue](https://go.dev/issue/83243), [announcement](https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI) |
+| [GO-2026-7039](https://pkg.go.dev/vuln/GO-2026-7039) (2026-12-08) | [CVE-2026-97049](https://www.cve.org/CVERecord?id=CVE-2026-97049) | Small field names can pin large Content-Disposition headers in memory in mime/multipart | Go 1.26.12, Go 1.27.5 | [issue](https://go.dev/issue/83244), [announcement](https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI) |
 | [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052) (2026-12-08) | [CVE-2026-97047](https://www.cve.org/CVERecord?id=CVE-2026-97047) | Excessive CPU usage in ReverseProxy when forwarding many trailers in net/http/httputil | Go 1.26.12, Go 1.27.5; `golang.org/x/net` v0.64.0 | [issue](https://go.dev/issue/82948), [announcement](https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI) |
 | [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) (2026-12-08) | [CVE-2026-97044](https://www.cve.org/CVERecord?id=CVE-2026-97044) | Excessive CPU consumption in IDNA processing in net/http | Go 1.26.12, Go 1.27.5; `golang.org/x/net` v0.64.0 | [issue](https://go.dev/issue/82374), [announcement](https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI) |
 | [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049) (2026-12-08) | [CVE-2026-97053](https://www.cve.org/CVERecord?id=CVE-2026-97053) | HTTPS proxy HTTP/2 connection pooled under target authority in net/http | Go 1.26.12, Go 1.27.5 | [issue](https://go.dev/issue/83349), [announcement](https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI) |
@@ -165,6 +167,8 @@ jq -r '.matches[] | [.vulnerability.severity, .vulnerability.id, .artifact.name,
 
 | Advisory | How shint was affected |
 |---|---|
+| [GO-2026-7037](https://pkg.go.dev/vuln/GO-2026-7037) | **Not affected.** The flaw is in parsing a hostile `Content-Type` or `Content-Disposition` header for HTTP forms, a reverse proxy or multipart bodies. shint parses none of them: `listen http` reads request bodies with a plain copy and never parses forms, and `web` does not parse response media types. `govulncheck` does not report it. |
+| [GO-2026-7039](https://pkg.go.dev/vuln/GO-2026-7039) | **Not affected.** The flaw is in `mime/multipart`, which shint never uses. `govulncheck` does not report it. |
 | [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052) | **Not affected.** The flaw is in a reverse proxy forwarding a backend's trailers; shint has none. `govulncheck` reaches the shared HTTP/2 code from `web`'s client. |
 | [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) | **Barely.** `web` converts the host of its URL, and of each redirect it follows, to ASCII. A server being checked could redirect to a very long, invalid host name and make that run spend extra CPU; nothing else. |
 | [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049) | **Not affected.** The flaw needs a client that sends requests through an `https://` proxy. `web`'s transport sets no proxy, so `HTTPS_PROXY` is never used. |
