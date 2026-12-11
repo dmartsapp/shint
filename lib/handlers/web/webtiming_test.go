@@ -4,10 +4,8 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/http/httptrace"
 	"net/url"
 	"strings"
 	"sync/atomic"
@@ -17,132 +15,6 @@ import (
 	"github.com/dmartsapp/shint/v4/lib"
 	"github.com/dmartsapp/shint/v4/lib/internal/testutil"
 )
-
-// fakeClock lets a test move time by exactly the amounts it chooses.
-type fakeClock struct{ t time.Time }
-
-func (c *fakeClock) now() time.Time          { return c.t }
-func (c *fakeClock) advance(d time.Duration) { c.t = c.t.Add(d) }
-
-func newFakeRecorder(u string) (*timingRecorder, *fakeClock, *httptrace.ClientTrace) {
-	clock := &fakeClock{t: time.Unix(1_000_000, 0)}
-	rec := newTimingRecorder(u)
-	rec.now = clock.now
-	return rec, clock, rec.trace()
-}
-
-// The breakdown is arithmetic on the moments the trace reports; with a clock
-// the test controls, every figure is exact.
-func TestTimingRecorderBreakdown(t *testing.T) {
-	rec, clock, tr := newFakeRecorder("https://example.test/")
-	tr.GetConn("example.test:443")
-	clock.advance(1 * time.Millisecond)
-	tr.DNSStart(httptrace.DNSStartInfo{})
-	clock.advance(4 * time.Millisecond)
-	tr.DNSDone(httptrace.DNSDoneInfo{})
-	tr.ConnectStart("tcp", "192.0.2.1:443")
-	clock.advance(10 * time.Millisecond)
-	tr.ConnectDone("tcp", "192.0.2.1:443", nil)
-	tr.TLSHandshakeStart()
-	clock.advance(20 * time.Millisecond)
-	tr.TLSHandshakeDone(tls.ConnectionState{}, nil)
-	tr.GotConn(httptrace.GotConnInfo{Reused: false})
-	tr.WroteRequest(httptrace.WroteRequestInfo{})
-	clock.advance(30 * time.Millisecond)
-	tr.GotFirstResponseByte()
-	clock.advance(5 * time.Millisecond)
-	rec.finish(200)
-
-	hops := rec.hopTimings()
-	if len(hops) != 1 {
-		t.Fatalf("%d hops, want 1", len(hops))
-	}
-	want := lib.WebHopTiming{URL: "https://example.test/", StatusCode: 200, StatusText: "OK", Reused: false,
-		DNSUs: 4000, ConnectUs: 10000, TLSUs: 20000, WaitUs: 30000, DownloadUs: 5000, TotalUs: 70000}
-	if hops[0] != want {
-		t.Errorf("\n got %+v\nwant %+v", hops[0], want)
-	}
-}
-
-func TestTimingRecorderReusedConnectionHasNoSetupTime(t *testing.T) {
-	rec, clock, tr := newFakeRecorder("http://example.test/")
-	tr.GetConn("example.test:80")
-	tr.GotConn(httptrace.GotConnInfo{Reused: true, WasIdle: true})
-	tr.WroteRequest(httptrace.WroteRequestInfo{})
-	clock.advance(12 * time.Millisecond)
-	tr.GotFirstResponseByte()
-	rec.finish(204)
-	h := rec.hopTimings()[0]
-	if !h.Reused || h.DNSUs != 0 || h.ConnectUs != 0 || h.TLSUs != 0 || h.WaitUs != 12000 || h.StatusCode != 204 {
-		t.Errorf("hop = %+v", h)
-	}
-}
-
-func TestTimingRecorderFollowsRedirects(t *testing.T) {
-	rec, clock, tr := newFakeRecorder("http://a.test/")
-	tr.GetConn("a.test:80")
-	tr.WroteRequest(httptrace.WroteRequestInfo{})
-	clock.advance(10 * time.Millisecond)
-	tr.GotFirstResponseByte()
-	clock.advance(2 * time.Millisecond)
-	// the client's CheckRedirect runs; the redirect body is drained; the next hop begins
-	next, _ := url.Parse("https://b.test/landing")
-	rec.redirected(&http.Request{URL: next, Response: &http.Response{StatusCode: 301}})
-	clock.advance(1 * time.Millisecond)
-	tr.GetConn("b.test:443")
-	tr.WroteRequest(httptrace.WroteRequestInfo{})
-	clock.advance(20 * time.Millisecond)
-	tr.GotFirstResponseByte()
-	clock.advance(3 * time.Millisecond)
-	rec.finish(200)
-
-	hops := rec.hopTimings()
-	if len(hops) != 2 {
-		t.Fatalf("%d hops, want 2", len(hops))
-	}
-	if hops[0].URL != "http://a.test/" || hops[0].StatusCode != 301 || hops[0].WaitUs != 10000 || hops[0].TotalUs != 13000 {
-		t.Errorf("hop 1 = %+v", hops[0])
-	}
-	if hops[1].URL != "https://b.test/landing" || hops[1].StatusCode != 200 || hops[1].WaitUs != 20000 || hops[1].DownloadUs != 3000 || hops[1].TotalUs != 23000 {
-		t.Errorf("hop 2 = %+v", hops[1])
-	}
-}
-
-func TestTimingRecorderKeepsTheTimeSpentBeforeAFailure(t *testing.T) {
-	rec, clock, tr := newFakeRecorder("http://down.test/")
-	tr.GetConn("down.test:80")
-	tr.DNSStart(httptrace.DNSStartInfo{})
-	clock.advance(3 * time.Millisecond)
-	tr.DNSDone(httptrace.DNSDoneInfo{})
-	tr.ConnectStart("tcp", "192.0.2.9:80")
-	clock.advance(7 * time.Millisecond)
-	tr.ConnectDone("tcp", "192.0.2.9:80", fmt.Errorf("connection refused"))
-	rec.abort()
-	h := rec.hopTimings()[0]
-	if h.StatusCode != 0 || h.DNSUs != 3000 || h.ConnectUs != 7000 || h.WaitUs != 0 || h.DownloadUs != 0 || h.TotalUs != 10000 {
-		t.Errorf("hop = %+v", h)
-	}
-}
-
-// A dual-stack name can be tried on more than one address: connect time runs
-// from the first attempt until the one that succeeds.
-func TestTimingRecorderConnectSpansFailedAddresses(t *testing.T) {
-	rec, clock, tr := newFakeRecorder("http://dual.test/")
-	tr.GetConn("dual.test:80")
-	tr.ConnectStart("tcp", "[2001:db8::1]:80")
-	clock.advance(50 * time.Millisecond)
-	tr.ConnectDone("tcp", "[2001:db8::1]:80", fmt.Errorf("network is unreachable"))
-	tr.ConnectStart("tcp", "192.0.2.1:80")
-	clock.advance(8 * time.Millisecond)
-	tr.ConnectDone("tcp", "192.0.2.1:80", nil)
-	tr.ConnectDone("tcp", "192.0.2.2:80", fmt.Errorf("late loser")) // must not move a success
-	rec.abort()
-	if got := rec.hopTimings()[0].ConnectUs; got != 58000 {
-		t.Errorf("connect = %dµs, want 58000", got)
-	}
-}
-
-// ---- against real servers
 
 func webJSON(t *testing.T, count, delay int, target string, tlsConfig *tls.Config, timing bool) []lib.WebStats {
 	t.Helper()

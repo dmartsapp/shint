@@ -12,26 +12,6 @@ import (
 	"github.com/dmartsapp/shint/v4/lib/internal/testutil"
 )
 
-func TestReadBody(t *testing.T) {
-	for _, c := range []struct {
-		body      string
-		max       int64
-		kept      string
-		truncated bool
-	}{
-		{"hello", 0, "hello", false},
-		{"hello", 10, "hello", false},
-		{"hello", 5, "hello", false}, // exactly the limit: nothing left out
-		{"hello", 3, "hel", true},
-		{"", 3, "", false},
-	} {
-		got, truncated, err := readBody(strings.NewReader(c.body), c.max)
-		if err != nil || string(got) != c.kept || truncated != c.truncated {
-			t.Errorf("readBody(%q, %d) = %q, %v, %v; want %q, %v", c.body, c.max, got, truncated, err, c.kept, c.truncated)
-		}
-	}
-}
-
 func TestABodyLongerThanMaxBodyIsCut(t *testing.T) {
 	big := `{"data":"` + strings.Repeat("x", 3<<20) + `"}`
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

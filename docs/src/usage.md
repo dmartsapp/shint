@@ -63,7 +63,7 @@ These are defined once, so they mean the same thing everywhere they apply:
 |---|---|---|
 | `--count N` | `1` | How many times to repeat the check. For `listen`, the number of connections, packets or requests to accept before exiting (default `0`: keep going until Ctrl+C). |
 | `--timeout S` | `5` | Seconds to wait, from 1 to 86400 (a day) - see [what it limits](#what-timeout-limits) below. For `listen`, the idle time before a quiet connection is closed, 0 to 86400 (`0`: never). |
-| `--delay MS` | `1000` | Milliseconds to pause before each attempt, from 0 to 86400000 (a day). Use `--delay 0` for back-to-back checks. For `nmap`, it is the pace of a sweep of public addresses only ([Public addresses](nmap.md#public-addresses)). |
+| `--delay MS` | `1000` | Milliseconds between attempts, from 0 to 86400000 (a day); how each command uses it is [below](#how-delay-paces-a-run). For `nmap`, it is the pace of a sweep of public addresses only ([Public addresses](nmap.md#public-addresses)). |
 | `--throttle` | off | Wait a random 0-10 seconds between attempts instead of a fixed `--delay`, to imitate uneven traffic. |
 | `--payload N` | `4` | Filler payload size in bytes for `ping` and `udp` (ignored by `udp` when `--data` or `--hex` gives the payload). (On `web`, `-P` is the request *body* instead.) |
 | `--json` | off | Print one machine-readable JSON document instead of log lines. |
@@ -79,9 +79,12 @@ These are defined once, so they mean the same thing everywhere they apply:
 `shint web URL --count 3000 --delay 0` starts attempts as fast as it can, but never more than 500 are running at once - fewer where the process may open few files (a container, a CI runner, a script that ran `ulimit -n 256`: half of its descriptor limit) - and the rest wait their turn. Before, they all started together, and where the limit was low the surplus failed with `too many open files` and was blamed on the target. `nmap` is bounded the same way (`max_in_flight` on its first line).
 :::
 
-:::note Every attempt waits first
-`--delay` is applied before each attempt, including the first, which is why a default `telnet` takes about a second. Add `--delay 0` when you want an immediate answer. (`ping` is the exception: its first round goes out at once and `--delay` is the time between the starts of rounds, as with the classic `ping` - see [Pacing](ping.md#syntax). `cidr`, `ip` and `ss` do no attempts, so they have no delay. `nmap` scans its ports without pauses, except in a sweep of public addresses, which `--delay` paces.)
-:::
+### How --delay paces a run
+
+- **`telnet`, `web` and `udp`: `--delay` decides whether attempts overlap** ([#86](https://github.com/dmartsapp/shint/issues/86)). `--delay 0` runs them all at once, as many as the in-flight limit allows: a load test. Any other delay runs them **strictly one at a time**, each starting `--delay` milliseconds after the previous one *ended*, so they never overlap however slow the target: a probe. `--throttle` is one at a time too, each wait a random 0-10 seconds. The first attempt starts at once.
+- **`ping`**: rounds start `--delay` apart, the first at once, without waiting for replies, as with the classic `ping`; `--delay 0` floods, as `ping -f` (see [Pacing](ping.md#syntax)).
+- **`tls`, `ntp`, `rdns`, `dns` and `wol`**: attempts one after another, with `--delay` before each, the first included - so add `--delay 0` for an immediate answer.
+- **`nmap`** scans its ports without pauses, except in a sweep of public addresses, which `--delay` paces. `cidr`, `ip` and `ss` do no attempts, so they have no delay.
 
 ### Verbose
 

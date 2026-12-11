@@ -1,10 +1,15 @@
 package web
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 
-	"github.com/dmartsapp/shint/v4/lib/handlers/internal/wire"
+	"github.com/dmartsapp/shint/v4/lib/internal/testutil"
 )
 
 func TestParseWebURL(t *testing.T) {
@@ -57,12 +62,25 @@ func TestParseWebURL(t *testing.T) {
 
 // web measures the direct path from this machine: it never goes through a
 // proxy, whatever HTTP_PROXY and friends say. The documentation says so (issue
-// #36), and this keeps it true: a transport with a Proxy function would honour
-// the environment.
-func TestWebTransportNeverUsesAProxy(t *testing.T) {
-	t.Setenv("HTTP_PROXY", "http://127.0.0.1:1")
-	t.Setenv("HTTPS_PROXY", "http://127.0.0.1:1")
-	if tr := wire.NewTransport(nil); tr.Proxy != nil {
-		t.Error("the web transport has a Proxy function: HTTP_PROXY would be honoured")
+// #36), and this keeps it true: a proxy given in the environment must see
+// nothing. The name does not resolve, so only a proxy could have answered.
+func TestWebNeverUsesAProxy(t *testing.T) {
+	var hits atomic.Int32
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer proxy.Close()
+	t.Setenv("HTTP_PROXY", proxy.URL)
+	t.Setenv("HTTPS_PROXY", proxy.URL)
+	t.Setenv("http_proxy", proxy.URL)
+	jsonOutput, throttle := true, false
+	u, _ := url.Parse("http://shint-proxy-test.invalid/")
+	var ok bool
+	testutil.CaptureStdout(t, func() {
+		ok = Run(context.Background(), &jsonOutput, 1, 0, &throttle, 2, u, "GET", "", nil, false, nil, false, false, 0)
+	})
+	if ok || hits.Load() != 0 {
+		t.Errorf("ok=%v, proxy saw %d requests: HTTP_PROXY was honoured", ok, hits.Load())
 	}
 }

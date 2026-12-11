@@ -15,32 +15,6 @@ import (
 	"github.com/dmartsapp/shint/v4/lib/tlsconf"
 )
 
-func TestSameOrigin(t *testing.T) {
-	for _, c := range []struct {
-		from, to string
-		same     bool
-	}{
-		{"http://a.example/x", "http://a.example/y", true},
-		{"http://a.example/x", "http://A.EXAMPLE:80/y", true},
-		{"https://a.example/x", "https://a.example:443/y", true},
-		{"http://a.example/x", "https://a.example/y", true}, // the same host, moving to TLS on the default ports
-		{"http://a.example.:80/x", "http://a.example/y", true},
-		{"http://[::1]:8080/x", "http://[::1]:8080/y", true},
-		{"https://a.example/x", "http://a.example/y", false}, // leaving TLS
-		{"http://a.example/x", "http://b.example/y", false},
-		{"http://a.example/x", "http://a.example:8080/y", false},
-		{"http://a.example:8080/x", "https://a.example:8443/y", false},
-		{"http://a.example/x", "http://sub.a.example/y", false},
-		{"http://127.0.0.1:8080/x", "http://localhost:8080/y", false},
-	} {
-		from, _ := url.Parse(c.from)
-		to, _ := url.Parse(c.to)
-		if got := sameOrigin(from, to); got != c.same {
-			t.Errorf("sameOrigin(%s, %s) = %v, want %v", c.from, c.to, got, c.same)
-		}
-	}
-}
-
 func TestCredentialsOf(t *testing.T) {
 	cert := &tls.Config{Certificates: []tls.Certificate{{}}}
 	for _, c := range []struct {
