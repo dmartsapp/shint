@@ -30,7 +30,7 @@ shint dns <name> [type] [@server] [--tcp] [--no-recurse] [--count N] [--timeout 
 | `--tcp` | Ask over TCP only. By default the question goes over UDP and is asked again over TCP if the answer comes back truncated. |
 | `--no-recurse` | Clear the "recursion desired" bit: ask the server only for what it knows itself. This is what you use against an **authoritative** server, so it does not go off and look things up. |
 
-The [shared flags](usage.md#flags-shared-by-every-command) apply: `--timeout` is how long **each server** gets, `--count` repeats the question, `--delay` pauses before each, `-4`/`-6` restrict the record types asked (without a type) and the servers used, and `--json` prints one document.
+The [shared flags](usage.md#flags-shared-by-every-command) apply: `--timeout` is how long **each server** gets, `--count` repeats the question, `--delay` pauses between them (the first starts at once), `-4`/`-6` restrict the record types asked (without a type) and the servers used, and `--json` prints one document.
 
 ## Which server answers
 

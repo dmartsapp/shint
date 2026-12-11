@@ -55,16 +55,16 @@ shint ntp time.cloudflare.com
 ```
 
 ```text
-Sun Sep 20 17:30:39 MDT 2026: [ntp] OK dns resolved host=time.cloudflare.com addresses=4 ips=[2606:4700:f1::1,2606:4700:f1::123,162.159.200.1,162.159.200.123] time=65.099125ms
-Sun Sep 20 17:30:39 MDT 2026: [ntp] OK dns authoritative zone=time.cloudflare.com nameservers=[jobs.ns.cloudflare.com,meera.ns.cloudflare.com] time=56.137ms
-Sun Sep 20 17:30:40 MDT 2026: [ntp] OK response server=time.cloudflare.com address=2606:4700:f1::1 attempt=1/1 stratum=3 offset=+342.371µs round_trip=17.080016ms leap=none version=4 reference=10.153.8.152 time=18.36625ms
-Sun Sep 20 17:30:41 MDT 2026: [ntp] OK response server=time.cloudflare.com address=2606:4700:f1::123 attempt=1/1 stratum=3 offset=+264.983µs round_trip=14.698355ms leap=none version=4 reference=10.153.8.152 time=16.118625ms
-Sun Sep 20 17:30:42 MDT 2026: [ntp] OK response server=time.cloudflare.com address=162.159.200.1 attempt=1/1 stratum=3 offset=+76.992µs round_trip=15.669518ms leap=none version=4 reference=10.153.8.152 time=16.583291ms
-Sun Sep 20 17:30:43 MDT 2026: [ntp] OK response server=time.cloudflare.com address=162.159.200.123 attempt=1/1 stratum=3 offset=-81.488µs round_trip=15.396832ms leap=none version=4 reference=10.153.8.152 time=16.096666ms
-Sun Sep 20 17:30:43 MDT 2026: [ntp] OK done queries=4 answered=4 total_time=4.137023958s
+Fri Dec 11 08:59:07 CST 2026: [ntp] OK dns resolved host=time.cloudflare.com addresses=4 ips=[2606:4700:f1::123,2606:4700:f1::1,162.159.200.1,162.159.200.123] time=51.312542ms
+Fri Dec 11 08:59:07 CST 2026: [ntp] OK dns authoritative zone=time.cloudflare.com nameservers=[jobs.ns.cloudflare.com,meera.ns.cloudflare.com] time=83.483ms
+Fri Dec 11 08:59:07 CST 2026: [ntp] OK response server=time.cloudflare.com address=2606:4700:f1::123 attempt=1/1 stratum=3 offset=+1.696879ms round_trip=12.635786ms leap=none version=4 reference=10.57.8.4 time=12.979458ms
+Fri Dec 11 08:59:08 CST 2026: [ntp] OK response server=time.cloudflare.com address=2606:4700:f1::1 attempt=1/1 stratum=3 offset=+1.636157ms round_trip=13.290144ms leap=none version=4 reference=10.57.8.4 time=14.547958ms
+Fri Dec 11 08:59:10 CST 2026: [ntp] OK response server=time.cloudflare.com address=162.159.200.1 attempt=1/1 stratum=3 offset=+2.358298ms round_trip=14.490905ms leap=none version=4 reference=10.57.8.4 time=15.340791ms
+Fri Dec 11 08:59:11 CST 2026: [ntp] OK response server=time.cloudflare.com address=162.159.200.123 attempt=1/1 stratum=3 offset=+2.073724ms round_trip=16.435547ms leap=none version=4 reference=10.57.8.4 time=18.453292ms
+Fri Dec 11 08:59:11 CST 2026: [ntp] OK done queries=4 answered=4 total_time=3.200233542s
 ```
 
-All four addresses answered, and this machine's clock is within a third of a millisecond of every one. Each address is asked in turn, `--delay` apart (a second by default), which is why four addresses took four seconds; `--delay 0` asks back to back.
+All four addresses answered, and this machine's clock is within two and a half milliseconds of every one. Each address is asked in turn: the first at once, then each `--delay` (a second by default) after the previous answer, which is why four addresses took three seconds; `--delay 0` asks back to back.
 
 ### A threshold: is the clock good enough?
 
@@ -73,16 +73,16 @@ shint ntp pool.ntp.org --max-offset 1
 ```
 
 ```text
-Sun Sep 20 17:30:43 MDT 2026: [ntp] OK dns resolved host=pool.ntp.org addresses=4 ips=[185.214.143.237,72.14.182.49,108.61.215.221,72.14.186.59] time=40.837583ms
-Sun Sep 20 17:30:43 MDT 2026: [ntp] OK dns authoritative zone=pool.ntp.org nameservers=[a.ntpns.org,b.ntpns.org,c.ntpns.org,d.ntpns.org,e.ntpns.org,f.ntpns.org,g.ntpns.org,h.ntpns.org,i.ntpns.org] time=63.802ms
-Sun Sep 20 17:30:44 MDT 2026: [ntp] ERROR query failed server=pool.ntp.org address=185.214.143.237 attempt=1/1 time=75.919958ms error="offset -8.77073ms is larger than --max-offset 1ms"
-Sun Sep 20 17:30:45 MDT 2026: [ntp] ERROR query failed server=pool.ntp.org address=72.14.182.49 attempt=1/1 time=67.974458ms error="offset +3.503899ms is larger than --max-offset 1ms"
-Sun Sep 20 17:30:46 MDT 2026: [ntp] ERROR query failed server=pool.ntp.org address=108.61.215.221 attempt=1/1 time=72.541542ms error="offset +8.316053ms is larger than --max-offset 1ms"
-Sun Sep 20 17:30:47 MDT 2026: [ntp] ERROR query failed server=pool.ntp.org address=72.14.186.59 attempt=1/1 time=66.197417ms error="offset +3.618105ms is larger than --max-offset 1ms"
-Sun Sep 20 17:30:47 MDT 2026: [ntp] OK done queries=4 answered=0 total_time=4.32928825s
+Fri Dec 11 08:59:11 CST 2026: [ntp] OK dns resolved host=pool.ntp.org addresses=4 ips=[158.69.193.108,23.132.28.58,23.128.92.19,148.113.173.205] time=73.849ms
+Fri Dec 11 08:59:11 CST 2026: [ntp] OK dns authoritative zone=pool.ntp.org nameservers=[a.ntpns.org,b.ntpns.org,c.ntpns.org,d.ntpns.org,e.ntpns.org,f.ntpns.org,g.ntpns.org,h.ntpns.org,i.ntpns.org] time=195.16ms
+Fri Dec 11 08:59:11 CST 2026: [ntp] ERROR query failed server=pool.ntp.org address=158.69.193.108 attempt=1/1 time=105.728084ms error="offset -28.806496ms is larger than --max-offset 1ms"
+Fri Dec 11 08:59:12 CST 2026: [ntp] ERROR query failed server=pool.ntp.org address=23.132.28.58 attempt=1/1 time=116.044625ms error="offset +28.359122ms is larger than --max-offset 1ms"
+Fri Dec 11 08:59:13 CST 2026: [ntp] ERROR query failed server=pool.ntp.org address=23.128.92.19 attempt=1/1 time=77.758958ms error="offset -18.85787ms is larger than --max-offset 1ms"
+Fri Dec 11 08:59:14 CST 2026: [ntp] OK response server=pool.ntp.org address=148.113.173.205 attempt=1/1 stratum=2 offset=+794.884µs round_trip=51.665966ms leap=none version=4 reference=206.126.112.211 time=52.896417ms
+Fri Dec 11 08:59:14 CST 2026: [ntp] OK done queries=4 answered=1 total_time=3.625806209s
 ```
 
-With a limit of 1 ms, every answer was further out than that - the public pool's servers differ from each other by several milliseconds - so each query is an `ERROR` and the exit status is `1`. In a script you would allow whatever suits your use; `--max-offset 500` (half a second) is plenty for lining up logs from several machines.
+With a limit of 1 ms, three of the four answers were further out than that - the public pool's servers can differ from each other by tens of milliseconds - so those queries are `ERROR` lines, and one is enough to make the exit status `1`; the fourth, within 0.8 ms, passes. In a script you would allow whatever suits your use; `--max-offset 500` (half a second) is plenty for lining up logs from several machines.
 
 ### No server there
 
@@ -91,9 +91,9 @@ shint ntp 127.0.0.1 --timeout 2
 ```
 
 ```text
-Sun Sep 20 17:30:47 MDT 2026: [ntp] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=31.458µs
-Sun Sep 20 17:30:48 MDT 2026: [ntp] ERROR query failed server=127.0.0.1 address=127.0.0.1 attempt=1/1 time=821.334µs error="read udp 127.0.0.1:55468->127.0.0.1:123: read: connection refused"
-Sun Sep 20 17:30:48 MDT 2026: [ntp] OK done queries=1 answered=0 total_time=1.002439458s
+Fri Dec 11 08:59:14 CST 2026: [ntp] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=137.875µs
+Fri Dec 11 08:59:14 CST 2026: [ntp] ERROR query failed server=127.0.0.1 address=127.0.0.1 attempt=1/1 time=313.5µs error="read udp 127.0.0.1:60714->127.0.0.1:123: read: connection refused"
+Fri Dec 11 08:59:14 CST 2026: [ntp] OK done queries=1 answered=0 total_time=696.125µs
 ```
 
 Nothing listens on UDP 123 on this machine, so the operating system reported "connection refused". A server that is simply unreachable, or a firewall that drops UDP 123, would run out the `--timeout` instead.

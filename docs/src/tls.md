@@ -79,12 +79,12 @@ shint tls 127.0.0.1 8443 --cacert ca.pem
 ```
 
 ```text
-Mon Nov  9 10:30:26 CST 2026: [tls] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=128.208µs
-Mon Nov  9 10:30:27 CST 2026: [tls] OK handshake server=127.0.0.1 address=127.0.0.1 port=8443 attempt=1/1 offered="TLS 1.2,TLS 1.3" version="TLS 1.2" cipher=TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 certificates=1 time=6.528833ms
-Mon Nov  9 10:30:27 CST 2026: [tls] OK certificate depth=0 subject=CN=localhost issuer=CN=localhost not_after=2026-11-10 expires_in=23h names=[localhost,127.0.0.1,::1] key="ECDSA P-256" signature=ECDSA-SHA256
-Mon Nov  9 10:30:27 CST 2026: [tls] OK verified server=127.0.0.1 address=127.0.0.1 port=8443 attempt=1/1 chain=CN=localhost trust="system and --cacert"
-Mon Nov  9 10:30:27 CST 2026: [tls] WARN expires soon server=127.0.0.1 address=127.0.0.1 port=8443 attempt=1/1 warning="CN=localhost expires in 23h, on 2026-11-10 - within --warn-days 30"
-Mon Nov  9 10:30:27 CST 2026: [tls] OK done checks=1 passed=1 total_time=1.03560275s
+Fri Dec 11 09:01:03 CST 2026: [tls] OK dns resolved host=127.0.0.1 addresses=1 ips=[127.0.0.1] time=271.958µs
+Fri Dec 11 09:01:03 CST 2026: [tls] OK handshake server=127.0.0.1 address=127.0.0.1 port=8443 attempt=1/1 offered="TLS 1.2,TLS 1.3" version="TLS 1.2" cipher=TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 certificates=1 time=9.587459ms
+Fri Dec 11 09:01:03 CST 2026: [tls] OK certificate depth=0 subject=CN=localhost issuer=CN=localhost not_after=2026-12-12 expires_in=23h names=[localhost,127.0.0.1,::1] key="ECDSA P-256" signature=ECDSA-SHA256
+Fri Dec 11 09:01:03 CST 2026: [tls] OK verified server=127.0.0.1 address=127.0.0.1 port=8443 attempt=1/1 chain=CN=localhost trust="system and --cacert"
+Fri Dec 11 09:01:03 CST 2026: [tls] WARN expires soon server=127.0.0.1 address=127.0.0.1 port=8443 attempt=1/1 warning="CN=localhost expires in 23h, on 2026-12-12 - within --warn-days 30"
+Fri Dec 11 09:01:03 CST 2026: [tls] OK done checks=1 passed=1 total_time=29.724291ms
 ```
 
 The chain is trusted through `--cacert`, so the check passes (exit `0`); the certificate expires within 30 days, so it says so in a `WARN` line.

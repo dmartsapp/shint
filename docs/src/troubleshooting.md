@@ -78,7 +78,7 @@ shint web --json https://example.com/ | jq -e '.stats[0].status_code < 400'
 
 ## A check takes a second even when it is instant
 
-`--delay` (default 1000 ms) is applied before each attempt, including the first. Use `--delay 0`.
+Before v4.5.0, `--delay` (default 1000 ms) was applied before each attempt, including the first. Since v4.5.0 the first attempt starts at once; `--delay` only separates one attempt from the next, so `--count 1` against a single address never waits. Use `--delay 0` to run several attempts back to back.
 
 ## macOS says the file "cannot be opened because the developer cannot be verified"
 
