@@ -13,11 +13,11 @@ Includes:
 
 ## To do
 
-- [ ] every target and bug below is done, or moved to a later milestone
-- [ ] the changelog has an entry for every change a user would notice
-- [ ] `Summary:` above says what this release is, in plain language
+- [x] every target and bug below is done, or moved to a later milestone
+- [x] the changelog has an entry for every change a user would notice
+- [x] `Summary:` above says what this release is, in plain language
 - [ ] the test binaries tried on FreeBSD, NetBSD, Solaris and Windows, as a normal user and (on the BSDs and Solaris) as root for `ping` (#112)
-- [ ] go-net's modules tagged v0.2.0, and `go.mod` moved from the pre-release commit to the tags
+- [x] go-net's modules tagged v0.2.0 (`80d0417`), and `go.mod` moved from the pre-release commit to the tags
 
 ## Targets
 
@@ -26,7 +26,7 @@ Changed on 2026-12-10 (owner's decision): v4.5.0 is shint's move onto go-net, th
 | Target | Issue | State |
 |---|---|---|
 | shint on go-net: `ping`, `telnet`, `nmap`'s port checks, `udp`, `web`, `rdns` and `dns`'s questions; go-ping removed | [#70](https://github.com/dmartsapp/shint/issues/70) | Done - `3eb834a`, `81cbd26`, `eec8345`, `2518ec3`, `fee4bdc`, `b88fdc1`, `9c3a37f`; battery 574/574 on Debian 13 (jh2) and 566/566 on macOS |
-| `--delay 0` runs `telnet`, `web` and `udp` attempts at once, any other delay one at a time from the end of the last; the first attempt starts at once | [#86](https://github.com/dmartsapp/shint/issues/86) | Done - `eec8345`, `2518ec3`, `fee4bdc` |
+| `--delay 0` runs `telnet`, `web` and `udp` attempts at once, any other delay one at a time from the end of the last; the first attempt starts at once | [#86](https://github.com/dmartsapp/shint/issues/86) | Done - `eec8345`, `2518ec3`, `fee4bdc`; `tls`, `ntp`, `rdns`, `dns` and `wol` start their first attempt at once too, `ac0e138` |
 | `--interface` on `ping` | [#70](https://github.com/dmartsapp/shint/issues/70) | Done - `3eb834a` |
 | One Release workflow instead of seven - jobs that depend on each other, every result passed on | [#117](https://github.com/dmartsapp/shint/issues/117) | Done on `main` - [`351f9dc`](https://github.com/dmartsapp/shint/commit/351f9dc), and [`8efe1c8`](https://github.com/dmartsapp/shint/commit/8efe1c8) after two rehearsals in a scratch repository; this release is its first real run |
 | `speed` ([#118](https://github.com/dmartsapp/shint/issues/118)), `disk` ([#85](https://github.com/dmartsapp/shint/issues/85)), `ss` on more systems ([#105](https://github.com/dmartsapp/shint/issues/105), [#113](https://github.com/dmartsapp/shint/issues/113), [#114](https://github.com/dmartsapp/shint/issues/114)), [#51](https://github.com/dmartsapp/shint/issues/51) | | Moved to v4.6.0 |
@@ -40,6 +40,6 @@ Changed on 2026-12-10 (owner's decision): v4.5.0 is shint's move onto go-net, th
 | [#25](https://github.com/dmartsapp/shint/issues/25) `Ctrl+C` ended `ping` with no statistics | Fixed - `3eb834a` |
 | [#112](https://github.com/dmartsapp/shint/issues/112) `ping` did not work on the BSDs and Solaris, even as root | Fixed (raw socket for root) - `3eb834a`; seen working through the raw-socket path in a Linux namespace; to be tried on the systems themselves |
 | [#119](https://github.com/dmartsapp/shint/issues/119) Go 1.27.4 standard library: GO-2026-7052, -7051, -7049, -7038 | Fixed - Go 1.27.5 and `golang.org/x/net` v0.64.0, `ad087cd`; advisory on the Security page, `52449eb` |
-| (no issue) `ping` to a link-local address with its zone (`fe80::1%eth0`) always failed; go-ping sent no more than 1000 requests whatever `--count` said | Fixed - `81cbd26` |
+| (no issue) A link-local address with its zone (`fe80::1%eth0`) always failed on `ping`, `telnet`, `udp`, `nmap`, `tls` and `ntp`; go-ping sent no more than 1000 requests whatever `--count` said | Fixed - `81cbd26`, and for `nmap`, `tls` and `ntp` `5c40a87` |
 
 ## Other changes
