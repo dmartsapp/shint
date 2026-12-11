@@ -102,7 +102,7 @@ Two package-level variables exist only so tests can control time and slowness de
 
 ## The black-box battery
 
-`go test` calls the code; the battery runs **the shipped binary** the way a user does and attacks it from the outside. It is 447 cases in `test/battery`, started by `make test-battery` (part of `make test` and `make check`, about a minute) and needing only `python3` and `go`. Everything stays on the machine: the cases talk to servers the battery starts on loopback, and each server misbehaves in one particular way - an HTTP server with a path for a truncated body, a reset mid-body, a stall, a redirect loop, a 2 MB header, a 300 MB download, chunked and gzip and HTTP/1.0 replies, garbage instead of HTTP; TLS servers with a good and a wrong certificate; TCP servers that echo, close at once or say nothing; UDP servers that echo, stay silent or answer with more than a packet's worth; a closed TCP and UDP port.
+`go test` calls the code; the battery runs **the shipped binary** the way a user does and attacks it from the outside. It is 620 cases in `test/battery`, started by `make test-battery` (part of `make test` and `make check`, about a minute) and needing only `python3` and `go`. Everything stays on the machine: the cases talk to servers the battery starts on loopback, and each server misbehaves in one particular way - an HTTP server with a path for a truncated body, a reset mid-body, a stall, a redirect loop, a 2 MB header, a 300 MB download, chunked and gzip and HTTP/1.0 replies, garbage instead of HTTP; TLS servers with a good and a wrong certificate; TCP servers that echo, close at once or say nothing; UDP servers that echo, stay silent or answer with more than a packet's worth; a closed TCP and UDP port.
 
 | Group | What it throws at the tool |
 |---|---|
@@ -114,6 +114,8 @@ Two package-level variables exist only so tests can control time and slowness de
 | J | `listen`: 20 MB uploads, resets, binary data, idle timeouts, 150 concurrent connections, malformed and half-finished HTTP requests |
 | K, L | signals and closed pipes (SIGINT, SIGTERM, `| head -1`), and memory use on a 300 MB response |
 | M, P | `ip` and `ss`: listing this machine's interfaces and sockets, the filters, and the usage errors (`--ports 22;id`, `--pid 0`). On Linux, `ss` must find the battery's own TCP and UDP servers with their process and descriptor; elsewhere it must say plainly that it is not supported |
+| N, O | `dns` against a loopback server that answers, refuses, lies, truncates and goes silent; `tls` against good, bad and mutual-TLS servers |
+| Q, R, S, T | `ntp` against loopback servers that answer, run 10 s ahead, send a kiss-o'-death, report themselves unsynchronized or answer the wrong request; `rdns` from the hosts file; `wol`, with the magic packet checked byte for byte by a loopback sink; `cidr` (offline) - and for the first three, that the first attempt starts at once |
 
 Each invocation is judged against rules that hold for every command - no panic, exit status 0, 1 or 2, `--json` prints one valid document, a usage error goes to stderr, exit 1 comes with an `ERROR` line and exit 0 without one, nothing hangs - plus what the case itself expects. Cases that open hundreds of connections run one at a time, after the parallel ones.
 
