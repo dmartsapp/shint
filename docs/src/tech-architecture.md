@@ -39,7 +39,7 @@ shint/
 ├── docs/                   this documentation site: Markdown in src/, the built pages, assets/, build.py
 ├── releases/               each release's record (its working page, moved there on release day)
 ├── .profiling/             each release's performance profile (make profile)
-├── .github/workflows/      the CI/CD workflows: five release ones (with the tag guard), Check, Slack
+├── .github/workflows/      the CI/CD workflows: Release (everything a tag starts) and Check
 ├── .github/scripts/        release, reconcile, notification and check scripts, and their tests
 ├── Makefile                cross-compilation for every platform, and every check (make check)
 ├── Dockerfile              multi-arch container image
@@ -108,7 +108,7 @@ The other commands follow the same six steps; only step 4 differs.
 | `github.com/spf13/cobra` | v1.10.2 | Commands, flags, help, shell completion |
 | `github.com/dmartsapp/go-ping/v2` | v2.0.1 | ICMP echo over IPv4 and IPv6 (used only by `ping`) |
 | `github.com/spf13/pflag`, `mousetrap` | indirect | cobra's flag parsing and Windows support |
-| `golang.org/x/net` | v0.62.0 | DNS messages (`dns/dnsmessage`) for `dns` and the authoritative-servers lookup; go-ping uses it too |
+| `golang.org/x/net` | v0.64.0 | DNS messages (`dns/dnsmessage`) for `dns` and the authoritative-servers lookup; go-ping uses it too |
 | `golang.org/x/sys` | indirect | Pulled in by go-ping and x/net |
 
 Everything else - DNS, TCP, UDP, HTTP, TLS, JSON, signal handling - is the standard library. There is no HTTP framework, no logging library and no configuration library.
@@ -148,4 +148,4 @@ Cancellation is by `context`. `nmap`, `telnet`, `web`, `tls`, `udp`, `ntp`, `rdn
 | A log line's wording | the handler that prints it (and its test) |
 | A JSON field | `lib/output.go` (and update [Output formats](output.md)) |
 | How addresses are resolved or dialed | `lib/lib.go` |
-| The release build | `.github/workflows/build.yaml`, `Makefile`, `Dockerfile` |
+| The release build | `.github/workflows/release.yaml`, `Makefile`, `Dockerfile` |

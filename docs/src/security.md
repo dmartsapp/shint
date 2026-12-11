@@ -47,7 +47,7 @@ shint is built with the [Go](https://go.dev) toolchain and its standard library 
 
 ## How releases are checked
 
-- **[`govulncheck`](https://go.dev/doc/security/vuln/)**, the Go project's vulnerability scanner, gates every release: the release workflows refuse to publish a release whose code reaches a known vulnerability in the [Go vulnerability database](https://pkg.go.dev/vuln/). It also runs in every local `make check` ([Testing](tech-testing.md)).
+- **[`govulncheck`](https://go.dev/doc/security/vuln/)**, the Go project's vulnerability scanner, gates every release: the Release workflow refuses to publish a release whose code reaches a known vulnerability in the [Go vulnerability database](https://pkg.go.dev/vuln/). It also runs in every local `make check` ([Testing](tech-testing.md)).
 - **It reports what shint's code can reach**, not only what it contains: a vulnerability counts when there is a call path from shint to the vulnerable function. A path is not proof that the flaw can be triggered - it often needs conditions shint never creates - so each advisory below says how shint was affected in practice. shint takes the fix either way.
 - **Between releases nothing scans on its own.** By design, no workflow runs except for a release tag ([the workflow trigger rule](tech-ci.md#the-workflow-trigger-rule)). An advisory published between two releases is found by the next `make check` or release - which is why the advisory below was found a month after its first fixes were published.
 - **Every image is scanned too.** From v4.3.0, [Grype](https://github.com/anchore/grype) scans each Docker image's SBOM - shint's binary in it, and the distroless base's Debian packages, which `govulncheck` cannot see - and [Dockle](https://github.com/goodwithtech/dockle) checks each image against the CIS Docker Benchmark; both reports are kept on the release. They report and do not gate: see [Vulnerability reports](#vulnerability-reports).
@@ -140,6 +140,40 @@ jq -r '.matches[] | [.vulnerability.severity, .vulnerability.id, .artifact.name,
 **Grype and Dockle report; they do not decide.** Grype matches versions with no reachability analysis, so it also lists flaws in code shint never calls, and a Debian package's flaw that does not matter in a distroless image. `govulncheck`, which follows call paths from shint's own code, stays the gate. A Grype match that does matter is handled like any other advisory: in the release cycle, or out of it when it is serious.
 
 ## Advisories
+
+### 2026-12-10: Go 1.27.4 standard library
+
+| | |
+|---|---|
+| Affected | **shint v4.0.0 to v4.4.0**: every binary and container image - v4.3.0 and v4.4.0 built with Go 1.27.4, the earlier ones with Go 1.27.3 and 1.27.1. |
+| Fixed in | **v4.5.0** (not yet released): built with Go 1.27.5 and `golang.org/x/net` v0.64.0 |
+| What to do | Nothing urgent: none of the four can be used against shint in a way that matters (below). Upgrade to v4.5.0 or later ([Install](install.md)) with the next update; a Docker image pulled by `latest` or `4` gets it on the next pull. |
+| Issue | [#119](https://github.com/dmartsapp/shint/issues/119) |
+
+**What happened.** The Go project fixed four vulnerabilities in its standard library in Go 1.27.5, published on December 8, after shint v4.4.0 (November 19) was built with Go 1.27.4. `govulncheck` found them on December 10, while v4.5.0 was being made, and v4.5.0 is built with the fixed Go.
+
+**The vulnerabilities**, from the [Go vulnerability database](https://pkg.go.dev/vuln/):
+
+| Advisory | CVE | What | Fixed in | Original sources |
+|---|---|---|---|---|
+| [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052) (2026-12-08) | [CVE-2026-97047](https://www.cve.org/CVERecord?id=CVE-2026-97047) | Excessive CPU usage in ReverseProxy when forwarding many trailers in net/http/httputil | Go 1.26.12, Go 1.27.5; `golang.org/x/net` v0.64.0 | [issue](https://go.dev/issue/82948), [announcement](https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI) |
+| [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) (2026-12-08) | [CVE-2026-97044](https://www.cve.org/CVERecord?id=CVE-2026-97044) | Excessive CPU consumption in IDNA processing in net/http | Go 1.26.12, Go 1.27.5; `golang.org/x/net` v0.64.0 | [issue](https://go.dev/issue/82374), [announcement](https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI) |
+| [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049) (2026-12-08) | [CVE-2026-97053](https://www.cve.org/CVERecord?id=CVE-2026-97053) | HTTPS proxy HTTP/2 connection pooled under target authority in net/http | Go 1.26.12, Go 1.27.5 | [issue](https://go.dev/issue/83349), [announcement](https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI) |
+| [GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038) (2026-12-08) | [CVE-2026-97050](https://www.cve.org/CVERecord?id=CVE-2026-97050) | Excessive memory consumption from unused JSON errors in decoding in encoding/json | Go 1.27.5 | [issue](https://go.dev/issue/83251), [announcement](https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI) |
+
+**How shint was affected.**
+
+| Advisory | How shint was affected |
+|---|---|
+| [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052) | **Not affected.** The flaw is in a reverse proxy forwarding a backend's trailers; shint has none. `govulncheck` reaches the shared HTTP/2 code from `web`'s client. |
+| [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) | **Barely.** `web` converts the host of its URL, and of each redirect it follows, to ASCII. A server being checked could redirect to a very long, invalid host name and make that run spend extra CPU; nothing else. |
+| [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049) | **Not affected.** The flaw needs a client that sends requests through an `https://` proxy. `web`'s transport sets no proxy, so `HTTPS_PROXY` is never used. |
+| [GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038) | **Barely.** `web --json --withbody` parses a JSON response body. A server being checked could send one that makes that run use extra memory; nothing else. |
+
+**What was done, in v4.5.0:**
+
+- `go.mod` names Go 1.27.5 - the version every workflow builds the binaries with - and `golang.org/x/net` v0.64.0; the container images are built with `golang:1.27.5-alpine`. `govulncheck` finds no vulnerabilities.
+- golangci-lint stays where it was: it reads Go 1.27.5's compiled packages.
 
 ### 2026-11-17: Go 1.27.3 standard library
 
