@@ -34,6 +34,15 @@ const (
 // alike (see NetworkType). ctx bounds the lookup; callers derive it from
 // --timeout, and never from anything wider than the lookup itself.
 func ResolveName(ctx context.Context, name string) ([]string, error) {
+	// A literal address with a zone (fe80::1%eth0) is used as given: the
+	// resolver would drop the zone, and without it the system cannot tell
+	// which link to use.
+	if a, err := netip.ParseAddr(name); err == nil && a.Zone() != "" {
+		if !FamilyAllows(net.IP(a.AsSlice())) {
+			return nil, fmt.Errorf("%s has no %s address", name, FamilyName())
+		}
+		return []string{a.String()}, nil
+	}
 	LogVerbose("resolve", "starting "+Fields("host", name, "family", NetworkType))
 	start := time.Now()
 	var resolver net.Resolver

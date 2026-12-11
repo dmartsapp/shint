@@ -143,6 +143,21 @@ func TestResolveNameResolvesIPv6Literal(t *testing.T) {
 	}
 }
 
+func TestResolveNameKeepsTheZone(t *testing.T) {
+	// The system resolver drops a link-local address's zone; nmap, tls and
+	// ntp then could not reach it ("invalid argument").
+	addrs, err := ResolveName(context.Background(), "fe80::1%lo0")
+	if err != nil || len(addrs) != 1 || addrs[0] != "fe80::1%lo0" {
+		t.Errorf("ResolveName(fe80::1%%lo0) = %v, %v; want [fe80::1%%lo0]", addrs, err)
+	}
+	old := NetworkType
+	NetworkType = "ip4"
+	defer func() { NetworkType = old }()
+	if _, err := ResolveName(context.Background(), "fe80::1%lo0"); err == nil {
+		t.Error("-4 with a zoned IPv6 address: want an error")
+	}
+}
+
 func TestResolveNameDualStackNetworkType(t *testing.T) {
 	// NetworkType controls telnet/nmap/udp/web's DNS resolution family;
 	// must be "ip" (both A and AAAA) rather than the old IPv4-only
