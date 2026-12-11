@@ -1,7 +1,6 @@
 package ip
 
 import (
-	"encoding/binary"
 	"errors"
 	"net"
 	"net/netip"
@@ -10,120 +9,6 @@ import (
 
 	"github.com/dmartsapp/shint/v4/lib/internal/testutil"
 )
-
-// ndMsg builds a netlink neighbour message's data the way the kernel lays it
-// out: struct ndmsg, then each attribute padded to four bytes.
-func ndMsg(family byte, ifindex int32, state uint16, flags byte, addr, mac []byte) []byte {
-	b := []byte{family, 0, 0, 0}
-	b = binary.LittleEndian.AppendUint32(b, uint32(ifindex))
-	b = binary.LittleEndian.AppendUint16(b, state)
-	b = append(b, flags, 0)
-	attr := func(typ uint16, val []byte) {
-		if val == nil {
-			return
-		}
-		b = binary.LittleEndian.AppendUint16(b, uint16(4+len(val)))
-		b = binary.LittleEndian.AppendUint16(b, typ)
-		b = append(b, val...)
-		for len(b)%4 != 0 {
-			b = append(b, 0)
-		}
-	}
-	attr(ndaDst, addr)
-	attr(ndaLLAddr, mac)
-	return b
-}
-
-func TestParseNdMsg(t *testing.T) {
-	names := map[int]string{2: "eth0"}
-	mac := []byte{0x60, 0xd8, 0xa4, 0x35, 0x8b, 0x04}
-	ll := netip.MustParseAddr("fe80::62d8:a4ff:fe35:8b04").As16()
-	for _, c := range []struct {
-		name string
-		data []byte
-		ok   bool
-		want sysNeighbour
-	}{
-		{"reachable", ndMsg(2, 2, 0x02, 0, []byte{192, 168, 1, 254}, mac), true,
-			sysNeighbour{Addr: netip.MustParseAddr("192.168.1.254"), MAC: "60:d8:a4:35:8b:04", Iface: "eth0", State: "REACHABLE"}},
-		{"failed, no MAC", ndMsg(2, 2, 0x20, 0, []byte{192, 168, 1, 77}, nil), true,
-			sysNeighbour{Addr: netip.MustParseAddr("192.168.1.77"), Iface: "eth0", State: "FAILED"}},
-		{"IPv6 router", ndMsg(10, 2, 0x04, 0x80, ll[:], mac), true,
-			sysNeighbour{Addr: netip.MustParseAddr("fe80::62d8:a4ff:fe35:8b04%eth0"), MAC: "60:d8:a4:35:8b:04", Iface: "eth0", State: "STALE", Router: true}},
-		{"NOARP", ndMsg(2, 2, 0x40, 0, []byte{127, 0, 0, 1}, mac), false, sysNeighbour{}},
-		{"multicast", ndMsg(2, 2, 0x80, 0, []byte{224, 0, 0, 251}, mac), false, sysNeighbour{}},
-		{"broadcast MAC", ndMsg(2, 2, 0x80, 0, []byte{192, 168, 1, 255}, []byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff}), false, sysNeighbour{}},
-		{"bridge family", ndMsg(7, 2, 0x02, 0, nil, mac), false, sysNeighbour{}},
-	} {
-		got, ok, err := parseNdMsg(c.data, binary.LittleEndian, names)
-		if err != nil || ok != c.ok || (ok && got != c.want) {
-			t.Errorf("%s: %+v %v %v, want %+v %v", c.name, got, ok, err, c.want, c.ok)
-		}
-	}
-	bad := ndMsg(2, 2, 0x02, 0, []byte{192, 168, 1, 1}, nil)
-	binary.LittleEndian.PutUint16(bad[12:14], 200) // an attribute longer than the message
-	if _, _, err := parseNdMsg(bad, binary.LittleEndian, names); err == nil {
-		t.Error("an attribute past the end: want an error")
-	}
-	if _, _, err := parseNdMsg([]byte{2, 0, 0}, binary.LittleEndian, names); err == nil {
-		t.Error("a short header: want an error")
-	}
-}
-
-// buildWinNeighbourRow builds one MIB_IPNET_ROW2.
-func buildWinNeighbourRow(family uint16, addr []byte, ifindex uint32, mac []byte, state uint32, router bool) []byte {
-	r := make([]byte, winNeighbourRow)
-	binary.LittleEndian.PutUint16(r[0:2], family)
-	if family == 2 {
-		copy(r[4:8], addr)
-	} else {
-		copy(r[8:24], addr)
-	}
-	binary.LittleEndian.PutUint32(r[28:32], ifindex)
-	copy(r[40:72], mac)
-	binary.LittleEndian.PutUint32(r[72:76], uint32(len(mac)))
-	binary.LittleEndian.PutUint32(r[76:80], state)
-	if router {
-		r[80] = 1
-	}
-	return r
-}
-
-func TestParseWinNeighbourTable(t *testing.T) {
-	mac := []byte{0x60, 0xd8, 0xa4, 0x35, 0x8b, 0x04}
-	ll := netip.MustParseAddr("fe80::1").As16()
-	rows := [][]byte{
-		buildWinNeighbourRow(2, []byte{192, 168, 1, 254}, 7, mac, 5, false),
-		buildWinNeighbourRow(2, []byte{192, 168, 1, 9}, 7, []byte{0, 0, 0, 0, 0, 0}, 0, false),
-		buildWinNeighbourRow(23, ll[:], 7, mac, 4, true),
-		buildWinNeighbourRow(2, []byte{224, 0, 0, 22}, 7, []byte{1, 0, 0x5e, 0, 0, 0x16}, 6, false),
-		buildWinNeighbourRow(2, []byte{255, 255, 255, 255}, 7, []byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff}, 6, false),
-	}
-	b := binary.LittleEndian.AppendUint32(nil, uint32(len(rows)))
-	b = append(b, 0, 0, 0, 0)
-	for _, r := range rows {
-		b = append(b, r...)
-	}
-	got, err := parseWinNeighbourTable(b, map[uint32]string{7: "Ethernet 2"})
-	if err != nil || len(got) != 3 {
-		t.Fatalf("%v %+v", err, got)
-	}
-	if got[0] != (sysNeighbour{Addr: netip.MustParseAddr("192.168.1.254"), MAC: "60:d8:a4:35:8b:04", Iface: "Ethernet 2", State: "REACHABLE"}) {
-		t.Errorf("reachable %+v", got[0])
-	}
-	if got[1].MAC != "" || got[1].State != "UNREACHABLE" {
-		t.Errorf("unresolved %+v", got[1])
-	}
-	if got[2].Addr.String() != "fe80::1%Ethernet 2" || !got[2].Router || got[2].State != "STALE" {
-		t.Errorf("router %+v", got[2])
-	}
-	if _, err := parseWinNeighbourTable(b[:100], nil); err == nil || !strings.Contains(err.Error(), "says it has 5 rows") {
-		t.Errorf("truncated: %v", err)
-	}
-	if _, err := parseWinNeighbourTable([]byte{1}, nil); err == nil {
-		t.Error("no header: want an error")
-	}
-}
 
 func withNeighbours(t *testing.T, ns []sysNeighbour, err error) {
 	t.Helper()

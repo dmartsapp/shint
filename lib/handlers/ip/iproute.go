@@ -4,12 +4,12 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
-	"net"
 	"net/netip"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/dmartsapp/go-net/route"
 	"github.com/dmartsapp/shint/v4/lib"
 )
 
@@ -27,10 +27,6 @@ type sysRoute struct {
 	Reject    bool // drops what it matches
 }
 
-// limitedBroadcast (255.255.255.255) has a route on every interface on macOS
-// and Windows; it says nothing about where traffic goes, and is left out.
-var limitedBroadcast = netip.AddrFrom4([4]byte{255, 255, 255, 255})
-
 // readRoutes is where the routing table comes from: iproute_linux.go,
 // iproute_bsd.go (macOS and the BSDs), iproute_windows.go, or
 // iproute_other.go, which says the system is not supported. A variable so
@@ -38,39 +34,9 @@ var limitedBroadcast = netip.AddrFrom4([4]byte{255, 255, 255, 255})
 var readRoutes = platformRoutes
 
 // kernelRoute is the interface and source address the system would use to
-// reach an address, found by connecting a UDP socket (which sends nothing). A
-// variable so tests do not depend on the machine's network.
-var kernelRoute = func(dst netip.Addr) (iface string, source netip.Addr, err error) {
-	conn, err := net.DialUDP("udp", nil, net.UDPAddrFromAddrPort(netip.AddrPortFrom(dst, 9)))
-	if err != nil {
-		return "", netip.Addr{}, err
-	}
-	defer func() { _ = conn.Close() }()
-	local := conn.LocalAddr().(*net.UDPAddr).AddrPort().Addr().Unmap()
-	return interfaceOf(local), local, nil
-}
-
-// interfaceOf is the name of the interface that has address a, or "".
-func interfaceOf(a netip.Addr) string {
-	list, err := net.Interfaces()
-	if err != nil {
-		return ""
-	}
-	for _, ifc := range list {
-		addrs, err := ifc.Addrs()
-		if err != nil {
-			continue
-		}
-		for _, x := range addrs {
-			if ipnet, ok := x.(*net.IPNet); ok {
-				if b, ok := netip.AddrFromSlice(ipnet.IP); ok && b.Unmap() == a.WithZone("") {
-					return ifc.Name
-				}
-			}
-		}
-	}
-	return ""
-}
+// reach an address: go-net's route.Via, which connects a UDP socket (and so
+// sends nothing). A variable so tests do not depend on the machine's network.
+var kernelRoute = route.Via
 
 // routeStat writes a route out.
 func routeStat(r sysRoute) lib.RouteStats {

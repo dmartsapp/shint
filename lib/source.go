@@ -1,11 +1,14 @@
 package lib
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"net/netip"
 	"strings"
 	"unicode"
+
+	"github.com/dmartsapp/go-net/iface"
 )
 
 // --interface (#69): the checks' traffic leaves from a given interface, or a
@@ -18,10 +21,6 @@ var (
 	sourceName  string       // what --interface named: an interface, or an address
 	sourceAddrs []netip.Addr // the addresses to send from; nil without --interface
 )
-
-// SystemInterfaces is where the interfaces come from: the operating system's
-// table. A variable so tests can describe interfaces of their own.
-var SystemInterfaces = net.Interfaces
 
 // NoSuchInterface is what shint says about an interface name that does not
 // exist: the name, and the ones that do. On Windows and Solaris the names are
@@ -49,92 +48,27 @@ func printable(s string) string {
 // case) or an address this machine has. An empty value turns it off. The error
 // says plainly what is wrong: no such interface (and which there are), an
 // address this machine does not have, or an interface with no address to send
-// from.
+// from. go-net's iface finds the interface - on Solaris and illumos with its
+// logical interfaces (net0:1, ...), where those systems put some of its
+// addresses.
 func SetSourceInterface(value string) error {
 	sourceName, sourceAddrs = "", nil
 	if value == "" {
 		return nil
 	}
-	list, err := SystemInterfaces()
+	ifc, err := iface.Find(value)
 	if err != nil {
-		return fmt.Errorf("could not read the interface table: %w", err)
-	}
-	if a, err := netip.ParseAddr(value); err == nil {
-		a = a.Unmap()
-		for _, ifc := range list {
-			for _, have := range interfaceAddrs(ifc) {
-				if have.WithZone("") == a.WithZone("") {
-					sourceName, sourceAddrs = value, []netip.Addr{have}
-					return nil
-				}
-			}
+		var nf *iface.NotFoundError
+		if errors.As(err, &nf) {
+			return errors.New(NoSuchInterface(value, nf.Available))
 		}
-		return fmt.Errorf("this machine has no address %s (shint ip lists its addresses)", a)
-	}
-	names := make([]string, 0, len(list))
-	for _, ifc := range list {
-		names = append(names, ifc.Name)
-		if strings.EqualFold(ifc.Name, value) {
-			addrs := interfaceAddrs(ifc)
-			for _, logical := range list {
-				if isLogicalOf(logical.Name, ifc.Name) {
-					addrs = append(addrs, interfaceAddrs(logical)...)
-				}
-			}
-			if len(addrs) == 0 {
-				return fmt.Errorf("interface %s has no address to send from (is it up?)", ifc.Name)
-			}
-			sourceName, sourceAddrs = ifc.Name, addrs
-			return nil
+		if a, perr := netip.ParseAddr(value); perr == nil && strings.HasPrefix(err.Error(), "this machine has no address") {
+			return fmt.Errorf("this machine has no address %s (shint ip lists its addresses)", a.Unmap())
 		}
+		return err
 	}
-	return fmt.Errorf("%s", NoSuchInterface(value, names))
-}
-
-// isLogicalOf is whether name is one of physical's logical interfaces on
-// Solaris and illumos: net0:1, net0:2, ... Those systems list each as an
-// interface of its own, and put addresses on them - Solaris 11.4 put the
-// machine's global IPv6 address on net0:1 - so --interface net0 means them too.
-func isLogicalOf(name, physical string) bool {
-	rest, ok := strings.CutPrefix(strings.ToLower(name), strings.ToLower(physical)+":")
-	if !ok || rest == "" {
-		return false
-	}
-	for _, c := range rest {
-		if c < '0' || c > '9' {
-			return false
-		}
-	}
-	return true
-}
-
-// addrsOf reads an interface's addresses from the system; tests replace it.
-var addrsOf = func(ifc net.Interface) ([]net.Addr, error) { return ifc.Addrs() }
-
-// interfaceAddrs are an interface's IP addresses, a link-local IPv6 one with
-// the interface as its zone.
-func interfaceAddrs(ifc net.Interface) []netip.Addr {
-	raw, err := addrsOf(ifc)
-	if err != nil {
-		return nil
-	}
-	var out []netip.Addr
-	for _, x := range raw {
-		ipnet, ok := x.(*net.IPNet)
-		if !ok {
-			continue
-		}
-		a, ok := netip.AddrFromSlice(ipnet.IP)
-		if !ok {
-			continue
-		}
-		a = a.Unmap()
-		if a.Is6() && a.IsLinkLocalUnicast() {
-			a = a.WithZone(ifc.Name)
-		}
-		out = append(out, a)
-	}
-	return out
+	sourceName, sourceAddrs = ifc.Name, ifc.Addrs
+	return nil
 }
 
 // SourceLabel is what --interface named, for input_params ("" without it).

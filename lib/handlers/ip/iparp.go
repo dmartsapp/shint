@@ -161,17 +161,3 @@ func macText(b []byte) string {
 	}
 	return strings.Join(parts, ":")
 }
-
-// isBroadcastMAC is ff:ff:ff:ff:ff:ff, which a table may hold for a
-// network's broadcast address - not a neighbour.
-func isBroadcastMAC(b []byte) bool {
-	if len(b) != 6 {
-		return false
-	}
-	for _, x := range b {
-		if x != 0xff {
-			return false
-		}
-	}
-	return true
-}

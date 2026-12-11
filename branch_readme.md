@@ -18,6 +18,7 @@ Includes:
 - [x] `Summary:` above says what this release is, in plain language
 - [ ] the test binaries tried on FreeBSD, NetBSD, Solaris and Windows, as a normal user and (on the BSDs and Solaris) as root for `ping` (#112)
 - [x] go-net's modules tagged v0.2.0 (`80d0417`), and `go.mod` moved from the pre-release commit to the tags
+- [x] go-net's latest tags (v0.3.0; `iface` and `neigh` v0.3.1), and `ip route`, `ip arp` and `--interface` on its `route`, `neigh` and `iface` modules in place of shint's own copies
 
 ## Targets
 
