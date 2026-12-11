@@ -80,7 +80,7 @@ These are defined once, so they mean the same thing everywhere they apply:
 :::
 
 :::note Every attempt waits first
-`--delay` is applied before each attempt, including the first, which is why a default `telnet` takes about a second. Add `--delay 0` when you want an immediate answer. (`cidr`, `ip` and `ss` do no attempts, so they have no delay. `nmap` scans its ports without pauses, except in a sweep of public addresses, which `--delay` paces.)
+`--delay` is applied before each attempt, including the first, which is why a default `telnet` takes about a second. Add `--delay 0` when you want an immediate answer. (`ping` is the exception: its first round goes out at once and `--delay` is the time between the starts of rounds, as with the classic `ping` - see [Pacing](ping.md#syntax). `cidr`, `ip` and `ss` do no attempts, so they have no delay. `nmap` scans its ports without pauses, except in a sweep of public addresses, which `--delay` paces.)
 :::
 
 ### Verbose
@@ -152,7 +152,7 @@ The flags work on every command that resolves a name - `telnet`, `ping`, `nmap`,
 
 ### Sending from an interface: --interface
 
-`telnet`, `web`, `tls`, `nmap`, `udp`, `ntp`, `dns`, `rdns` and `wol` take `--interface`: their checks leave from that interface, or from that address of this machine, instead of wherever the system's routing table sends them - the question "does it work over the VPN / the second NIC / the management network?".
+`telnet`, `ping`, `web`, `tls`, `nmap`, `udp`, `ntp`, `dns`, `rdns` and `wol` take `--interface`: their checks leave from that interface, or from that address of this machine, instead of wherever the system's routing table sends them - the question "does it work over the VPN / the second NIC / the management network?".
 
 ```bash
 shint telnet db.internal 5432 --interface eth1
@@ -165,7 +165,7 @@ shint nmap 10.0.0.0/24 -p 22 --interface 10.0.0.5          # an address of this 
 - **Names are still looked up as usual**, through the system's resolver and its route: `--interface` is about the checks' own traffic. `rdns`'s queries do leave from it.
 - **On Solaris and illumos, an interface's logical interfaces count as the interface.** Those systems list `net0:1`, `net0:2`, ... separately and put addresses on them (Solaris 11.4 puts the global IPv6 address on `net0:1`), so `--interface net0` sends from any of them; `--interface net0:1` names just that one.
 - In text mode a first line says what the checks send from: `[telnet] OK source interface=eth1 addresses=[10.0.0.5,fe80::5%eth1]`. In the JSON, `input_params.interface` records it.
-- `ping` does not take it yet: its ICMP library cannot send from an address so far (it comes with go-net, [#70](https://github.com/dmartsapp/shint/issues/70)). `cidr`, `ip` and `listen` send nothing of their own to bind (`listen` has `--bind`).
+- `cidr`, `ip` and `listen` send nothing of their own to bind (`listen` has `--bind`).
 
 ### What --timeout limits
 
@@ -283,7 +283,7 @@ Results, including `ERROR` lines about failed checks, go to **stdout**; usage er
 
 ## Stopping early
 
-Press `Ctrl+C`. A run that repeats a check - `telnet`, `web`, `tls`, `udp`, `ntp`, `rdns` and `wol` with `--count`, and `nmap` over its port range - stops and **tells you how far it got**, instead of leaving you with a bare `^C`:
+Press `Ctrl+C`. A run that repeats a check - `telnet`, `ping`, `web`, `tls`, `udp`, `ntp`, `rdns` and `wol` with `--count`, and `nmap` over its port range - stops and **tells you how far it got**, instead of leaving you with a bare `^C`:
 
 ```bash
 shint web http://127.0.0.1:18091/ --count 100
@@ -312,7 +312,7 @@ The run ended after five of the hundred requests. What you get on `Ctrl+C`:
 - **Exit status `1`**: the run was cut short, exactly as for an interrupted `nmap` scan. (`0` means every requested check passed.)
 - **A second `Ctrl+C` ends the process at once**, for the case where something is stuck.
 
-The listen commands stop and print their summary, as before. `ping` still ends right away (the ping library it uses cannot be cancelled part-way; this is tracked and planned with its other upgrades).
+The listen commands stop and print their summary, as before.
 
 ## Next
 

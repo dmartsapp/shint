@@ -214,3 +214,13 @@ func BindSource(d *net.Dialer, network, address string) error {
 	}
 	return nil
 }
+
+// SourcePicker is --interface for a library that asks which local address to
+// send to each destination from (go-net's Source func): nil without
+// --interface, which leaves the choice to the system.
+func SourcePicker() func(dst netip.Addr) (netip.Addr, error) {
+	if sourceAddrs == nil {
+		return nil
+	}
+	return func(dst netip.Addr) (netip.Addr, error) { return sourceFor(dst.Unmap(), 0) }
+}

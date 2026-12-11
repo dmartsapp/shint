@@ -16,7 +16,7 @@ A vulnerability that is already public - in shint or in one of its dependencies 
 
 ## Dependencies
 
-shint is built with the Go toolchain and its standard library, and a few modules: `golang.org/x/net` and `golang.org/x/sys` (the Go project), `github.com/spf13/cobra` and its own dependencies, and `github.com/dmartsapp/go-ping` (maintained by this project). How their vulnerabilities are handled:
+shint is built with the Go toolchain and its standard library, and a few modules: `golang.org/x/net` and `golang.org/x/sys` (the Go project), `github.com/spf13/cobra` and its own dependencies, and `github.com/dmartsapp/go-net/ping` (maintained by this project). How their vulnerabilities are handled:
 
 - **Fixes are taken in the release cycle.** When a dependency publishes a fix - a Go release, a new module version - shint moves to it in its next scheduled release.
 - **Out of cycle, when it is serious.** When a dependency's flaw is serious for shint as it is released - it changes what shint reports, or breaks how shint is used or our own tooling - shint gets a patch release outside the cycle, as soon as the fix is public. v4.2.4 was one.

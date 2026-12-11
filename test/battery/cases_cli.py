@@ -148,7 +148,10 @@ add("M.interface-nmap", ["nmap", "127.0.0.1", "-p", "{tcp_echo}", "--interface",
 add("M.interface-udp", ["udp", "127.0.0.1", "{udp_echo}", "--delay", "0", "--interface", "127.0.0.1"], rc=0, group="M ip", max=10, contains=["probe open"])
 add("M.interface-json-records-it", ["telnet", "127.0.0.1", "{tcp_echo}", "--delay", "0", "--interface", "127.0.0.1", "--json"], rc=0, group="M ip", max=10,
     check=lambda r: None if json.loads(r["out"])["input_params"]["interface"] == "127.0.0.1" else "input_params.interface is missing")
-add("M.interface-not-on-ping", ["ping", "127.0.0.1", "--interface", "127.0.0.1"], rc=2, group="M ip", max=6)
+add("M.interface-ping", ["ping", "127.0.0.1", "--count", "1", "--delay", "0", "--interface", "127.0.0.1"], rc=0, group="M ip", max=10, needs=("icmp",), serial=True,
+    contains=["received reply for request #1 from 127.0.0.1"])
+add("M.interface-ping-wrong-family", ["ping", "::1", "--count", "1", "--delay", "0", "--interface", "127.0.0.1"], rc=1, group="M ip", max=10, needs=("icmp",), serial=True,
+    contains=["has no IPv6 address to send from"])
 add("M.interface-not-on-ip", ["ip", "--interface", "127.0.0.1"], rc=2, group="M ip", max=6)
 
 # ---------------- P: ss (reads this machine's socket tables; Linux and Windows only)

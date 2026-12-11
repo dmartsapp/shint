@@ -66,7 +66,7 @@ The full, file-by-file description is in the [Source reference](tech-source.md).
   <text class="sub" x="260" y="155" text-anchor="middle">telnet · icmp · web · tls · nmap · udp · ntp · wol · rdns · dns · cidr · ip · ss · listen</text>
   <text class="sub" x="260" y="170" text-anchor="middle">concurrency, output (text or JSON), result</text>
   <rect class="box" x="440" y="108" width="110" height="70" rx="10"/>
-  <text class="h" x="495" y="135" text-anchor="middle">go-ping/v2</text>
+  <text class="h" x="495" y="135" text-anchor="middle">go-net/ping</text>
   <text class="sub" x="495" y="155" text-anchor="middle">ICMP echo</text>
   <path class="arrow" d="M410 143H440"/>
   <path class="arrow" d="M260 178V210"/>
@@ -106,10 +106,10 @@ The other commands follow the same six steps; only step 4 differs.
 |---|---|---|
 | Go | {{go}} (`go.mod`) | The toolchain, and the whole networking stack (`net`, `net/http`, `crypto/tls`) - so a Go patch release is often a security fix for shint itself; see [Moving to a new Go release](tech-ci.md#moving-to-a-new-go-release) |
 | `github.com/spf13/cobra` | v1.10.2 | Commands, flags, help, shell completion |
-| `github.com/dmartsapp/go-ping/v2` | v2.0.1 | ICMP echo over IPv4 and IPv6 (used only by `ping`) |
+| `github.com/dmartsapp/go-net/ping` | v0.1.1 (pre-release commit) | ICMP echo over IPv4 and IPv6, unprivileged where the system allows (used only by `ping`) |
 | `github.com/spf13/pflag`, `mousetrap` | indirect | cobra's flag parsing and Windows support |
-| `golang.org/x/net` | v0.64.0 | DNS messages (`dns/dnsmessage`) for `dns` and the authoritative-servers lookup; go-ping uses it too |
-| `golang.org/x/sys` | indirect | Pulled in by go-ping and x/net |
+| `golang.org/x/net` | v0.64.0 | DNS messages (`dns/dnsmessage`) for `dns` and the authoritative-servers lookup; go-net uses it too |
+| `golang.org/x/sys` | indirect | Pulled in by go-net and x/net |
 
 Everything else - DNS, TCP, UDP, HTTP, TLS, JSON, signal handling - is the standard library. There is no HTTP framework, no logging library and no configuration library.
 
@@ -120,7 +120,7 @@ Everything else - DNS, TCP, UDP, HTTP, TLS, JSON, signal handling - is the stand
 | `tls`, `ntp`, `rdns`, `dns`, `wol` | Attempts run one after another, `--delay` before each: they are quick request/response (or send-only) exchanges, and measuring a clock offset is best done without other traffic of our own in the way. |
 | `cidr`, `ip`, `ss` | Nothing to spread: pure computation, or one read of the interface table or the socket tables. |
 | `telnet`, `web`, `udp` | Attempts are launched one at a time, `--delay` apart, each in its own goroutine - at most 500 running at once (`attemptSlots`; fewer under a low descriptor limit), so `--count 3000 --delay 0` waits its turn instead of opening 3000 sockets. Results are collected under a mutex and a `WaitGroup` waits for all of them. |
-| `ping` | go-ping runs the echo requests in parallel; shint streams its log lines from a channel. |
+| `ping` | go-net's `Pinger.Run` sends a round to every address each `--delay`, on one ICMP socket per family, and calls `OnReply` as each request finishes; shint prints the line there, on the caller's goroutine, so no locking is needed. |
 | `nmap` | A launcher loop starts one goroutine per port, but a channel used as a semaphore keeps at most **500** in flight (fewer where the process may open fewer files: half of its descriptor limit, `lib.InFlightLimit`). A separate goroutine prints progress from a ticker. |
 | `listen tcp` | An accept loop starts one goroutine per connection. |
 | `listen udp` | A single read loop. |

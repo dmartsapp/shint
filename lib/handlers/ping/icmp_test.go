@@ -1,12 +1,15 @@
 package ping
 
 import (
+	"context"
 	"encoding/json"
-	"net"
+	"errors"
+	"net/netip"
 	"strings"
 	"testing"
+	"time"
 
-	"github.com/dmartsapp/go-ping/v2/netutils"
+	"github.com/dmartsapp/go-net/ping"
 	"github.com/dmartsapp/shint/v4/lib"
 	"github.com/dmartsapp/shint/v4/lib/internal/testutil"
 )
@@ -14,7 +17,7 @@ import (
 func TestHandleICMPTextMode(t *testing.T) {
 	jsonOutput, throttle := false, false
 	out := testutil.CaptureStdout(t, func() {
-		Run("127.0.0.1", &jsonOutput, 2, 0, &throttle, 3, 4)
+		Run(context.Background(), "127.0.0.1", &jsonOutput, 2, 0, &throttle, 3, 4)
 	})
 	if !strings.Contains(out, "[icmp] OK dns resolved") {
 		t.Errorf("expected a dns-resolved log line, got:\n%s", out)
@@ -27,7 +30,7 @@ func TestHandleICMPTextMode(t *testing.T) {
 func TestHandleICMPJSONMode(t *testing.T) {
 	jsonOutput, throttle := true, false
 	out := testutil.CaptureStdout(t, func() {
-		Run("127.0.0.1", &jsonOutput, 1, 0, &throttle, 3, 4)
+		Run(context.Background(), "127.0.0.1", &jsonOutput, 1, 0, &throttle, 3, 4)
 	})
 
 	var result lib.JSONOutput
@@ -65,27 +68,34 @@ func TestHandleICMPJSONMode(t *testing.T) {
 	}
 }
 
-// TestConfigurePingerAppliesTimeout is the regression test for --timeout being
-// ignored by ping: the value must reach the library as the per-reply wait
-// (whole seconds -> milliseconds). It used to stay at the library's fixed
-// one second whatever the flag said.
-func TestConfigurePingerAppliesTimeout(t *testing.T) {
+// TestNewPinger: the shared flags reach go-net. --timeout is whole seconds;
+// --delay 0 means no wait (go-net reads 0 as its 1 second default, so it must
+// arrive negative); --throttle replaces the delay with a random 0-10 seconds.
+func TestNewPinger(t *testing.T) {
 	for _, seconds := range []int{1, 3, 10} {
-		pinger := new(netutils.Pinger)
-		configurePinger(pinger, 2, 250, false, seconds, 16)
-		if pinger.ReplyTimeoutMS != seconds*1000 {
-			t.Errorf("--timeout %d gave ReplyTimeoutMS %d, want %d", seconds, pinger.ReplyTimeoutMS, seconds*1000)
+		p := newPinger(2, 250, false, seconds, 16)
+		if p.Timeout != time.Duration(seconds)*time.Second {
+			t.Errorf("--timeout %d gave Timeout %v", seconds, p.Timeout)
 		}
-		if pinger.Count != 2 || pinger.PingDelay != 250 || len(pinger.Payload) != 16 {
-			t.Errorf("other flags were not applied: count=%d delay=%d payload=%d", pinger.Count, pinger.PingDelay, len(pinger.Payload))
+		if p.Count != 2 || p.Interval != 250*time.Millisecond || p.Size != 16 || p.Jitter != 0 {
+			t.Errorf("other flags were not applied: %+v", p)
 		}
+	}
+	if p := newPinger(1, 0, false, 1, 0); p.Interval >= 0 {
+		t.Errorf("--delay 0 gave Interval %v, want negative (no wait)", p.Interval)
+	}
+	if p := newPinger(1, 500, true, 1, 0); p.Interval >= 0 || p.Jitter != 10*time.Second {
+		t.Errorf("--throttle gave Interval %v Jitter %v, want no fixed wait and up to 10s random", p.Interval, p.Jitter)
+	}
+	if p := newPinger(1, 0, false, 1, 0); p.Source != nil {
+		t.Error("without --interface the system picks the source")
 	}
 }
 
 func TestValidatePingPayload(t *testing.T) {
 	max := MaxPingPayload()
-	if max <= 0 || max > 65507 {
-		t.Fatalf("MaxPingPayload() = %d, want a sane positive size", max)
+	if max != 1448 {
+		t.Fatalf("MaxPingPayload() = %d, want 1448", max)
 	}
 	for _, ok := range []int{0, 4, max} {
 		if err := ValidatePayload(ok); err != nil {
@@ -97,37 +107,27 @@ func TestValidatePingPayload(t *testing.T) {
 			t.Errorf("payload %d should be rejected", bad)
 		}
 	}
-	// The limit is the library's own: a value it would silently clamp is rejected.
-	if got := len(new(netutils.Pinger).SetPayloadSizeInBytes(max + 100).Payload); got != max {
-		t.Errorf("library clamps to %d but MaxPingPayload() says %d", got, max)
-	}
 }
 
-func TestIsLostPing(t *testing.T) {
-	for line, want := range map[string]bool{
-		"received reply for request #1 from 127.0.0.1 (ipv4) in 0ms":                                           false,
-		"received reply for request #2 from 2607:f8b0::200e (ipv6) in 31ms":                                    false,
-		"no reply for request #1 from 192.0.2.1: read udp: i/o timeout":                                        true,
-		"no reply for request #3 from 2001:db8::1: read udp: i/o timeout":                                      true,
-		"error sending request #1 to 0.0.0.0: write udp 0.0.0.0:0->0.0.0.0:0: sendto: socket is not connected": true,
-		"error sending request #2 to ::: write udp6 [::]:0->[::]:0: sendto: no route to host":                  true,
+// Each outcome has its own line: a reply (with the payload size, as bytes=N),
+// a request nothing or an ICMP error came back for, and one that could not be
+// sent. The last two are failed checks, logged at ERROR level.
+func TestReplyLine(t *testing.T) {
+	v4, v6 := netip.MustParseAddr("192.0.2.1"), netip.MustParseAddr("2001:db8::1")
+	for _, tc := range []struct {
+		r    ping.Reply
+		want string
+		lost bool
+	}{
+		{ping.Reply{Addr: v4, Seq: 1, Size: 56, RTT: 31 * time.Millisecond}, "received reply for request #1 from 192.0.2.1 (ipv4) in 31ms bytes=56", false},
+		{ping.Reply{Addr: v6, Seq: 2, Size: 4, RTT: 300 * time.Microsecond}, "received reply for request #2 from 2001:db8::1 (ipv6) in 0ms bytes=4", false},
+		{ping.Reply{Addr: v4, Seq: 3, Err: ping.ErrNoReply}, "no reply for request #3 from 192.0.2.1: no reply within 2s", true},
+		{ping.Reply{Addr: v4, Seq: 4, Err: &ping.ICMPError{Type: 3, Code: 1, From: netip.MustParseAddr("198.51.100.1")}}, "no reply for request #4 from 192.0.2.1: ", true},
+		{ping.Reply{Addr: v6, Seq: 5, Err: errors.New("sendto: no route to host")}, "error sending request #5 to 2001:db8::1: sendto: no route to host", true},
 	} {
-		if got := isLostPing(line); got != want {
-			t.Errorf("isLostPing(%q) = %v, want %v", line, got, want)
-		}
-	}
-}
-
-func TestWithPayloadSize(t *testing.T) {
-	for _, tc := range []struct{ line, want string }{
-		{"received reply for request #1 from 127.0.0.1 (ipv4) in 0ms", "received reply for request #1 from 127.0.0.1 (ipv4) in 0ms bytes=56"},
-		{"received reply for request #2 from 2607:f8b0::200e (ipv6) in 31ms", "received reply for request #2 from 2607:f8b0::200e (ipv6) in 31ms bytes=56"},
-		// a lost request has no reply to size, and other lines are left alone
-		{"no reply for request #1 from 192.0.2.1: read udp: i/o timeout", "no reply for request #1 from 192.0.2.1: read udp: i/o timeout"},
-		{"error sending request #1 to 192.0.2.1: boom", "error sending request #1 to 192.0.2.1: boom"},
-	} {
-		if got := withPayloadSize(tc.line, 56); got != tc.want {
-			t.Errorf("withPayloadSize(%q, 56) = %q, want %q", tc.line, got, tc.want)
+		line, lost := replyLine(tc.r, 2*time.Second)
+		if !strings.HasPrefix(line, tc.want) || lost != tc.lost {
+			t.Errorf("replyLine(%+v) = %q, %v; want %q..., %v", tc.r, line, lost, tc.want, tc.lost)
 		}
 	}
 }
@@ -141,7 +141,7 @@ func TestHandleICMPShowsPayloadSize(t *testing.T) {
 
 	jsonOutput := false
 	text := testutil.CaptureStdout(t, func() {
-		Run("127.0.0.1", &jsonOutput, 2, 0, &throttle, 3, payload)
+		Run(context.Background(), "127.0.0.1", &jsonOutput, 2, 0, &throttle, 3, payload)
 	})
 	replies := 0
 	for _, line := range strings.Split(text, "\n") {
@@ -158,7 +158,7 @@ func TestHandleICMPShowsPayloadSize(t *testing.T) {
 
 	jsonOutput = true
 	out := testutil.CaptureStdout(t, func() {
-		Run("127.0.0.1", &jsonOutput, 2, 0, &throttle, 3, payload)
+		Run(context.Background(), "127.0.0.1", &jsonOutput, 2, 0, &throttle, 3, payload)
 	})
 	var result lib.JSONOutput
 	if err := json.Unmarshal([]byte(out), &result); err != nil {
@@ -179,65 +179,76 @@ func TestHandleICMPShowsPayloadSize(t *testing.T) {
 	}
 }
 
-func TestRestrictFamily(t *testing.T) {
-	both := func() *netutils.Pinger {
-		return &netutils.Pinger{Destination: []net.IP{net.ParseIP("192.0.2.1"), net.ParseIP("2001:db8::1"), net.ParseIP("192.0.2.2")}}
-	}
+// -4/-6 keep to their family, and a name with nothing of it fails like a
+// lookup failure.
+func TestResolveKeepsFamily(t *testing.T) {
 	old := lib.NetworkType
 	defer func() { lib.NetworkType = old }()
-
-	lib.NetworkType = "ip"
-	p := both()
-	if err := restrictFamily(p, "h"); err != nil || len(p.Destination) != 3 {
-		t.Errorf("no restriction: %v, %d addresses", err, len(p.Destination))
-	}
 	lib.NetworkType = "ip4"
-	p = both()
-	if err := restrictFamily(p, "h"); err != nil || len(p.Destination) != 2 || p.Destination[0].String() != "192.0.2.1" || p.Destination[1].String() != "192.0.2.2" {
-		t.Errorf("-4: %v, %v", err, p.Destination)
+	addrs, err := resolve(context.Background(), "127.0.0.1")
+	if err != nil || len(addrs) != 1 || addrs[0] != netip.MustParseAddr("127.0.0.1") {
+		t.Errorf("-4 127.0.0.1: %v %v", addrs, err)
 	}
 	lib.NetworkType = "ip6"
-	p = both()
-	if err := restrictFamily(p, "h"); err != nil || len(p.Destination) != 1 || p.Destination[0].String() != "2001:db8::1" {
-		t.Errorf("-6: %v, %v", err, p.Destination)
+	if _, err := resolve(context.Background(), "127.0.0.1"); err == nil {
+		t.Error("-6 with an IPv4 address must fail")
 	}
-	p = &netutils.Pinger{Destination: []net.IP{net.ParseIP("192.0.2.1")}}
-	if err := restrictFamily(p, "only-v4.example"); err == nil || !strings.Contains(err.Error(), "only-v4.example has no IPv6 address") {
-		t.Errorf("a host with nothing of the requested family must fail like a lookup failure: %v", err)
+}
+
+// Ctrl+C stops the run and still reports how far it got (#25).
+func TestHandleICMPInterruptedPrintsStats(t *testing.T) {
+	jsonOutput, throttle := false, false
+	ctx, cancel := context.WithTimeout(context.Background(), 350*time.Millisecond)
+	defer cancel()
+	var ok bool
+	start := time.Now()
+	out := testutil.CaptureStdout(t, func() {
+		ok = Run(ctx, "127.0.0.1", &jsonOutput, 50, 100, &throttle, 3, 4)
+	})
+	if took := time.Since(start); took > 2*time.Second {
+		t.Errorf("an interrupted run took %v to stop", took)
+	}
+	if ok {
+		t.Error("an interrupted run reported success")
+	}
+	if !strings.Contains(out, "interrupted attempts_completed=") || !strings.Contains(out, "icmp STATISTICS") {
+		t.Errorf("no interrupted line or statistics:\n%s", out)
 	}
 }
 
 // A socket that would not open is reported once per distinct reason; timeouts
-// and send errors are not socket errors (the library logs those itself) (#111).
+// and send errors are not socket errors (each has its own line) (#111).
 func TestSocketErrors(t *testing.T) {
-	lost := func(e string) netutils.ICMPPacket { return netutils.ICMPPacket{ErrorEncountered: true, ErrorStr: e} }
-	got := socketErrors([]netutils.ICMPPacket{
-		lost("socket: protocol not supported"),
-		{ErrorEncountered: false},
-		lost("socket: protocol not supported"),
-		lost("listen ip4:icmp 0.0.0.0: socket: operation not permitted"),
-		lost("read udp 0.0.0.0:0: raw-read udp 0.0.0.0:0: i/o timeout"),
+	sock := func(raw string) ping.Reply {
+		return ping.Reply{Err: &ping.SocketError{Family: "IPv4", Err: errors.New("protocol not supported"), RawErr: errors.New(raw)}}
+	}
+	got := socketErrors([]ping.Reply{
+		sock("operation not permitted"),
+		{},
+		sock("operation not permitted"),
+		sock("permission denied"),
+		{Err: ping.ErrNoReply},
 	})
-	want := []string{"socket: protocol not supported", "listen ip4:icmp 0.0.0.0: socket: operation not permitted"}
-	if strings.Join(got, "|") != strings.Join(want, "|") {
-		t.Errorf("socketErrors = %q, want %q", got, want)
+	if len(got) != 2 || !strings.Contains(got[0], "operation not permitted") || !strings.Contains(got[1], "permission denied") {
+		t.Errorf("socketErrors = %q", got)
 	}
 	if got := socketErrors(nil); got != nil {
 		t.Errorf("socketErrors(nil) = %q, want nil", got)
 	}
 }
 
-// A reply's time is receive minus send; a request without a reply has no
-// receive time, so its time is 0 (it was minus the send time) and its error
-// says why (#111).
+// A reply's time is its round trip; a request without a reply has no receive
+// time, so its time is 0 and its error says why (#111).
 func TestICMPStat(t *testing.T) {
-	dst := net.IPAddr{IP: net.ParseIP("127.0.0.1")}
-	reply := icmpStat(netutils.ICMPPacket{Destination: dst, Sequence: 1, PayloadSize: 4, SentDateTimeUNIX: 1795042613612, ReceiveDateTimeUNIX: 1795042613615})
-	if !reply.Success || reply.TimeTaken != 3 || reply.Error != "" || reply.Address != "127.0.0.1" || reply.PayloadSize != 4 {
+	dst := netip.MustParseAddr("127.0.0.1")
+	sent := time.UnixMilli(1795042613612)
+	reply := icmpStat(ping.Reply{Addr: dst, Seq: 1, Size: 4, Sent: sent, RTT: 3 * time.Millisecond}, time.Second)
+	if !reply.Success || reply.TimeTaken != 3 || reply.Error != "" || reply.Address != "127.0.0.1" || reply.PayloadSize != 4 ||
+		reply.SentTime != 1795042613612 || reply.RecvTime != 1795042613615 {
 		t.Errorf("reply = %+v", reply)
 	}
-	lost := icmpStat(netutils.ICMPPacket{Destination: dst, Sequence: 2, SentDateTimeUNIX: 1795042613612, ErrorEncountered: true, ErrorStr: "socket: protocol not supported"})
-	if lost.Success || lost.TimeTaken != 0 || lost.Error != "socket: protocol not supported" || lost.Sequence != 2 {
+	lost := icmpStat(ping.Reply{Addr: dst, Seq: 2, Sent: sent, Err: ping.ErrNoReply}, time.Second)
+	if lost.Success || lost.TimeTaken != 0 || lost.RecvTime != 0 || lost.Error != "no reply within 1s" || lost.Sequence != 2 {
 		t.Errorf("lost = %+v", lost)
 	}
 	b, _ := json.Marshal(reply)

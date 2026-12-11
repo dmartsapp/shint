@@ -3,7 +3,7 @@ module github.com/dmartsapp/shint/v4
 go 1.27.5
 
 require (
-	github.com/dmartsapp/go-ping/v2 v2.0.1
+	github.com/dmartsapp/go-net/ping v0.1.1-0.20261211053956-3572bc5ee0d6
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/net v0.64.0
 	golang.org/x/sys v0.50.0

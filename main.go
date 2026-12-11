@@ -307,7 +307,12 @@ var pingCmd = &cobra.Command{
 			usage(err.Error())
 			return
 		}
-		finish(ping.Run(args[0], &jsonoutput, iterations, delay, &throttle, timeout, payload_size))
+		if !applyInterface(cmd, "icmp") {
+			return
+		}
+		ctx, stop := interruptContext()
+		defer stop()
+		finish(ping.Run(ctx, args[0], &jsonoutput, iterations, delay, &throttle, timeout, payload_size))
 	},
 }
 
@@ -928,10 +933,9 @@ func init() {
 	listenCmd.PersistentFlags().IntVar(&listenMaxCount, "count", 0, "Max connections/packets/requests to accept, 0 = unlimited (run until Ctrl+C)")
 	listenCmd.AddCommand(listenTCPCmd, listenUDPCmd, listenHTTPCmd)
 	ipCmd.AddCommand(ipRouteCmd, ipArpCmd)
-	// --interface goes on the commands that honour it, and only those: ping
-	// gets it when go-ping can send from an address (#69), so it never ignores
-	// a flag its help lists.
-	for _, c := range []*cobra.Command{telnetCmd, webCmd, tlsCmd, nmapCmd, udpCmd, ntpCmd, dnsCmd, rdnsCmd, wolCmd} {
+	// --interface goes on the commands that honour it, and only those, so none
+	// ignores a flag its help lists.
+	for _, c := range []*cobra.Command{telnetCmd, pingCmd, webCmd, tlsCmd, nmapCmd, udpCmd, ntpCmd, dnsCmd, rdnsCmd, wolCmd} {
 		c.Flags().StringVar(&sourceIface, "interface", "", "Send the checks from this interface (en0, eth0, \"Ethernet 2\") or this address of the machine; names are still looked up as usual")
 	}
 
