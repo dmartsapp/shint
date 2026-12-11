@@ -1,13 +1,13 @@
 # shint v4.5.0 - work in progress
 
-Summary:
+Summary: shint moves onto go-net, its own network library - `ping` gains `--interface`, statistics on `Ctrl+C` and root on the BSDs and Solaris, and `--delay` now means at once (0) or strictly one at a time
 Includes:
 
 > The working page for `release/v4.5.0`: what the release is meant to deliver, the bugs it fixes, what changed, and what is left to do - kept up to date as the branch moves. **`Summary:`** is the one plain-language line main's README roadmap will show for this release; **`Includes:`** names releases folded into this one (like `v4.4.0`), if any. `make release` reads both, refuses to publish while anything under **To do** is unchecked, and moves this file to `releases/v4.5.0.md` in the release commit, where it stays on `main` as the release's record. Main's roadmap row links here in the meantime.
 
 | | |
 |---|---|
-| Milestone | [v4.5.0](https://github.com/dmartsapp/shint/milestone/5) - due 2026-12-13 |
+| Milestone | [v4.5.0](https://github.com/dmartsapp/shint/milestone/5) - due 2026-12-20 |
 | Built on | `main`, after the v4.4.0 tag |
 | Everything that differs from main | [main...release/v4.5.0](https://github.com/dmartsapp/shint/compare/main...release/v4.5.0) |
 
@@ -16,21 +16,30 @@ Includes:
 - [ ] every target and bug below is done, or moved to a later milestone
 - [ ] the changelog has an entry for every change a user would notice
 - [ ] `Summary:` above says what this release is, in plain language
+- [ ] the test binaries tried on FreeBSD, NetBSD, Solaris and Windows, as a normal user and (on the BSDs and Solaris) as root for `ping` (#112)
+- [ ] go-net's modules tagged v0.2.0, and `go.mod` moved from the pre-release commit to the tags
 
 ## Targets
 
+Changed on 2026-12-10 (owner's decision): v4.5.0 is shint's move onto go-net, this project's network library; `speed`, `disk`, `fc` and `ipinfo` move to later releases.
+
 | Target | Issue | State |
 |---|---|---|
-| `speed`: throughput between two of your machines, both running shint - TCP goodput per stream and in total, UDP loss and jitter, both directions | [#118](https://github.com/dmartsapp/shint/issues/118) | Not started |
-| `disk`: sequential and random I/O on a directory or a raw device - direct I/O, never writing to a disk that is in use or not blank | [#85](https://github.com/dmartsapp/shint/issues/85) | Not started |
-| `fc`: Fibre Channel path checks - the remote port logged in and online, its LUNs running - without privileges | [#81](https://github.com/dmartsapp/shint/issues/81) | Not started |
-| `ipinfo`: who owns an address and where it is registered, answered offline from data in the binary | [#104](https://github.com/dmartsapp/shint/issues/104) | Not started - the name, the data's sources and its size are still to decide |
+| shint on go-net: `ping`, `telnet`, `nmap`'s port checks, `udp`, `web`, `rdns` and `dns`'s questions; go-ping removed | [#70](https://github.com/dmartsapp/shint/issues/70) | Done - `3eb834a`, `81cbd26`, `eec8345`, `2518ec3`, `fee4bdc`, `b88fdc1`, `9c3a37f`; battery 574/574 on Debian 13 (jh2) and 566/566 on macOS |
+| `--delay 0` runs `telnet`, `web` and `udp` attempts at once, any other delay one at a time from the end of the last; the first attempt starts at once | [#86](https://github.com/dmartsapp/shint/issues/86) | Done - `eec8345`, `2518ec3`, `fee4bdc` |
+| `--interface` on `ping` | [#70](https://github.com/dmartsapp/shint/issues/70) | Done - `3eb834a` |
 | One Release workflow instead of seven - jobs that depend on each other, every result passed on | [#117](https://github.com/dmartsapp/shint/issues/117) | Done on `main` - [`351f9dc`](https://github.com/dmartsapp/shint/commit/351f9dc), and [`8efe1c8`](https://github.com/dmartsapp/shint/commit/8efe1c8) after two rehearsals in a scratch repository; this release is its first real run |
-| `ss` on FreeBSD and NetBSD, on Solaris 11, and on illumos | [#105](https://github.com/dmartsapp/shint/issues/105), [#113](https://github.com/dmartsapp/shint/issues/113), [#114](https://github.com/dmartsapp/shint/issues/114) | Moved to v4.6.0 (2026-11-26), to keep this release to `speed`, `disk`, `fc` and `ipinfo` |
+| `speed` ([#118](https://github.com/dmartsapp/shint/issues/118)), `disk` ([#85](https://github.com/dmartsapp/shint/issues/85)), `ss` on more systems ([#105](https://github.com/dmartsapp/shint/issues/105), [#113](https://github.com/dmartsapp/shint/issues/113), [#114](https://github.com/dmartsapp/shint/issues/114)), [#51](https://github.com/dmartsapp/shint/issues/51) | | Moved to v4.6.0 |
+| `fc` ([#81](https://github.com/dmartsapp/shint/issues/81)), `ipinfo` ([#104](https://github.com/dmartsapp/shint/issues/104)) | | Moved to v4.7.0 |
 
 ## Bugs
 
 | Issue | State |
 |---|---|
+| [#14](https://github.com/dmartsapp/shint/issues/14) `ping --timeout` did not cover the name lookup | Fixed - `3eb834a` |
+| [#25](https://github.com/dmartsapp/shint/issues/25) `Ctrl+C` ended `ping` with no statistics | Fixed - `3eb834a` |
+| [#112](https://github.com/dmartsapp/shint/issues/112) `ping` did not work on the BSDs and Solaris, even as root | Fixed (raw socket for root) - `3eb834a`; seen working through the raw-socket path in a Linux namespace; to be tried on the systems themselves |
+| [#119](https://github.com/dmartsapp/shint/issues/119) Go 1.27.4 standard library: GO-2026-7052, -7051, -7049, -7038 | Fixed - Go 1.27.5 and `golang.org/x/net` v0.64.0, `ad087cd`; advisory on the Security page, `52449eb` |
+| (no issue) `ping` to a link-local address with its zone (`fe80::1%eth0`) always failed; go-ping sent no more than 1000 requests whatever `--count` said | Fixed - `81cbd26` |
 
 ## Other changes
