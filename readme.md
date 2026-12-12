@@ -10,7 +10,7 @@
 [![Release](https://github.com/dmartsapp/shint/actions/workflows/release.yaml/badge.svg)](https://github.com/dmartsapp/shint/actions/workflows/release.yaml)
 [![Donate](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/paypalme/farhanssiddique)
 
-**[Documentation](https://dmartsapp.github.io/shint/)** &nbsp;|&nbsp; **[Latest release](https://github.com/dmartsapp/shint/releases/latest)** &nbsp;|&nbsp; [Changelog](CHANGELOG.md) &nbsp;|&nbsp; [Discussions](https://github.com/dmartsapp/shint/discussions)
+**[Documentation](https://shint.dmarts.app/)** &nbsp;|&nbsp; **[Latest release](https://github.com/dmartsapp/shint/releases/latest)** &nbsp;|&nbsp; [Changelog](CHANGELOG.md) &nbsp;|&nbsp; [Discussions](https://github.com/dmartsapp/shint/discussions)
 
 ![shint checking a connection, an HTTP request with timing, DNS, a TLS certificate as JSON, and open ports](docs/assets/demo.gif)
 
@@ -39,7 +39,7 @@ docker run --rm farhansabbir/shint telnet example.com 443
 go install github.com/dmartsapp/shint/v4@latest
 ```
 
-Windows and the other platforms, checksums and signed attestations: see the [installation guide](https://dmartsapp.github.io/shint/docs/install.html).
+Windows and the other platforms, checksums and signed attestations: see the [installation guide](https://shint.dmarts.app/docs/install.html).
 
 ## Commands
 
@@ -69,7 +69,7 @@ shint telnet db.internal 5432 > /dev/null && echo "database reachable"
 shint tls example.com --json | jq '.stats[0].expires_in_days'
 ```
 
-More in the documentation: [using shint](https://dmartsapp.github.io/shint/docs/usage.html), the [cookbook](https://dmartsapp.github.io/shint/docs/cookbook.html), [troubleshooting](https://dmartsapp.github.io/shint/docs/troubleshooting.html), [output and JSON](https://dmartsapp.github.io/shint/docs/output.html), and [how it is built and tested](https://dmartsapp.github.io/shint/docs/tech-architecture.html).
+More in the documentation: [using shint](https://shint.dmarts.app/docs/usage.html), the [cookbook](https://shint.dmarts.app/docs/cookbook.html), [troubleshooting](https://shint.dmarts.app/docs/troubleshooting.html), [output and JSON](https://shint.dmarts.app/docs/output.html), and [how it is built and tested](https://shint.dmarts.app/docs/tech-architecture.html).
 
 ## Limitations
 
@@ -91,9 +91,9 @@ More in the documentation: [using shint](https://dmartsapp.github.io/shint/docs/
 | Android | - | ⬜ | - |
 | AIX | - | - | ⬜ ppc64 |
 
-✅ **every change**: the whole test suite runs on it. ✅ **v4.4.0**: its [platform test](test/platforms/) passed for v4.4.0. ⬜ built for every release, not run by the project yet: if you use one, a run of its platform test is the most useful thing you can send ([Testers wanted](https://dmartsapp.github.io/shint/docs/limitations.html#testers-wanted)). A dash: there is no such build.
+✅ **every change**: the whole test suite runs on it. ✅ **v4.4.0**: its [platform test](test/platforms/) passed for v4.4.0. ⬜ built for every release, not run by the project yet: if you use one, a run of its platform test is the most useful thing you can send ([Testers wanted](https://shint.dmarts.app/docs/limitations.html#testers-wanted)). A dash: there is no such build.
 
-Everything else - what was tested where, what differs, the bugs still open - is on the [Limitations page](https://dmartsapp.github.io/shint/docs/limitations.html).
+Everything else - what was tested where, what differs, the bugs still open - is on the [Limitations page](https://shint.dmarts.app/docs/limitations.html).
 
 ## Roadmap
 
