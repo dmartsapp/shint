@@ -270,6 +270,8 @@ With up to 500 ports in flight (`max_in_flight` on the `scan started` line says 
 | A `/24` (254 addresses), one port | about 5 s | about 1 s |
 | A `/24`, 1-1024 | about 43 min | about 9 min |
 
+**A host that rations its refusals.** OpenBSD and NetBSD send at most 100 connection refusals (TCP resets) a second (`net.inet.tcp.rstppslimit`), and FreeBSD limits them with `net.inet.icmp.icmplim`. Past that, a closed port stays silent, so it costs the full `--timeout` like a dropped one. Scanning thousands of closed ports on such a host - itself included - takes about as long as a host that drops everything: 2,000 closed ports on `127.0.0.1` with `--timeout 1` take about 4 seconds on OpenBSD and NetBSD, where Linux takes a tenth of a second. None of them is reported as open; only the time changes. Root can raise the limit with `sysctl`.
+
 On a fast, reliable network, `--timeout 1` is usually plenty and makes silent hosts much quicker to scan. Addresses with nothing on them are the silent ones in a sweep, so sweep for a few ports (`-p 22,80,443`) rather than a wide range.
 
 The `/24` rows are for a local range. A sweep of **public** addresses is also paced by `--delay` (1 s per probe by default), so it takes at least probes × delay: about 4 minutes for a public `/24` on one port. The warning before it starts gives the estimate.
