@@ -1,0 +1,20 @@
+File: lib.test
+Type: cpu
+Time: 2026-12-12 11:14:05 CST
+Duration: 202.69ms, Total samples = 20ms ( 9.87%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      10ms 50.00% 50.00%       10ms 50.00%  internal/runtime/maps.MemHash64
+      10ms 50.00%   100%       10ms 50.00%  runtime.madvise
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib.ParsePorts
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib.TestParsePorts
+         0     0%   100%       10ms 50.00%  internal/runtime/maps.(*table).rehash
+         0     0%   100%       10ms 50.00%  internal/runtime/maps.(*table).split
+         0     0%   100%       10ms 50.00%  runtime.(*mheap).alloc.func1
+         0     0%   100%       10ms 50.00%  runtime.(*mheap).allocSpan
+         0     0%   100%       10ms 50.00%  runtime.mapassign_fast64
+         0     0%   100%       10ms 50.00%  runtime.memhash64
+         0     0%   100%       10ms 50.00%  runtime.sysUsed (inline)
+         0     0%   100%       10ms 50.00%  runtime.sysUsedOS (inline)
+         0     0%   100%       10ms 50.00%  runtime.systemstack
+         0     0%   100%       10ms 50.00%  testing.tRunner

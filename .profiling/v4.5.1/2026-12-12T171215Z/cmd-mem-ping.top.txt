@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 11:14:24 CST
+Showing nodes accounting for 47417.77kB, 100% of 47417.77kB total
+Showing top 30 nodes out of 75
+      flat  flat%   sum%        cum   cum%
+14868.65kB 31.36% 31.36% 14868.65kB 31.36%  runtime.mallocgc
+13578.72kB 28.64% 59.99% 13578.72kB 28.64%  runtime/pprof.StartCPUProfile
+ 5242.34kB 11.06% 71.05%  7536.03kB 15.89%  compress/flate.NewWriter (inline)
+ 4131.35kB  8.71% 79.76%  4131.35kB  8.71%  compress/flate.(*fastGen).addBlock
+ 1749.02kB  3.69% 83.45%  1749.02kB  3.69%  compress/flate.newFastEnc (inline)
+ 1536.02kB  3.24% 86.69%  1536.02kB  3.24%  os/signal.NotifyContext
+ 1089.33kB  2.30% 88.99%  1089.33kB  2.30%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+ 1089.33kB  2.30% 91.28%  1089.33kB  2.30%  github.com/dmartsapp/go-net/ping.(*run).read
+ 1024.05kB  2.16% 93.44%  1024.05kB  2.16%  time.map.init.0
+  544.67kB  1.15% 94.59%  2293.69kB  4.84%  compress/flate.(*compressor).init
+  515.19kB  1.09% 95.68%   515.19kB  1.09%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.map.init.0
+     513kB  1.08% 96.76%      513kB  1.08%  time.LoadLocationFromTZData
+  512.08kB  1.08% 97.84%   512.08kB  1.08%  compress/gzip.NewWriterLevel
+  512.01kB  1.08% 98.92%   512.01kB  1.08%  os/signal.Stop
+  512.01kB  1.08%   100%   512.01kB  1.08%  runtime/pprof.(*protobuf).varint
+         0     0%   100%  4131.35kB  8.71%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  4131.35kB  8.71%  compress/flate.(*compressor).close
+         0     0%   100%  4131.35kB  8.71%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  4131.35kB  8.71%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  4131.35kB  8.71%  compress/gzip.(*Writer).Close
+         0     0%   100%  7536.03kB 15.89%  compress/gzip.(*Writer).Write
+         0     0%   100%      513kB  1.08%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+         0     0%   100%      513kB  1.08%  github.com/dmartsapp/shint/v4/lib.LogWithTimestamp (inline)
+         0     0%   100%   515.19kB  1.09%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.init
+         0     0%   100%  1602.33kB  3.38%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%  3650.36kB  7.70%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%  3650.36kB  7.70%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%  3650.36kB  7.70%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100% 13578.72kB 28.64%  main.init.2
+         0     0%   100%  3650.36kB  7.70%  main.init.func2

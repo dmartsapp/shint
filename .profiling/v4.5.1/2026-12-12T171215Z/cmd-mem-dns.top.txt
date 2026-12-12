@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 11:14:27 CST
+Showing nodes accounting for 45437.04kB, 100% of 45437.04kB total
+Showing top 30 nodes out of 78
+      flat  flat%   sum%        cum   cum%
+16915.62kB 37.23% 37.23% 16915.62kB 37.23%  runtime.mallocgc
+ 9447.24kB 20.79% 58.02%  9447.24kB 20.79%  runtime/pprof.StartCPUProfile
+ 7080.66kB 15.58% 73.60%  7592.75kB 16.71%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+ 2754.23kB  6.06% 79.67%  2754.23kB  6.06%  compress/flate.(*fastGen).addBlock
+ 1749.02kB  3.85% 83.52%  1749.02kB  3.85%  compress/flate.newFastEnc (inline)
+ 1536.23kB  3.38% 86.90%  1536.23kB  3.38%  compress/gzip.NewWriterLevel
+ 1310.59kB  2.88% 89.78%  3604.27kB  7.93%  compress/flate.NewWriter (inline)
+  544.67kB  1.20% 90.98%  2293.69kB  5.05%  compress/flate.(*compressor).init
+     514kB  1.13% 92.11%      514kB  1.13%  bufio.NewWriterSize (inline)
+  512.25kB  1.13% 93.24%   512.25kB  1.13%  github.com/dmartsapp/shint/v4/lib/handlers/dns.printDNSStat
+  512.25kB  1.13% 94.37%   512.25kB  1.13%  golang.org/x/net/dns/dnsmessage.(*Message).Pack (inline)
+  512.10kB  1.13% 95.49%   512.10kB  1.13%  github.com/spf13/pflag.(*FlagSet).AddFlag
+  512.09kB  1.13% 96.62%   512.09kB  1.13%  net.(*Dialer).DialContext
+  512.05kB  1.13% 97.75%   512.05kB  1.13%  context.(*cancelCtx).Done
+  512.02kB  1.13% 98.87%  2048.26kB  4.51%  runtime/pprof.newProfileBuilder
+  512.01kB  1.13%   100%   512.01kB  1.13%  os/signal.NotifyContext
+         0     0%   100%      514kB  1.13%  bufio.NewWriter (inline)
+         0     0%   100%  2754.23kB  6.06%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  2754.23kB  6.06%  compress/flate.(*compressor).close
+         0     0%   100%  2754.23kB  6.06%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  2754.23kB  6.06%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  2754.23kB  6.06%  compress/gzip.(*Writer).Close
+         0     0%   100%  3604.27kB  7.93%  compress/gzip.(*Writer).Write
+         0     0%   100%      514kB  1.13%  encoding/csv.NewWriter
+         0     0%   100%     8105kB 17.84%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%   512.09kB  1.13%  github.com/dmartsapp/go-net/dns.(*Client).dial
+         0     0%   100%     8105kB 17.84%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%  8617.25kB 18.97%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%     8105kB 17.84%  github.com/dmartsapp/shint/v4/lib/handlers/dns.queryServers
+         0     0%   100%  9129.26kB 20.09%  github.com/spf13/cobra.(*Command).Execute

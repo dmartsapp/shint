@@ -1,0 +1,36 @@
+File: lib-handlers-dns.test
+Type: alloc_space
+Time: 2026-12-12 11:13:51 CST
+Showing nodes accounting for 16916.17kB, 100% of 16916.17kB total
+Showing top 30 nodes out of 66
+      flat  flat%   sum%        cum   cum%
+    4902kB 28.98% 28.98%  5926.28kB 35.03%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+    3268kB 19.32% 48.30%  3780.14kB 22.35%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS.func3
+ 1538.05kB  9.09% 57.39%  1538.05kB  9.09%  runtime.mallocgc
+ 1184.27kB  7.00% 64.39%  1184.27kB  7.00%  runtime/pprof.StartCPUProfile
+ 1024.28kB  6.06% 70.45%  1024.28kB  6.06%  golang.org/x/net/dns/dnsmessage.(*Parser).AllQuestions
+  688.56kB  4.07% 74.52%   688.56kB  4.07%  compress/flate.(*fastGen).addBlock
+  655.29kB  3.87% 78.39%  1238.30kB  7.32%  compress/flate.NewWriter (inline)
+  583.01kB  3.45% 81.84%   583.01kB  3.45%  compress/flate.newFastEnc (inline)
+  512.28kB  3.03% 84.86%   512.28kB  3.03%  net.newRequest
+  512.14kB  3.03% 87.89%   512.14kB  3.03%  golang.org/x/net/dns/dnsmessage.(*Parser).AllAdditionals
+  512.12kB  3.03% 90.92%   512.12kB  3.03%  github.com/dmartsapp/shint/v4/lib/handlers/dns.nsRR
+  512.10kB  3.03% 93.95%   512.10kB  3.03%  context.(*cancelCtx).propagateCancel
+  512.05kB  3.03% 96.97%   512.05kB  3.03%  github.com/dmartsapp/shint/v4/lib/handlers/dns.reply
+  512.01kB  3.03%   100%  2658.15kB 15.71%  github.com/dmartsapp/shint/v4/lib/handlers/dns.init.func3
+         0     0%   100%   688.56kB  4.07%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  4.07%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  4.07%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB  3.45%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB  4.07%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  4.07%  compress/gzip.(*Writer).Close
+         0     0%   100%  1238.30kB  7.32%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.10kB  3.03%  context.WithCancel
+         0     0%   100%   512.10kB  3.03%  context.WithDeadline
+         0     0%   100%   512.10kB  3.03%  context.WithDeadlineCause
+         0     0%   100%   512.10kB  3.03%  context.withCancel (inline)
+         0     0%   100%  5926.28kB 35.03%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%  5926.28kB 35.03%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%  2658.15kB 15.71%  github.com/dmartsapp/shint/v4/lib/handlers/dns.FindAuthoritative.func2
+         0     0%   100%  3780.14kB 22.35%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%   544.67kB  3.22%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSAsksAgainWithoutEDNSWhenAServerRejectsIt

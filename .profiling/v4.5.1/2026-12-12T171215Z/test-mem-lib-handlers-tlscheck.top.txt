@@ -1,0 +1,36 @@
+File: lib-handlers-tlscheck.test
+Type: alloc_space
+Time: 2026-12-12 11:13:31 CST
+Showing nodes accounting for 8877.20kB, 100% of 8877.20kB total
+Showing top 30 nodes out of 102
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 13.34% 13.34%  1184.27kB 13.34%  runtime/pprof.StartCPUProfile
+ 1025.05kB 11.55% 24.89%  1025.05kB 11.55%  runtime.mallocgc
+ 1024.05kB 11.54% 36.42%  1537.05kB 17.31%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  516.01kB  5.81% 42.24%   516.01kB  5.81%  crypto/internal/fips140/mlkem.GenerateKey768 (inline)
+  515.19kB  5.80% 48.04%   515.19kB  5.80%  crypto/internal/fips140/mlkem.NewEncapsulationKey768 (inline)
+     513kB  5.78% 53.82%      513kB  5.78%  bytes.growSlice
+  512.88kB  5.78% 59.60%   512.88kB  5.78%  bytes.Clone
+  512.88kB  5.78% 65.37%   512.88kB  5.78%  crypto/tls.(*Conn).unmarshalHandshakeMessage
+  512.88kB  5.78% 71.15%  1028.07kB 11.58%  crypto/tls.(*hybridKeyExchange).serverSharedSecret
+  512.56kB  5.77% 76.92%   512.56kB  5.77%  os.(*File).readdir
+  512.25kB  5.77% 82.70%   512.25kB  5.77%  crypto/internal/fips140/aes.New (inline)
+  512.12kB  5.77% 88.46%   512.12kB  5.77%  fmt.Sprintf
+  512.06kB  5.77% 94.23%   512.06kB  5.77%  crypto/internal/fips140/sha256.New (inline)
+  512.02kB  5.77%   100%   512.02kB  5.77%  syscall.anyToSockaddr
+         0     0%   100%      513kB  5.78%  bytes.(*Buffer).ReadFrom
+         0     0%   100%      513kB  5.78%  bytes.(*Buffer).grow
+         0     0%   100%   512.06kB  5.77%  crypto.Hash.New
+         0     0%   100%   512.25kB  5.77%  crypto/aes.NewCipher
+         0     0%   100%   516.01kB  5.81%  crypto/mlkem.GenerateKey768
+         0     0%   100%   515.19kB  5.80%  crypto/mlkem.NewEncapsulationKey768
+         0     0%   100%   512.06kB  5.77%  crypto/sha256.New
+         0     0%   100%   516.01kB  5.81%  crypto/tls.(*Config).clientKeyShares
+         0     0%   100%  2053.19kB 23.13%  crypto/tls.(*Conn).Handshake
+         0     0%   100%  3081.27kB 34.71%  crypto/tls.(*Conn).HandshakeContext (inline)
+         0     0%   100%  1028.07kB 11.58%  crypto/tls.(*Conn).clientHandshake
+         0     0%   100%  3081.27kB 34.71%  crypto/tls.(*Conn).handshakeContext
+         0     0%   100%   516.01kB  5.81%  crypto/tls.(*Conn).makeClientHello
+         0     0%   100%   512.88kB  5.78%  crypto/tls.(*Conn).readClientHello
+         0     0%   100%   512.88kB  5.78%  crypto/tls.(*Conn).readHandshake
+         0     0%   100%  2053.19kB 23.13%  crypto/tls.(*Conn).serverHandshake

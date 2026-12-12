@@ -1,0 +1,17 @@
+File: lib-handlers-wol.test
+Type: cpu
+Time: 2026-12-12 11:13:44 CST
+Duration: 1.92s, Total samples = 20ms ( 1.04%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      10ms 50.00% 50.00%       10ms 50.00%  runtime.kevent
+      10ms 50.00%   100%       10ms 50.00%  runtime.pthread_cond_wait
+         0     0%   100%       20ms   100%  runtime.findRunnable
+         0     0%   100%       10ms 50.00%  runtime.mPark (inline)
+         0     0%   100%       20ms   100%  runtime.mcall
+         0     0%   100%       10ms 50.00%  runtime.netpoll
+         0     0%   100%       10ms 50.00%  runtime.notesleep
+         0     0%   100%       20ms   100%  runtime.park_m
+         0     0%   100%       20ms   100%  runtime.schedule
+         0     0%   100%       10ms 50.00%  runtime.semasleep
+         0     0%   100%       10ms 50.00%  runtime.stopm

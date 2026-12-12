@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 11:14:29 CST
+Showing nodes accounting for 76.71MB, 95.04% of 80.71MB total
+Showing top 30 nodes out of 132
+      flat  flat%   sum%        cum   cum%
+   18.02MB 22.33% 22.33%    18.02MB 22.33%  runtime.mallocgc
+    9.25MB 11.46% 33.79%     9.25MB 11.46%  runtime/pprof.StartCPUProfile
+       7MB  8.67% 42.46%        7MB  8.67%  syscall.anyToSockaddr
+    5.50MB  6.81% 49.28%     5.50MB  6.81%  net/textproto.(*Reader).ReadLine (inline)
+    4.71MB  5.83% 55.11%     4.71MB  5.83%  compress/flate.(*fastGen).addBlock
+       4MB  4.96% 60.06%        4MB  4.96%  net.IP.String
+       3MB  3.72% 63.78%        3MB  3.72%  net.(*conn).Read
+    2.56MB  3.17% 66.95%     4.72MB  5.85%  compress/flate.NewWriter
+    2.50MB  3.10% 70.05%     2.50MB  3.10%  net/textproto.MIMEHeader.Set (inline)
+       2MB  2.48% 72.53%        2MB  2.48%  fmt.Sprintf
+    1.60MB  1.98% 74.51%     2.17MB  2.68%  compress/flate.(*compressor).init
+    1.50MB  1.86% 76.37%     1.50MB  1.86%  sync.(*Pool).pinSlow
+    1.50MB  1.86% 78.23%        6MB  7.44%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func3
+    1.50MB  1.86% 80.09%     9.50MB 11.77%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.Listener.Accept
+       1MB  1.24% 81.32%        1MB  1.24%  net/http.Header.Clone (inline)
+       1MB  1.24% 82.56%     7.50MB  9.29%  net/http.readRequestLimit
+       1MB  1.24% 83.80%        9MB 11.15%  net/http.(*conn).readRequest
+       1MB  1.24% 85.04%        1MB  1.24%  net/textproto.readMIMEHeader
+       1MB  1.24% 86.28%        1MB  1.24%  net/http.(*Server).newConn
+       1MB  1.24% 87.52%        1MB  1.24%  context.WithValue
+       1MB  1.24% 88.76%        2MB  2.48%  github.com/dmartsapp/shint/v4/lib.Fields
+       1MB  1.24% 90.00%        1MB  1.24%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.(*Conn).FirstWritten
+    0.57MB  0.71% 90.70%     0.57MB  0.71%  compress/flate.newFastEnc (inline)
+    0.50MB  0.62% 91.33%     0.50MB  0.62%  bufio.NewReaderSize
+    0.50MB  0.62% 91.95%     0.50MB  0.62%  golang.org/x/net/route.probeRoutingStack
+    0.50MB  0.62% 92.57%     0.50MB  0.62%  encoding/json/jsontext.init.func1
+    0.50MB  0.62% 93.19%     0.50MB  0.62%  compress/gzip.NewWriterLevel
+    0.50MB  0.62% 93.80%     0.50MB  0.62%  github.com/spf13/pflag.(*FlagSet).VarPF
+    0.50MB  0.62% 94.42%     0.50MB  0.62%  internal/bytealg.MakeNoZero
+    0.50MB  0.62% 95.04%     0.50MB  0.62%  context.(*cancelCtx).Done

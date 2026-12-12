@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 11:14:21 CST
+Showing nodes accounting for 107.23MB, 93.86% of 114.24MB total
+Dropped 32 nodes (cum <= 0.57MB)
+Showing top 30 nodes out of 81
+      flat  flat%   sum%        cum   cum%
+   35.55MB 31.12% 31.12%    35.55MB 31.12%  runtime.mallocgc
+   10.38MB  9.09% 40.21%    10.38MB  9.09%  runtime/pprof.StartCPUProfile
+       8MB  7.00% 47.22%    39.02MB 34.15%  net.(*Dialer).DialContext
+       8MB  7.00% 54.22%        8MB  7.00%  net/netip.AddrPort.String
+    7.52MB  6.58% 60.80%     7.52MB  6.58%  context.(*cancelCtx).propagateCancel
+    4.50MB  3.94% 64.74%     4.50MB  3.94%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+    4.50MB  3.94% 68.68%     4.50MB  3.94%  os.NewSyscallError (inline)
+    3.50MB  3.06% 71.74%       10MB  8.75%  context.AfterFunc
+    3.50MB  3.06% 74.80%     7.01MB  6.14%  context.WithDeadlineCause
+    3.36MB  2.94% 77.75%     3.36MB  2.94%  compress/flate.(*fastGen).addBlock
+    3.20MB  2.80% 80.55%     5.40MB  4.73%  compress/flate.NewWriter (inline)
+       3MB  2.63% 83.17%        3MB  2.63%  net.newFD (inline)
+    2.50MB  2.19% 85.36%     2.50MB  2.19%  time.newTimer
+    1.50MB  1.31% 86.68%     1.50MB  1.31%  compress/gzip.NewWriterLevel
+    1.50MB  1.31% 87.99%     1.50MB  1.31%  context.(*cancelCtx).Done
+    1.50MB  1.31% 89.30%        2MB  1.75%  net.(*Resolver).lookupIPAddr
+    1.50MB  1.31% 90.61%     1.50MB  1.31%  internal/poll.runtime_pollSetDeadline
+    1.14MB     1% 91.61%     1.14MB     1%  compress/flate.newFastEnc (inline)
+    1.06MB  0.93% 92.54%     2.20MB  1.93%  compress/flate.(*compressor).init
+    1.01MB  0.88% 93.42%     1.01MB  0.88%  runtime/pprof.(*profMap).lookup
+    0.50MB  0.44% 93.86%       20MB 17.51%  net.(*sysDialer).dialSingle
+         0     0% 93.86%     3.36MB  2.94%  compress/flate.(*Writer).Close (inline)
+         0     0% 93.86%     3.36MB  2.94%  compress/flate.(*compressor).close
+         0     0% 93.86%     3.36MB  2.94%  compress/flate.(*compressor).deflateFast
+         0     0% 93.86%     3.36MB  2.94%  compress/flate.(*fastEncL1).encode
+         0     0% 93.86%     3.36MB  2.94%  compress/gzip.(*Writer).Close
+         0     0% 93.86%     5.40MB  4.73%  compress/gzip.(*Writer).Write
+         0     0% 93.86%     7.01MB  6.14%  context.WithDeadline (inline)
+         0     0% 93.86%    47.02MB 41.16%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0% 93.86%    47.02MB 41.16%  github.com/dmartsapp/shint/v4/lib.IsPortUp

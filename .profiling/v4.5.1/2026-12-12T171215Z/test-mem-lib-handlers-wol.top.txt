@@ -1,0 +1,36 @@
+File: lib-handlers-wol.test
+Type: alloc_space
+Time: 2026-12-12 11:13:46 CST
+Showing nodes accounting for 6492.60kB, 100% of 6492.60kB total
+Showing top 30 nodes out of 53
+      flat  flat%   sum%        cum   cum%
+ 2562.62kB 39.47% 39.47%  2562.62kB 39.47%  runtime.mallocgc
+ 1184.27kB 18.24% 57.71%  1184.27kB 18.24%  runtime/pprof.StartCPUProfile
+  655.29kB 10.09% 67.80%  1199.96kB 18.48%  compress/flate.NewWriter (inline)
+  544.67kB  8.39% 76.19%   544.67kB  8.39%  compress/flate.(*compressor).init
+  521.05kB  8.03% 84.22%   521.05kB  8.03%  github.com/dmartsapp/shint/v4/lib/handlers/wol.Run
+  512.50kB  7.89% 92.11%   512.50kB  7.89%  bytes.growSlice
+  512.20kB  7.89%   100%   512.20kB  7.89%  testing.(*common).Cleanup
+         0     0%   100%   512.50kB  7.89%  bytes.(*Buffer).ReadFrom
+         0     0%   100%   512.50kB  7.89%  bytes.(*Buffer).grow
+         0     0%   100%  1199.96kB 18.48%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.20kB  7.89%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptCutsTheDelayShort
+         0     0%   100%   521.05kB  8.03%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON
+         0     0%   100%   521.05kB  8.03%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON.func1
+         0     0%   100%   512.20kB  7.89%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CancelAfter
+         0     0%   100%   521.05kB  8.03%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%   512.50kB  7.89%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   521.05kB  8.03%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%   512.50kB  7.89%  io.Copy (inline)
+         0     0%   100%   512.50kB  7.89%  io.copyBuffer
+         0     0%   100%  1184.27kB 18.24%  main.main
+         0     0%   100%   512.50kB  7.89%  os.(*File).WriteTo
+         0     0%   100%   512.50kB  7.89%  os.genericWriteTo
+         0     0%   100%   512.05kB  7.89%  runtime.(*scavengerState).init
+         0     0%   100%   512.01kB  7.89%  runtime.(*timer).maybeAdd
+         0     0%   100%   512.01kB  7.89%  runtime.(*timer).modify
+         0     0%   100%   512.01kB  7.89%  runtime.(*timer).reset
+         0     0%   100%   512.01kB  7.89%  runtime.(*timers).addHeap
+         0     0%   100%  1538.56kB 23.70%  runtime.allocm
+         0     0%   100%   512.05kB  7.89%  runtime.bgscavenge
+         0     0%   100%   512.01kB  7.89%  runtime.growslice

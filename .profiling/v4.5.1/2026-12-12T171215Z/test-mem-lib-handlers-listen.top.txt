@@ -1,0 +1,36 @@
+File: lib-handlers-listen.test
+Type: alloc_space
+Time: 2026-12-12 11:14:02 CST
+Showing nodes accounting for 19140.64kB, 100% of 19140.64kB total
+Showing top 30 nodes out of 68
+      flat  flat%   sum%        cum   cum%
+ 5650.52kB 29.52% 29.52%  7187.15kB 37.55%  github.com/dmartsapp/shint/v4/lib/handlers/internal/term.Preview
+ 4888.35kB 25.54% 55.06%  4888.35kB 25.54%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerLogsABulkTransferAsAFewLines.func1
+ 3073.17kB 16.06% 71.12%  3073.17kB 16.06%  runtime.mallocgc
+ 1536.62kB  8.03% 79.14%  1536.62kB  8.03%  strings.(*Builder).Write
+ 1184.27kB  6.19% 85.33%  1184.27kB  6.19%  runtime/pprof.StartCPUProfile
+  688.56kB  3.60% 88.93%   688.56kB  3.60%  compress/flate.(*fastGen).addBlock
+  583.01kB  3.05% 91.97%   583.01kB  3.05%  compress/flate.newFastEnc (inline)
+  512.05kB  2.68% 94.65%   512.05kB  2.68%  context.WithDeadlineCause
+  512.05kB  2.68% 97.32%   512.05kB  2.68%  os/signal.NotifyContext
+  512.02kB  2.68%   100%   512.02kB  2.68%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   688.56kB  3.60%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  3.60%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  3.60%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB  3.05%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB  3.60%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   583.01kB  3.05%  compress/flate.NewWriter (inline)
+         0     0%   100%   688.56kB  3.60%  compress/gzip.(*Writer).Close
+         0     0%   100%   583.01kB  3.05%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.05kB  2.68%  context.WithDeadline (inline)
+         0     0%   100%   512.05kB  2.68%  context.WithTimeout
+         0     0%   100%  1536.62kB  8.03%  fmt.Fprintf
+         0     0%   100%  1536.62kB  8.03%  github.com/dmartsapp/shint/v4/lib/handlers/internal/term.Escape
+         0     0%   100%   512.05kB  2.68%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP
+         0     0%   100%  7187.15kB 37.55%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TCP.func3
+         0     0%   100%   512.05kB  2.68%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenHandlerIPv6Bind.func1
+         0     0%   100%   512.05kB  2.68%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenHandlerIPv6Bind.func1.1
+         0     0%   100%  4888.35kB 25.54%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerLogsABulkTransferAsAFewLines
+         0     0%   100%   512.05kB  2.68%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestUDPListenHandlerIPv6BindReceivesAndEchoes.func1
+         0     0%   100%   512.05kB  2.68%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestUDPListenHandlerIPv6BindReceivesAndEchoes.func1.1
+         0     0%   100%   512.05kB  2.68%  github.com/dmartsapp/shint/v4/lib/handlers/listen.UDP

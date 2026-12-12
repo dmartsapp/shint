@@ -1,0 +1,36 @@
+File: lib-handlers-ping.test
+Type: alloc_space
+Time: 2026-12-12 11:13:22 CST
+Showing nodes accounting for 6146.97kB, 100% of 6146.97kB total
+Showing top 30 nodes out of 45
+      flat  flat%   sum%        cum   cum%
+ 2562.16kB 41.68% 41.68%  2562.16kB 41.68%  runtime.mallocgc
+ 1184.27kB 19.27% 60.95%  1184.27kB 19.27%  runtime/pprof.StartCPUProfile
+  688.56kB 11.20% 72.15%   688.56kB 11.20%  compress/flate.(*fastGen).addBlock
+  655.29kB 10.66% 82.81%   655.29kB 10.66%  compress/flate.NewWriter (inline)
+  544.67kB  8.86% 91.67%   544.67kB  8.86%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+  512.02kB  8.33%   100%   512.02kB  8.33%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   688.56kB 11.20%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 11.20%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 11.20%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 11.20%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 11.20%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB 10.66%  compress/gzip.(*Writer).Write
+         0     0%   100%   544.67kB  8.86%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%   544.67kB  8.86%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPShowsPayloadSize
+         0     0%   100%   544.67kB  8.86%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPShowsPayloadSize.func1
+         0     0%   100%   544.67kB  8.86%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1184.27kB 19.27%  main.main
+         0     0%   100%   512.05kB  8.33%  runtime.(*scavengerState).init
+         0     0%   100%  1024.11kB 16.66%  runtime.acquireSudog
+         0     0%   100%     1026kB 16.69%  runtime.allocm
+         0     0%   100%   512.05kB  8.33%  runtime.bgscavenge
+         0     0%   100%      513kB  8.35%  runtime.forEachP.func1
+         0     0%   100%      513kB  8.35%  runtime.forEachPInternal
+         0     0%   100%  1024.11kB 16.66%  runtime.gcBgMarkWorker
+         0     0%   100%  1024.11kB 16.66%  runtime.gcMarkDone
+         0     0%   100%      513kB  8.35%  runtime.handoffp
+         0     0%   100%  1184.27kB 19.27%  runtime.main
+         0     0%   100%      513kB  8.35%  runtime.mstart
+         0     0%   100%      513kB  8.35%  runtime.mstart0
+         0     0%   100%      513kB  8.35%  runtime.mstart1

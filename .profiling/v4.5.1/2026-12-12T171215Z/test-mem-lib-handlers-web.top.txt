@@ -1,0 +1,37 @@
+File: lib-handlers-web.test
+Type: alloc_space
+Time: 2026-12-12 11:13:30 CST
+Showing nodes accounting for 2236.41MB, 98.36% of 2273.72MB total
+Dropped 183 nodes (cum <= 11.37MB)
+Showing top 30 nodes out of 62
+      flat  flat%   sum%        cum   cum%
+  774.75MB 34.07% 34.07%   774.75MB 34.07%  encoding/json/internal/jsonwire.appendEscapedUTF16 (inline)
+  538.29MB 23.67% 57.75%   538.29MB 23.67%  bytes.growSlice
+  157.23MB  6.92% 64.66%  1465.08MB 64.44%  github.com/dmartsapp/shint/v4/lib/handlers/web.Run
+  154.17MB  6.78% 71.44%   154.17MB  6.78%  bytes.(*Buffer).String
+  154.17MB  6.78% 78.22%   154.17MB  6.78%  bytes.Clone (inline)
+  153.45MB  6.75% 84.97%   155.23MB  6.83%  encoding/json/jsontext.AppendFormat[go.shape.[]uint8]
+  153.01MB  6.73% 91.70%   153.01MB  6.73%  fmt.(*buffer).writeString (inline)
+   63.57MB  2.80% 94.50%    63.57MB  2.80%  io.ReadAll
+   36.56MB  1.61% 96.11%    36.56MB  1.61%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+   25.16MB  1.11% 97.21%    28.66MB  1.26%  github.com/dmartsapp/shint/v4/lib/handlers/web.Run.func1
+   12.74MB  0.56% 97.77%    12.74MB  0.56%  internal/bytealg.MakeNoZero
+    6.12MB  0.27% 98.04%    34.79MB  1.53%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    4.18MB  0.18% 98.23%    33.40MB  1.47%  github.com/dmartsapp/shint/v4/lib/handlers/web.TestABodyLongerThanMaxBodyIsCut.func2
+    3.02MB  0.13% 98.36%    39.42MB  1.73%  github.com/dmartsapp/shint/v4/lib/handlers/web.TestABodyLongerThanMaxBodyIsCut
+         0     0% 98.36%   538.29MB 23.67%  bytes.(*Buffer).ReadFrom
+         0     0% 98.36%   538.29MB 23.67%  bytes.(*Buffer).grow
+         0     0% 98.36%   964.82MB 42.43%  encoding/json.Marshal (inline)
+         0     0% 98.36%  1120.05MB 49.26%  encoding/json.MarshalIndent
+         0     0% 98.36%    11.39MB   0.5%  encoding/json.Unmarshal (inline)
+         0     0% 98.36%   155.23MB  6.83%  encoding/json.appendIndent
+         0     0% 98.36%   810.15MB 35.63%  encoding/json/internal/jsonwire.AppendQuote
+         0     0% 98.36%   774.75MB 34.07%  encoding/json/internal/jsonwire.appendEscapedASCII
+         0     0% 98.36%   809.18MB 35.59%  encoding/json/jsontext.(*Encoder).WriteToken (inline)
+         0     0% 98.36%   809.18MB 35.59%  encoding/json/jsontext.(*encoderState).WriteToken
+         0     0% 98.36%   809.18MB 35.59%  encoding/json/jsontext.Token.appendString
+         0     0% 98.36%   964.82MB 42.43%  encoding/json/v2.Marshal
+         0     0% 98.36%    11.39MB   0.5%  encoding/json/v2.Unmarshal
+         0     0% 98.36%   809.68MB 35.61%  encoding/json/v2.makeInterfaceArshaler.func1
+         0     0% 98.36%    11.39MB   0.5%  encoding/json/v2.makeInterfaceArshaler.func2
+         0     0% 98.36%   809.68MB 35.61%  encoding/json/v2.makeMapArshaler.func2

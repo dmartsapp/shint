@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 11:14:13 CST
+Showing nodes accounting for 81.59MB, 100% of 81.59MB total
+Showing top 30 nodes out of 105
+      flat  flat%   sum%        cum   cum%
+   32.06MB 39.29% 39.29%    32.06MB 39.29%  runtime.mallocgc
+   12.70MB 15.56% 54.85%    12.70MB 15.56%  runtime/pprof.StartCPUProfile
+    4.50MB  5.52% 60.37%     4.50MB  5.52%  compress/gzip.NewWriterLevel
+    4.50MB  5.52% 65.89%     4.50MB  5.52%  internal/bytealg.MakeNoZero
+    3.36MB  4.12% 70.01%     3.36MB  4.12%  compress/flate.(*fastGen).addBlock
+    2.56MB  3.14% 73.14%     4.23MB  5.19%  compress/flate.NewWriter
+    2.01MB  2.46% 75.61%     2.01MB  2.46%  bufio.NewReaderSize (inline)
+       2MB  2.45% 78.06%        2MB  2.45%  context.(*cancelCtx).Done
+       2MB  2.45% 80.51%        3MB  3.68%  net.(*netFD).connect
+    1.67MB  2.05% 82.56%     1.67MB  2.05%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    1.55MB  1.90% 84.45%     1.55MB  1.90%  net/http.init.func2
+    1.51MB  1.85% 86.30%     1.51MB  1.85%  bufio.NewWriterSize (inline)
+    1.50MB  1.84% 88.14%     1.50MB  1.84%  os/signal.NotifyContext
+    1.14MB  1.40% 89.53%     1.14MB  1.40%  compress/flate.newFastEnc (inline)
+    1.01MB  1.24% 90.77%     1.01MB  1.24%  io.init.func1
+       1MB  1.23% 91.99%     8.01MB  9.82%  net/http.(*Transport).dialConn
+       1MB  1.23% 93.22%        1MB  1.23%  net/http.(*Transport).getConn
+       1MB  1.23% 94.44%        1MB  1.23%  context.AfterFunc
+    0.53MB  0.65% 95.10%     1.67MB  2.05%  compress/flate.(*compressor).init
+    0.50MB  0.61% 95.71%     0.50MB  0.61%  fmt.Sprintf
+    0.50MB  0.61% 96.32%     0.50MB  0.61%  net/http.Header.Clone
+    0.50MB  0.61% 96.94%     0.50MB  0.61%  net/http.ReadResponse
+    0.50MB  0.61% 97.55%     2.55MB  3.12%  net/http.(*persistConn).writeLoop
+    0.50MB  0.61% 98.16%     0.50MB  0.61%  context.WithValue
+    0.50MB  0.61% 98.77%     0.50MB  0.61%  time.map.init.0
+    0.50MB  0.61% 99.39%     0.50MB  0.61%  github.com/dmartsapp/go-net/web.(*attempt).trace
+    0.50MB  0.61%   100%     0.50MB  0.61%  io.LimitReader (inline)
+         0     0%   100%     3.36MB  4.12%  compress/flate.(*Writer).Close
+         0     0%   100%     3.36MB  4.12%  compress/flate.(*compressor).close
+         0     0%   100%     3.36MB  4.12%  compress/flate.(*compressor).deflateFast

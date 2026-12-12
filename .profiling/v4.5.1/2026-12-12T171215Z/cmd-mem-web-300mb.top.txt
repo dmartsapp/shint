@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 11:14:16 CST
+Showing nodes accounting for 44714.84kB, 100% of 44714.84kB total
+Showing top 30 nodes out of 99
+      flat  flat%   sum%        cum   cum%
+14355.04kB 32.10% 32.10% 14355.04kB 32.10%  runtime.mallocgc
+10025.90kB 22.42% 54.53% 10025.90kB 22.42%  runtime/pprof.StartCPUProfile
+ 4131.35kB  9.24% 63.76%  4131.35kB  9.24%  compress/flate.(*fastGen).addBlock
+ 1965.88kB  4.40% 68.16%  4765.89kB 10.66%  compress/flate.NewWriter (inline)
+    1634kB  3.65% 71.82%  2800.01kB  6.26%  compress/flate.(*compressor).init
+ 1166.01kB  2.61% 74.42%  1166.01kB  2.61%  compress/flate.newFastEnc (inline)
+ 1140.08kB  2.55% 76.97%  1140.08kB  2.55%  github.com/dmartsapp/go-net/web.(*Checker).Run
+ 1056.33kB  2.36% 79.34%  1056.33kB  2.36%  net/http.init.func2
+ 1032.02kB  2.31% 81.64%  1032.02kB  2.31%  io.init.func1
+    1028kB  2.30% 83.94%     1028kB  2.30%  bufio.NewReaderSize
+ 1024.16kB  2.29% 86.23%  1024.16kB  2.29%  compress/gzip.NewWriterLevel
+  516.01kB  1.15% 87.39%   516.01kB  1.15%  runtime/pprof.(*profMap).lookup
+  515.19kB  1.15% 88.54%   515.19kB  1.15%  unicode.map.init.2
+  514.63kB  1.15% 89.69%   514.63kB  1.15%  vendor/golang.org/x/net/http2/hpack.init
+     513kB  1.15% 90.84%      513kB  1.15%  time.LoadLocationFromTZData
+  512.44kB  1.15% 91.98%   512.44kB  1.15%  runtime/pprof.(*profileBuilder).emitLocation
+  512.34kB  1.15% 93.13%   512.34kB  1.15%  fmt.Sprintf
+  512.20kB  1.15% 94.27%   512.20kB  1.15%  golang.org/x/net/ipv4.map.init.0
+  512.12kB  1.15% 95.42%   512.12kB  1.15%  github.com/spf13/pflag.NewFlagSet
+  512.05kB  1.15% 96.56%   512.05kB  1.15%  net/http.(*persistConn).readLoop
+  512.05kB  1.15% 97.71%   512.05kB  1.15%  time.Sleep
+  512.01kB  1.15% 98.85%  1568.34kB  3.51%  net/http.(*Request).write
+  512.01kB  1.15%   100%   512.01kB  1.15%  os/signal.NotifyContext
+         0     0%   100%  4131.35kB  9.24%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  4131.35kB  9.24%  compress/flate.(*compressor).close
+         0     0%   100%  4131.35kB  9.24%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  4131.35kB  9.24%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  4131.35kB  9.24%  compress/gzip.(*Writer).Close
+         0     0%   100%  4765.89kB 10.66%  compress/gzip.(*Writer).Write
+         0     0%   100%  1032.02kB  2.31%  github.com/dmartsapp/go-net/web.(*Checker).Run.func3

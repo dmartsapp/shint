@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 11:14:08 CST
+Showing nodes accounting for 72.52MB, 100% of 72.52MB total
+Showing top 30 nodes out of 98
+      flat  flat%   sum%        cum   cum%
+   35.56MB 49.04% 49.04%    35.56MB 49.04%  runtime.mallocgc
+   11.54MB 15.91% 64.95%    11.54MB 15.91%  runtime/pprof.StartCPUProfile
+    4.48MB  6.18% 71.13%     6.12MB  8.44%  compress/flate.NewWriter (inline)
+       4MB  5.52% 76.64%        4MB  5.52%  net/netip.AddrPort.String
+       3MB  4.14% 80.78%        3MB  4.14%  internal/poll.runtime_pollSetDeadline
+    2.69MB  3.71% 84.49%     2.69MB  3.71%  compress/flate.(*fastGen).addBlock
+    1.50MB  2.07% 86.56%     1.50MB  2.07%  compress/gzip.NewWriterLevel
+    1.50MB  2.07% 88.63%     1.50MB  2.07%  syscall.anyToSockaddr
+    1.14MB  1.57% 90.20%     1.14MB  1.57%  compress/flate.newFastEnc (inline)
+    1.06MB  1.47% 91.66%     1.57MB  2.17%  github.com/dmartsapp/go-net/telnet.(*Checker).Run
+    1.03MB  1.42% 93.09%     1.03MB  1.42%  regexp.(*bitState).reset
+    0.51MB   0.7% 93.79%     0.51MB   0.7%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func1 (inline)
+    0.50MB  0.69% 94.48%     2.07MB  2.86%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+    0.50MB  0.69% 95.17%     0.50MB  0.69%  _.goready.func1
+    0.50MB  0.69% 95.86%     0.50MB  0.69%  compress/flate.newHuffmanEncoder (inline)
+    0.50MB  0.69% 96.55%     0.50MB  0.69%  runtime/pprof.(*protobuf).string
+    0.50MB  0.69% 97.24%     0.50MB  0.69%  net.init
+    0.50MB  0.69% 97.93%     0.50MB  0.69%  context.(*cancelCtx).Done
+    0.50MB  0.69% 98.62%        1MB  1.38%  context.WithDeadlineCause
+    0.50MB  0.69% 99.31%     0.50MB  0.69%  regexp/syntax.(*parser).newRegexp
+    0.50MB  0.69%   100%     0.50MB  0.69%  time.newTimer
+         0     0%   100%     2.69MB  3.71%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%     2.69MB  3.71%  compress/flate.(*compressor).close
+         0     0%   100%     2.69MB  3.71%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     1.64MB  2.26%  compress/flate.(*compressor).init
+         0     0%   100%     2.69MB  3.71%  compress/flate.(*fastEncL1).encode
+         0     0%   100%     0.50MB  0.69%  compress/flate.newHuffmanBitWriter
+         0     0%   100%     2.69MB  3.71%  compress/gzip.(*Writer).Close
+         0     0%   100%     6.12MB  8.44%  compress/gzip.(*Writer).Write
+         0     0%   100%        1MB  1.38%  context.WithDeadline

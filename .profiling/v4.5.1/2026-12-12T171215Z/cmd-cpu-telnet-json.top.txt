@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-12 11:14:10 CST
+Duration: 2.02s, Total samples = 210ms (10.37%)
+Showing nodes accounting for 210ms, 100% of 210ms total
+Showing top 30 nodes out of 96
+      flat  flat%   sum%        cum   cum%
+     170ms 80.95% 80.95%      170ms 80.95%  syscall.rawsyscalln
+      10ms  4.76% 85.71%       10ms  4.76%  runtime.getGCMaskOnDemand
+      10ms  4.76% 90.48%       10ms  4.76%  runtime.kevent
+      10ms  4.76% 95.24%       10ms  4.76%  runtime.memclrNoHeapPointers
+      10ms  4.76%   100%       10ms  4.76%  runtime.usleep
+         0     0%   100%       10ms  4.76%  encoding/json.Marshal (inline)
+         0     0%   100%       10ms  4.76%  encoding/json.MarshalIndent
+         0     0%   100%       10ms  4.76%  encoding/json/v2.Marshal
+         0     0%   100%       10ms  4.76%  encoding/json/v2.makeBoolArshaler.func1
+         0     0%   100%       10ms  4.76%  encoding/json/v2.makeInterfaceArshaler.func1
+         0     0%   100%       10ms  4.76%  encoding/json/v2.makeSliceArshaler.func2
+         0     0%   100%       10ms  4.76%  encoding/json/v2.makeStructArshaler.func2
+         0     0%   100%       10ms  4.76%  encoding/json/v2.marshalEncode
+         0     0%   100%       10ms  4.76%  encoding/json/v2.marshalValueAny
+         0     0%   100%       10ms  4.76%  fmt.Fprintln
+         0     0%   100%       10ms  4.76%  fmt.Println (inline)
+         0     0%   100%      170ms 80.95%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%       10ms  4.76%  github.com/dmartsapp/go-net/telnet.(*Checker).Run
+         0     0%   100%       10ms  4.76%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func1 (inline)
+         0     0%   100%      170ms 80.95%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%       30ms 14.29%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+         0     0%   100%       20ms  9.52%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run.func1
+         0     0%   100%       30ms 14.29%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%       30ms 14.29%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%       30ms 14.29%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%       10ms  4.76%  internal/poll.(*FD).Close
+         0     0%   100%       10ms  4.76%  internal/poll.(*FD).Init
+         0     0%   100%       40ms 19.05%  internal/poll.(*FD).SetsockoptInt
+         0     0%   100%       10ms  4.76%  internal/poll.(*FD).Write
+         0     0%   100%       10ms  4.76%  internal/poll.(*FD).decref

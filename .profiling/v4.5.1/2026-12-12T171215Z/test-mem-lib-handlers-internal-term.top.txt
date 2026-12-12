@@ -1,0 +1,36 @@
+File: lib-handlers-internal-term.test
+Type: alloc_space
+Time: 2026-12-12 11:14:05 CST
+Showing nodes accounting for 3409.93kB, 100% of 3409.93kB total
+Showing top 30 nodes out of 32
+      flat  flat%   sum%        cum   cum%
+ 1537.10kB 45.08% 45.08%  1537.10kB 45.08%  runtime.mallocgc
+ 1184.27kB 34.73% 79.81%  1184.27kB 34.73%  runtime/pprof.StartCPUProfile
+  688.56kB 20.19%   100%   688.56kB 20.19%  compress/flate.(*fastGen).addBlock
+         0     0%   100%   688.56kB 20.19%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 20.19%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 20.19%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 20.19%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 20.19%  compress/gzip.(*Writer).Close
+         0     0%   100%  1184.27kB 34.73%  main.main
+         0     0%   100%   512.05kB 15.02%  runtime.(*scavengerState).init
+         0     0%   100%   512.05kB 15.02%  runtime.acquireSudog
+         0     0%   100%      513kB 15.04%  runtime.allocm
+         0     0%   100%   512.05kB 15.02%  runtime.bgscavenge
+         0     0%   100%   512.05kB 15.02%  runtime.gcBgMarkWorker
+         0     0%   100%   512.05kB 15.02%  runtime.gcMarkDone
+         0     0%   100%  1184.27kB 34.73%  runtime.main
+         0     0%   100%      513kB 15.04%  runtime.mstart
+         0     0%   100%      513kB 15.04%  runtime.mstart0
+         0     0%   100%      513kB 15.04%  runtime.mstart1
+         0     0%   100%      513kB 15.04%  runtime.newm
+         0     0%   100%  1537.10kB 45.08%  runtime.newobject
+         0     0%   100%      513kB 15.04%  runtime.resetspinning
+         0     0%   100%      513kB 15.04%  runtime.schedule
+         0     0%   100%   512.05kB 15.02%  runtime.semacquire (inline)
+         0     0%   100%   512.05kB 15.02%  runtime.semacquire1
+         0     0%   100%      513kB 15.04%  runtime.startm
+         0     0%   100%      513kB 15.04%  runtime.wakep
+         0     0%   100%   688.56kB 20.19%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   688.56kB 20.19%  runtime/pprof.profileWriter
+         0     0%   100%  1184.27kB 34.73%  testing.(*M).Run

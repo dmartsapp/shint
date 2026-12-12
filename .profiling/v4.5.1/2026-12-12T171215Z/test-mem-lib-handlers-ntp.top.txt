@@ -1,0 +1,36 @@
+File: lib-handlers-ntp.test
+Type: alloc_space
+Time: 2026-12-12 11:13:43 CST
+Showing nodes accounting for 5160.40kB, 100% of 5160.40kB total
+Showing top 30 nodes out of 34
+      flat  flat%   sum%        cum   cum%
+ 1537.06kB 29.79% 29.79%  1537.06kB 29.79%  runtime.mallocgc
+ 1184.27kB 22.95% 52.74%  1184.27kB 22.95%  runtime/pprof.StartCPUProfile
+  688.56kB 13.34% 66.08%   688.56kB 13.34%  compress/flate.(*fastGen).addBlock
+  655.29kB 12.70% 78.78%  1238.30kB 24.00%  compress/flate.NewWriter (inline)
+  583.01kB 11.30% 90.07%   583.01kB 11.30%  compress/flate.newFastEnc (inline)
+  512.20kB  9.93%   100%   512.20kB  9.93%  bytes.(*Buffer).String (inline)
+         0     0%   100%   688.56kB 13.34%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 13.34%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 13.34%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB 11.30%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB 13.34%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 13.34%  compress/gzip.(*Writer).Close
+         0     0%   100%  1238.30kB 24.00%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.20kB  9.93%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%  1184.27kB 22.95%  main.main
+         0     0%   100%   512.05kB  9.92%  runtime.(*scavengerState).init
+         0     0%   100%      513kB  9.94%  runtime.allocm
+         0     0%   100%   512.05kB  9.92%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 22.95%  runtime.main
+         0     0%   100%      513kB  9.94%  runtime.mstart
+         0     0%   100%      513kB  9.94%  runtime.mstart0
+         0     0%   100%      513kB  9.94%  runtime.mstart1
+         0     0%   100%      513kB  9.94%  runtime.newm
+         0     0%   100%  1025.05kB 19.86%  runtime.newobject
+         0     0%   100%      513kB  9.94%  runtime.resetspinning
+         0     0%   100%   512.02kB  9.92%  runtime.runFinalizers
+         0     0%   100%      513kB  9.94%  runtime.schedule
+         0     0%   100%      513kB  9.94%  runtime.startm
+         0     0%   100%      513kB  9.94%  runtime.wakep
+         0     0%   100%  1926.86kB 37.34%  runtime/pprof.(*profileBuilder).build

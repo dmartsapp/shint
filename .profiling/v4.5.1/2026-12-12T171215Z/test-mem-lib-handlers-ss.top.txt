@@ -1,0 +1,30 @@
+File: lib-handlers-ss.test
+Type: alloc_space
+Time: 2026-12-12 11:13:54 CST
+Showing nodes accounting for 3745.45kB, 100% of 3745.45kB total
+      flat  flat%   sum%        cum   cum%
+ 2049.16kB 54.71% 54.71%  2049.16kB 54.71%  runtime.mallocgc
+ 1184.27kB 31.62% 86.33%  1184.27kB 31.62%  runtime/pprof.StartCPUProfile
+  512.02kB 13.67%   100%   512.02kB 13.67%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%  1184.27kB 31.62%  main.main
+         0     0%   100%   512.05kB 13.67%  runtime.(*scavengerState).init
+         0     0%   100%  1024.11kB 27.34%  runtime.acquireSudog
+         0     0%   100%      513kB 13.70%  runtime.allocm
+         0     0%   100%   512.05kB 13.67%  runtime.bgscavenge
+         0     0%   100%  1024.11kB 27.34%  runtime.gcBgMarkWorker
+         0     0%   100%  1024.11kB 27.34%  runtime.gcMarkDone
+         0     0%   100%  1184.27kB 31.62%  runtime.main
+         0     0%   100%      513kB 13.70%  runtime.mstart
+         0     0%   100%      513kB 13.70%  runtime.mstart0
+         0     0%   100%      513kB 13.70%  runtime.mstart1
+         0     0%   100%      513kB 13.70%  runtime.newm
+         0     0%   100%  2049.16kB 54.71%  runtime.newobject
+         0     0%   100%      513kB 13.70%  runtime.resetspinning
+         0     0%   100%      513kB 13.70%  runtime.schedule
+         0     0%   100%  1024.11kB 27.34%  runtime.semacquire (inline)
+         0     0%   100%  1024.11kB 27.34%  runtime.semacquire1
+         0     0%   100%      513kB 13.70%  runtime.startm
+         0     0%   100%      513kB 13.70%  runtime.wakep
+         0     0%   100%  1184.27kB 31.62%  testing.(*M).Run
+         0     0%   100%  1184.27kB 31.62%  testing.(*M).before
+         0     0%   100%  1184.27kB 31.62%  testing/internal/testdeps.TestDeps.StartCPUProfile

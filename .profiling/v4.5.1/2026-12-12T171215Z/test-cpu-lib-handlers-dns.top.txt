@@ -1,0 +1,37 @@
+File: lib-handlers-dns.test
+Type: cpu
+Time: 2026-12-12 11:13:48 CST
+Duration: 3.13s, Total samples = 60ms ( 1.92%)
+Showing nodes accounting for 60ms, 100% of 60ms total
+Showing top 30 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+      40ms 66.67% 66.67%       40ms 66.67%  syscall.rawsyscalln
+      10ms 16.67% 83.33%       10ms 16.67%  runtime.pthread_cond_timedwait_relative_np
+      10ms 16.67%   100%       10ms 16.67%  runtime.usleep
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange.func1
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSMalformedReplyOverTCPIsReportedNotWaitedOn
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSRecordFormats.func1
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/dns.queryServers
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/dns.runDNS
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/dns.runDNS.func1
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS.func3.1
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS.func4
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 16.67%  internal/poll.(*FD).Accept
+         0     0%   100%       10ms 16.67%  internal/poll.(*FD).Close
+         0     0%   100%       10ms 16.67%  internal/poll.(*FD).WriteToInet4
+         0     0%   100%       10ms 16.67%  internal/poll.(*FD).decref
+         0     0%   100%       20ms 33.33%  internal/poll.(*FD).destroy
+         0     0%   100%       10ms 16.67%  internal/poll.(*FD).readUnlock
+         0     0%   100%       20ms 33.33%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       10ms 16.67%  net.(*ListenConfig).ListenPacket
+         0     0%   100%       10ms 16.67%  net.(*TCPListener).Accept
+         0     0%   100%       10ms 16.67%  net.(*TCPListener).accept
+         0     0%   100%       10ms 16.67%  net.(*UDPConn).WriteTo
+         0     0%   100%       10ms 16.67%  net.(*UDPConn).writeTo
+         0     0%   100%       10ms 16.67%  net.(*conn).Close

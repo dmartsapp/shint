@@ -1,0 +1,37 @@
+File: lib-handlers-listen.test
+Type: cpu
+Time: 2026-12-12 11:13:55 CST
+Duration: 7.37s, Total samples = 100ms ( 1.36%)
+Showing nodes accounting for 100ms, 100% of 100ms total
+Showing top 30 nodes out of 86
+      flat  flat%   sum%        cum   cum%
+      50ms 50.00% 50.00%       50ms 50.00%  syscall.rawsyscalln
+      10ms 10.00% 60.00%       10ms 10.00%  runtime.kevent
+      10ms 10.00% 70.00%       10ms 10.00%  runtime.madvise
+      10ms 10.00% 80.00%       10ms 10.00%  runtime.memclrNoHeapPointers
+      10ms 10.00% 90.00%       10ms 10.00%  runtime.pthread_cond_signal
+      10ms 10.00%   100%       10ms 10.00%  time.absDays.weekday (inline)
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib.LogWithTimestamp (inline)
+         0     0%   100%       20ms 20.00%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TCP.func3
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenerAnswersNothingToAClientThatStoppedSending
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenHandlerAcceptsAndEchoes
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerKeepsSeparateMomentsSeparate
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestUDPListenHandlerReceivesAndEchoes
+         0     0%   100%       20ms 20.00%  github.com/dmartsapp/shint/v4/lib/handlers/listen.handleTCPConnection
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib/handlers/listen.runHTTPListener
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib/handlers/listen.runTCPListener
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WaitForListener
+         0     0%   100%       10ms 10.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WaitForListenerOn
+         0     0%   100%       10ms 10.00%  internal/poll.(*FD).Init
+         0     0%   100%       10ms 10.00%  internal/poll.(*FD).Read
+         0     0%   100%       10ms 10.00%  internal/poll.(*pollDesc).init
+         0     0%   100%       10ms 10.00%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms 10.00%  internal/poll.runtime_pollOpen
+         0     0%   100%       40ms 40.00%  net.(*Dialer).Dial (inline)
+         0     0%   100%       50ms 50.00%  net.(*Dialer).DialContext
+         0     0%   100%       10ms 10.00%  net.(*conn).Read
+         0     0%   100%       10ms 10.00%  net.(*netFD).Read
+         0     0%   100%       30ms 30.00%  net.(*netFD).connect
+         0     0%   100%       30ms 30.00%  net.(*netFD).dial
+         0     0%   100%       50ms 50.00%  net.(*sysDialer).dialParallel

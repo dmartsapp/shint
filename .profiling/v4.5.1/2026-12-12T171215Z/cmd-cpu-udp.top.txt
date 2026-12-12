@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-12 11:14:18 CST
+Duration: 2.03s, Total samples = 230ms (11.34%)
+Showing nodes accounting for 230ms, 100% of 230ms total
+Showing top 30 nodes out of 107
+      flat  flat%   sum%        cum   cum%
+     120ms 52.17% 52.17%      120ms 52.17%  syscall.rawsyscalln
+      40ms 17.39% 69.57%       40ms 17.39%  runtime.usleep
+      10ms  4.35% 73.91%       20ms  8.70%  runtime.(*mspan).typePointersOfUnchecked
+      10ms  4.35% 78.26%       10ms  4.35%  runtime.getGCMask (inline)
+      10ms  4.35% 82.61%       10ms  4.35%  runtime.getempty
+      10ms  4.35% 86.96%       10ms  4.35%  runtime.injectglist
+      10ms  4.35% 91.30%       10ms  4.35%  runtime.mmap
+      10ms  4.35% 95.65%       10ms  4.35%  runtime.pthread_cond_wait
+      10ms  4.35%   100%       30ms 13.04%  runtime.scanObject
+         0     0%   100%       20ms  8.70%  fmt.Fprintln
+         0     0%   100%       20ms  8.70%  fmt.Println (inline)
+         0     0%   100%       20ms  8.70%  github.com/dmartsapp/go-net/udp.(*Prober).Run
+         0     0%   100%       20ms  8.70%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func1 (inline)
+         0     0%   100%      140ms 60.87%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func3
+         0     0%   100%      140ms 60.87%  github.com/dmartsapp/go-net/udp.(*Prober).probe
+         0     0%   100%       10ms  4.35%  github.com/dmartsapp/go-net/udp.(*Prober).probe.func2
+         0     0%   100%       20ms  8.70%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run
+         0     0%   100%       20ms  8.70%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run.func1
+         0     0%   100%       20ms  8.70%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0%   100%       20ms  8.70%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%       20ms  8.70%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%       10ms  4.35%  internal/poll.(*FD).Close
+         0     0%   100%       40ms 17.39%  internal/poll.(*FD).Write
+         0     0%   100%       10ms  4.35%  internal/poll.(*FD).decref
+         0     0%   100%       10ms  4.35%  internal/poll.(*FD).destroy
+         0     0%   100%       10ms  4.35%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       40ms 17.39%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       20ms  8.70%  main.init.func6
+         0     0%   100%       20ms  8.70%  main.main
+         0     0%   100%       80ms 34.78%  net.(*Dialer).DialContext
