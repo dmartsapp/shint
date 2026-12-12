@@ -1,11 +1,19 @@
 ---
 title: Install
 lead: shint is a single file. Download it, make it executable, and run it.
-description: Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - or run it from Docker, or build it from source.
+description: Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - with Homebrew, from a release, from Docker, or built from source.
 section: Get started
 order: 2
 nav: Install
 ---
+
+## Homebrew (macOS and Linux)
+
+```bash
+brew install dmartsapp/tap/shint
+```
+
+That installs the release's own binary - checked against its published SHA-256 - and the bash, zsh and fish completions. `brew upgrade shint` moves to a new release when it comes out. The formula lives in [dmartsapp/homebrew-tap](https://github.com/dmartsapp/homebrew-tap), and every release updates it.
 
 ## Download a release
 
@@ -169,11 +177,11 @@ shint completion fish | source                               # fish
 shint completion powershell | Out-String | Invoke-Expression # PowerShell
 ```
 
-Add the line to your shell's startup file to keep it.
+Add the line to your shell's startup file to keep it. Homebrew installs the bash, zsh and fish completions for you.
 
 ## Upgrade and uninstall
 
-**Upgrade:** download the new file over the old one - there is no state to migrate. **Uninstall:** delete the file. shint writes nothing else to your system.
+**Upgrade:** download the new file over the old one - there is no state to migrate - or, with Homebrew, `brew upgrade shint`. **Uninstall:** delete the file, or `brew uninstall shint`. shint writes nothing else to your system.
 
 ## Platform notes
 
