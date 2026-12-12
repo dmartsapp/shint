@@ -26,6 +26,9 @@ The classics stay where they are, doing what they do best. shint is the one comm
 ## Install
 
 ```bash
+# Homebrew (macOS, Linux)
+brew install dmartsapp/tap/shint
+
 # Linux (amd64)
 curl -Lo shint https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64 && chmod +x shint
 
