@@ -62,7 +62,7 @@ Before release day, fill in the working page's **`Summary:`** line - one plain-l
 ### Step 3 - rehearse (optional, the day before)
 
 ```bash
-make release DRY_RUN=1
+make release VERSION=4.4.0 DRY_RUN=1
 ```
 
 It runs everything up to the question in a throw-away clone, with pushing disabled, and prints what would be published - and, instead of stopping on them, the to-dos that are still open (a real `make release` stops on those). Read it; the last lines say where the clone is, to look at or delete.
@@ -70,9 +70,10 @@ It runs everything up to the question in a throw-away clone, with pushing disabl
 ### Step 4 - release (the last day of the sprint window)
 
 ```bash
-git switch release/v4.4.0 && git pull --ff-only
-make release
+make release VERSION=4.4.0
 ```
+
+From any branch of a clean checkout: it switches to `release/v4.4.0` (made from origin's if this clone has none), brings it up to date with origin's and carries on from there; it stops if the two have diverged. On `release/v4.4.0` itself, `make release` alone does the same without switching.
 
 What you will see, in order:
 
@@ -97,6 +98,8 @@ It prints `release: STOPPED - ` and the reason. Fix what it says and run `make r
 | It stopped at | What it means | What to do |
 |---|---|---|
 | `the working tree has uncommitted changes` | Something is not committed | Commit it (or `git stash`), then `make release` |
+| `there is no release/v4.4.0` | The version is wrong, or the release was never started | Check the version; start it with `make release-start VERSION=4.4.0` |
+| `have diverged` | This clone's `release/v4.4.0` and origin's both have commits the other lacks | Look at both (`git log --oneline --left-right release/v4.4.0...origin/release/v4.4.0`), bring them together (`git pull --rebase` or a merge), push, `make release` |
 | `has no 'Summary:' line` | The working page has no summary | Write the `Summary:` line in `branch_readme.md`, commit, `make release` |
 | `to-do item(s) in branch_readme.md are still open` | Something on the **To do** list is not checked off | Finish it and check it off (`- [x]`), or move it to an issue on a later milestone and remove it; commit, `make release` |
 | `has no entries yet`, or `says '...', not 'unreleased'` | The changelog section is empty, or its heading was dated by hand | Add the entries / put the heading back to `## v4.4.0 - unreleased`, commit, `make release` |
@@ -124,7 +127,7 @@ Nothing. `main`'s README already shows the release, its row links to `releases/v
 | **Publish v4.4.0? [y/N]** | The summary of what is about to go out. The one question. | - |
 | Main | `main` is fast-forwarded to the release commit and pushed; then the wait for [Check](tech-ci.md#check-after-a-merge-to-main) on that commit. A red Check stops here: nothing is tagged. | a commit on `main` stays, but nothing is published |
 | Tag | The annotated tag - `vX.Y.Z: <Summary>` and the changelog - is pushed. This starts the release pipeline. | **no** |
-| Verify | The release workflows watched to the end; the binaries counted against the previous release's, and each checked for its checksum and its CycloneDX and SPDX SBOMs; each image's SBOMs and Grype report, and `govulncheck.txt`, looked for; this machine's binary downloaded and its checksum, [attestation](install.md) and `--version` checked; the milestone closed if it has no open issues. | - |
+| Verify | The Release workflow watched to the end, every job's result printed; the binaries counted against the previous release's, and each checked for its checksum and its CycloneDX and SPDX SBOMs; each image's SBOMs and Grype report, and `govulncheck.txt`, looked for; this machine's binary downloaded and its checksum, [attestation](install.md) and `--version` checked; the milestone closed if it has no open issues. | - |
 
 **Main first, then the tag, with a wait in between.** Pushing the commit and the tag together (`git push --follow-tags`) would start the irreversible part before anything outside this machine has checked the commit. The wait for Check is the gap where that happens; `make attest` makes it about a minute (`check-quick`) instead of the whole suite. The script does the waiting, so the order cannot be got wrong.
 
@@ -188,7 +191,7 @@ What each kind of push starts (see [CI/CD workflows](tech-ci.md)):
 |---|---|---|
 | `go build` from a clone | `{{version}}` | The default in `main.go` (`make release` stamps it) |
 | `make <target>` | `<tag-or-dev>-<commit date as ddmmyyyyHHMMSS>` | `Makefile` (`git tag --contains`, `git show --format=%cd`) |
-| Release binary (CI) | `v{{version}}/<full commit sha>/<UTC build time>` | `build.yaml` (`-X main.Version=${{ github.ref_name }}/${{ github.sha }}/$DT`) |
+| Release binary (CI) | `v{{version}}/<full commit sha>/<UTC build time>` | `release.yaml`'s `binaries` job (`-X main.Version=${GITHUB_REF_NAME}/${GITHUB_SHA}/$DT`) |
 | Docker image | `v{{version}}` | `Dockerfile` (`ARG VERSION`, passed as `VERSION=<tag>`; `dev` when built locally) |
 
 `--version` prints that string, then the Go toolchain the binary was built with and its platform, in brackets, as `go version` writes them: `v{{version}}/<full commit sha>/<UTC build time> (go{{go}} linux/amd64)` (since v4.2.3). So a release binary is traceable to an exact commit, moment and toolchain, and a source build tells you which release it descends from.
