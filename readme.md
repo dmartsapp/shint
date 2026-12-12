@@ -106,7 +106,7 @@ A release every two weeks. Earlier releases are in the [changelog](CHANGELOG.md)
 | [**v4.5.0**](releases/v4.5.0.md) | Released Dec 12 | shint moves onto go-net, its own network library - `ping` gains `--interface`, statistics on `Ctrl+C` and root on the BSDs and Solaris, and `--delay` now means at once (0) or strictly one at a time |
 | [**v4.5.1**](releases/v4.5.1.md) | Released Dec 12 | apt and dnf packages - `sudo apt install shint`, `sudo dnf install shint` - which v4.5.0's release failed to build |
 | [**v4.5.2**](releases/v4.5.2.md) | Released Dec 12 | the apt and dnf repository at pkg.dmarts.app - `sudo apt install shint`, `sudo dnf install shint` - which v4.5.1's release built the packages for but could not fill |
-| **v4.6.0** | Dec 21 - Jan 3 | `inspect` (one command that checks a URL or host layer by layer and says where it breaks), path diagnostics and DNS propagation, `ping` fixes, `ss` on the BSDs, Solaris and illumos, and go-net - the networking library under shint |
+| [**v4.6.0**](https://github.com/dmartsapp/shint/blob/release/v4.6.0/branch_readme.md) | Dec 21 - Jan 3 | `inspect` (one command that checks a URL or host layer by layer and says where it breaks), path diagnostics and DNS propagation, `ping` fixes, `ss` on the BSDs, Solaris and illumos, and go-net - the networking library under shint |
 | **v5.0.0** | Not scheduled | Only changes that break scripts: `--timeout` and `--delay` in seconds, `listen tcp` removed (use `listen http`) |
 | **Later** | | Homebrew and Scoop packages |
 
