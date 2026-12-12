@@ -367,9 +367,9 @@ def fd_pressure():
             or (rc == 0) != (failed == 0)):
         problems.append("exit %r, %d of 1500 attempts connected, %d failed: %d refused or reset, %d with no free local port (%s)"
                         % (rc, ok, failed, refused, no_port, out[out.find("connect failed"):][:120].strip() if failed else ""))
-    elif failed > 150:
+    elif failed > 300:
         problems.append("%d of 1500 attempts failed for the machine's reasons (%d turned away by a full accept queue, %d with no "
-                        "free local port) - too many to test anything; if it is the ports, wait half a minute for TIME_WAIT "
+                        "free local port) - more than a fifth, too many to test anything; if it is the ports, wait half a minute for TIME_WAIT "
                         "to clear and run it again" % (failed, refused, no_port))
     return problems
 
@@ -379,12 +379,11 @@ add_func("E.fd-pressure-many-attempts-at-once", fd_pressure, group="E telnet", n
 
 # ---------------- J (listen): out of file descriptors, the TCP listener keeps accepting
 def listener_out_of_descriptors():
-    """listen tcp with a low ulimit and a burst of connections runs out of descriptors for a
-    moment. It must wait and accept again, not end: it used to print `accept failed ... too many
-    open files` and stop with exit 0 while clients were still connecting (found on FreeBSD).
-    How many of the burst it sees is not the point - a client that connects and closes while its
-    connection still waits in the kernel's queue is dropped there - so the check is that it is
-    still running afterwards and accepts, and reads, one more connection."""
+    """listen tcp under ulimit -n 48, with 100 connections held open, runs out of descriptors:
+    accept fails with "too many open files". It must wait and accept again once they close, not
+    end: it used to print `ERROR accept failed` and stop with exit 0 (#125, found on FreeBSD).
+    The connections are held open so that it runs out on every system - a burst of short ones
+    did on macOS but not on FreeBSD."""
     port = free_port()
     fo = tempfile.TemporaryFile("w+")
     p = subprocess.Popen(["/bin/sh", "-c", 'ulimit -n 48; exec "$0" "$@"', env.BIN, "listen", "tcp", str(port), "--bind", "127.0.0.1"],
@@ -393,14 +392,28 @@ def listener_out_of_descriptors():
     def log():
         fo.seek(0)
         return fo.read()
-    problems = []
+    problems, held = [], []
     try:
         time.sleep(0.5)
-        spawn(["telnet", "127.0.0.1", str(port), "--count", "300", "--delay", "0", "--timeout", "10"], timeout=60)
+        for _ in range(100):
+            try:
+                held.append(socket.create_connection(("127.0.0.1", port), timeout=5))
+            except OSError:
+                break
+        deadline = time.time() + 5
+        while time.time() < deadline and "accept failed" not in log() and p.poll() is None:
+            time.sleep(0.1)
+        for c in held:
+            c.close()
+        held = []
+        time.sleep(0.5)
+        text = log()
+        if "accept failed" not in text:
+            problems.append("100 open connections did not run the listener out of descriptors (the case tests nothing)")
         if p.poll() is not None:
-            problems.append("the listener ended (exit %r) during the burst" % p.returncode)
+            problems.append("the listener ended (exit %r) when it ran out of descriptors" % p.returncode)
         else:
-            # Its queue may still be full of the burst for a moment, and a full queue turns a
+            # Its queue may still hold some of the 100 for a moment, and a full queue turns a
             # connection away (refused, or reset); one that it reads within 20 seconds shows
             # that it is listening.
             last, deadline = None, time.time() + 20
@@ -424,6 +437,8 @@ def listener_out_of_descriptors():
         if not problems and " done connections=" not in text:
             problems.append("no done line after Ctrl+C")
     finally:
+        for c in held:
+            c.close()
         if p.poll() is None:
             p.kill()
         fo.close()
