@@ -16,7 +16,7 @@ Includes:
 - [x] every target and bug below is done, or moved to a later milestone
 - [x] the changelog has an entry for every change a user would notice
 - [x] `Summary:` above says what this release is, in plain language
-- [ ] the test binaries tried on FreeBSD, NetBSD, Solaris and Windows, as a normal user and (on the BSDs and Solaris) as root for `ping` (#112)
+- [x] the test binaries tried on FreeBSD, NetBSD, Solaris and Windows, as a normal user and (on the BSDs and Solaris) as root for `ping` (#112)
 - [x] go-net's modules tagged v0.2.0 (`80d0417`), and `go.mod` moved from the pre-release commit to the tags
 - [x] go-net's latest tags (v0.3.0; `iface` and `neigh` v0.3.1), and `ip route`, `ip arp` and `--interface` on its `route`, `neigh` and `iface` modules in place of shint's own copies
 - [x] the package repository's secrets `PACKAGES_GPG_KEY` and `PACKAGES_DEPLOY_KEY` set, and `pkg.dmarts.app` in DNS with HTTPS enforced on its Pages (#124)
@@ -43,8 +43,9 @@ Changed on 2026-12-10 (owner's decision): v4.5.0 is shint's move onto go-net, th
 |---|---|
 | [#14](https://github.com/dmartsapp/shint/issues/14) `ping --timeout` did not cover the name lookup | Fixed - `3eb834a` |
 | [#25](https://github.com/dmartsapp/shint/issues/25) `Ctrl+C` ended `ping` with no statistics | Fixed - `3eb834a` |
-| [#112](https://github.com/dmartsapp/shint/issues/112) `ping` did not work on the BSDs and Solaris, even as root | Fixed (raw socket for root) - `3eb834a`; seen working through the raw-socket path in a Linux namespace; to be tried on the systems themselves |
+| [#112](https://github.com/dmartsapp/shint/issues/112) `ping` did not work on the BSDs and Solaris, even as root | Fixed (raw socket for root) - `3eb834a`; tried on the systems themselves with the test build 85c280e on 2026-12-12: root pings on OpenBSD, NetBSD, Solaris 11.4 and FreeBSD 14.4, a normal user is told it cannot open an ICMP socket |
 | [#119](https://github.com/dmartsapp/shint/issues/119) Go 1.27.4 standard library: GO-2026-7052, -7051, -7049, -7038 | Fixed - Go 1.27.5 and `golang.org/x/net` v0.64.0, `ad087cd`; advisory on the Security page, `52449eb` |
+| [#125](https://github.com/dmartsapp/shint/issues/125) `listen tcp` ended (exit 0) when `accept` failed with too many open files - every release since v4.0.0; found on FreeBSD | Fixed - `80f9c01`; battery case that runs it out of descriptors, failing on the old build on macOS, Linux and FreeBSD, `f2bf839` |
 | (no issue) A link-local address with its zone (`fe80::1%eth0`) always failed on `ping`, `telnet`, `udp`, `nmap`, `tls` and `ntp`; go-ping sent no more than 1000 requests whatever `--count` said | Fixed - `81cbd26`, and for `nmap`, `tls` and `ntp` `5c40a87` |
 
 ## Other changes
