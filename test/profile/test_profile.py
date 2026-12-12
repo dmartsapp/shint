@@ -93,6 +93,21 @@ class OtherSystems(unittest.TestCase):
         self.assertTrue(v is None or v >= 0)
 
 
+class SelectorEcho(unittest.TestCase):
+    def test_echoes_and_takes_a_burst_of_connections(self):
+        import socket
+        port = P.selector_echo_server()
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as c:
+            c.sendall(b"hello")
+            self.assertEqual(c.recv(16), b"hello")
+        conns = [socket.create_connection(("127.0.0.1", port), timeout=5) for _ in range(100)]
+        for c in conns:
+            c.close()
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as c:
+            c.sendall(b"again")
+            self.assertEqual(c.recv(16), b"again")
+
+
 class GivenBinary(unittest.TestCase):
     """--binary: a binary measured as it is, nothing built (the BSDs, Solaris, Windows)."""
     def setUp(self):

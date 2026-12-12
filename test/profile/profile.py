@@ -356,7 +356,52 @@ def start_servers():
     import env as battery_env  # noqa: E402
     import servers  # noqa: E402
     servers.start(None)
-    return dict(battery_env.PORTS)
+    ports = dict(battery_env.PORTS)
+    if WINDOWS:
+        ports["tcp_echo"] = selector_echo_server()
+    return ports
+
+
+def selector_echo_server():
+    """A TCP echo server on 127.0.0.1 in one thread, with no thread per connection; returns its
+    port. Windows only: there the battery's server, a thread per connection, refused up to all
+    of the telnet scenario's 100 parallel connects on a 2-core machine - its connection threads
+    held Python's lock and its accept loop fell behind, so Windows' accept queue filled. The
+    other systems keep the battery's server, so their telnet times stay comparable with their
+    history."""
+    import selectors
+    sel = selectors.DefaultSelector()
+    ls = socket.socket()
+    ls.bind(("127.0.0.1", 0))
+    ls.listen(512)
+    ls.setblocking(False)
+    sel.register(ls, selectors.EVENT_READ)
+
+    def loop():
+        while True:
+            for key, _ in sel.select():
+                s = key.fileobj
+                if s is ls:
+                    try:
+                        c, _a = ls.accept()
+                    except OSError:
+                        continue
+                    c.setblocking(False)
+                    sel.register(c, selectors.EVENT_READ)
+                    continue
+                try:
+                    d = s.recv(65536)
+                    if d:
+                        s.setblocking(True)
+                        s.sendall(d)
+                        s.setblocking(False)
+                        continue
+                except OSError:
+                    pass
+                sel.unregister(s)
+                s.close()
+    threading.Thread(target=loop, daemon=True).start()
+    return ls.getsockname()[1]
 
 
 def available(binary, args):
