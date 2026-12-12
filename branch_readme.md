@@ -24,7 +24,7 @@ Includes:
 
 ## Targets
 
-Scope settled on 2026-12-12 (owner's decisions): all seven issues stay. `speed`'s network code goes into go-net as a new module, like `ping` and `telnet`, and shint adds the commands. `disk` ships directory runs and raw-device **reads**; raw-device writes move to [#133](https://github.com/dmartsapp/shint/issues/133). `ss` covers OpenBSD too.
+Scope settled on 2026-12-12 (owner's decisions): all seven issues stay (#134, README automation, added the same day). `speed`'s network code goes into go-net as a new module, like `ping` and `telnet`, and shint adds the commands. `disk` ships directory runs and raw-device **reads**; raw-device writes move to [#133](https://github.com/dmartsapp/shint/issues/133). `ss` covers OpenBSD too.
 
 Order of work: the release items first (they're small, and v4.6.0 then ships through them), then `speed`, then `ss` on the BSDs, then `disk`. If the date gets tight, `disk` moves to v4.7.0.
 
@@ -32,6 +32,7 @@ Order of work: the release items first (they're small, and v4.6.0 then ships thr
 |---|---|---|
 | Release images built from the release's own Linux binaries: no second compile under QEMU, built once for both registries, the image's binary byte-identical to the published one | [#131](https://github.com/dmartsapp/shint/issues/131) | To do |
 | The Performance page shows every platform the release was tested on: `make profile-import` files a platform's run under the release, and the working page's To do asks for them | [#132](https://github.com/dmartsapp/shint/issues/132) | To do |
+| README and Limitations generated from their sources - the committed platform results, the milestones, the open bugs, the install channels - and `make check` failing when they drift | [#134](https://github.com/dmartsapp/shint/issues/134) | To do |
 | shellcheck back on in `make workflows`, its findings in the workflow scripts fixed | [#51](https://github.com/dmartsapp/shint/issues/51) | To do |
 | Release approval gate: the release builds everything, `make release` shows a summary and waits for the owner's `y` on the command line, then publishes, including the docs | [#128](https://github.com/dmartsapp/shint/issues/128) | To do |
 | `speed`: `shint listen speed <port>` and `shint speed <host> <port>` - TCP goodput per stream and in total, UDP loss and jitter, `--reverse` and `--bidir`; shint's own small protocol, the listener only ever sending to its control connection's address; the network code in go-net's new `speed` module | [#118](https://github.com/dmartsapp/shint/issues/118) | To do |
