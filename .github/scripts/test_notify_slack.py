@@ -36,7 +36,7 @@ def needs(**results):
     for part, _, _ in ns.PARTS:
         out[part] = {"result": results.get(part.replace("-", "_"), "success"), "outputs": {}}
     # The Homebrew tap needs the GitHub release: skipped without it, as in a real run.
-    for after in ("homebrew", "winget"):
+    for after in ("homebrew", "linux-packages", "winget"):
         if out["github-release"]["result"] != "success" and after not in results:
             out[after]["result"] = "skipped"
     out["verify-tag"]["outputs"] = {"version": "4.5.0", "minor": "4.5", "major": "4"}
@@ -108,12 +108,16 @@ class ResultTests(unittest.TestCase):
         self.assertIsNone(ns.part_duration("ghcr", JOBS))
 
     def test_published(self):
-        self.assertEqual(ns.published(needs()), ["GitHub release", "Docker Hub image", "GHCR image", "Homebrew tap"])
+        self.assertEqual(ns.published(needs()), ["GitHub release", "Docker Hub image", "GHCR image", "Homebrew tap", "deb and rpm packages"])
         self.assertEqual(ns.published(needs(binaries="failure", github_release="skipped")), ["Docker Hub image", "GHCR image"])
 
     def test_the_homebrew_line_names_the_formula(self):
         self.assertEqual(ns.extra_for("homebrew", {"formula": "shint 4.5.0"}), "shint 4.5.0")
         self.assertIsNone(ns.extra_for("homebrew", {}))
+
+    def test_the_packages_line_names_the_repository(self):
+        self.assertEqual(ns.extra_for("linux-packages", {"repo": "shint 4.5.0"}), "shint 4.5.0 in pkg.dmarts.app")
+        self.assertIsNone(ns.extra_for("linux-packages", {}))
 
     def test_the_winget_line_says_what_happened(self):
         pr = "https://github.com/microsoft/winget-pkgs/pull/1"

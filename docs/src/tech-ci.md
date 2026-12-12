@@ -17,7 +17,7 @@ Everything a release does is a job in that one workflow, so the run's graph on G
 
 :::html
 <div class="diagram">
-<svg viewBox="0 0 760 340" role="img" aria-label="The Release workflow's jobs: verify-tag, then lint, vulncheck and hadolint side by side, then the binaries and the two images, then the GitHub release, the README proposal, the Homebrew tap, the winget pull request and the images' reports, and last the failure issue and the announcement">
+<svg viewBox="0 0 800 340" role="img" aria-label="The Release workflow's jobs: verify-tag, then lint, vulncheck and hadolint side by side, then the binaries and the two images, then the GitHub release, the README proposal, the Homebrew tap, the deb and rpm packages, the winget pull request and the images' reports, and last the failure issue and the announcement">
   <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
   <rect class="box accent" x="6" y="118" width="104" height="52" rx="10"/>
   <text class="h" x="58" y="140" text-anchor="middle">tag pushed</text>
@@ -41,16 +41,18 @@ Everything a release does is a job in that one workflow, so the run's graph on G
   <rect class="box" x="410" y="124" width="128" height="40" rx="9"/><text class="h" x="474" y="149" text-anchor="middle">docker-hub</text>
   <rect class="box" x="410" y="216" width="128" height="40" rx="9"/><text class="h" x="474" y="241" text-anchor="middle">ghcr</text>
   <path class="arrow" d="M538 52H580"/>
-  <rect class="box" x="580" y="32" width="170" height="40" rx="9"/><text class="h" x="665" y="57" text-anchor="middle">github-release</text>
-  <path class="arrow" d="M605 72V98"/>
-  <path class="arrow" d="M665 72V98"/>
-  <path class="arrow" d="M725 72V98"/>
-  <rect class="box" x="580" y="98" width="50" height="36" rx="9"/><text class="h" x="605" y="120" text-anchor="middle" style="font-size:11px">readme</text>
-  <rect class="box" x="634" y="98" width="62" height="36" rx="9"/><text class="h" x="665" y="120" text-anchor="middle" style="font-size:11px">homebrew</text>
-  <rect class="box" x="700" y="98" width="50" height="36" rx="9"/><text class="h" x="725" y="120" text-anchor="middle" style="font-size:11px">winget</text>
+  <rect class="box" x="580" y="32" width="206" height="40" rx="9"/><text class="h" x="683" y="57" text-anchor="middle">github-release</text>
+  <path class="arrow" d="M601 72V98"/>
+  <path class="arrow" d="M653 72V98"/>
+  <path class="arrow" d="M711 72V98"/>
+  <path class="arrow" d="M764 72V98"/>
+  <rect class="box" x="580" y="98" width="42" height="36" rx="9"/><text class="h" x="601" y="120" text-anchor="middle" style="font-size:11px">readme</text>
+  <rect class="box" x="626" y="98" width="54" height="36" rx="9"/><text class="h" x="653" y="120" text-anchor="middle" style="font-size:11px">homebrew</text>
+  <rect class="box" x="684" y="98" width="54" height="36" rx="9"/><text class="h" x="711" y="120" text-anchor="middle" style="font-size:11px">deb, rpm</text>
+  <rect class="box" x="742" y="98" width="44" height="36" rx="9"/><text class="h" x="764" y="120" text-anchor="middle" style="font-size:11px">winget</text>
   <path class="arrow" d="M538 144C560 144 560 190 580 190"/>
   <path class="arrow" d="M538 236C560 236 560 196 580 196"/>
-  <rect class="box" x="580" y="172" width="170" height="40" rx="9"/><text class="h" x="665" y="197" text-anchor="middle">image-reports</text>
+  <rect class="box" x="580" y="172" width="206" height="40" rx="9"/><text class="h" x="683" y="197" text-anchor="middle">image-reports</text>
   <text class="sub" x="584" y="230">also needs github-release</text>
   <rect class="box" x="266" y="290" width="160" height="38" rx="9"/><text class="h" x="346" y="314" text-anchor="middle">report-failure</text>
   <path class="arrow" d="M426 309H470"/>
@@ -70,7 +72,7 @@ Everything a release does is a job in that one workflow, so the run's graph on G
 - **Linter:** `golangci-lint` **pinned to `v2.15.0`** through `golangci/golangci-lint-action@v7` (Check installs the same version with `go install`). It is pinned because `latest` once resolved to a build made with an older Go than the module targets and failed for that reason alone; and action v6 does not support golangci-lint v2. **A new Go can need a newer golangci-lint**: golangci-lint reads the compiled packages the module's Go writes with its own copy of `golang.org/x/tools`, so when a Go release changes that format, an older golangci-lint fails on every package it type-checks - Go 1.27.3 introduced format version 5, which golangci-lint v2.13.2 (x/tools v0.49.0) cannot read (`export data version 5 is greater than maximum supported version 4`) and v2.14.0 and later (x/tools v0.50.0 and later) can. It is the x/tools inside golangci-lint that matters, not the Go it was built with.
 - **Vulnerabilities:** `golang/govulncheck-action@v1`.
 - **Third-party code is pinned**: every action by commit SHA (see [Pinned actions and images](#pinned-actions-and-images)); the four tools downloaded directly - Syft, Grype, Dockle, Hadolint - by version and SHA-256 (`.github/scripts/install-tools.sh`).
-- **Least privilege:** Release grants nothing at the workflow level (`permissions: {}`), and each job asks for what it needs: `contents: read` by default; `contents: write` only to create the release or add files to it (`github-release`, `image-reports`) and to push the README proposal's branch (`readme`); `packages: write` only to push to GHCR (`ghcr`); `id-token: write` and `attestations: write` only where attestations are signed (`binaries`, the image jobs); `issues: write` only to open the failure issue; `actions: read` only to read the run's jobs (`report-failure`, `announce`); `discussions: write` only to announce (`announce`). Each secret is read only by the job that uses it: Docker Hub's by `docker-hub`, the Homebrew tap's deploy key by `homebrew`, the winget token by `winget`, the Slack webhook by `announce`.
+- **Least privilege:** Release grants nothing at the workflow level (`permissions: {}`), and each job asks for what it needs: `contents: read` by default; `contents: write` only to create the release or add files to it (`github-release`, `image-reports`, `linux-packages`) and to push the README proposal's branch (`readme`); `packages: write` only to push to GHCR (`ghcr`); `id-token: write` and `attestations: write` only where attestations are signed (`binaries`, the image jobs, `linux-packages`); `issues: write` only to open the failure issue; `actions: read` only to read the run's jobs (`report-failure`, `announce`); `discussions: write` only to announce (`announce`). Each secret is read only by the job that uses it: Docker Hub's by `docker-hub`, the Homebrew tap's deploy key by `homebrew`, the package repository's deploy key and signing key by `linux-packages`, the winget token by `winget`, the Slack webhook by `announce`.
 
 ## The release-tag guard
 
@@ -222,6 +224,7 @@ Pins do not move by themselves: there is no Dependabot. **To move one** - a newe
 | `image-reports` | `github-release`, `docker-hub`, `ghcr` | Attaches each pushed image's SBOMs and reports to the release. | - |
 | `readme` | `github-release` | [README Reconcile](#readme-reconcile): proposes `main`'s README for the release. | - |
 | `homebrew` | `github-release` | Writes the [Homebrew formula](#the-homebrew-tap) for the release and pushes it to the tap. | `formula` |
+| `linux-packages` | `github-release` | Builds the [deb and rpm packages](#the-deb-and-rpm-packages) from the release's Linux binaries, attaches them to the release and puts them in the apt and dnf repository. | `repo` |
 | `winget` | `github-release` | Submits the release to [winget](#winget): a pull request to `microsoft/winget-pkgs`. | `state`, `pr` |
 | `report-failure` | every job above | Only when one of them failed: the [failure issue](#failure-issues). | `issue` |
 | `announce` | every job above, and `report-failure` | Always: the [Slack notification](#slack-notification) and, for a published release, the announcement. | - |
@@ -321,6 +324,33 @@ gh secret set HOMEBREW_TAP_DEPLOY_KEY --repo dmartsapp/shint < "$d/key"; rm -rf 
 ```
 
 then delete the old key under the tap's *Settings > Deploy keys*. **By hand**, for a published release: `gh release download vX.Y.Z -p 'shint.darwin.*.sha256' -p 'shint.linux.*.sha256' -D sums && python3 .github/scripts/homebrew-formula.py vX.Y.Z sums > Formula/shint.rb` in a clone of the tap, then commit and push.
+
+### The deb and rpm packages
+
+`apt install shint` and `dnf install shint` install shint on Linux from the package repository at [pkg.dmarts.app](https://pkg.dmarts.app) ([github.com/dmartsapp/packages](https://github.com/dmartsapp/packages), served by GitHub Pages), once it is added ([Install](install.md#debian-and-ubuntu-apt)). The packages hold the release's own Linux binaries - amd64, arm64, 32-bit arm (`armhf`, `armv7hl`) and ppc64le - packed as they are, with the bash, zsh and fish completions and the licence; they run no scripts on install or removal. Nobody edits the repository by hand: the `linux-packages` job rewrites it for every release.
+
+| | |
+|---|---|
+| Builds | `.github/scripts/linux-packages.sh BINARIES OUT` - checks each binary against its `.sha256` file, then builds `shint_X.Y.Z_<arch>.deb` (`dpkg-deb`, xz) and `shint-X.Y.Z-1.<arch>.rpm` (`rpmbuild`, xz, SHA-256 digests), and signs each `.rpm` (`rpmsign`). The distributions' own tools, from the runner's Ubuntu: nothing downloaded to pin |
+| Attaches | Every package, with a `.sha256` file and a build attestation (`gh attestation verify shint_4.5.0_amd64.deb --repo dmartsapp/shint`), to the release - for installing one without the repository |
+| Publishes | `.github/scripts/package-repo.sh OUT` - in a clone of the repository: an apt repository under `/apt` (suite `stable`, component `main`; `apt-ftparchive`; `InRelease` and `Release.gpg` signed) and a dnf repository under `/rpm` (`createrepo_c`, gzip metadata; `repomd.xml.asc` signed; `dmarts.repo` for `/etc/yum.repos.d`), the public key as `/dmarts.gpg` and `/dmarts.asc`, and a page listing the versions. It keeps the **newest five versions** - a re-run of an old release adds it back only if it is among them, and apt and dnf install the highest version anyway - and pushes the site as **one commit with no history**, so the repository stays far below GitHub Pages' 1 GB however many releases there are |
+| Credentials | The secret `PACKAGES_GPG_KEY`: the signing key (OpenPGP, RSA 4096, no passphrase - the secret store protects it), armoured. The secret `PACKAGES_DEPLOY_KEY`: an SSH deploy key that may write to the repository and nothing else. GitHub's host keys come from its API. Without the signing key - a fork - the packages are attached unsigned; without either, the repository is left as it is. Both say so and succeed |
+| Permissions | `contents: write`, to attach the packages; `id-token: write` and `attestations: write`, for their attestations |
+| Tests | `test-linux-packages.sh` and `test-package-repo.sh` in `make workflows`, against stand-in binaries, a throw-away key and a local repository (Check installs `rpm` and `createrepo-c`; a Mac skips the build and says so). Before v4.5.0, the packages of v4.4.0 were installed, upgraded and removed from a test copy of the repository, signatures checked, on Debian 12 and 13, Ubuntu 22.04 and 24.04, Fedora and Rocky 8 and 9 |
+| A failure | Reported like any other part; the release itself was already published |
+
+**Making the keys** (once, or to replace them), on a machine with `gpg` and `gh`, without either key leaving a temporary directory:
+
+```bash
+d=$(mktemp -d) && export GNUPGHOME="$d/gnupg" && mkdir -m 700 "$GNUPGHOME" &&
+gpg --batch --passphrase '' --quick-gen-key 'dmarts.app packages (https://pkg.dmarts.app)' rsa4096 sign never &&
+gpg --batch --armor --export-secret-keys | gh secret set PACKAGES_GPG_KEY --repo dmartsapp/shint &&
+ssh-keygen -q -t ed25519 -N '' -C 'shint release -> packages' -f "$d/key" &&
+gh repo deploy-key add "$d/key.pub" --repo dmartsapp/packages --allow-write --title 'shint release workflow' &&
+gh secret set PACKAGES_DEPLOY_KEY --repo dmartsapp/shint < "$d/key"; unset GNUPGHOME; rm -rf "$d"
+```
+
+A new signing key means everyone who added the repository fetches the key again (the Install page's first lines), so replace it only when it must be. **By hand**, for a published release: download its four Linux binaries and their `.sha256` files into `bin/`, then `TAG=vX.Y.Z GPG_KEY="$(cat key.asc)" bash .github/scripts/linux-packages.sh bin dist` and `TAG=vX.Y.Z REPO_KEY="$(cat deploy-key)" GPG_KEY="$(cat key.asc)" bash .github/scripts/package-repo.sh dist` on Debian or Ubuntu with `rpm` and `createrepo-c` installed.
 
 ### winget
 

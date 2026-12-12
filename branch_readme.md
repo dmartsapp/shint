@@ -19,6 +19,7 @@ Includes:
 - [ ] the test binaries tried on FreeBSD, NetBSD, Solaris and Windows, as a normal user and (on the BSDs and Solaris) as root for `ping` (#112)
 - [x] go-net's modules tagged v0.2.0 (`80d0417`), and `go.mod` moved from the pre-release commit to the tags
 - [x] go-net's latest tags (v0.3.0; `iface` and `neigh` v0.3.1), and `ip route`, `ip arp` and `--interface` on its `route`, `neigh` and `iface` modules in place of shint's own copies
+- [ ] the package repository's secrets `PACKAGES_GPG_KEY` and `PACKAGES_DEPLOY_KEY` set, and `pkg.dmarts.app` in DNS with HTTPS enforced on its Pages (#124)
 
 ## Targets
 
@@ -31,6 +32,7 @@ Changed on 2026-12-10 (owner's decision): v4.5.0 is shint's move onto go-net, th
 | `--interface` on `ping` | [#70](https://github.com/dmartsapp/shint/issues/70) | Done - `3eb834a` |
 | Homebrew: `brew install dmartsapp/tap/shint` on macOS and Linux; every release updates the tap, [dmartsapp/homebrew-tap](https://github.com/dmartsapp/homebrew-tap) | [#122](https://github.com/dmartsapp/shint/issues/122) | Done - the tap (with v4.4.0, tested on macOS and Linux); the release workflow's `homebrew` job on this branch. This release is the job's first real run |
 | winget: every release submitted to microsoft/winget-pkgs as `dmartsapp.shint` (Microsoft validates each version) | [#123](https://github.com/dmartsapp/shint/issues/123) | Done - the release workflow's `winget` job on this branch; the first version (4.4.0) is submitted by hand, then the job takes over |
+| apt and dnf: `apt install shint` and `dnf install shint` from a signed repository at [pkg.dmarts.app](https://pkg.dmarts.app) ([dmartsapp/packages](https://github.com/dmartsapp/packages)); every release builds the `.deb` and `.rpm` packages, attaches them and updates the repository | [#124](https://github.com/dmartsapp/shint/issues/124) | Done - the release workflow's `linux-packages` job on this branch; v4.4.0's binaries packaged and installed, upgraded and removed from a test copy on Debian 12/13, Ubuntu 22.04/24.04, Fedora and Rocky 8/9. This release is the job's first real run |
 | One Release workflow instead of seven - jobs that depend on each other, every result passed on | [#117](https://github.com/dmartsapp/shint/issues/117) | Done on `main` - [`351f9dc`](https://github.com/dmartsapp/shint/commit/351f9dc), and [`8efe1c8`](https://github.com/dmartsapp/shint/commit/8efe1c8) after two rehearsals in a scratch repository; this release is its first real run |
 | `speed` ([#118](https://github.com/dmartsapp/shint/issues/118)), `disk` ([#85](https://github.com/dmartsapp/shint/issues/85)), `ss` on more systems ([#105](https://github.com/dmartsapp/shint/issues/105), [#113](https://github.com/dmartsapp/shint/issues/113), [#114](https://github.com/dmartsapp/shint/issues/114)), [#51](https://github.com/dmartsapp/shint/issues/51) | | Moved to v4.6.0 |
 | `fc` ([#81](https://github.com/dmartsapp/shint/issues/81)), `ipinfo` ([#104](https://github.com/dmartsapp/shint/issues/104)) | | Moved to v4.7.0 |

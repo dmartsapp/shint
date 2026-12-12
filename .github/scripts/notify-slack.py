@@ -66,6 +66,7 @@ PARTS = [
     ("ghcr", "GHCR image", "GHCR image"),
     ("image-reports", "Attach the images", "Images' SBOMs and reports on the release"),
     ("homebrew", "Homebrew tap", "Homebrew tap"),
+    ("linux-packages", "deb and rpm packages", "deb and rpm packages"),
     ("winget", "winget pull request", "winget pull request"),
     ("readme", "Propose main's README", "README proposal for main"),
 ]
@@ -86,6 +87,7 @@ NEEDS_OF = {
     "image-reports": ["github-release", "docker-hub", "ghcr"],
     "readme": ["github-release"],
     "homebrew": ["github-release"],
+    "linux-packages": ["github-release"],
     "winget": ["github-release"],
 }
 LABEL = {p[0]: p[2] for p in PARTS}
@@ -201,7 +203,7 @@ def classify(needs):
 
 def published(needs):
     """What went out: the GitHub release and each image that was pushed."""
-    return [LABEL[p] for p in ("github-release", "docker-hub", "ghcr", "homebrew") if result_of(p, needs) == "success"]
+    return [LABEL[p] for p in ("github-release", "docker-hub", "ghcr", "homebrew", "linux-packages") if result_of(p, needs) == "success"]
 
 
 def extra_for(part, outputs):
@@ -214,6 +216,8 @@ def extra_for(part, outputs):
         return "%s files" % outputs["assets"]
     if part == "homebrew" and outputs.get("formula"):
         return outputs["formula"]
+    if part == "linux-packages" and outputs.get("repo"):
+        return outputs["repo"] + " in pkg.dmarts.app"
     if part == "winget" and outputs.get("state"):
         return WINGET_STATES.get(outputs["state"], outputs["state"]) + (" %s" % outputs["pr"] if outputs.get("pr") else "")
     if part in ("docker-hub", "ghcr") and outputs.get("digest"):

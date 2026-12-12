@@ -1,7 +1,7 @@
 ---
 title: Install
 lead: shint is a single file. Download it, make it executable, and run it.
-description: Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - with Homebrew, from a release, from Docker, or built from source.
+description: Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - with Homebrew, apt or dnf, from a release, from Docker, or built from source.
 section: Get started
 order: 2
 nav: Install
@@ -14,6 +14,26 @@ brew install dmartsapp/tap/shint
 ```
 
 That installs the release's own binary - checked against its published SHA-256 - and the bash, zsh and fish completions. `brew upgrade shint` moves to a new release when it comes out. The formula lives in [dmartsapp/homebrew-tap](https://github.com/dmartsapp/homebrew-tap), and every release updates it.
+
+## Debian and Ubuntu (apt)
+
+Add the dmarts.app package repository once, then install:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://pkg.dmarts.app/dmarts.gpg | sudo tee /etc/apt/keyrings/dmarts.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/dmarts.gpg] https://pkg.dmarts.app/apt stable main" | sudo tee /etc/apt/sources.list.d/dmarts.list
+sudo apt update && sudo apt install shint
+```
+
+## Fedora, RHEL, Rocky and Alma (dnf)
+
+```bash
+sudo curl -fsSL -o /etc/yum.repos.d/dmarts.repo https://pkg.dmarts.app/rpm/dmarts.repo
+sudo dnf install shint
+```
+
+dnf asks once to trust the repository's key; its fingerprint is on [pkg.dmarts.app](https://pkg.dmarts.app). The packages hold the release's own binaries - amd64, arm64, 32-bit arm and ppc64le - with the bash, zsh and fish completions, and `apt upgrade` or `dnf upgrade` moves to each new release. The repository and every `.rpm` are signed, and the repository keeps the last five releases. Each release also has the packages themselves - `shint_X.Y.Z_amd64.deb`, `shint-X.Y.Z-1.x86_64.rpm` and so on - to install one without the repository: `sudo apt install ./shint_4.5.0_amd64.deb`.
 
 ## Download a release
 
@@ -177,11 +197,11 @@ shint completion fish | source                               # fish
 shint completion powershell | Out-String | Invoke-Expression # PowerShell
 ```
 
-Add the line to your shell's startup file to keep it. Homebrew installs the bash, zsh and fish completions for you.
+Add the line to your shell's startup file to keep it. Homebrew and the apt and dnf packages install the bash, zsh and fish completions for you.
 
 ## Upgrade and uninstall
 
-**Upgrade:** download the new file over the old one - there is no state to migrate - or, with Homebrew, `brew upgrade shint`. **Uninstall:** delete the file, or `brew uninstall shint`. shint writes nothing else to your system.
+**Upgrade:** download the new file over the old one - there is no state to migrate - or `brew upgrade shint`, `sudo apt upgrade`, `sudo dnf upgrade`. **Uninstall:** delete the file, or `brew uninstall shint`, `sudo apt remove shint`, `sudo dnf remove shint`. shint writes nothing else to your system.
 
 ## Platform notes
 

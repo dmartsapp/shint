@@ -286,6 +286,8 @@ workflows:
 	bash .github/scripts/test-write-checksums.sh
 	python3 .github/scripts/test_homebrew_formula.py
 	bash .github/scripts/test-homebrew-tap.sh
+	bash .github/scripts/test-linux-packages.sh
+	bash .github/scripts/test-package-repo.sh
 	bash .github/scripts/test-winget-submit.sh
 	bash .github/scripts/test-release-check.sh
 	python3 .github/scripts/test_release.py

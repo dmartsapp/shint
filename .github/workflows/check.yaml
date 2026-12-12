@@ -61,6 +61,14 @@ jobs:
           go install github.com/rhysd/actionlint/cmd/actionlint@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
+      # The distributions' packaging tools, for the tests of the release's deb and
+      # rpm packages (dpkg-deb, apt-ftparchive and gpg are already on the runner).
+      - name: Install rpm and createrepo_c
+        if: steps.receipt.outputs.fast != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c
+
       # Hadolint, for make dockerfile-lint, on both paths: a laptop seldom has
       # it, so a signed local report does not stand for it. Pinned, its download
       # checked against the SHA-256 in install-tools.sh.

@@ -450,6 +450,76 @@ jobs:
           TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
         run: bash .github/scripts/homebrew-tap.sh
 
+  # Builds the .deb and .rpm packages from the release's Linux binaries - checked
+  # against their .sha256 files and packed as they are - attaches them to the
+  # release with a .sha256 file and an attestation each, and puts them in the apt
+  # and dnf repository at https://pkg.dmarts.app (github.com/dmartsapp/packages,
+  # GitHub Pages). The signing key (secret PACKAGES_GPG_KEY) signs the .rpm files
+  # and the repository's metadata; a deploy key (secret PACKAGES_DEPLOY_KEY)
+  # pushes the repository. Without them - a fork - the packages are attached
+  # unsigned and the repository is left as it is, and the job says so and succeeds.
+  linux-packages:
+    name: deb and rpm packages
+    needs: github-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write    # attach the packages to the release
+      id-token: write    # the packages' attestations
+      attestations: write
+    outputs:
+      repo: ${{ steps.repo.outputs.repo }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: |
+            .github/scripts
+            LICENSE
+          sparse-checkout-cone-mode: false
+
+      - name: The distributions' packaging tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c
+
+      - name: Download the Linux binaries
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          for a in amd64 arm64 arm ppc64le; do set -- "$@" -p "shint.linux.$a" -p "shint.linux.$a.sha256"; done
+          gh release download "$TAG" "$@" -D bin
+
+      - name: Build the packages
+        env:
+          TAG: ${{ github.ref_name }}
+          GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
+        run: bash .github/scripts/linux-packages.sh bin dist
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.deb
+            dist/*.rpm
+
+      - name: Attach them to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: bash .github/scripts/upload-release-assets.sh "$GITHUB_REF_NAME" dist/*
+
+      - name: Put them in the package repository
+        id: repo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          REPO_KEY: ${{ secrets.PACKAGES_DEPLOY_KEY }}
+          GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
+        run: bash .github/scripts/package-repo.sh dist
+
   # Submits the release to winget: a pull request to microsoft/winget-pkgs with
   # the Windows binaries as portable installers, made by komac (pinned, checked
   # against its SHA-256). Microsoft's validation merges it; then `winget install
@@ -816,7 +886,7 @@ jobs:
   # tag: nothing ran, and verify-tag's error says why.
   report-failure:
     name: Open an issue for the failure
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, winget, docker-hub, ghcr, image-reports]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, linux-packages, winget, docker-hub, ghcr, image-reports]
     if: always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -859,7 +929,7 @@ jobs:
   # says so and succeeds.
   announce:
     name: Announce the result
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, winget, docker-hub, ghcr, image-reports, report-failure]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, linux-packages, winget, docker-hub, ghcr, image-reports, report-failure]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
