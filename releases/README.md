@@ -14,4 +14,4 @@ Three things in the page are read by `make release`:
 
 `make release-start VERSION=X.Y.Z` creates the branch and its `branch_readme.md` from a template. Releases up to v4.2.2 kept their page as `readme.md` on their own `release/vX.Y.Z` branch, which is still there; v4.2.2's record was also added here after its release.
 
-How a release is made: [Releases and tagging](https://dmartsapp.github.io/shint/docs/tech-release.html#making-a-release).
+How a release is made: [Releases and tagging](https://shint.dmarts.app/docs/tech-release.html#making-a-release).

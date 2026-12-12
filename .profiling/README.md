@@ -1,6 +1,6 @@
 # Profiling history
 
-How fast and how lean each shint release is, measured the same way every time, so the history shows what improved and where to look next. Written by `make profile` (`test/profile/profile.py`); how it works: [Profiling](https://dmartsapp.github.io/shint/docs/tech-testing.html#profiling).
+How fast and how lean each shint release is, measured the same way every time, so the history shows what improved and where to look next. Written by `make profile` (`test/profile/profile.py`); how it works: [Profiling](https://shint.dmarts.app/docs/tech-testing.html#profiling).
 
 ```
 .profiling/
@@ -25,4 +25,4 @@ make profile-ab A=v4.2.3 B=HEAD            # head to head, now, interleaved - th
 go tool pprof -http=: .profiling/v4.3.0/<time>/cmd-cpu-web.pprof
 ```
 
-Drawn as charts on the docs site: [Performance](https://dmartsapp.github.io/shint/docs/tech-performance.html).
+Drawn as charts on the docs site: [Performance](https://shint.dmarts.app/docs/tech-performance.html).

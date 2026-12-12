@@ -39,7 +39,7 @@ func ValidatePayload(size int) error {
 
 // permissionsPage is where the ping page explains which systems let a normal
 // user open an ICMP socket.
-const permissionsPage = "https://dmartsapp.github.io/shint/docs/ping.html#permissions"
+const permissionsPage = "https://shint.dmarts.app/docs/ping.html#permissions"
 
 // familyName is how a reply line names an address's family.
 func familyName(a netip.Addr) string {

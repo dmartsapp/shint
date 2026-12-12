@@ -316,8 +316,8 @@ def issue_body(tag, sha, server, repo, run_id, needs, jobs):
 
 # --- the announcement ------------------------------------------------------------------
 
-DOCS_URL = "https://dmartsapp.github.io/shint/"
-CHANGELOG_URL = "https://dmartsapp.github.io/shint/docs/changelog.html"
+DOCS_URL = "https://shint.dmarts.app/"
+CHANGELOG_URL = "https://shint.dmarts.app/docs/changelog.html"
 DOCKER_IMAGE = "farhansabbir/shint"   # the Docker Hub image the release workflow pushes
 MAX_HIGHLIGHTS = 8                    # changelog headlines shown; the rest are counted
 MAX_HEADLINE = 240                    # characters per headline, before it is cut

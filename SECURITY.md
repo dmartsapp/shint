@@ -27,18 +27,18 @@ shint is built with the Go toolchain and its standard library, and a few modules
 
 Every release binary has its software bill of materials (SBOM) next to it on the release page, in **CycloneDX 1.6** (`<binary>.cdx.json`) and **SPDX 2.3** (`<binary>.spdx.json`): the Go release that built it - the standard library, where every advisory so far has come from - and every Go module compiled in, with versions and `go.sum` hashes, read from the build information Go embeds in the binary. Feed one to a vulnerability scanner to check a release you run against advisories published after it.
 
-From v4.3.0 the release workflow makes them with each binary and attests them (`gh attestation verify <binary> --repo dmartsapp/shint --predicate-type https://cyclonedx.org/bom`, or `https://spdx.dev/Document/v2.3`). v4.0.0 to v4.2.4 got theirs afterwards, made from their published binaries, unattested. Details: the [Security](https://dmartsapp.github.io/shint/docs/security.html#software-bill-of-materials) page.
+From v4.3.0 the release workflow makes them with each binary and attests them (`gh attestation verify <binary> --repo dmartsapp/shint --predicate-type https://cyclonedx.org/bom`, or `https://spdx.dev/Document/v2.3`). v4.0.0 to v4.2.4 got theirs afterwards, made from their published binaries, unattested. Details: the [Security](https://shint.dmarts.app/docs/security.html#software-bill-of-materials) page.
 
 From v4.3.0 the Docker images have them too - Docker Hub and GHCR, each platform, both formats, attested (`image.<registry>.linux.<arch>.cdx.json` and `.spdx.json` on the release) - listing the distroless base's Debian packages as well. v4.2.4's images got theirs afterwards, made from the published images' layers, unattested.
 
 ## Vulnerability reports
 
-From v4.3.0 every release keeps `govulncheck.txt`, the report of the check that gated it, Grype's scan of each image (`image.<registry>.linux.<arch>.grype.json`) and Dockle's check of each image against the CIS Docker Benchmark (`.dockle.json`). Grype and Dockle report and do not gate - Grype matches versions without reachability analysis - `govulncheck` stays the gate. The Dockerfile is linted with Hadolint in every check and release gate. Each image also carries Docker's own SBOM and provenance attestations in its index, which Docker Scout reads. See the [Security](https://dmartsapp.github.io/shint/docs/security.html#vulnerability-reports) page.
+From v4.3.0 every release keeps `govulncheck.txt`, the report of the check that gated it, Grype's scan of each image (`image.<registry>.linux.<arch>.grype.json`) and Dockle's check of each image against the CIS Docker Benchmark (`.dockle.json`). Grype and Dockle report and do not gate - Grype matches versions without reachability analysis - `govulncheck` stays the gate. The Dockerfile is linted with Hadolint in every check and release gate. Each image also carries Docker's own SBOM and provenance attestations in its index, which Docker Scout reads. See the [Security](https://shint.dmarts.app/docs/security.html#vulnerability-reports) page.
 
 ## Advisories
 
-Each advisory - what was affected, the original sources and CVE numbers, how shint was affected and what was done - is on the documentation's [Security](https://dmartsapp.github.io/shint/docs/security.html#advisories) page.
+Each advisory - what was affected, the original sources and CVE numbers, how shint was affected and what was done - is on the documentation's [Security](https://shint.dmarts.app/docs/security.html#advisories) page.
 
 | Date | Advisory | Affected | Fixed in |
 |---|---|---|---|
-| 2026-11-08 | [Go 1.27.1 standard library: 10 vulnerabilities, among them compromised intermediate certificates still trusted](https://dmartsapp.github.io/shint/docs/security.html#2026-11-08-go-1-27-1-standard-library) ([#91](https://github.com/dmartsapp/shint/issues/91)) | v4.0.0 - v4.2.3 | [v4.2.4](https://github.com/dmartsapp/shint/releases/tag/v4.2.4) |
+| 2026-11-08 | [Go 1.27.1 standard library: 10 vulnerabilities, among them compromised intermediate certificates still trusted](https://shint.dmarts.app/docs/security.html#2026-11-08-go-1-27-1-standard-library) ([#91](https://github.com/dmartsapp/shint/issues/91)) | v4.0.0 - v4.2.3 | [v4.2.4](https://github.com/dmartsapp/shint/releases/tag/v4.2.4) |
