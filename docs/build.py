@@ -32,7 +32,7 @@ ROOT = DOCS.parent
 REPO_URL = "https://github.com/dmartsapp/shint"
 # Where GitHub Pages publishes this repository. Pages serves the repository root as-is
 # (.nojekyll), so a URL under SITE_URL names a file at the same path in the repo.
-SITE_URL = "https://dmartsapp.github.io/shint"
+SITE_URL = "https://shint.dmarts.app"
 
 # Sidebar order. A page's front matter `section` picks its group and `order`
 # its position inside it.
@@ -535,7 +535,7 @@ def render_page(p, pages, version):
 <meta property="og:type" content="website">
 <meta property="og:title" content="{html.escape(page_title)}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="https://dmartsapp.github.io/shint/docs/assets/social-card.png">
+<meta property="og:image" content="https://shint.dmarts.app/docs/assets/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">

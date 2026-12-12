@@ -42,7 +42,7 @@ git push origin main
 
 That triggers `Check` - the whole `make check`, or `make check-quick` if `make attest` ran first - and nothing else: no binaries, no release, no tag.
 
-`--check` exits non-zero if a generated page is stale, an internal link or `#anchor` is broken, **or a published-site URL** (`https://dmartsapp.github.io/shint/...`) in `readme.md`, `CHANGELOG.md` or a page source does not name a page that exists (and an anchor that exists on it). The last rule runs offline: the site is the repository root served as-is, so `.../shint/docs/install.html` must be `docs/install.html` in the repo. It was added after the README linked to `.../shint/install.html` (missing `/docs/`) and every link in that section returned 404 for a release without anything noticing. Use it as a pre-commit or release check.
+`--check` exits non-zero if a generated page is stale, an internal link or `#anchor` is broken, **or a published-site URL** (`https://shint.dmarts.app/...`) in `readme.md`, `CHANGELOG.md` or a page source does not name a page that exists (and an anchor that exists on it). The last rule runs offline: the site is the repository root served as-is, so `.../shint/docs/install.html` must be `docs/install.html` in the repo. It was added after the README linked to `.../shint/install.html` (missing `/docs/`) and every link in that section returned 404 for a release without anything noticing. Use it as a pre-commit or release check.
 
 The generator has its own tests, also standard-library only: `python3 docs/test_build.py`. They cover the URL check (including a regression test for exactly that README bug) and a few renderer rules.
 
@@ -104,7 +104,7 @@ The page title is drawn from the header, so the body starts at `##`. The Markdow
 The repository's Pages setting builds from the `main` branch, folder `/`. Two small files at the repository root make that work for a site that lives under `docs/`:
 
 - **`.nojekyll`** tells GitHub Pages to serve files exactly as they are instead of running them through Jekyll (which would try to process the Markdown sources and skip anything starting with `_`).
-- **`index.html`** at the root redirects the site's front door to `docs/`, so `https://dmartsapp.github.io/shint/` lands on the home page.
+- **`index.html`** at the root redirects the site's front door to `docs/`, so `https://shint.dmarts.app/` lands on the home page.
 
 If the Pages source is ever switched to the `/docs` folder, the pages keep working unchanged and the root stub simply becomes unused.
 
