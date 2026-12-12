@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install · shint</title>
-<meta name="description" content="Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - or run it from Docker, or build it from source.">
+<meta name="description" content="Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - with Homebrew, from a release, from Docker, or built from source.">
 <meta name="google-site-verification" content="f8HZndbzPlmiY4bsjViQCpBxHRTPAp1wtew-RUsIJws" />
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Install · shint">
-<meta property="og:description" content="Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - or run it from Docker, or build it from source.">
+<meta property="og:description" content="Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - with Homebrew, from a release, from Docker, or built from source.">
 <meta property="og:image" content="https://dmartsapp.github.io/shint/docs/assets/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -38,6 +38,9 @@
 <p class="eyebrow">Get started</p>
 <h1>Install</h1>
 <p class="lead">shint is a single file. Download it, make it executable, and run it.</p>
+<h2 id="homebrew-macos-and-linux">Homebrew (macOS and Linux)<a class="anchor" href="#homebrew-macos-and-linux" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">brew</span> install dmartsapp/tap/shint</code></pre></div>
+<p>That installs the release's own binary - checked against its published SHA-256 - and the bash, zsh and fish completions. <code>brew upgrade shint</code> moves to a new release when it comes out. The formula lives in <a href="https://github.com/dmartsapp/homebrew-tap">dmartsapp/homebrew-tap</a>, and every release updates it.</p>
 <h2 id="download-a-release">Download a release<a class="anchor" href="#download-a-release" aria-label="Link to this section">#</a></h2>
 <p>Every release publishes one binary per platform on the <a href="https://github.com/dmartsapp/shint/releases/latest">releases page</a>. The file name is <code>shint.&lt;os&gt;.&lt;arch&gt;</code>, with <code>.exe</code> on Windows:</p>
 <div class="tablewrap"><table><thead><tr><th>Platform</th><th>amd64 (Intel / AMD)</th><th>arm64 (Apple silicon, ARM)</th></tr></thead><tbody><tr><td>Linux</td><td><code>shint.linux.amd64</code></td><td><code>shint.linux.arm64</code></td></tr><tr><td>macOS</td><td><code>shint.darwin.amd64</code></td><td><code>shint.darwin.arm64</code></td></tr><tr><td>Windows</td><td><code>shint.windows.amd64.exe</code></td><td><code>shint.windows.arm64.exe</code></td></tr><tr><td>FreeBSD</td><td><code>shint.freebsd.amd64</code></td><td><code>shint.freebsd.arm64</code></td></tr><tr><td>OpenBSD</td><td><code>shint.openbsd.amd64</code></td><td><code>shint.openbsd.arm64</code></td></tr><tr><td>NetBSD</td><td><code>shint.netbsd.amd64</code></td><td><code>shint.netbsd.arm64</code></td></tr><tr><td>Solaris</td><td><code>shint.solaris.amd64</code></td><td>(Go has no Solaris arm64 port)</td></tr><tr><td>Android</td><td>(arm64 only)</td><td><code>shint.android.arm64</code></td></tr></tbody></table></div>
@@ -106,9 +109,9 @@
 <span class="tok-cmd">source</span> &lt;(shint completion zsh)                               <span class="tok-com"># zsh (after compinit)</span>
 <span class="tok-cmd">shint</span> completion fish | source                               <span class="tok-com"># fish</span>
 <span class="tok-cmd">shint</span> completion powershell | Out-String | Invoke-Expression <span class="tok-com"># PowerShell</span></code></pre></div>
-<p>Add the line to your shell's startup file to keep it.</p>
+<p>Add the line to your shell's startup file to keep it. Homebrew installs the bash, zsh and fish completions for you.</p>
 <h2 id="upgrade-and-uninstall">Upgrade and uninstall<a class="anchor" href="#upgrade-and-uninstall" aria-label="Link to this section">#</a></h2>
-<p><strong>Upgrade:</strong> download the new file over the old one - there is no state to migrate. <strong>Uninstall:</strong> delete the file. shint writes nothing else to your system.</p>
+<p><strong>Upgrade:</strong> download the new file over the old one - there is no state to migrate - or, with Homebrew, <code>brew upgrade shint</code>. <strong>Uninstall:</strong> delete the file, or <code>brew uninstall shint</code>. shint writes nothing else to your system.</p>
 <h2 id="platform-notes">Platform notes<a class="anchor" href="#platform-notes" aria-label="Link to this section">#</a></h2>
 <p>Only the macOS (Apple silicon) and Linux (amd64) binaries are tested regularly; the others are built for every release but not run by the project. See <a href="limitations.html">Limitations</a> - and if you use one of them, your reports are welcome.</p>
 <ul><li><strong>ping and privileges.</strong> On macOS and Windows, ICMP echo works for a normal user. On FreeBSD, NetBSD, OpenBSD and Solaris it does not work at all yet, and on illumos and AIX it has not been tried (see <a href="ping.html#permissions">ping</a>). On Linux it depends on the <code>net.ipv4.ping_group_range</code> setting; most desktop distributions allow everyone already, but a hardened system may restrict it to root. If <code>ping</code> fails with a permission error, either run it as root or widen the range: <code>sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"</code>. Inside Docker the same rules apply, and no extra capabilities should be needed.</li><li><strong>UDP and port-scan results are best effort.</strong> Neither has a reliable way to tell "nothing is listening" from "a firewall silently dropped the packet", so an <code>open|filtered</code> UDP result or an unresponsive TCP port means exactly that - see <a href="troubleshooting.html">troubleshooting</a>.</li><li><strong>IPv6 listening.</strong> Pass <code>--bind ::</code> to the listen commands to listen on IPv6. This is verified to accept IPv4 clients as well on macOS and Linux; other platforms follow Go's networking defaults but have not been verified independently.</li></ul>
@@ -118,7 +121,7 @@
 <nav class="pager" aria-label="Pagination"><a class="prev" href="index.html"><span>Previous</span>shint</a><a class="next" href="usage.html"><span>Next</span>Using shint</a></nav>
 <footer class="pagefoot"><a href="https://github.com/dmartsapp/shint/edit/main/docs/src/install.md">Edit this page on GitHub</a><span>shint v4.4.0 &middot; MIT License</span></footer>
 </main>
-<aside class="toc" aria-label="On this page"><p class="toctitle">On this page</p><ul><li class="toc2"><a href="#download-a-release">Download a release</a></li><li class="toc3"><a href="#macos-and-linux">macOS and Linux</a></li><li class="toc3"><a href="#windows">Windows</a></li><li class="toc3"><a href="#check-it-works">Check it works</a></li><li class="toc3"><a href="#verify-your-download">Verify your download</a></li><li class="toc2"><a href="#docker">Docker</a></li><li class="toc2"><a href="#build-from-source">Build from source</a></li><li class="toc2"><a href="#shell-completion">Shell completion</a></li><li class="toc2"><a href="#upgrade-and-uninstall">Upgrade and uninstall</a></li><li class="toc2"><a href="#platform-notes">Platform notes</a></li><li class="toc2"><a href="#next">Next</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="toctitle">On this page</p><ul><li class="toc2"><a href="#homebrew-macos-and-linux">Homebrew (macOS and Linux)</a></li><li class="toc2"><a href="#download-a-release">Download a release</a></li><li class="toc3"><a href="#macos-and-linux">macOS and Linux</a></li><li class="toc3"><a href="#windows">Windows</a></li><li class="toc3"><a href="#check-it-works">Check it works</a></li><li class="toc3"><a href="#verify-your-download">Verify your download</a></li><li class="toc2"><a href="#docker">Docker</a></li><li class="toc2"><a href="#build-from-source">Build from source</a></li><li class="toc2"><a href="#shell-completion">Shell completion</a></li><li class="toc2"><a href="#upgrade-and-uninstall">Upgrade and uninstall</a></li><li class="toc2"><a href="#platform-notes">Platform notes</a></li><li class="toc2"><a href="#next">Next</a></li></ul></aside>
 </div>
 <script src="assets/site.js" defer></script>
 </body>
