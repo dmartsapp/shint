@@ -17,7 +17,7 @@ nav: Source reference
 | `go.mod`, `go.sum` | The module (`github.com/dmartsapp/shint/v4`), the Go version, and pinned dependencies. The `go` line ({{go}}) is the one place the Go release is chosen: see [Moving to a new Go release](tech-ci.md#moving-to-a-new-go-release). |
 | `toolchain_test.go` | Fails when the `Dockerfile`'s builder image is not the Go `go.mod` names, so the container images and the release binaries are built with the same Go. |
 | `Makefile` | The one place to build and test from: cross-compilation targets for every release platform, the version-string logic for local builds, and the checks (`make check`, `make test-live`, `make test-full`). |
-| `Dockerfile` | Two-stage image build: Go build stage, distroless final stage. |
+| `Dockerfile` | The image: a `release` stage that copies a release's Linux binary onto distroless (what releases publish), and a source build - Go build stage, distroless final stage - as the default. |
 | `.dockerignore`, `.gitignore` | What stays out of the Docker build context and out of git (`bin/`, `*.json`, `.DS_Store`). |
 | `test/live/basic_module_test.sh` | Live-internet smoke test: builds the binary and runs one check per command against real hosts. Run it with `make test-live`. |
 | `test/platforms/` | Platform tests: `template.sh` and `template.ps1`, the script of each release binary that `platforms.py` makes from them (`make platform-tests`; never edited by hand), and `results/`, the latest results from each platform (`make platform-summary`). `test_platforms.py` tests `platforms.py`; `make check` checks the scripts are current and the results add up. See [Platform tests](tech-testing.md#platform-tests). |
@@ -93,7 +93,7 @@ Each command is a package of its own under `lib/handlers/`, holding its code, it
 | File | Purpose |
 |---|---|
 | `Makefile` | One target per platform (`linux-amd64`, `darwin-arm64`, ...), the groups `linux`/`darwin`/`windows`/..., `all` (the desktop triad), `all-platforms` (every release target), `run`, `clean`. Builds with `CGO_ENABLED=0 -trimpath -ldflags "-s -w -X main.Version=..."`. It also holds every check: `check`, `test`, `test-live`, `test-full`, `fmt-check`, `vet`, `lint`, `vuln`, `docs-check`, `workflows`, `tools` and `help` (see [Testing](tech-testing.md#running-the-tests)). |
-| `Dockerfile` | Stage 1 `golang:{{go}}-alpine` (the Go `go.mod` names - `toolchain_test.go` keeps the two the same) compiles the binary for `TARGETOS`/`TARGETARCH`; stage 2 `gcr.io/distroless/static-debian12:nonroot` carries only the binary and CA certificates. `ENTRYPOINT ["/shint"]`, `CMD ["--help"]`. |
+| `Dockerfile` | Stage 1 `golang:{{go}}-alpine` (the Go `go.mod` names - `toolchain_test.go` keeps the two the same) compiles the binary for `TARGETOS`/`TARGETARCH`; stage 2 `gcr.io/distroless/static-debian12:nonroot` carries only the binary and CA certificates. `ENTRYPOINT ["/shint"]`, `CMD ["--help"]`. The `release` stage (`--target release`, used by `release.yaml` since v4.6.0) is the same distroless base with `shint.linux.${TARGETARCH}` copied in from a build context holding the release's two Linux binaries - see [The container images](tech-ci.md#the-container-images). |
 | `.dockerignore` | Keeps `.git`, `.github`, `bin`, markdown files and scripts out of the build context. |
 
 ## Continuous integration

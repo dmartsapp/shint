@@ -192,7 +192,8 @@ What each kind of push starts (see [CI/CD workflows](tech-ci.md)):
 | `go build` from a clone | `{{version}}` | The default in `main.go` (`make release` stamps it) |
 | `make <target>` | `<tag-or-dev>-<commit date as ddmmyyyyHHMMSS>` | `Makefile` (`git tag --contains`, `git show --format=%cd`) |
 | Release binary (CI) | `v{{version}}/<full commit sha>/<UTC build time>` | `release.yaml`'s `binaries` job (`-X main.Version=${GITHUB_REF_NAME}/${GITHUB_SHA}/$DT`) |
-| Docker image | `v{{version}}` | `Dockerfile` (`ARG VERSION`, passed as `VERSION=<tag>`; `dev` when built locally) |
+| Docker image (released) | `v{{version}}/<full commit sha>/<UTC build time>`, as the release binary: it is that binary (since v4.6.0) | `release.yaml`'s `binaries` job; the `Dockerfile`'s `release` stage copies the binary in |
+| Docker image built from a clone | `dev`, or what `--build-arg VERSION=` gives | `Dockerfile` (`ARG VERSION`) |
 
 `--version` prints that string, then the Go toolchain the binary was built with and its platform, in brackets, as `go version` writes them: `v{{version}}/<full commit sha>/<UTC build time> (go{{go}} linux/amd64)` (since v4.2.3). So a release binary is traceable to an exact commit, moment and toolchain, and a source build tells you which release it descends from.
 
