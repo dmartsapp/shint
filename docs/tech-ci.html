@@ -40,10 +40,10 @@
 <p class="lead">The three GitHub Actions workflows - Release, which a vX.Y.Z tag starts, Check, which a merge to main starts, and the daily vulnerability check - what triggers them, what each job does, what it hands on to the next, and how to watch them.</p>
 <h2 id="overview">Overview<a class="anchor" href="#overview" aria-label="Link to this section">#</a></h2>
 <p><strong><a href="#the-release-workflow">Release</a></strong> (<code>.github/workflows/release.yaml</code>) is triggered by <strong>one event: pushing a tag of the form <code>vX.Y.Z</code> (digits only) that points at a commit on <code>main</code></strong>. Nothing else starts it: not a push to a branch (whatever its name), not a push to <code>main</code>, not a pull request, not a manual run. That is a deliberate choice - a release is the unit of quality here - and it has consequences covered under <a href="#what-ci-does-not-do">What CI does not do</a>. The "on <code>main</code>" half is enforced by a <a href="#the-release-tag-guard">guard</a>, the workflow's first job.</p>
-<p>Everything a release does is a job in that one workflow, so the run's graph on GitHub shows what waits for what: the checks run once, side by side; the binaries and the two container images build side by side once all checks passed; the GitHub release, the images' reports, the Homebrew tap, the winget pull request and the README proposal follow what they need; and the last two jobs get every job's result - one opens an issue when something failed, the other posts the outcome to Slack and announces a published release. The run has <strong>one result</strong>: green only when every part passed. Which part failed, where, and what it held up is in the run's graph, its summary, the Slack message and the failure issue.</p>
+<p>Everything a release does is a job in that one workflow, so the run's graph on GitHub shows what waits for what: the checks run once, side by side; the binaries build side by side once all checks passed, and the two container images from the Linux binaries after them; the GitHub release, the images' reports, the Homebrew tap, the winget pull request and the README proposal follow what they need; and the last two jobs get every job's result - one opens an issue when something failed, the other posts the outcome to Slack and announces a published release. The run has <strong>one result</strong>: green only when every part passed. Which part failed, where, and what it held up is in the run's graph, its summary, the Slack message and the failure issue.</p>
 <p><strong><a href="#check-after-a-merge-to-main">Check</a></strong> (<code>.github/workflows/check.yaml</code>) runs <code>make check</code> after a merge to <code>main</code> (and only then), so tests do not wait for release day. It publishes nothing.</p>
 <div class="diagram">
-<svg viewBox="0 0 800 340" role="img" aria-label="The Release workflow's jobs: verify-tag, then lint, vulncheck and hadolint side by side, then the binaries and the two images, then the GitHub release, the README proposal, the Homebrew tap, the deb and rpm packages, the winget pull request and the images' reports, and last the failure issue and the announcement">
+<svg viewBox="0 0 800 340" role="img" aria-label="The Release workflow's jobs: verify-tag, then lint, vulncheck and hadolint side by side, then the binaries, then the two images (from the binaries), then the GitHub release, the README proposal, the Homebrew tap, the deb and rpm packages, the winget pull request and the images' reports, and last the failure issue and the announcement">
   <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
   <rect class="box accent" x="6" y="118" width="104" height="52" rx="10"/>
   <text class="h" x="58" y="140" text-anchor="middle">tag pushed</text>
@@ -59,10 +59,10 @@
   <rect class="box" x="266" y="124" width="112" height="40" rx="9"/><text class="h" x="322" y="149" text-anchor="middle">vulncheck</text>
   <rect class="box" x="266" y="216" width="112" height="40" rx="9"/><text class="h" x="322" y="241" text-anchor="middle">hadolint</text>
   <path class="arrow" d="M378 52H410"/>
-  <path class="arrow" d="M378 144H410"/>
-  <path class="arrow" d="M378 236H410"/>
-  <path class="arrow" d="M378 52C394 52 394 144 410 144"/>
-  <path class="arrow" d="M378 236C394 236 394 144 410 144"/>
+  <path class="arrow" d="M378 144C394 144 394 52 410 52"/>
+  <path class="arrow" d="M378 236C394 236 394 52 410 52"/>
+  <path class="arrow" d="M474 72V124"/>
+  <path class="arrow" d="M420 72C398 96 396 222 410 236"/>
   <rect class="box" x="410" y="32" width="128" height="40" rx="9"/><text class="h" x="474" y="57" text-anchor="middle">binaries (x18)</text>
   <rect class="box" x="410" y="124" width="128" height="40" rx="9"/><text class="h" x="474" y="149" text-anchor="middle">docker-hub</text>
   <rect class="box" x="410" y="216" width="128" height="40" rx="9"/><text class="h" x="474" y="241" text-anchor="middle">ghcr</text>
@@ -223,7 +223,7 @@
 <span class="tok-cmd">gh</span> run view &lt;run-id&gt; <span class="tok-flag">--log-failed</span>                <span class="tok-com"># only the failing steps' logs</span>
 <span class="tok-cmd">gh</span> run rerun &lt;run-id&gt; <span class="tok-flag">--failed</span>                   <span class="tok-com"># the failed jobs again, and the ones they held up</span>
 <span class="tok-cmd">gh</span> release view v4.5.2                           <span class="tok-com"># the release and its assets</span></code></pre></div>
-<p>Typical durations (from v4.4.0's runs): the tag check a few seconds, the three checks under a minute each, the 18 binaries about a minute side by side, the release half a minute, the two image builds six to seven minutes - about eight minutes from the tag to the announcement.</p>
+<p>Typical durations (from v4.4.0's runs): the tag check a few seconds, the three checks under a minute each, the 18 binaries about a minute side by side, the release half a minute, the two image builds six to seven minutes - about eight minutes from the tag to the announcement. From v4.6.0 the images copy the release's binaries instead of compiling (#131): about a minute each, after the binaries.</p>
 <h2 id="reproducing-the-checks-locally">Reproducing the checks locally<a class="anchor" href="#reproducing-the-checks-locally" aria-label="Link to this section">#</a></h2>
 <div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">make</span> check         <span class="tok-com"># gofmt, go vet, go test -race, golangci-lint, govulncheck, docs and workflow checks</span>
 <span class="tok-cmd">make</span> test-full     <span class="tok-com"># the same, plus the live smoke test - before a release</span></code></pre></div>

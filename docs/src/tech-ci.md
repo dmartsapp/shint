@@ -11,13 +11,13 @@ nav: CI/CD workflows
 
 **[Release](#the-release-workflow)** (`.github/workflows/release.yaml`) is triggered by **one event: pushing a tag of the form `vX.Y.Z` (digits only) that points at a commit on `main`**. Nothing else starts it: not a push to a branch (whatever its name), not a push to `main`, not a pull request, not a manual run. That is a deliberate choice - a release is the unit of quality here - and it has consequences covered under [What CI does not do](#what-ci-does-not-do). The "on `main`" half is enforced by a [guard](#the-release-tag-guard), the workflow's first job.
 
-Everything a release does is a job in that one workflow, so the run's graph on GitHub shows what waits for what: the checks run once, side by side; the binaries and the two container images build side by side once all checks passed; the GitHub release, the images' reports, the Homebrew tap, the winget pull request and the README proposal follow what they need; and the last two jobs get every job's result - one opens an issue when something failed, the other posts the outcome to Slack and announces a published release. The run has **one result**: green only when every part passed. Which part failed, where, and what it held up is in the run's graph, its summary, the Slack message and the failure issue.
+Everything a release does is a job in that one workflow, so the run's graph on GitHub shows what waits for what: the checks run once, side by side; the binaries build side by side once all checks passed, and the two container images from the Linux binaries after them; the GitHub release, the images' reports, the Homebrew tap, the winget pull request and the README proposal follow what they need; and the last two jobs get every job's result - one opens an issue when something failed, the other posts the outcome to Slack and announces a published release. The run has **one result**: green only when every part passed. Which part failed, where, and what it held up is in the run's graph, its summary, the Slack message and the failure issue.
 
 **[Check](#check-after-a-merge-to-main)** (`.github/workflows/check.yaml`) runs `make check` after a merge to `main` (and only then), so tests do not wait for release day. It publishes nothing.
 
 :::html
 <div class="diagram">
-<svg viewBox="0 0 800 340" role="img" aria-label="The Release workflow's jobs: verify-tag, then lint, vulncheck and hadolint side by side, then the binaries and the two images, then the GitHub release, the README proposal, the Homebrew tap, the deb and rpm packages, the winget pull request and the images' reports, and last the failure issue and the announcement">
+<svg viewBox="0 0 800 340" role="img" aria-label="The Release workflow's jobs: verify-tag, then lint, vulncheck and hadolint side by side, then the binaries, then the two images (from the binaries), then the GitHub release, the README proposal, the Homebrew tap, the deb and rpm packages, the winget pull request and the images' reports, and last the failure issue and the announcement">
   <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
   <rect class="box accent" x="6" y="118" width="104" height="52" rx="10"/>
   <text class="h" x="58" y="140" text-anchor="middle">tag pushed</text>
@@ -33,10 +33,10 @@ Everything a release does is a job in that one workflow, so the run's graph on G
   <rect class="box" x="266" y="124" width="112" height="40" rx="9"/><text class="h" x="322" y="149" text-anchor="middle">vulncheck</text>
   <rect class="box" x="266" y="216" width="112" height="40" rx="9"/><text class="h" x="322" y="241" text-anchor="middle">hadolint</text>
   <path class="arrow" d="M378 52H410"/>
-  <path class="arrow" d="M378 144H410"/>
-  <path class="arrow" d="M378 236H410"/>
-  <path class="arrow" d="M378 52C394 52 394 144 410 144"/>
-  <path class="arrow" d="M378 236C394 236 394 144 410 144"/>
+  <path class="arrow" d="M378 144C394 144 394 52 410 52"/>
+  <path class="arrow" d="M378 236C394 236 394 52 410 52"/>
+  <path class="arrow" d="M474 72V124"/>
+  <path class="arrow" d="M420 72C398 96 396 222 410 236"/>
   <rect class="box" x="410" y="32" width="128" height="40" rx="9"/><text class="h" x="474" y="57" text-anchor="middle">binaries (x18)</text>
   <rect class="box" x="410" y="124" width="128" height="40" rx="9"/><text class="h" x="474" y="149" text-anchor="middle">docker-hub</text>
   <rect class="box" x="410" y="216" width="128" height="40" rx="9"/><text class="h" x="474" y="241" text-anchor="middle">ghcr</text>
@@ -446,7 +446,7 @@ gh run rerun <run-id> --failed                   # the failed jobs again, and th
 gh release view v{{version}}                           # the release and its assets
 ```
 
-Typical durations (from v4.4.0's runs): the tag check a few seconds, the three checks under a minute each, the 18 binaries about a minute side by side, the release half a minute, the two image builds six to seven minutes - about eight minutes from the tag to the announcement.
+Typical durations (from v4.4.0's runs): the tag check a few seconds, the three checks under a minute each, the 18 binaries about a minute side by side, the release half a minute, the two image builds six to seven minutes - about eight minutes from the tag to the announcement. From v4.6.0 the images copy the release's binaries instead of compiling (#131): about a minute each, after the binaries.
 
 ## Reproducing the checks locally
 
