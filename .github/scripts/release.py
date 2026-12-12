@@ -2,8 +2,9 @@
 """Start and publish a shint release, each with one command.
 
     make release-start VERSION=4.4.0    python3 .github/scripts/release.py start 4.4.0
-    make release                        python3 .github/scripts/release.py
-    make release DRY_RUN=1              python3 .github/scripts/release.py --dry-run
+    make release VERSION=4.4.0          python3 .github/scripts/release.py 4.4.0
+    make release                        python3 .github/scripts/release.py      (on release/v4.4.0)
+    make release DRY_RUN=1              python3 .github/scripts/release.py --dry-run [4.4.0]
 
 `start` (on a clean checkout): points main's README roadmap row for the release at the
 branch's working page (adding an "In progress" row if it has none) and pushes main; then
@@ -12,7 +13,10 @@ page branch_readme.md, commits and pushes. The working page is where the release
 bugs, changes and to-dos are kept; its "Summary:" line is what main's README roadmap will
 say about the release.
 
-Without a subcommand, on release/vX.Y.Z, on release day:
+Without a subcommand, on release day: with a version (VERSION=X.Y.Z, or vX.Y.Z), from any
+branch of a clean checkout - it switches to release/vX.Y.Z (made from origin's if this clone
+has none) and brings it up to date with origin's, stopping if the two have diverged; without
+one, on release/vX.Y.Z. Then:
 
   prepare - local, nothing pushed
     1. preflight: a clean tree, the tag free, the changelog section has entries,
@@ -727,7 +731,45 @@ def rehearsal_clone():
     return where
 
 
-def release(dry_run):
+def switch_to_release_branch(version):
+    """make release VERSION=X.Y.Z from anywhere: release/vX.Y.Z checked out and up to date with
+    origin's. Commits only this clone has (not pushed yet) are kept; a branch that has diverged
+    from origin's stops here, as does a dirty tree."""
+    version = version[1:] if version.startswith("v") else version
+    if not VERSION_RE.match(version):
+        raise Stop("VERSION must look like 4.4.0, got %r" % version)
+    branch = "release/v" + version
+    dirty = git("status", "--porcelain")
+    if dirty:
+        raise Stop("the working tree has uncommitted changes:\n%s" % "\n".join("    " + l for l in dirty.splitlines()[:10]))
+    git("fetch", "-q", "origin", "--tags")
+    local = ok("git", "rev-parse", "-q", "--verify", "refs/heads/" + branch)
+    remote = ok("git", "rev-parse", "-q", "--verify", "refs/remotes/origin/" + branch)
+    if not local and not remote:
+        raise Stop("there is no %s, here or on origin - start it with: make release-start VERSION=%s" % (branch, version))
+    if git("rev-parse", "--abbrev-ref", "HEAD") != branch:
+        if local:
+            git("switch", "-q", branch)
+        else:
+            git("switch", "-q", "-c", branch, "--track", "origin/" + branch)
+        say("switched to %s" % branch)
+    if remote:
+        theirs = "origin/" + branch
+        if is_ancestor("HEAD", theirs):
+            if git("rev-parse", "HEAD") != git("rev-parse", theirs):
+                git("merge", "-q", "--ff-only", theirs)
+                say("%s brought up to date with origin's (%s)" % (branch, git("rev-parse", "--short", "HEAD")))
+        elif is_ancestor(theirs, "HEAD"):
+            say("%s has commits origin's does not have yet; releasing them too" % branch)
+        else:
+            raise Stop("%s and origin's have diverged - look at them (git log --oneline --left-right %s...%s) and "
+                       "bring them together, then run make release again" % (branch, branch, theirs))
+    return version
+
+
+def release(dry_run, version=None):
+    if version:
+        switch_to_release_branch(version)
     if dry_run:
         where = rehearsal_clone()
         step("rehearsal in %s - nothing will be pushed" % where)
@@ -790,10 +832,12 @@ def main(argv):
             if len(argv) != 2:
                 raise Stop("usage: release.py start X.Y.Z  (make release-start VERSION=X.Y.Z)")
             start(argv[1])
-        elif argv in ([], ["--dry-run"]):
-            release(dry_run=bool(argv))
         else:
-            raise Stop("usage: release.py [--dry-run] | release.py start X.Y.Z")
+            dry_run = argv[:1] == ["--dry-run"]
+            rest = argv[1:] if dry_run else argv
+            if len(rest) > 1 or (rest and rest[0].startswith("-")):
+                raise Stop("usage: release.py [--dry-run] [X.Y.Z] | release.py start X.Y.Z")
+            release(dry_run, rest[0] if rest else None)
     except Stop as e:
         print("\nrelease: STOPPED - %s" % e, file=sys.stderr)
         return 1

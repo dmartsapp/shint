@@ -443,5 +443,93 @@ class Release(Fixture):
         shutil.rmtree(where, ignore_errors=True)
 
 
+
+class WithVersion(Fixture):
+    """make release VERSION=X.Y.Z from anywhere: it switches to release/vX.Y.Z first."""
+
+    def pushed_and_back_on_main(self):
+        head = self.ready()
+        self.git(self.work, "push", "-q", "origin", "release/v4.3.0")
+        self.git(self.work, "switch", "-q", "main")
+        return head
+
+    def rehearse(self, version="4.3.0"):
+        rc, out = self.release("--dry-run", version, RELEASE_YES="")
+        where = re.search(r"release commit is in (\S+)", out)
+        if where:
+            self.addCleanup(shutil.rmtree, where.group(1), True)
+        return rc, out
+
+    def branch(self):
+        return self.git(self.work, "rev-parse", "--abbrev-ref", "HEAD")
+
+    def test_from_main_it_switches_to_the_release_branch(self):
+        head = self.pushed_and_back_on_main()
+        rc, out = self.rehearse("v4.3.0")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("switched to release/v4.3.0", out)
+        self.assertIn("rehearsal done - nothing was pushed", out)
+        self.assertEqual(self.branch(), "release/v4.3.0")
+        self.assertEqual(self.git(self.work, "rev-parse", "HEAD"), head)
+
+    def test_a_clone_without_the_branch_gets_it_from_origin(self):
+        head = self.pushed_and_back_on_main()
+        self.git(self.work, "branch", "-q", "-D", "release/v4.3.0")
+        rc, out = self.rehearse()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.branch(), "release/v4.3.0")
+        self.assertEqual(self.git(self.work, "rev-parse", "HEAD"), head)
+        self.assertEqual(self.git(self.work, "rev-parse", "--abbrev-ref", "@{upstream}"), "origin/release/v4.3.0")
+
+    def test_a_branch_behind_origins_is_brought_up_to_date(self):
+        head = self.pushed_and_back_on_main()
+        self.git(self.work, "branch", "-q", "-f", "release/v4.3.0", head + "~1")
+        rc, out = self.rehearse()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("brought up to date with origin's", out)
+        self.assertEqual(self.git(self.work, "rev-parse", "HEAD"), head)
+
+    def test_a_branch_ahead_of_origins_keeps_its_commits(self):
+        self.pushed_and_back_on_main()
+        self.git(self.work, "switch", "-q", "release/v4.3.0")
+        self.put(self.work, "notes.txt", "local\n")
+        self.git(self.work, "add", "notes.txt")
+        self.git(self.work, "commit", "-q", "-m", "local only")
+        head = self.git(self.work, "rev-parse", "HEAD")
+        rc, out = self.rehearse()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("has commits origin's does not have yet", out)
+        self.assertEqual(self.git(self.work, "rev-parse", "HEAD"), head)
+
+    def test_branches_that_have_diverged_stop_it(self):
+        head = self.pushed_and_back_on_main()
+        self.git(self.work, "switch", "-q", "-C", "release/v4.3.0", head + "~1")
+        self.put(self.work, "notes.txt", "local\n")
+        self.git(self.work, "add", "notes.txt")
+        self.git(self.work, "commit", "-q", "-m", "local only")
+        mine = self.git(self.work, "rev-parse", "HEAD")
+        self.git(self.work, "switch", "-q", "main")
+        rc, out = self.rehearse()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("have diverged", out)
+        self.assertEqual(self.git(self.work, "rev-parse", "release/v4.3.0"), mine)
+
+    def test_a_release_never_started_or_a_bad_version_stops_it(self):
+        rc, out = self.rehearse("4.9.0")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("make release-start VERSION=4.9.0", out)
+        rc, out = self.rehearse("4.9")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("VERSION must look like 4.4.0", out)
+        self.assertEqual(self.branch(), "main")
+
+    def test_an_uncommitted_change_stops_it_before_switching(self):
+        self.pushed_and_back_on_main()
+        self.put(self.work, "main.go", "changed\n")
+        rc, out = self.release("4.3.0")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("uncommitted changes", out)
+        self.assertEqual(self.branch(), "main")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

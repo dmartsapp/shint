@@ -142,7 +142,7 @@ help:
 	echo "make platform-tests     write test/platforms/<os>-<arch>.sh|.ps1 from the templates, and a blank results file for any platform without one"
 	echo "make platform-summary   every platform's results: release, passed/failed/skipped, when (VERIFY=1 checks each binary against its release's SHA-256)"
 	echo "make release-start VERSION=X.Y.Z   start release/vX.Y.Z from main: its changelog heading and its working page releases/vX.Y.Z.md"
-	echo "make release         on release/vX.Y.Z, on release day: stamp, check, commit, then (after one yes) push main, wait for Check, tag, verify (DRY_RUN=1 rehearses)"
+	echo "make release VERSION=X.Y.Z   release day, from any branch (it switches to release/vX.Y.Z; on it, VERSION may be left out): stamp, check, commit, then (after one yes) push main, wait for Check, tag, verify (DRY_RUN=1 rehearses)"
 	echo "make release-check   on a release branch, after the release commit: is it safe to fast-forward main and tag?"
 	echo "make profile     runtime stats and profiles of this tree's build, and the machine they ran on, in .profiling/ (TAG=vX.Y.Z for a release's; PROFILE_ARGS=--quick for the scenarios only)"
 	echo "make profile-compare A=v4.2.3 B=v4.3.0   two builds side by side, on the same machine (MACHINE=<id> to pick one)"
@@ -364,14 +364,15 @@ platform-summary:
 release-start:
 	python3 .github/scripts/release.py start "$(VERSION)"
 
-# Release day, on release/vX.Y.Z: merge main if it moved; stamp the version and today's
+# Release day: make release VERSION=X.Y.Z from any branch (it switches to release/vX.Y.Z
+# and brings it up to date with origin's), or make release on that branch. Merge main if it moved; stamp the version and today's
 # date; main's README roadmap row from releases/vX.Y.Z.md's Summary; the release commit;
 # make attest, make test-live, release-check. Then, after one "yes": push main, wait for
 # Check, tag, watch the pipeline, verify a binary, close the milestone. Re-run it after
 # any failure and it carries on. DRY_RUN=1 rehearses the local part in a throw-away clone.
 # See docs/src/tech-release.md.
 release:
-	python3 .github/scripts/release.py $(if $(DRY_RUN),--dry-run,)
+	python3 .github/scripts/release.py $(if $(DRY_RUN),--dry-run,) $(if $(filter command line,$(origin VERSION)),$(VERSION),)
 
 # Release day preflight, run by make release after the release commit: the branch is
 # on top of main, readme.md changes only main's Roadmap rows (and says this release is

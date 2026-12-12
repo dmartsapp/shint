@@ -62,7 +62,7 @@ Before release day, fill in the working page's **`Summary:`** line - one plain-l
 ### Step 3 - rehearse (optional, the day before)
 
 ```bash
-make release DRY_RUN=1
+make release VERSION=4.4.0 DRY_RUN=1
 ```
 
 It runs everything up to the question in a throw-away clone, with pushing disabled, and prints what would be published - and, instead of stopping on them, the to-dos that are still open (a real `make release` stops on those). Read it; the last lines say where the clone is, to look at or delete.
@@ -70,9 +70,10 @@ It runs everything up to the question in a throw-away clone, with pushing disabl
 ### Step 4 - release (the last day of the sprint window)
 
 ```bash
-git switch release/v4.4.0 && git pull --ff-only
-make release
+make release VERSION=4.4.0
 ```
+
+From any branch of a clean checkout: it switches to `release/v4.4.0` (made from origin's if this clone has none), brings it up to date with origin's and carries on from there; it stops if the two have diverged. On `release/v4.4.0` itself, `make release` alone does the same without switching.
 
 What you will see, in order:
 
@@ -97,6 +98,8 @@ It prints `release: STOPPED - ` and the reason. Fix what it says and run `make r
 | It stopped at | What it means | What to do |
 |---|---|---|
 | `the working tree has uncommitted changes` | Something is not committed | Commit it (or `git stash`), then `make release` |
+| `there is no release/v4.4.0` | The version is wrong, or the release was never started | Check the version; start it with `make release-start VERSION=4.4.0` |
+| `have diverged` | This clone's `release/v4.4.0` and origin's both have commits the other lacks | Look at both (`git log --oneline --left-right release/v4.4.0...origin/release/v4.4.0`), bring them together (`git pull --rebase` or a merge), push, `make release` |
 | `has no 'Summary:' line` | The working page has no summary | Write the `Summary:` line in `branch_readme.md`, commit, `make release` |
 | `to-do item(s) in branch_readme.md are still open` | Something on the **To do** list is not checked off | Finish it and check it off (`- [x]`), or move it to an issue on a later milestone and remove it; commit, `make release` |
 | `has no entries yet`, or `says '...', not 'unreleased'` | The changelog section is empty, or its heading was dated by hand | Add the entries / put the heading back to `## v4.4.0 - unreleased`, commit, `make release` |
