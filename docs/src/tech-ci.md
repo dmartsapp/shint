@@ -11,13 +11,13 @@ nav: CI/CD workflows
 
 **[Release](#the-release-workflow)** (`.github/workflows/release.yaml`) is triggered by **one event: pushing a tag of the form `vX.Y.Z` (digits only) that points at a commit on `main`**. Nothing else starts it: not a push to a branch (whatever its name), not a push to `main`, not a pull request, not a manual run. That is a deliberate choice - a release is the unit of quality here - and it has consequences covered under [What CI does not do](#what-ci-does-not-do). The "on `main`" half is enforced by a [guard](#the-release-tag-guard), the workflow's first job.
 
-Everything a release does is a job in that one workflow, so the run's graph on GitHub shows what waits for what: the checks run once, side by side; the binaries and the two container images build side by side once all checks passed; the GitHub release, the images' reports and the README proposal follow what they need; and the last two jobs get every job's result - one opens an issue when something failed, the other posts the outcome to Slack and announces a published release. The run has **one result**: green only when every part passed. Which part failed, where, and what it held up is in the run's graph, its summary, the Slack message and the failure issue.
+Everything a release does is a job in that one workflow, so the run's graph on GitHub shows what waits for what: the checks run once, side by side; the binaries and the two container images build side by side once all checks passed; the GitHub release, the images' reports, the Homebrew tap and the README proposal follow what they need; and the last two jobs get every job's result - one opens an issue when something failed, the other posts the outcome to Slack and announces a published release. The run has **one result**: green only when every part passed. Which part failed, where, and what it held up is in the run's graph, its summary, the Slack message and the failure issue.
 
 **[Check](#check-after-a-merge-to-main)** (`.github/workflows/check.yaml`) runs `make check` after a merge to `main` (and only then), so tests do not wait for release day. It publishes nothing.
 
 :::html
 <div class="diagram">
-<svg viewBox="0 0 760 340" role="img" aria-label="The Release workflow's jobs: verify-tag, then lint, vulncheck and hadolint side by side, then the binaries and the two images, then the GitHub release, the README proposal and the images' reports, and last the failure issue and the announcement">
+<svg viewBox="0 0 760 340" role="img" aria-label="The Release workflow's jobs: verify-tag, then lint, vulncheck and hadolint side by side, then the binaries and the two images, then the GitHub release, the README proposal, the Homebrew tap and the images' reports, and last the failure issue and the announcement">
   <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
   <rect class="box accent" x="6" y="118" width="104" height="52" rx="10"/>
   <text class="h" x="58" y="140" text-anchor="middle">tag pushed</text>
@@ -42,8 +42,10 @@ Everything a release does is a job in that one workflow, so the run's graph on G
   <rect class="box" x="410" y="216" width="128" height="40" rx="9"/><text class="h" x="474" y="241" text-anchor="middle">ghcr</text>
   <path class="arrow" d="M538 52H580"/>
   <rect class="box" x="580" y="32" width="170" height="40" rx="9"/><text class="h" x="665" y="57" text-anchor="middle">github-release</text>
-  <path class="arrow" d="M665 72V98"/>
-  <rect class="box" x="580" y="98" width="170" height="36" rx="9"/><text class="h" x="665" y="121" text-anchor="middle">readme</text>
+  <path class="arrow" d="M621 72V98"/>
+  <path class="arrow" d="M709 72V98"/>
+  <rect class="box" x="580" y="98" width="82" height="36" rx="9"/><text class="h" x="621" y="121" text-anchor="middle">readme</text>
+  <rect class="box" x="668" y="98" width="82" height="36" rx="9"/><text class="h" x="709" y="121" text-anchor="middle">homebrew</text>
   <path class="arrow" d="M538 144C560 144 560 190 580 190"/>
   <path class="arrow" d="M538 236C560 236 560 196 580 196"/>
   <rect class="box" x="580" y="172" width="170" height="40" rx="9"/><text class="h" x="665" y="197" text-anchor="middle">image-reports</text>
@@ -66,7 +68,7 @@ Everything a release does is a job in that one workflow, so the run's graph on G
 - **Linter:** `golangci-lint` **pinned to `v2.15.0`** through `golangci/golangci-lint-action@v7` (Check installs the same version with `go install`). It is pinned because `latest` once resolved to a build made with an older Go than the module targets and failed for that reason alone; and action v6 does not support golangci-lint v2. **A new Go can need a newer golangci-lint**: golangci-lint reads the compiled packages the module's Go writes with its own copy of `golang.org/x/tools`, so when a Go release changes that format, an older golangci-lint fails on every package it type-checks - Go 1.27.3 introduced format version 5, which golangci-lint v2.13.2 (x/tools v0.49.0) cannot read (`export data version 5 is greater than maximum supported version 4`) and v2.14.0 and later (x/tools v0.50.0 and later) can. It is the x/tools inside golangci-lint that matters, not the Go it was built with.
 - **Vulnerabilities:** `golang/govulncheck-action@v1`.
 - **Third-party code is pinned**: every action by commit SHA (see [Pinned actions and images](#pinned-actions-and-images)); the four tools downloaded directly - Syft, Grype, Dockle, Hadolint - by version and SHA-256 (`.github/scripts/install-tools.sh`).
-- **Least privilege:** Release grants nothing at the workflow level (`permissions: {}`), and each job asks for what it needs: `contents: read` by default; `contents: write` only to create the release or add files to it (`github-release`, `image-reports`) and to push the README proposal's branch (`readme`); `packages: write` only to push to GHCR (`ghcr`); `id-token: write` and `attestations: write` only where attestations are signed (`binaries`, the image jobs); `issues: write` only to open the failure issue; `actions: read` only to read the run's jobs (`report-failure`, `announce`); `discussions: write` only to announce (`announce`). Each secret is read only by the job that uses it: Docker Hub's by `docker-hub`, the Slack webhook by `announce`.
+- **Least privilege:** Release grants nothing at the workflow level (`permissions: {}`), and each job asks for what it needs: `contents: read` by default; `contents: write` only to create the release or add files to it (`github-release`, `image-reports`) and to push the README proposal's branch (`readme`); `packages: write` only to push to GHCR (`ghcr`); `id-token: write` and `attestations: write` only where attestations are signed (`binaries`, the image jobs); `issues: write` only to open the failure issue; `actions: read` only to read the run's jobs (`report-failure`, `announce`); `discussions: write` only to announce (`announce`). Each secret is read only by the job that uses it: Docker Hub's by `docker-hub`, the Homebrew tap's deploy key by `homebrew`, the Slack webhook by `announce`.
 
 ## The release-tag guard
 
@@ -217,6 +219,7 @@ Pins do not move by themselves: there is no Dependabot. **To move one** - a newe
 | `docker-hub`, `ghcr` | the checks | The multi-arch image for each registry, its SBOMs, reports and attestations ([below](#the-container-images)). | `image`, `digest`; the SBOMs and reports, as the artifacts `image-sboms-<registry>` |
 | `image-reports` | `github-release`, `docker-hub`, `ghcr` | Attaches each pushed image's SBOMs and reports to the release. | - |
 | `readme` | `github-release` | [README Reconcile](#readme-reconcile): proposes `main`'s README for the release. | - |
+| `homebrew` | `github-release` | Writes the [Homebrew formula](#the-homebrew-tap) for the release and pushes it to the tap. | `formula` |
 | `report-failure` | every job above | Only when one of them failed: the [failure issue](#failure-issues). | `issue` |
 | `announce` | every job above, and `report-failure` | Always: the [Slack notification](#slack-notification) and, for a published release, the announcement. | - |
 
@@ -292,6 +295,29 @@ The `readme` job is the safety net for `main`'s README after a release. A releas
 | By hand | `make readme-reconcile TAG=vX.Y.Z` |
 
 Everything reaches the script through environment variables, never interpolated into the shell. The script can commit a *clean* reconcile straight to `main` when asked (`AUTO_COMMIT=1`, see [README after a release](tech-release.md#readme-after-a-release)); this job does not ask, so it only ever proposes. Like the rest of the workflow it can only be exercised for real by a tag, so what stands in for that is the tests: `test_readme_reconcile.py` (the reconciliation, on README fixtures) and `test-readme-release.sh` (the branch, the commit, the push, the pull request and the issue fallback, in throw-away repositories with a fake `gh`), both part of `make workflows`.
+
+### The Homebrew tap
+
+`brew install dmartsapp/tap/shint` installs shint on macOS and Linux from the tap, [github.com/dmartsapp/homebrew-tap](https://github.com/dmartsapp/homebrew-tap). Its formula installs the release's own binaries (macOS and Linux, arm64 and amd64), checked against the release's `.sha256` files, and adds the bash, zsh and fish completions. Nobody edits it by hand: the `homebrew` job writes it for every release and pushes it there.
+
+| | |
+|---|---|
+| Writes | `.github/scripts/homebrew-formula.py TAG DIR` - the formula, from the release's four `.sha256` files |
+| Pushes | `.github/scripts/homebrew-tap.sh` - downloads those files from the published release, writes `Formula/shint.rb` in a clone of the tap, commits `shint X.Y.Z` and pushes. The same release again changes nothing; an **older** one (a re-run of an old tag) leaves the tap alone, so `brew install` never goes back a version |
+| Credential | The secret `HOMEBREW_TAP_DEPLOY_KEY`: the private half of an SSH deploy key that may write to the tap and to nothing else - not a token for the account. GitHub's host keys come from its API (`gh api meta`), never trusted on first use. Without the secret - a fork - the job says so and succeeds |
+| Permissions | `contents: read`, to download the release's files |
+| After the push | The tap's own workflow installs and tests the formula on macOS and Linux (`brew style`, `brew audit --strict --online`, install, `brew test`: `shint --version` and an offline `cidr`) |
+| A failure | Reported like any other part; the release itself was already published |
+
+**Replacing the key**, on any machine with `gh`, without the key ever touching a file outside a temporary directory:
+
+```bash
+d=$(mktemp -d) && ssh-keygen -q -t ed25519 -N '' -C 'shint release -> homebrew-tap' -f "$d/key" &&
+gh repo deploy-key add "$d/key.pub" --repo dmartsapp/homebrew-tap --allow-write --title 'shint release workflow' &&
+gh secret set HOMEBREW_TAP_DEPLOY_KEY --repo dmartsapp/shint < "$d/key"; rm -rf "$d"
+```
+
+then delete the old key under the tap's *Settings > Deploy keys*. **By hand**, for a published release: `gh release download vX.Y.Z -p 'shint.darwin.*.sha256' -p 'shint.linux.*.sha256' -D sums && python3 .github/scripts/homebrew-formula.py vX.Y.Z sums > Formula/shint.rb` in a clone of the tap, then commit and push.
 
 ### The outcome: the failure issue and the announcement
 

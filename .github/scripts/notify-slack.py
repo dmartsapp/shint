@@ -65,6 +65,7 @@ PARTS = [
     ("docker-hub", "Docker Hub image", "Docker Hub image"),
     ("ghcr", "GHCR image", "GHCR image"),
     ("image-reports", "Attach the images", "Images' SBOMs and reports on the release"),
+    ("homebrew", "Homebrew tap", "Homebrew tap"),
     ("readme", "Propose main's README", "README proposal for main"),
 ]
 # What a release is: these all passed means it was published, whole. The README
@@ -83,6 +84,7 @@ NEEDS_OF = {
     "ghcr": ["verify-tag", "lint", "vulncheck", "hadolint"],
     "image-reports": ["github-release", "docker-hub", "ghcr"],
     "readme": ["github-release"],
+    "homebrew": ["github-release"],
 }
 LABEL = {p[0]: p[2] for p in PARTS}
 
@@ -188,7 +190,7 @@ def classify(needs):
 
 def published(needs):
     """What went out: the GitHub release and each image that was pushed."""
-    return [LABEL[p] for p in ("github-release", "docker-hub", "ghcr") if result_of(p, needs) == "success"]
+    return [LABEL[p] for p in ("github-release", "docker-hub", "ghcr", "homebrew") if result_of(p, needs) == "success"]
 
 
 def extra_for(part, outputs):
@@ -199,6 +201,8 @@ def extra_for(part, outputs):
         return "%s vulnerabilities" % outputs["vulnerabilities"]
     if part == "github-release" and outputs.get("assets"):
         return "%s files" % outputs["assets"]
+    if part == "homebrew" and outputs.get("formula"):
+        return outputs["formula"]
     if part in ("docker-hub", "ghcr") and outputs.get("digest"):
         return "`%s`" % outputs["digest"].replace("sha256:", "")[:12]
     return None

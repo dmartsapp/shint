@@ -5,7 +5,8 @@ name: Release
 #
 #   verify-tag ─┬─ lint ──────┐
 #               ├─ vulncheck ─┼─┬─ binaries (a job per platform) ── github-release ─┬─ readme
-#               └─ hadolint ──┘ ├─ docker-hub ─┐                                    │
+#               └─ hadolint ──┘ │                                                   ├─ homebrew
+#                               ├─ docker-hub ─┐                                    │
 #                               └─ ghcr ───────┴─────────────────────── image-reports
 #   then:  report-failure (only when a job failed) ── announce (always)
 #
@@ -419,6 +420,35 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           bash .github/scripts/readme-release.sh
 
+  # Writes the Homebrew formula for the release, from its .sha256 files, and pushes
+  # it to the tap, github.com/dmartsapp/homebrew-tap: `brew install
+  # dmartsapp/tap/shint` then installs this release. It pushes with a deploy key
+  # that may write to the tap and nothing else (secret HOMEBREW_TAP_DEPLOY_KEY);
+  # without one - a fork - it says so and succeeds. The tap's own workflow
+  # installs and tests the formula on macOS and Linux.
+  homebrew:
+    name: Homebrew tap
+    needs: github-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read     # the release's .sha256 files
+    outputs:
+      formula: ${{ steps.tap.outputs.formula }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Write the formula, and push it to the tap
+        id: tap
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: bash .github/scripts/homebrew-tap.sh
+
   # ---- the container images ----------------------------------------------------------
   # The same build twice, once per registry. Two jobs rather than a matrix, so each
   # holds only its own credentials: Docker Hub's secrets, or GHCR's packages: write.
@@ -746,7 +776,7 @@ jobs:
   # tag: nothing ran, and verify-tag's error says why.
   report-failure:
     name: Open an issue for the failure
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, docker-hub, ghcr, image-reports]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, docker-hub, ghcr, image-reports]
     if: always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -789,7 +819,7 @@ jobs:
   # says so and succeeds.
   announce:
     name: Announce the result
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, docker-hub, ghcr, image-reports, report-failure]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, docker-hub, ghcr, image-reports, report-failure]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15

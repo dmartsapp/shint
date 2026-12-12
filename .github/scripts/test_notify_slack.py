@@ -35,6 +35,9 @@ def needs(**results):
     out = {}
     for part, _, _ in ns.PARTS:
         out[part] = {"result": results.get(part.replace("-", "_"), "success"), "outputs": {}}
+    # The Homebrew tap needs the GitHub release: skipped without it, as in a real run.
+    if out["github-release"]["result"] != "success" and "homebrew" not in results:
+        out["homebrew"]["result"] = "skipped"
     out["verify-tag"]["outputs"] = {"version": "4.5.0", "minor": "4.5", "major": "4"}
     if out["github-release"]["result"] == "success":
         out["github-release"]["outputs"] = {"url": RELEASE_URL, "assets": "73"}
@@ -104,8 +107,12 @@ class ResultTests(unittest.TestCase):
         self.assertIsNone(ns.part_duration("ghcr", JOBS))
 
     def test_published(self):
-        self.assertEqual(ns.published(needs()), ["GitHub release", "Docker Hub image", "GHCR image"])
+        self.assertEqual(ns.published(needs()), ["GitHub release", "Docker Hub image", "GHCR image", "Homebrew tap"])
         self.assertEqual(ns.published(needs(binaries="failure", github_release="skipped")), ["Docker Hub image", "GHCR image"])
+
+    def test_the_homebrew_line_names_the_formula(self):
+        self.assertEqual(ns.extra_for("homebrew", {"formula": "shint 4.5.0"}), "shint 4.5.0")
+        self.assertIsNone(ns.extra_for("homebrew", {}))
 
 
 class MessageTests(unittest.TestCase):
