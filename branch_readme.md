@@ -26,7 +26,7 @@ Includes:
 
 Scope settled on 2026-12-12 (owner's decisions): all seven issues stay (#134, README automation, and #135, the daily vulnerability check, added the same day). `speed`'s network code goes into go-net as a new module, like `ping` and `telnet`, and shint adds the commands. `disk` ships directory runs and raw-device **reads**; raw-device writes move to [#133](https://github.com/dmartsapp/shint/issues/133). `ss` covers OpenBSD too.
 
-Order of work: the release items first (they're small, and v4.6.0 then ships through them), then `speed`, then `ss` on the BSDs, then `disk`. If the date gets tight, `disk` moves to v4.7.0.
+Order of work (owner's decision, 2026-12-12: `disk` before `speed`): the release items first - #51, #131, #128, rehearsed together in a throw-away repository, then #134 and #132 - then `disk`, then `ss` on the BSDs, then `speed`. If the date gets tight, `speed` moves to v4.7.0.
 
 | Target | Issue | State |
 |---|---|---|
