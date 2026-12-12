@@ -155,7 +155,10 @@ install -D -m 0644 %{_sourcedir}/LICENSE %{buildroot}/usr/share/licenses/shint/L
 /usr/share/fish/vendor_completions.d/shint.fish
 %license /usr/share/licenses/shint/LICENSE
 SPEC
-  rpmbuild --quiet -bb --target "$rpm" --define "_topdir $top" "$top/SPECS/shint.spec" >/dev/null
+  # _rpmformat 4: rpm 6 (ubuntu-26.04) builds v6 packages by default and signs those only in
+  # rpm 6's own way, which the rpm of RHEL, Rocky and Alma 8 and 9 does not read - to them the
+  # package would be unsigned and dnf (gpgcheck=1) would refuse it. Older rpm ignores it.
+  rpmbuild --quiet -bb --target "$rpm" --define "_topdir $top" --define "_rpmformat 4" "$top/SPECS/shint.spec" >/dev/null
   cp "$top/RPMS/$rpm/shint-$version-1.$rpm.rpm" "$out/"
 done <<<"$ARCHES"
 
@@ -166,12 +169,15 @@ if [ -n "${GPG_KEY:-}" ]; then
     { echo "linux-packages.sh: rpmsign and gpg are needed to sign" >&2; exit 2; }
   export GNUPGHOME="$work/gnupg"
   ( umask 077; mkdir -p "$GNUPGHOME" )
-  printf '%s\n' "$GPG_KEY" | gpg --batch --quiet --import 2>/dev/null
-  fpr="$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^fpr:/ {print $10; exit}')"
+  # gpg's options go in its own gpg.conf, not in a replacement for rpm's signing command:
+  # that command's form changed between rpm versions (ubuntu-26.04's rpm no longer passes
+  # "gpg" as the program's name), and rpm's own one is right for whichever is installed.
+  printf 'batch\nno-tty\npinentry-mode loopback\ndigest-algo SHA256\n' > "$GNUPGHOME/gpg.conf"
+  printf '%s\n' "$GPG_KEY" | gpg --quiet --import 2>/dev/null
+  fpr="$(gpg --with-colons --list-secret-keys | awk -F: '/^fpr:/ {print $10; exit}')"
   [ -n "$fpr" ] || { echo "linux-packages.sh: GPG_KEY holds no secret key" >&2; exit 1; }
   GPG_TTY=/dev/null rpmsign --define "__gpg $(command -v gpg)" --define "_gpg_name $fpr" --define "_gpg_path $GNUPGHOME" \
-    --define "__gpg_sign_cmd %{__gpg} gpg --batch --no-verbose --no-armor --pinentry-mode loopback --passphrase '' --no-secmem-warning -u \"%{_gpg_name}\" -sbo %{__signature_filename} --digest-algo sha256 %{__plaintext_filename}" \
-    --addsign "$out"/shint-"$version"-1.*.rpm >/dev/null
+    --define "_gpg_digest_algo sha256" --addsign "$out"/shint-"$version"-1.*.rpm >/dev/null
   signed=yes
 fi
 
