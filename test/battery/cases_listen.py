@@ -355,21 +355,79 @@ def fd_pressure():
             proc.kill()
     # What this case is about: no attempt may fail for want of a descriptor. Two other
     # failures are the machine's, not shint's (issue #78): a full accept queue ("connection
-    # refused" - macOS refuses a burst it cannot queue) and no free local port ("can't
+    # refused" on macOS, "connection reset by peer" on FreeBSD - each answers a burst it
+    # cannot queue its own way) and no free local port ("can't
     # assign requested address" - every one still in TIME_WAIT from earlier runs). A few
     # of those are allowed, as long as the exit status admits them.
     problems = []
     ok, failed = out.count("connect ok"), out.count("connect failed")
-    refused, no_port = out.count("connection refused"), out.count("can't assign requested address")
+    refused = out.count("connection refused") + out.count("connection reset by peer")
+    no_port = out.count("can't assign requested address")
     if ("too many open files" in out or ok + failed != 1500 or failed != refused + no_port
             or (rc == 0) != (failed == 0)):
-        problems.append("exit %r, %d of 1500 attempts connected, %d failed: %d refused, %d with no free local port (%s)"
+        problems.append("exit %r, %d of 1500 attempts connected, %d failed: %d refused or reset, %d with no free local port (%s)"
                         % (rc, ok, failed, refused, no_port, out[out.find("connect failed"):][:120].strip() if failed else ""))
     elif failed > 150:
-        problems.append("%d of 1500 attempts failed for the machine's reasons (%d refused by a full accept queue, %d with no "
+        problems.append("%d of 1500 attempts failed for the machine's reasons (%d turned away by a full accept queue, %d with no "
                         "free local port) - too many to test anything; if it is the ports, wait half a minute for TIME_WAIT "
                         "to clear and run it again" % (failed, refused, no_port))
     return problems
 
 
 add_func("E.fd-pressure-many-attempts-at-once", fd_pressure, group="E telnet", needs=("unix",))
+
+
+# ---------------- J (listen): out of file descriptors, the TCP listener keeps accepting
+def listener_out_of_descriptors():
+    """listen tcp with a low ulimit and a burst of connections runs out of descriptors for a
+    moment. It must wait and accept again, not end: it used to print `accept failed ... too many
+    open files` and stop with exit 0 while clients were still connecting (found on FreeBSD).
+    How many of the burst it sees is not the point - a client that connects and closes while its
+    connection still waits in the kernel's queue is dropped there - so the check is that it is
+    still running afterwards and accepts, and reads, one more connection."""
+    port = free_port()
+    fo = tempfile.TemporaryFile("w+")
+    p = subprocess.Popen(["/bin/sh", "-c", 'ulimit -n 48; exec "$0" "$@"', env.BIN, "listen", "tcp", str(port), "--bind", "127.0.0.1"],
+                         stdout=fo, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True)
+
+    def log():
+        fo.seek(0)
+        return fo.read()
+    problems = []
+    try:
+        time.sleep(0.5)
+        spawn(["telnet", "127.0.0.1", str(port), "--count", "300", "--delay", "0", "--timeout", "10"], timeout=60)
+        if p.poll() is not None:
+            problems.append("the listener ended (exit %r) during the burst" % p.returncode)
+        else:
+            # Its queue may still be full of the burst for a moment, and a full queue turns a
+            # connection away (refused, or reset); one that it reads within 20 seconds shows
+            # that it is listening.
+            last, deadline = None, time.time() + 20
+            while time.time() < deadline and "after-the-burst" not in log():
+                try:
+                    with socket.create_connection(("127.0.0.1", port), timeout=5) as c:
+                        c.sendall(b"after-the-burst\n")
+                        until = min(deadline, time.time() + 3)
+                        while time.time() < until and "after-the-burst" not in log():
+                            time.sleep(0.1)
+                except OSError as e:
+                    last = e
+                    time.sleep(0.5)
+            if "after-the-burst" not in log():
+                problems.append("the listener no longer accepts after the burst%s" % (": %s" % last if last else ""))
+            p.send_signal(signal.SIGINT)
+            p.wait(timeout=10)
+        text = log()
+        if "ERROR accept failed" in text:
+            problems.append("a failed accept ended the listener: %s" % text[text.find("ERROR accept failed"):][:120])
+        if not problems and " done connections=" not in text:
+            problems.append("no done line after Ctrl+C")
+    finally:
+        if p.poll() is None:
+            p.kill()
+        fo.close()
+    return problems
+
+
+add_func("J.listen-tcp-out-of-descriptors-keeps-accepting", listener_out_of_descriptors, group="J listen", needs=("unix",))

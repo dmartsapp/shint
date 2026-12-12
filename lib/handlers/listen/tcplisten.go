@@ -3,6 +3,7 @@ package listen
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -52,18 +53,32 @@ func TCP(bind string, port int, echo bool, maxConnections int, idleTimeout int, 
 	var wg sync.WaitGroup
 	var connCount, totalBytesReceived, totalBytesSent int64
 	istart := time.Now()
+	var backoff time.Duration // while accepting fails; 0 once it works again
 	for maxConnections <= 0 || connCount < int64(maxConnections) {
 		conn, err := listener.Accept()
 		if err != nil {
+			if ctx.Err() != nil || errors.Is(err, net.ErrClosed) {
+				break // Ctrl+C or SIGTERM closed the listener
+			}
+			// Anything else - out of file descriptors above all, with a burst of
+			// connections and a low ulimit - passes once connections close: wait and
+			// accept again, as net/http's server does, instead of ending the listener
+			// while clients are still connecting. One line per run of failures.
+			if backoff == 0 {
+				backoff = acceptBackoffMin
+				if !*jsonoutput {
+					fmt.Println(lib.LogWithLevel(listenTCPModule, lib.LevelWarn, "accept failed, retrying "+lib.Fields("error", err.Error())))
+				}
+			} else if backoff *= 2; backoff > acceptBackoffMax {
+				backoff = acceptBackoffMax
+			}
 			select {
 			case <-ctx.Done():
-			default:
-				if !*jsonoutput {
-					fmt.Println(lib.LogWithTimestamp(listenTCPModule, "accept failed "+lib.Fields("error", err.Error()), true))
-				}
+			case <-time.After(backoff):
 			}
-			break
+			continue
 		}
+		backoff = 0
 		connCount++
 		wg.Add(1)
 		go func(conn net.Conn) {
@@ -79,6 +94,13 @@ func TCP(bind string, port int, echo bool, maxConnections int, idleTimeout int, 
 		fmt.Println(lib.LogWithTimestamp(listenTCPModule, "done "+lib.Fields("connections", connCount, "bytes_received", totalBytesReceived, "bytes_sent", totalBytesSent, "total_time", time.Since(istart)), false))
 	}
 }
+
+// How long the TCP listener waits before accepting again after a failed accept:
+// from acceptBackoffMin, doubling each time it fails again, up to acceptBackoffMax.
+const (
+	acceptBackoffMin = 5 * time.Millisecond
+	acceptBackoffMax = time.Second
+)
 
 const (
 	// burstGap is how long the reads of a connection must stay quiet for what
