@@ -91,12 +91,70 @@ class Unreadable(unittest.TestCase):
             triggers.parse_on_block("name: x\njobs: {}\n")
 
 
+DAILY = """name: Daily vulnerability check
+on:
+  schedule:
+    - cron: '47 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  discussions: write
+jobs:
+  a:
+    runs-on: x
+    steps:
+      - run: x
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+"""
+
+
+class DailyCheckException(unittest.TestCase):
+    """vulncheck-daily.yaml alone may run on a schedule and by hand, and is held to more."""
+
+    def check(self, text, name="vulncheck-daily.yaml"):
+        import tempfile
+        d = tempfile.mkdtemp()
+        path = os.path.join(d, name)
+        with open(path, "w") as f:
+            f.write(text)
+        return triggers.check_file(path)
+
+    def assert_refused(self, text, fragment, name="vulncheck-daily.yaml"):
+        found = self.check(text, name)
+        self.assertTrue(any(fragment in m for m in found), found)
+
+    def test_the_daily_check_is_accepted(self):
+        self.assertEqual(self.check(DAILY), [])
+        self.assertEqual(self.check(DAILY.replace("  workflow_dispatch:\n", "")), [])
+
+    def test_only_that_file(self):
+        self.assert_refused(DAILY, "`schedule` is not allowed", name="nightly.yaml")
+
+    def test_no_other_trigger(self):
+        self.assert_refused(DAILY.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n    branches: [main]\n"), "not `push`")
+
+    def test_one_cron_line(self):
+        self.assert_refused(DAILY.replace("    - cron: '47 6 * * *'\n", "    - cron: '47 6 * * *'\n    - cron: '0 * * * *'\n"), "single `- cron:` line")
+
+    def test_permissions_required_and_limited(self):
+        self.assert_refused(DAILY.replace("permissions:\n  contents: read\n  issues: write\n  discussions: write\n", ""), "needs a top-level `permissions:`")
+        self.assert_refused(DAILY.replace("contents: read", "contents: write"), "`permissions: contents: write`")
+        self.assert_refused(DAILY.replace("discussions: write", "discussions: write\n  packages: write"), "`permissions: packages: write`")
+
+    def test_only_two_secrets(self):
+        self.assert_refused(DAILY + "          X: ${{ secrets.DOCKERHUB_TOKEN }}\n", "secret DOCKERHUB_TOKEN is not allowed")
+
+
 class RealWorkflows(unittest.TestCase):
     def test_every_workflow_in_the_repository_follows_the_rule(self):
         root = os.path.normpath(os.path.join(here, "..", "workflows"))
         names = sorted(n for n in os.listdir(root) if n.endswith((".yaml", ".yml")))
-        # the Release workflow (everything a tag starts) and Check (pushes to main)
-        self.assertEqual(sorted(os.path.basename(n) for n in names), ["check.yaml", "release.yaml"])
+        # the Release workflow (everything a tag starts), Check (pushes to main) and
+        # the daily vulnerability check (the one exception)
+        self.assertEqual(sorted(os.path.basename(n) for n in names), ["check.yaml", "release.yaml", "vulncheck-daily.yaml"])
         for name in names:
             self.assertEqual(triggers.check_file(os.path.join(root, name)), [], name)
 

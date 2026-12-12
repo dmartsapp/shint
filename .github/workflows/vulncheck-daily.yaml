@@ -1,0 +1,62 @@
+name: Daily vulnerability check
+
+# govulncheck over main, every release branch newer than the latest tag, and the
+# latest release's shint.linux.amd64, once a day and whenever started by hand, with
+# go-net's own daily check (half an hour earlier) in the same report. Each
+# vulnerability shint calls gets an issue assigned to the owner (bug, security,
+# priority-HIGH, on the open milestone due soonest; one per vulnerability, not
+# one a day); the report is added to the Discussion "Security status" as a
+# comment, marked when the status changed; and it goes to Slack, passed or failed
+# (secret SLACK_WEBHOOK_URL). The run fails when shint calls a vulnerability.
+# Nothing is built or published. The work is in .github/scripts/vulncheck-daily.py.
+#
+# The one exception to the workflow trigger rule (docs/src/tech-ci.md): only this
+# file may run on a schedule or by hand, and check-workflow-triggers.py holds it
+# to its permissions and secrets below. Run it by hand from the Actions tab, or:
+#   gh workflow run vulncheck-daily.yaml -R dmartsapp/shint
+on:
+  schedule:
+    - cron: '47 6 * * *'   # 06:47 UTC: half an hour after go-net's check (06:17), so its report is fresh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  discussions: write
+
+concurrency:
+  group: vulncheck-daily
+  cancel-in-progress: false
+
+env:
+  GOWORK: 'off'
+
+jobs:
+  vulncheck:
+    name: govulncheck - main, release branches, the latest release, and go-net's report
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0   # the tags and release branches
+
+      # The Go of go.mod's `go` line: the standard library findings for the code
+      # are for the Go shint is built with. The release binary carries its own.
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+
+      # Everything reaches the script through env, never interpolated into the
+      # shell: the webhook is a credential.
+      - name: Check, open issues, report to the Discussion and Slack
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 -B -u .github/scripts/vulncheck-daily.py

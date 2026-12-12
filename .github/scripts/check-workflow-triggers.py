@@ -18,15 +18,30 @@ The rule (only main runs actions; a release is a vX.Y.Z tag on main):
   * A reusable workflow (`workflow_call`) has no other trigger, so it cannot be
     started directly.
 
+One exception, as narrow as it can be: the daily vulnerability check
+(SCHEDULED, vulncheck-daily.yaml) may run on a `schedule` - one `- cron:` line -
+and by hand (`workflow_dispatch`), and nothing else may start it. A schedule
+always runs main's own copy of the file, so no branch can change what it does,
+and because it can be started at all, the file itself is held to more:
+  * `permissions:` at the top, with `read` for everything but `issues` and
+    `discussions`, which may be `write` (it opens issues and comments on the
+    Security status discussion) - it can publish nothing;
+  * no secret but GITHUB_TOKEN and SLACK_WEBHOOK_URL.
+
 Only the `on:` block is read, and only in block style (the way every workflow
 here is written). A form it cannot read is reported rather than guessed at:
 the check fails closed. Standard library only, like docs/build.py.
 """
 import glob
+import os
+import re
 import sys
 
 TAG_PATTERN = "v[0-9]+.[0-9]+.[0-9]+"
 IGNORED_PATH = ".github/**"
+SCHEDULED = {"vulncheck-daily.yaml"}
+SCHEDULED_WRITES = {"issues", "discussions"}
+SCHEDULED_SECRETS = {"GITHUB_TOKEN", "SLACK_WEBHOOK_URL"}
 
 
 def strip_comment(line):
@@ -171,12 +186,61 @@ def problems_in(tree):
     return found
 
 
+def top_level_mapping(source, key):
+    """A top-level `key:` block of `name: value` lines, as a dict; None if there is none."""
+    lines = [strip_comment(l).rstrip() for l in source.splitlines()]
+    for i, line in enumerate(lines):
+        if line == key + ":":
+            out = {}
+            for child in lines[i + 1:]:
+                if not child.strip():
+                    continue
+                if not child.startswith((" ", "\t")):
+                    break
+                name, sep, value = child.strip().partition(":")
+                if not sep or not value.strip():
+                    raise ValueError("`%s:` must hold `name: value` lines only" % key)
+                out[name.strip()] = unquote(value)
+            return out
+    return None
+
+
+def scheduled_problems(tree, source):
+    """The exception's own rules, for a file in SCHEDULED."""
+    found = []
+    extra = set(tree) - {"schedule", "workflow_dispatch"}
+    if "schedule" not in tree or extra:
+        found.append("the daily check may only have `schedule` (and `workflow_dispatch`)%s" % (
+            ", not " + ", ".join("`%s`" % e for e in sorted(extra)) if extra else ""))
+    sched = tree.get("schedule")
+    if "schedule" in tree and not (isinstance(sched, list) and len(sched) == 1 and sched[0].startswith("cron:")):
+        found.append("`schedule:` must be a single `- cron:` line")
+    if tree.get("workflow_dispatch") not in (None, {}):
+        found.append("`workflow_dispatch:` takes no inputs here")
+    try:
+        perms = top_level_mapping(source, "permissions")
+    except ValueError as err:
+        perms, found = {}, found + [str(err)]
+    if perms is None:
+        found.append("the daily check needs a top-level `permissions:` block")
+    else:
+        for name, value in sorted(perms.items()):
+            if value not in ("read", "none") and not (name in SCHEDULED_WRITES and value == "write"):
+                found.append("`permissions: %s: %s` - only %s may be write" % (name, value, " and ".join(sorted(SCHEDULED_WRITES))))
+    for secret in sorted(set(re.findall(r"secrets\.([A-Za-z0-9_]+)", source)) - SCHEDULED_SECRETS):
+        found.append("secret %s is not allowed in the daily check (only %s)" % (secret, ", ".join(sorted(SCHEDULED_SECRETS))))
+    return found
+
+
 def check_file(path):
     try:
         with open(path, encoding="utf-8") as handle:
-            tree = parse_on_block(handle.read())
+            source = handle.read()
+        tree = parse_on_block(source)
     except (OSError, ValueError) as err:
         return ["cannot read the triggers (%s)" % err]
+    if os.path.basename(path) in SCHEDULED:
+        return scheduled_problems(tree, source)
     return problems_in(tree)
 
 

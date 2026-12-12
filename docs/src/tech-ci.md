@@ -1,7 +1,7 @@
 ---
 title: CI/CD workflows
-lead: The two GitHub Actions workflows - Release, which a vX.Y.Z tag starts, and Check, which a merge to main starts - what triggers them, what each job does, what it hands on to the next, and how to watch them.
-description: Documentation of shint's GitHub Actions - the Release workflow (lint, vulnerability check, binaries and the GitHub release, Docker Hub and GHCR images, the README proposal, the Slack and Discussions announcement) and Check - plus the GitHub-managed automation around them.
+lead: The three GitHub Actions workflows - Release, which a vX.Y.Z tag starts, Check, which a merge to main starts, and the daily vulnerability check - what triggers them, what each job does, what it hands on to the next, and how to watch them.
+description: Documentation of shint's GitHub Actions - the Release workflow (lint, vulnerability check, binaries and the GitHub release, Docker Hub and GHCR images, the README proposal, the Slack and Discussions announcement), Check and the daily vulnerability check - plus the GitHub-managed automation around them.
 section: Technical
 order: 5
 nav: CI/CD workflows
@@ -65,7 +65,7 @@ Everything a release does is a job in that one workflow, so the run's graph on G
 
 ## Common ground
 
-- **Trigger:** Release has `on: push: tags: ['v[0-9]+.[0-9]+.[0-9]+']` and nothing else; Check has `on: push: branches: [main]`. There is no `pull_request`, `schedule` or `workflow_dispatch` trigger anywhere. In GitHub's filter syntax `+` means "one or more of the previous item" and `.` is an ordinary dot, so the tag pattern is `v`, digits, dot, digits, dot, digits - and nothing after. (The pattern must be quoted in YAML.)
+- **Trigger:** Release has `on: push: tags: ['v[0-9]+.[0-9]+.[0-9]+']` and nothing else; Check has `on: push: branches: [main]`. There is no `pull_request` trigger anywhere, and `schedule` and `workflow_dispatch` only in the [daily vulnerability check](#the-daily-vulnerability-check). In GitHub's filter syntax `+` means "one or more of the previous item" and `.` is an ordinary dot, so the tag pattern is `v`, digits, dot, digits, dot, digits - and nothing after. (The pattern must be quoted in YAML.)
 - **The guard:** Release's first job is `verify-tag`; every other job waits for it. See [The release-tag guard](#the-release-tag-guard).
 - **Go toolchain:** `actions/setup-go@v5` with `go-version-file: go.mod` and `check-latest: true`, so CI builds with the version the module declares (or the newest patch of it).
 - **Checkout:** `actions/checkout@v5`.
@@ -100,8 +100,11 @@ A trigger filter looks only at the tag's *name*. It cannot ask "is the tagged co
 | A release tag | `push: tags: ['v[0-9]+.[0-9]+.[0-9]+']`, and no other filter |
 | A merge to `main` | `push: branches: [main]` **with** `paths-ignore: ['.github/**']`, so a merge that only changes workflow files runs nothing |
 | Another workflow | `workflow_call` alone (a reusable workflow; none is used today) |
+| The clock, or a person (**one file only**: `vulncheck-daily.yaml`) | `schedule:` with a single `- cron:` line, and `workflow_dispatch:` with no inputs - nothing else; and the file must have a top-level `permissions:` that is `read` for everything but `issues` and `discussions`, and use no secret but `GITHUB_TOKEN` and `SLACK_WEBHOOK_URL` |
 
-Everything else - `pull_request`, `schedule`, `workflow_dispatch`, `workflow_run`, other branches, a bare `push:` - is refused, and so is any form the checker cannot read (it fails closed: the `on:` block must be written in block style). The check has its own tests (`python3 .github/scripts/test_check_workflow_triggers.py`), including one that runs it over the real workflow files. Today [Release](#the-release-workflow) uses the first shape and [Check](#check-after-a-merge-to-main) the second.
+Everything else - `pull_request`, `schedule` or `workflow_dispatch` in any other file, `workflow_run`, other branches, a bare `push:` - is refused, and so is any form the checker cannot read (it fails closed: the `on:` block must be written in block style). The check has its own tests (`python3 .github/scripts/test_check_workflow_triggers.py`), including one that runs it over the real workflow files. Today [Release](#the-release-workflow) uses the first shape, [Check](#check-after-a-merge-to-main) the second and the [daily vulnerability check](#the-daily-vulnerability-check) the last.
+
+**Why the one exception.** A vulnerability published between two releases would otherwise wait for the next `make check` or release to be found - the Go 1.27.4 advisories ([#119](https://github.com/dmartsapp/shint/issues/119)) were found a month late that way. The exception keeps the rule's point: a schedule always runs `main`'s own copy of the file, so no branch can change what it does, and the checker holds that file to permissions and secrets that let it open issues and comment, and nothing else - it builds and publishes nothing.
 
 The GitHub-managed automation listed [below](#automation-github-manages) is not defined by workflow files, so this check cannot see it. Its default setups (CodeQL, Pages) have no path filter, so a merge that only touches `.github/` still redeploys the site and rescans; neither builds or publishes anything.
 
@@ -396,6 +399,25 @@ A release that was not published is never announced. The body goes to `gh` as a 
 
 **Keeping it right.** The script's list of parts, and of what each part needs, is checked against `release.yaml` by a test: a job added to the workflow without being listed there, or a `needs:` that changed, fails `make workflows`. The rest of `test_notify_slack.py` covers the results (published, failed, refused; why a part was skipped; what was published anyway), the message, the failure issue, and the posting (against a local server: success, a refusal that is not retried, a server error that is, the URL never in the output).
 
+## The daily vulnerability check
+
+`.github/workflows/vulncheck-daily.yaml` runs every day at 06:47 UTC, and whenever it is started by hand (the Actions tab, or `gh workflow run vulncheck-daily.yaml -R dmartsapp/shint`). It runs [`govulncheck`](https://go.dev/doc/security/vuln/) over:
+
+- **`main`**, with the Go of `go.mod`;
+- **each release branch newer than the latest tag** (`release/vX.Y.Z`) - the next release, before it ships;
+- **the latest release's `shint.linux.amd64`**, in binary mode: the dependencies and the Go actually built into what people run.
+
+And it reads **go-net's own daily check** (in [dmartsapp/go-net](https://github.com/dmartsapp/go-net), half an hour earlier), from the report that run keeps as its artifact, into the same report - saying so if that report is missing or more than 36 hours old.
+
+A vulnerability counts when shint's code calls the vulnerable function; one only imported is listed but needs nothing. Then:
+
+- **each vulnerability shint calls gets an issue**, assigned to the owner, labelled `bug`, `security` and `priority-HIGH`, on the open milestone due soonest - one per vulnerability (the title names it), not one a day;
+- **the report is added to the Discussion [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22)** (Announcements) as a comment, opening with *Status changed* when it has, so watching that discussion tells you; open issues whose vulnerability is no longer found are listed there, to be closed by hand;
+- **the report goes to Slack**, passed or failed: green when shint and go-net are clean, amber when shint is clean but go-net is not (or its report is missing), red when shint itself calls a vulnerability;
+- **the run fails** when shint calls a vulnerability or a scan could not run, so it shows red in the Actions list.
+
+`make vulncheck-daily` runs the same check locally and prints the report, touching nothing on GitHub. The script's tests run in `make workflows`.
+
 ## Automation GitHub manages
 
 A few more things run that are **not defined by files in this repository**; they are switched on in the repository settings. None of them builds or publishes a release, and none is started by a `release/**` branch:
@@ -434,7 +456,7 @@ The Makefile is the single place these are defined; see [Testing](tech-testing.m
 ## What CI does not do
 
 - **It does not run the tests before a merge.** The Release workflow lints, checks vulnerabilities and builds; it does not run `go test`. [Check](#check-after-a-merge-to-main) runs the whole suite, but only after a push to `main`; nothing runs on a branch or a pull request. Run `make check` locally first ([Testing](tech-testing.md#running-the-tests)).
-- **It does not run on branches or pull requests**, so problems surface after a merge or at tag time. (`main` does not pick up workflow runs from other branches either: a workflow file on a branch does nothing until it is merged, and even then only a `vX.Y.Z` tag on `main` can start it.)
+- **It does not run on branches or pull requests**, so problems surface after a merge or at tag time. (`main` does not pick up workflow runs from other branches either: a workflow file on a branch does nothing until it is merged, and even then only a `vX.Y.Z` tag on `main` can start it - or, for the daily vulnerability check alone, its schedule.)
 - **It does not accept just any tag.** A tag that is not `vX.Y.Z`, or is on a commit that is not on `main`, is refused by the [guard](#the-release-tag-guard) before anything is built.
 - **It cannot un-publish.** A tag push that fails halfway can leave a partial release or images; see the recovery notes in [Releases and tagging](tech-release.md#when-a-release-goes-wrong).
 
