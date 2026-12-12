@@ -64,7 +64,10 @@ def main():
     repo = os.path.abspath(os.path.join(HERE, "..", ".."))
     certdir = tempfile.mkdtemp(prefix="shint-battery-")
     try:
-        gen = subprocess.run(["go", "run", "./test/battery/gencert", certdir], cwd=repo, capture_output=True, text=True)
+        try:
+            gen = subprocess.run(["go", "run", "./test/battery/gencert", certdir], cwd=repo, capture_output=True, text=True)
+        except OSError as e:      # no Go on this machine (profile.py --binary runs the battery without it)
+            gen = subprocess.CompletedProcess([], 1, "", "go: %s" % e.strerror)
         if gen.returncode != 0:
             print("note: could not generate test certificates (%s); TLS cases are skipped" % gen.stderr.strip()[:120])
         feats = servers.start(certdir if gen.returncode == 0 else None)

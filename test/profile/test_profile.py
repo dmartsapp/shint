@@ -61,6 +61,92 @@ class Helpers(unittest.TestCase):
         self.assertNotIn(os.uname().nodename, json.dumps(m))
 
 
+class OtherSystems(unittest.TestCase):
+    def test_the_release_binary_for_each_system(self):
+        cases = [("Darwin", "arm64", "", "shint.darwin.arm64"), ("Linux", "x86_64", "", "shint.linux.amd64"),
+                 ("Linux", "aarch64", "", "shint.linux.arm64"), ("Linux", "armv7l", "", "shint.linux.arm"),
+                 ("Linux", "ppc64le", "", "shint.linux.ppc64le"), ("FreeBSD", "amd64", "", "shint.freebsd.amd64"),
+                 ("FreeBSD", "arm64", "", "shint.freebsd.arm64"), ("NetBSD", "amd64", "", "shint.netbsd.amd64"),
+                 ("OpenBSD", "amd64", "", "shint.openbsd.amd64"), ("SunOS", "i86pc", "11.4.81.193.1", "shint.solaris.amd64"),
+                 ("SunOS", "i86pc", "omnios-r151052-2a2d6b5bbd", "shint.illumos.amd64"),
+                 ("Windows", "AMD64", "10.0.26100", "shint.windows.amd64.exe"), ("Windows", "ARM64", "10.0.26100", "shint.windows.arm64.exe"),
+                 ("AIX", "00F9C1964C00", "", "shint.aix.ppc64")]
+        for system, machine, version, want in cases:
+            self.assertEqual(P.host_asset(system, machine, version), want, (system, machine))
+        with self.assertRaises(SystemExit):
+            P.host_asset("Plan9", "386", "")
+
+    def test_peak_memory_units(self):
+        self.assertEqual(P.maxrss_bytes(2048, "darwin"), 2048)          # macOS: bytes
+        self.assertEqual(P.maxrss_bytes(2048, "linux"), 2048 * 1024)    # Linux and the BSDs: KiB
+        self.assertEqual(P.maxrss_bytes(2048, "freebsd14"), 2048 * 1024)
+        self.assertIsNone(P.maxrss_bytes(0, "sunos5"))                  # Solaris keeps none
+
+    def test_a_run_folder_name_from_the_binary_version(self):
+        self.assertEqual(P.binary_label("v4.4.0/9b6e1f77721d/2026-11-19T17:34:53+0000 (go1.27.4 linux/amd64)"), "v4.4.0")
+        self.assertEqual(P.binary_label("4.5.0-test.85c280e"), "4.5.0-test.85c280e")
+        self.assertEqual(P.binary_label("a b:c"), "a")
+        self.assertEqual(P.binary_label(""), "unknown")
+
+    def test_the_load_average_or_none(self):
+        v = P.load_1m()
+        self.assertTrue(v is None or v >= 0)
+
+
+class GivenBinary(unittest.TestCase):
+    """--binary: a binary measured as it is, nothing built (the BSDs, Solaris, Windows)."""
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="test-profile-")
+        self.bin = os.path.join(self.tmp, "shint.test")
+        with open(self.bin, "w") as f:
+            f.write('#!/bin/sh\n[ "$1" = --version ] && echo "v4.5.0/abc/2026-12-12 (go1.27.5 test)"\nexit 0\n')
+        os.chmod(self.bin, 0o755)
+        self.out, self.scenarios = P.OUT, P.SCENARIOS
+        P.OUT = os.path.join(self.tmp, ".profiling")
+        P.SCENARIOS = [sc for sc in P.SCENARIOS if sc[0] in ("startup", "cidr")]
+
+    def tearDown(self):
+        P.OUT, P.SCENARIOS = self.out, self.scenarios
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def summary(self, run_dir):
+        with open(os.path.join(run_dir, "summary.json")) as f:
+            return json.load(f)
+
+    def test_a_dev_run_named_for_the_binary_version(self):
+        d = P.profile_binary(self.bin, quick=True)
+        self.assertTrue(d.startswith(os.path.join(P.OUT, "dev", "v4.5.0") + os.sep), d)
+        s = self.summary(d)
+        self.assertEqual((s["kind"], s["tag"]), ("dev", "v4.5.0"))
+        self.assertEqual(s["source"]["binary"], "shint.test")
+        self.assertRegex(s["source"]["sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(s["binary"]["host_size_bytes"], os.path.getsize(self.bin))
+        self.assertEqual(set(s["scenarios"]), {"startup", "cidr"})
+        self.assertTrue(s["scenarios"]["startup"]["ok"])
+        self.assertNotIn("battery", s)                                   # --quick
+
+    def test_a_release_run_with_a_tag(self):
+        d = P.profile_binary(self.bin, tag="v4.5.0", quick=True)
+        self.assertTrue(d.startswith(os.path.join(P.OUT, "v4.5.0") + os.sep), d)
+        s = self.summary(d)
+        self.assertEqual(s["kind"], "release")
+        self.assertFalse(any("does not name" in n for n in s["notes"]))
+
+    def test_a_tag_the_binary_does_not_name_is_noted(self):
+        s = self.summary(P.profile_binary(self.bin, tag="v4.6.0", quick=True))
+        self.assertTrue(any("does not name v4.6.0" in n for n in s["notes"]))
+
+    def test_no_binary_or_no_answer_refuses(self):
+        with self.assertRaises(SystemExit):
+            P.profile_binary(os.path.join(self.tmp, "missing"))
+        mute = os.path.join(self.tmp, "mute")
+        with open(mute, "w") as f:
+            f.write("#!/bin/sh\nexit 1\n")
+        os.chmod(mute, 0o755)
+        with self.assertRaises(SystemExit):
+            P.profile_binary(mute)
+
+
 class Scenarios(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="test-profile-")

@@ -173,7 +173,7 @@
     var bs = builds(state.machine), unit = METRICS[state.metric][1], grid = el("div", { class: "perf-grid" });
     D.scenarios.forEach(function (s) {
       var pts = [];
-      bs.forEach(function (r) { if (r.s[s[0]]) pts.push({ tag: r.tag, kind: r.kind, load: r.load, failed: r.s[s[0]].failed, v: r.s[s[0]][state.metric] }); });
+      bs.forEach(function (r) { if (r.s[s[0]] && r.s[s[0]][state.metric]) pts.push({ tag: r.tag, kind: r.kind, load: r.load, failed: r.s[s[0]].failed, v: r.s[s[0]][state.metric] }); });
       if (pts.length) grid.appendChild(chart(s[0], s[1] + " \u00b7 " + METRICS[state.metric][0].toLowerCase() + ", " + unit, pts, unit));
     });
     var size = bs.filter(function (r) { return r.size; }).map(function (r) { var v = mib(r.size); return { tag: r.tag, kind: r.kind, v: [v, v, v] }; });

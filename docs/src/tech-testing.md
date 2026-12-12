@@ -138,7 +138,7 @@ Only two of the 18 release binaries run here: the rest are tested by the people 
 
 Tests say whether shint is right; profiling says how fast and how lean it is, **release after release**. `make profile` builds this tree's binary with the release flags and records, in `.profiling/`:
 
-- **The machine it ran on**, first: the operating system and its version, the architecture, the CPU model and its cores (performance and efficiency cores on Apple silicon), memory, the hardware model, whether it ran on mains or battery power, the load before and after, the Go and Python versions, and an id. The id is a hash of the hardware's own identifier (`IOPlatformUUID` on macOS, `/etc/machine-id` on Linux), so runs can be grouped by machine without the public history naming it; set `SHINT_PROFILE_MACHINE` to add a label of your own.
+- **The machine it ran on**, first: the operating system and its version, the architecture, the CPU model and its cores (performance and efficiency cores on Apple silicon), memory, the hardware model, whether it ran on mains or battery power, the load before and after, the Go and Python versions, and an id. The id is a hash of the machine's own identifier (`IOPlatformUUID` on macOS, `/etc/machine-id` on Linux, `kern.hostuuid` or `hw.uuid` on the BSDs, the host id on Solaris and illumos, the `MachineGuid` on Windows), so runs can be grouped by machine without the public history naming it; set `SHINT_PROFILE_MACHINE` to add a label of your own.
 - **Scenarios**: shint run as a user runs it, against the battery's loopback servers - startup, `--help`, 100 `telnet` connects (and with `--json`), 50 small `web` requests, one 300 MB download, 100 `udp` probes, a 2000-port `nmap`, 10 pings, 20 `dns` queries, `cidr`, `ip`, and `listen http` serving 300 requests from 8 clients. Each is run several times after an unmeasured warm-up, and records the process's wall time, CPU time (user and system) and peak memory - median, mean, minimum, maximum and spread.
 - **The binary's size** for every release platform, built here with the release flags.
 - **The tests' time**: each Go package and the slowest tests (`go test -json`, without the race detector), and the battery's time per group and its slowest cases.
@@ -153,6 +153,16 @@ make profile-history                      # every scenario across this machine's
 make profile-machines                     # every machine that has measured something, and what it is
 make profile-ab A=v4.2.3 B=HEAD           # two builds head to head, now, interleaved on this machine
 ```
+
+**On the other systems**, `make profile` cannot run: it builds the tree with Go, and its timings come from `wait4`, which Windows lacks. `profile.py --binary` measures a binary as it is - a release's, or a test build - with nothing built: the machine, the scenarios, the binary's size and the battery's times (the battery skips its TLS cases without Go). It needs only Python 3 and this repository's `test/` folder, so it runs on FreeBSD, NetBSD, OpenBSD, Solaris and illumos as on Linux and macOS, and on Windows, which takes each run's CPU time and peak working set from the process's handle (`GetProcessTimes`, `GetProcessMemoryInfo`) and leaves the battery out, since it needs a Unix system. Solaris and illumos keep no peak memory for a process, so theirs shows as n/a.
+
+```bash
+python3 test/profile/profile.py --binary ./shint.freebsd.amd64               # .profiling/dev/<its version>/<time>/
+python3 test/profile/profile.py --binary ./shint.freebsd.amd64 --tag v4.5.0  # .profiling/v4.5.0/<time>/ - that release's, for its commit
+py test\profile\profile.py --binary .\shint.windows.amd64.exe --quick       # Windows (python.org's py launcher)
+```
+
+The run's folder is copied back into a clone and committed like any other; the Performance page then has that machine too. On Windows, `listen http` makes the firewall ask about shint the first time: the scenario only takes connections from the machine itself, so the answer does not matter.
 
 **Interleaved, because a machine drifts.** Measured one after another, a machine slows down or speeds up over minutes - it warms up, other programs come and go - and the drift lands on whichever build ran later: a first backfill showed v4.2.3 30 to 45% slower than v4.0.6 on the short scenarios, which measured side by side are within 3%. So several builds are measured round by round, each round running every build once in a rotating order, and the drift falls on all of them alike. The backfill works this way, and so does `make profile-ab`, which takes two builds - a release tag (its published binary), `HEAD` (this tree, built) or a binary's path - and measures them head to head, now: the fairest comparison there is, and the one to trust for an optimization. A release's own run is necessarily measured on its own day, so comparing it with the history is a first look, not proof.
 

@@ -5,6 +5,9 @@
     make profile TAG=v4.3.0            .profiling/v4.3.0/<time>/  (make release runs this, and commits it)
     make profile-compare A=v4.2.3 B=v4.3.0
     python3 test/profile/profile.py --backfill v4.0.0 v4.2.3 ...   released binaries, measured here
+    python3 test/profile/profile.py --binary ./shint.freebsd.amd64 [--tag v4.5.0]
+                                       a given binary, nothing built: needs Python 3, not Go -
+                                       for the BSDs, Solaris, illumos and Windows (no battery there)
 
 A run builds this tree's binary (release flags, this machine's platform) and records, in
 <run>/summary.json:
@@ -43,6 +46,7 @@ import os
 import platform
 import re
 import shutil
+import signal
 import socket
 import statistics
 import subprocess
@@ -131,6 +135,14 @@ def utc_stamp(now=None):
 
 # --- the machine --------------------------------------------------------------------------
 
+def load_1m():
+    """The 1-minute load average, or None where there is none (Windows)."""
+    try:
+        return round(os.getloadavg()[0], 2)
+    except (AttributeError, OSError):
+        return None
+
+
 def sysctl(name):
     return out_of("sysctl", "-n", name, cwd=None)
 
@@ -138,8 +150,9 @@ def sysctl(name):
 def machine():
     """Everything about this machine that can change a timing, and an id that stays the same.
 
-    The id is a hash of the hardware's own identifier (IOPlatformUUID on macOS,
-    /etc/machine-id on Linux), so runs can be grouped by machine in a public history without
+    The id is a hash of the machine's own identifier (IOPlatformUUID on macOS, /etc/machine-id
+    on Linux, kern.hostuuid or hw.uuid on the BSDs, the host id on Solaris and illumos, the
+    MachineGuid on Windows), so runs can be grouped by machine in a public history without
     publishing the identifier or the host name. SHINT_PROFILE_MACHINE adds a readable label."""
     system = platform.system()
     m = {
@@ -152,7 +165,7 @@ def machine():
         "cpu": {"model": platform.processor(), "logical_cores": os.cpu_count()},
         "memory_bytes": None,
         "power": "unknown",
-        "load_1m_start": round(os.getloadavg()[0], 2) if hasattr(os, "getloadavg") else None,
+        "load_1m_start": load_1m(),
         "go": out_of("go", "env", "GOVERSION"),
         "python": platform.python_version(),
     }
@@ -190,9 +203,66 @@ def machine():
         online = [read(os.path.join(d, "online")).strip() for d in _glob_dirs("/sys/class/power_supply", ("AC", "ADP", "ACAD"))]
         m["power"] = "ac" if "1" in online else "battery" if online else "unknown"
         raw_id = read("/etc/machine-id").strip()
+    elif system in ("FreeBSD", "NetBSD", "OpenBSD", "DragonFly"):
+        m["os_version"] = "%s %s" % (system, platform.release())
+        m["cpu"]["model"] = sysctl("hw.model") or m["cpu"]["model"]
+        m["model"] = " ".join(x for x in (sysctl("hw.vendor"), sysctl("hw.product")) if x)            # OpenBSD
+        for name in ("hw.physmem64", "hw.physmem"):                                                   # NetBSD and OpenBSD, FreeBSD
+            mem = sysctl(name)
+            if mem.isdigit():
+                m["memory_bytes"] = int(mem)
+                break
+        raw_id = sysctl("kern.hostuuid") or sysctl("hw.uuid") or sysctl("machdep.dmi.system-uuid") or read("/etc/hostid").strip()
+    elif system == "SunOS":
+        first = read("/etc/release").strip().splitlines()
+        m["os_version"] = first[0].strip() if first else "SunOS " + platform.release()
+        indented = [l.strip() for l in out_of("psrinfo", "-pv", cwd=None).splitlines() if l[:1] in (" ", "\t") and l.strip()]
+        if indented:
+            m["cpu"]["model"] = indented[-1]      # the innermost line names the processor
+        mem = re.search(r"^Memory size:\s*(\d+) Megabytes", out_of("prtconf", cwd=None) or out_of("/usr/sbin/prtconf", cwd=None), re.M)
+        m["memory_bytes"] = int(mem.group(1)) * 1048576 if mem else None
+        raw_id = out_of("hostid", cwd=None)
+    elif system == "Windows":
+        m.update(windows_machine())
+        raw_id = m.pop("raw_id", "")
     if not raw_id:
         raw_id = "%s|%s|%s|%s" % (platform.node(), m["model"], m["cpu"]["model"], m["memory_bytes"])
     m["id"] = hashlib.sha256(("shint-profile:" + raw_id).encode()).hexdigest()[:12]
+    return m
+
+
+def windows_machine():
+    """Windows' share of machine(): its edition and build, processor, memory and MachineGuid,
+    from the registry and the system's own calls (standard library only)."""
+    import ctypes
+    import winreg
+    m = {"cpu": {"model": platform.processor(), "logical_cores": os.cpu_count()}, "raw_id": ""}
+
+    def reg(path, name):
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path, 0, winreg.KEY_READ | getattr(winreg, "KEY_WOW64_64KEY", 0)) as k:
+                return str(winreg.QueryValueEx(k, name)[0]).strip()
+        except OSError:
+            return ""
+    nt = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+    product, display, build = reg(nt, "ProductName"), reg(nt, "DisplayVersion"), reg(nt, "CurrentBuildNumber")
+    if build.isdigit() and int(build) >= 22000:
+        product = product.replace("Windows 10", "Windows 11")    # Windows 11 still says 10 in ProductName
+    m["os_version"] = " ".join(x for x in (product, display, "build " + build if build else "") if x) or platform.platform()
+    m["cpu"]["model"] = reg(r"HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString") or m["cpu"]["model"]
+    bios = r"HARDWARE\DESCRIPTION\System\BIOS"
+    m["model"] = " ".join(x for x in (reg(bios, "SystemManufacturer"), reg(bios, "SystemProductName")) if x)
+
+    class MemoryStatus(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total_phys", ctypes.c_ulonglong),
+                    ("avail_phys", ctypes.c_ulonglong), ("total_page", ctypes.c_ulonglong), ("avail_page", ctypes.c_ulonglong),
+                    ("total_virtual", ctypes.c_ulonglong), ("avail_virtual", ctypes.c_ulonglong), ("avail_ext", ctypes.c_ulonglong)]
+    st = MemoryStatus()
+    st.length = ctypes.sizeof(st)
+    m["memory_bytes"] = st.total_phys if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)) else None
+    status = out_of("powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Battery).BatteryStatus", cwd=None)
+    m["power"] = "unknown" if not status else "ac" if status.split()[0] != "1" else "battery"       # 1: discharging
+    m["raw_id"] = reg(r"SOFTWARE\Microsoft\Cryptography", "MachineGuid")
     return m
 
 
@@ -295,13 +365,17 @@ def available(binary, args):
     return r.returncode == 0 and "unknown command" not in (r.stdout + r.stderr)
 
 
-def maxrss_bytes(ru):
-    return ru.ru_maxrss if sys.platform == "darwin" else ru.ru_maxrss * 1024   # Linux reports KiB
+def maxrss_bytes(value, platform_name=None):
+    """ru_maxrss in bytes: macOS reports bytes, Linux and the BSDs KiB. None when the system
+    does not keep it (it reads 0: Solaris and illumos)."""
+    if not value:
+        return None
+    return value if (platform_name or sys.platform) == "darwin" else value * 1024
 
 
 FAILED_MARKS = ("] ERROR ", '"success": false', '"success":false')
 
-# On Linux a process's peak memory (ru_maxrss) survives exec: a child forked from this script
+# On Linux (and, to be safe, the other Unix systems but macOS) a process's peak memory (ru_maxrss) survives exec: a child forked from this script
 # starts as a copy of it and "peaks" at this script's size (57 MiB with the servers running), not
 # shint's. So on Linux each run is started by a fresh, tiny interpreter that forks and execs shint,
 # times it from fork to exit and reports the child's own usage on a pipe - its peak then starts from
@@ -320,7 +394,40 @@ wall = time.perf_counter() - t0
 import json
 os.write(w, json.dumps([wall, ru.ru_utime, ru.ru_stime, ru.ru_maxrss, os.waitstatus_to_exitcode(status)]).encode())
 """
-WRAP = sys.platform.startswith("linux")
+WRAP = os.name == "posix" and sys.platform != "darwin"
+WINDOWS = os.name == "nt"
+
+
+def windows_usage(handle):
+    """A finished process's CPU time (user, kernel, in seconds), its run time from creation to
+    exit, and its peak memory (the peak working set, in bytes), from its process handle - which
+    subprocess keeps open until the Popen object goes - through GetProcessTimes and
+    GetProcessMemoryInfo. Anything the system will not give is None."""
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    times = [wintypes.FILETIME() for _ in range(4)]          # creation, exit, kernel, user
+    k32.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    k32.GetProcessTimes.restype = wintypes.BOOL
+
+    def secs(ft):
+        return ((ft.dwHighDateTime << 32) | ft.dwLowDateTime) / 1e7      # 100 ns units
+    user = kernel = run = None
+    if k32.GetProcessTimes(handle, *[ctypes.byref(t) for t in times]):
+        run, kernel, user = secs(times[1]) - secs(times[0]), secs(times[2]), secs(times[3])
+
+    class Counters(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD), ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t), ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t), ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t), ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t)]
+    c = Counters()
+    c.cb = ctypes.sizeof(c)
+    k32.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+    k32.K32GetProcessMemoryInfo.restype = wintypes.BOOL
+    peak = c.PeakWorkingSetSize if k32.K32GetProcessMemoryInfo(handle, ctypes.byref(c), c.cb) else None
+    return user, kernel, run, peak
 
 
 def measure(argv, env=None, timeout=180, during=None):
@@ -335,7 +442,7 @@ def measure(argv, env=None, timeout=180, during=None):
         p = subprocess.Popen([sys.executable, "-S", "-c", _WRAPPER, str(w)] + list(argv), stdin=subprocess.DEVNULL,
                              stdout=out, stderr=subprocess.DEVNULL, env=env, pass_fds=(w,), start_new_session=True)
         os.close(w)
-        killer = threading.Timer(timeout, lambda: os.killpg(p.pid, 9))
+        killer = threading.Timer(timeout, lambda: os.killpg(p.pid, signal.SIGKILL))
     else:
         t0 = time.perf_counter()
         p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.DEVNULL, env=env)
@@ -348,6 +455,9 @@ def measure(argv, env=None, timeout=180, during=None):
             with os.fdopen(r, "rb") as f:
                 report = f.read()
             p.wait()
+        elif WINDOWS:
+            p.wait()
+            wall = time.perf_counter() - t0
         else:
             _, status, ru = os.wait4(p.pid, 0)
     finally:
@@ -357,16 +467,20 @@ def measure(argv, env=None, timeout=180, during=None):
             wall, utime, stime, rss_kib, code = json.loads(report or b"null")
         except (TypeError, ValueError):
             wall, utime, stime, rss_kib, code = 0.0, 0.0, 0.0, 0, p.returncode or -1
-        rss = rss_kib * 1024
+        rss = maxrss_bytes(rss_kib, "kib")
+    elif WINDOWS:
+        code = p.returncode
+        utime, stime, _, rss = windows_usage(int(p._handle))
+        utime, stime = utime or 0.0, stime or 0.0
     else:
         wall = time.perf_counter() - t0
         p.returncode = code = os.waitstatus_to_exitcode(status)
-        utime, stime, rss = ru.ru_utime, ru.ru_stime, maxrss_bytes(ru)
+        utime, stime, rss = ru.ru_utime, ru.ru_stime, maxrss_bytes(ru.ru_maxrss)
     out.seek(0)
     text = out.read().decode("utf-8", "replace")
     out.close()
     return {"wall_ms": wall * 1000, "user_ms": utime * 1000, "sys_ms": stime * 1000,
-            "cpu_ms": (utime + stime) * 1000, "max_rss_mib": rss / 1048576,
+            "cpu_ms": (utime + stime) * 1000, "max_rss_mib": rss / 1048576 if rss else None,
             "exit": code, "failed": code != 0 or any(m in text for m in FAILED_MARKS)}
 
 
@@ -462,8 +576,8 @@ def run_interleaved(binaries, ports, repeat_scale=1.0, only=None, log=True):
         if log:
             e = results[have[0]][name]
             if len(labels) == 1:
-                say("  %-12s wall %8.1f ms   cpu %8.1f ms   peak %6.1f MiB%s" % (
-                    name, e["wall_ms"]["median"], e["cpu_ms"]["median"], e["max_rss_mib"]["median"],
+                say("  %-12s wall %8.1f ms   cpu %8.1f ms   peak %s MiB%s" % (
+                    name, e["wall_ms"]["median"], e["cpu_ms"]["median"], "%6.1f" % e["max_rss_mib"]["median"] if e["max_rss_mib"] else "   n/a",
                     "" if e["ok"] else "   FAILED %d of %d runs" % (e["failed_runs"], e["repeat"])))
             else:
                 say("  %-12s wall ms: %s" % (name, "  ".join("%s %s%s" % (l, fmt(results[l][name]["wall_ms"]["median"]),
@@ -585,11 +699,12 @@ def battery(binary, work):
 
 
 def time_wait_count():
-    """Sockets in TIME_WAIT: netstat on macOS, ss (whose first column is the state) or netstat on Linux."""
-    if sys.platform == "darwin":
-        text = out_of("netstat", "-an", "-p", "tcp", cwd=None)
-    else:
+    """Sockets in TIME_WAIT: ss (whose first column is the state) or netstat on Linux, netstat -an
+    everywhere else (macOS, the BSDs, Solaris, Windows)."""
+    if sys.platform.startswith("linux"):
         text = out_of("ss", "-tan", cwd=None) or out_of("netstat", "-tan", cwd=None)
+    else:
+        text = out_of("netstat", "-an", cwd=None)
     return sum(1 for l in text.splitlines() if "TIME_WAIT" in l or "TIME-WAIT" in l)
 
 
@@ -638,7 +753,7 @@ def profile_tree(tag, quick):
     mach = machine()
     say("  waiting for a quiet machine (1-minute load at most 30%% of %s cores, up to 90 s) ..." % mach["cpu"]["logical_cores"])
     mach["quiet_wait_seconds"] = wait_for_quiet(mach["cpu"]["logical_cores"])
-    mach["load_1m_start"] = round(os.getloadavg()[0], 2) if hasattr(os, "getloadavg") else None
+    mach["load_1m_start"] = load_1m()
     summary = {"schema": SCHEMA, "tag": tag, "kind": kind, "run_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
                "source": source, "machine": mach, "notes": []}
     say("  machine %s: %s, %s, %s cores, %s GiB, power %s" % (
@@ -674,7 +789,7 @@ def profile_tree(tag, quick):
         summary["profiles"] = sorted(profiles)
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    summary["machine"]["load_1m_end"] = round(os.getloadavg()[0], 2) if hasattr(os, "getloadavg") else None
+    summary["machine"]["load_1m_end"] = load_1m()
     say("waiting for TIME_WAIT sockets to drain ...")
     summary["settle"] = settle()
     summary["duration_seconds"] = round(time.time() - t0, 1)
@@ -683,12 +798,90 @@ def profile_tree(tag, quick):
     return run_dir
 
 
-def host_asset():
-    goos = {"Darwin": "darwin", "Linux": "linux"}.get(platform.system())
-    goarch = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "amd64", "amd64": "amd64"}.get(platform.machine().lower())
+def binary_label(version_output):
+    """A run folder's name for a binary, from its --version: v4.4.0/<commit>/<date> -> v4.4.0."""
+    first = (version_output or "").split()[:1]
+    label = first[0].split("/")[0] if first else ""
+    return re.sub(r"[^A-Za-z0-9._+-]", "-", label)[:60] or "unknown"
+
+
+def profile_binary(binary, tag=None, quick=False):
+    """A given binary - a release's, or a test build - measured on this machine with nothing
+    built: the machine, the scenarios, the binary's size and, unless --quick, the black-box
+    battery's times. It needs only Python 3 and this repository's test/ folder, not Go, so it
+    runs on any system shint has a binary for, Windows included (where the battery, which
+    needs a Unix system, is left out). With --tag the run is that release's
+    (.profiling/<tag>/); without, .profiling/dev/<the binary's version>/."""
+    t0 = time.time()
+    binary = os.path.abspath(binary)
+    if not os.path.isfile(binary):
+        raise SystemExit("profile: no binary at %s" % binary)
+    version = out_of(binary, "--version", cwd=None)
+    if not version:
+        raise SystemExit("profile: %s --version did not answer: is it a shint binary for this system?" % binary)
+    kind = "release" if tag else "dev"
+    run_dir = run_dir_for(tag or binary_label(version), kind)
+    say("profile: %s (%s) -> %s" % (os.path.basename(binary), version.splitlines()[0], os.path.relpath(run_dir, REPO)))
+    mach = machine()
+    say("  waiting for a quiet machine (1-minute load at most 30%% of %s cores, up to 90 s) ..." % mach["cpu"]["logical_cores"])
+    mach["quiet_wait_seconds"] = wait_for_quiet(mach["cpu"]["logical_cores"])
+    mach["load_1m_start"] = load_1m()
+    with open(binary, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    summary = {"schema": SCHEMA, "tag": tag or binary_label(version), "kind": kind,
+               "run_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+               "source": {"binary": os.path.basename(binary), "sha256": digest, "version_output": version},
+               "machine": mach, "binary": {"host_size_bytes": os.path.getsize(binary), "platform_sizes": {}},
+               "notes": ["a given binary, measured as it is: the machine, the scenarios, the binary's size%s - no Go tests or profiles"
+                         % ("" if quick or WINDOWS else " and the battery")]}
+    if tag and tag.lstrip("v") not in version:
+        summary["notes"].append("the binary's --version (%s) does not name %s" % (version.splitlines()[0], tag))
+        say("  NOTE: " + summary["notes"][-1])
+    say("  machine %s: %s, %s, %s cores, %s GiB, power %s" % (
+        mach["id"], mach["os_version"], mach["cpu"]["model"], mach["cpu"]["logical_cores"],
+        round((mach["memory_bytes"] or 0) / 2**30, 1), mach["power"]))
+    if busy_note(mach):
+        summary["notes"].append(busy_note(mach))
+        say("  NOTE: " + busy_note(mach))
+    ports = start_servers()
+    say("scenarios (median of each):")
+    summary["scenarios"] = run_scenarios(binary, ports)
+    if not quick:
+        if WINDOWS:
+            summary["notes"].append("no battery: it needs a Unix system")
+        else:
+            work = tempfile.mkdtemp(prefix="shint-profile-")
+            try:
+                say("black-box battery ...")
+                summary["battery"] = battery(binary, work)
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+    summary["profiles"] = []
+    summary["machine"]["load_1m_end"] = load_1m()
+    say("waiting for TIME_WAIT sockets to drain ...")
+    summary["settle"] = settle()
+    summary["duration_seconds"] = round(time.time() - t0, 1)
+    write_summary(run_dir, summary)
+    say("profile: done in %.0f s - %s" % (summary["duration_seconds"], os.path.relpath(run_dir, REPO)))
+    return run_dir
+
+
+def host_asset(system=None, machine_name=None, version=None):
+    """The release binary for this machine (or the one described): shint.<os>.<arch>[.exe]."""
+    system = system or platform.system()
+    machine_name = (machine_name or platform.machine()).lower()
+    version = (version if version is not None else platform.version()).lower()
+    goos = {"Darwin": "darwin", "Linux": "linux", "FreeBSD": "freebsd", "NetBSD": "netbsd", "OpenBSD": "openbsd",
+            "Windows": "windows", "AIX": "aix"}.get(system)
+    if system == "SunOS":       # illumos says so in its version (illumos-..., omnios-..., joyent_...)
+        goos = "illumos" if re.search(r"illumos|omnios|joyent|openindiana|smartos", version) else "solaris"
+    goarch = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "amd64", "amd64": "amd64", "i86pc": "amd64",
+              "armv6l": "arm", "armv7l": "arm", "ppc64le": "ppc64le"}.get(machine_name)
+    if system == "AIX":
+        goarch = "ppc64"
     if not goos or not goarch:
-        raise SystemExit("no release binary for this platform (%s/%s)" % (platform.system(), platform.machine()))
-    return "shint.%s.%s" % (goos, goarch)
+        raise SystemExit("no release binary for this platform (%s/%s)" % (system, machine_name))
+    return "shint.%s.%s%s" % (goos, goarch, ".exe" if goos == "windows" else "")
 
 
 def github(url):
@@ -727,7 +920,7 @@ def backfill(tags):
         mach = machine()
         say("backfill: %d releases (%s), interleaved; machine %s" % (len(bins), " ".join(bins), mach["id"]))
         mach["quiet_wait_seconds"] = wait_for_quiet(mach["cpu"]["logical_cores"])
-        mach["load_1m_start"] = round(os.getloadavg()[0], 2)
+        mach["load_1m_start"] = load_1m()
         note = busy_note(mach)
         if note:
             say("  NOTE: " + note)
@@ -735,7 +928,7 @@ def backfill(tags):
         t0 = time.time()
         at = datetime.datetime.now(datetime.timezone.utc)
         results = run_interleaved(bins, ports)
-        mach["load_1m_end"] = round(os.getloadavg()[0], 2)
+        mach["load_1m_end"] = load_1m()
         settled = settle()
         for tag, binary in bins.items():
             info = infos.get(tag, {})
@@ -782,7 +975,7 @@ def ab(ref_a, ref_b, only=None, repeat_scale=2.0):
         mach = machine()
         say("ab: %s vs %s, interleaved, on machine %s" % (la, lb, mach["id"]))
         mach["quiet_wait_seconds"] = wait_for_quiet(mach["cpu"]["logical_cores"])
-        mach["load_1m_start"] = round(os.getloadavg()[0], 2)
+        mach["load_1m_start"] = load_1m()
         res = run_interleaved({la: pa, lb: pb}, start_servers(), repeat_scale, only)
         now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
         a, b = ({"tag": l, "kind": "ab", "run_at": now, "machine": mach, "binary": {"host_size_bytes": os.path.getsize(path)},
@@ -926,7 +1119,7 @@ def history(wanted=None, metric="wall", last=None, dev=False):
         for r in builds:
             sc = r.get("scenarios", {}).get(name)
             ok = sc and sc.get("available")
-            values.append(sc[key]["median"] if ok else None)
+            values.append((sc.get(key) or {}).get("median") if ok else None)
             stats_.append(sc if ok else None)
         known = [s for s in stats_ if s]
         row(name, values, len(known) > 1 and noisy(known[0], known[-1], key), [bool(s) and not s.get("ok", True) for s in stats_])
@@ -1009,7 +1202,7 @@ def compare_summaries(a, b):
             continue
         cols = []
         for key in ("wall_ms", "cpu_ms", "max_rss_mib"):
-            va, vb = sa[key]["median"], sb[key]["median"]
+            va, vb = (sa.get(key) or {}).get("median"), (sb.get(key) or {}).get("median")
             cols.append((va, vb, change(va, vb) + (" ~" if noisy(sa, sb, key) else "")))
         failed = [x["tag"] for x, s in ((a, sa), (b, sb)) if not s.get("ok", True)]
         lines.append("%-12s %12.1f %12.1f %9s   %10.1f %10.1f %9s   %10.1f %9.1f %9s" % ((name,) + tuple(x for c in cols for x in c))
@@ -1031,6 +1224,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description="Runtime stats and profiles of a shint build (see the docstring).")
     ap.add_argument("--tag", help="a release tag vX.Y.Z: the run goes to .profiling/<tag>/ (default: .profiling/dev/<git describe>/)")
     ap.add_argument("--quick", action="store_true", help="the machine, the scenarios and the binary size only")
+    ap.add_argument("--binary", metavar="PATH", help="measure this binary as it is, building nothing (no Go needed): any system, Windows too")
     ap.add_argument("--backfill", nargs="+", metavar="TAG", help="measure these releases' published binaries instead of this tree")
     ap.add_argument("--compare", nargs=2, metavar=("A", "B"), help="compare two runs (a tag, a run folder or a summary.json)")
     ap.add_argument("--history", action="store_true", help="every scenario across one machine's builds, with a trend")
@@ -1059,6 +1253,9 @@ def main(argv):
         return 0
     if a.tag and not re.match(r"^v\d+\.\d+\.\d+$", a.tag):
         ap.error("--tag must be vX.Y.Z")
+    if a.binary:
+        profile_binary(a.binary, a.tag, a.quick)
+        return 0
     profile_tree(a.tag, a.quick)
     return 0
 
