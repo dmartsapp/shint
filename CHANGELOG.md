@@ -6,6 +6,8 @@ Releases before v3.0.0 predate this file; see the [GitHub releases](https://gith
 
 ## v4.5.1 - unreleased
 
+- **apt and dnf now work: `sudo apt install shint`, `sudo dnf install shint` ([#124](https://github.com/dmartsapp/shint/issues/124), [#126](https://github.com/dmartsapp/shint/issues/126)).** v4.5.0 announced them, but its release never built the packages: the machine that builds releases moved to a newer rpm (6), which broke how the `.rpm` files were signed. This release builds them, puts them in the repository at [pkg.dmarts.app](https://pkg.dmarts.app) and attaches the `.deb` and `.rpm` files to the release, as v4.5.0 should have. The `.rpm` files are signed in the form every rpm reads, so dnf accepts them on RHEL, Rocky and Alma 8 and 9 as well as current Fedora. Setup: [Install](https://shint.dmarts.app/docs/install.html#debian-and-ubuntu-apt). shint itself is unchanged from v4.5.0.
+
 ## v4.5.0 - 2026-12-12
 
 - **New: install with Homebrew, on macOS and Linux - `brew install dmartsapp/tap/shint` ([#122](https://github.com/dmartsapp/shint/issues/122)).** The formula installs the release's own binary, checked against its published SHA-256, with the bash, zsh and fish completions; `brew upgrade shint` moves to the next release. Every release now updates the tap, [dmartsapp/homebrew-tap](https://github.com/dmartsapp/homebrew-tap), by itself (see [Install](https://shint.dmarts.app/docs/install.html)).
