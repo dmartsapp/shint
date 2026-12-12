@@ -29,6 +29,9 @@ The classics stay where they are, doing what they do best. shint is the one comm
 # Homebrew (macOS, Linux)
 brew install dmartsapp/tap/shint
 
+# apt and dnf (Debian, Ubuntu, Fedora, RHEL, Rocky, Alma): add the repository once, from https://pkg.dmarts.app
+sudo apt install shint      # or: sudo dnf install shint
+
 # Linux (amd64)
 curl -Lo shint https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64 && chmod +x shint
 
@@ -78,23 +81,23 @@ More in the documentation: [using shint](https://shint.dmarts.app/docs/usage.htm
 
 - **Use it on networks you run, or have permission to test.** Its scans are ordinary connections that the target's firewall and services log, and it deliberately has nothing for scanning unnoticed. A sweep of public addresses warns before it starts and is paced by `--delay` (a probe a second by default).
 - **It never needs root**, so nothing that needs raw packets: no SYN scans, no packet capture, no traceroute.
-- **Some commands differ by platform.** `ss` lists sockets on Linux and Windows only (the BSDs, Solaris and illumos are planned; the AIX binary has no `ss`). `ip route` and `ip arp` work on Linux, macOS, the BSDs and Windows. `ping` does not work on FreeBSD, NetBSD, OpenBSD or Solaris, which have no ICMP socket a normal user may open ([#112](https://github.com/dmartsapp/shint/issues/112)).
+- **Some commands differ by platform.** `ss` lists sockets on Linux and Windows only (the BSDs, Solaris and illumos are planned; the AIX binary has no `ss`). `ip route` and `ip arp` work on Linux, macOS, the BSDs and Windows. On FreeBSD, NetBSD, OpenBSD and Solaris only root can `ping`: they have no ICMP socket a normal user may open ([#112](https://github.com/dmartsapp/shint/issues/112)).
 - **Not every build has been run.** Every release ships 18 binaries; 7 have been run by the project:
 
 | Platform | amd64 | arm64 | Other |
 |---|:-:|:-:|:-:|
 | macOS | ⬜ | ✅ every change | - |
 | Linux | ✅ every change | ⬜ | ⬜ arm &nbsp; ⬜ ppc64le |
-| Windows | ✅ v4.4.0 | ⬜ | - |
-| FreeBSD | ✅ v4.4.0 | ⬜ | - |
-| NetBSD | ✅ v4.4.0 | ⬜ | - |
-| OpenBSD | ✅ v4.4.0 | ⬜ | - |
-| Solaris | ✅ v4.4.0 | - | - |
+| Windows | ✅ v4.5.0 | ⬜ | - |
+| FreeBSD | ✅ v4.5.0 | ⬜ | - |
+| NetBSD | ✅ v4.5.0 | ⬜ | - |
+| OpenBSD | ✅ v4.5.0 | ⬜ | - |
+| Solaris | ✅ v4.5.0 | - | - |
 | illumos | ⬜ | - | - |
 | Android | - | ⬜ | - |
 | AIX | - | - | ⬜ ppc64 |
 
-✅ **every change**: the whole test suite runs on it. ✅ **v4.4.0**: its [platform test](test/platforms/) passed for v4.4.0. ⬜ built for every release, not run by the project yet: if you use one, a run of its platform test is the most useful thing you can send ([Testers wanted](https://shint.dmarts.app/docs/limitations.html#testers-wanted)). A dash: there is no such build.
+✅ **every change**: the whole test suite runs on it. ✅ **v4.5.0**: its [platform test](test/platforms/) passed for v4.5.0. ⬜ built for every release, not run by the project yet: if you use one, a run of its platform test is the most useful thing you can send ([Testers wanted](https://shint.dmarts.app/docs/limitations.html#testers-wanted)). A dash: there is no such build.
 
 Everything else - what was tested where, what differs, the bugs still open - is on the [Limitations page](https://shint.dmarts.app/docs/limitations.html).
 
@@ -109,9 +112,10 @@ A release every two weeks. Earlier releases are in the [changelog](CHANGELOG.md)
 | [**v4.5.0**](releases/v4.5.0.md) | Released Dec 12 | shint moves onto go-net, its own network library - `ping` gains `--interface`, statistics on `Ctrl+C` and root on the BSDs and Solaris, and `--delay` now means at once (0) or strictly one at a time |
 | [**v4.5.1**](releases/v4.5.1.md) | Released Dec 12 | apt and dnf packages - `sudo apt install shint`, `sudo dnf install shint` - which v4.5.0's release failed to build |
 | [**v4.5.2**](releases/v4.5.2.md) | Released Dec 12 | the apt and dnf repository at pkg.dmarts.app - `sudo apt install shint`, `sudo dnf install shint` - which v4.5.1's release built the packages for but could not fill |
-| [**v4.6.0**](https://github.com/dmartsapp/shint/blob/release/v4.6.0/branch_readme.md) | Dec 21 - Jan 3 | `inspect` (one command that checks a URL or host layer by layer and says where it breaks), path diagnostics and DNS propagation, `ping` fixes, `ss` on the BSDs, Solaris and illumos, and go-net - the networking library under shint |
+| [**v4.6.0**](https://github.com/dmartsapp/shint/blob/release/v4.6.0/branch_readme.md) | Dec 21 - Jan 3 | `speed` - the throughput between two of your machines; `disk` - how fast a disk reads and writes; and `ss` on FreeBSD, NetBSD and OpenBSD |
+| **v4.7.0** | Jan 4 - Jan 17 | `inspect` (one command that checks a URL or host layer by layer and says where it breaks) with path diagnostics and DNS propagation, `fc` (Fibre Channel path checks), `ipinfo` (who owns an address, answered offline), `ss` on Solaris and illumos, and `disk` writes to a raw device |
 | **v5.0.0** | Not scheduled | Only changes that break scripts: `--timeout` and `--delay` in seconds, `listen tcp` removed (use `listen http`) |
-| **Later** | | Homebrew and Scoop packages |
+| **Later** | | A Scoop package |
 
 Everything keeps the ground rules: one small file, nothing to configure, never root. Ideas are welcome as [issues](https://github.com/dmartsapp/shint/issues).
 
