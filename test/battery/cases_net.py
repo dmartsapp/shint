@@ -29,8 +29,8 @@ def found_all_open(r):
     return "open ports missed: %s" % missed if missed else None
 
 
-add("G.finds-every-open-port", ["nmap", "127.0.0.1", "--from", str(lo), "--to", str(hi), "--json"], group="G nmap", max=30, rc=0, check=found_all_open)
-add("G.full-range-localhost-json", ["nmap", "127.0.0.1", "--from", "1", "--to", "65535", "--json", "--timeout", "1"], group="G nmap", rc=0, max=120, timeout=150,
+add("G.finds-every-open-port", ["nmap", "127.0.0.1", "--from", str(lo), "--to", str(hi), "--json"], needs=("refusals",), group="G nmap", max=30, rc=0, check=found_all_open)
+add("G.full-range-localhost-json", ["nmap", "127.0.0.1", "--from", "1", "--to", "65535", "--json", "--timeout", "1"], needs=("refusals",), group="G nmap", rc=0, max=120, timeout=150,
     check=lambda r: None if len(json.loads(r["out"])["stats"]) == 65535 else "JSON lists %d ports, want 65535" % len(json.loads(r["out"])["stats"]))
 add("G.ipv6", ["nmap", "::1", "--from", "{tcp_echo6}", "--to", "{tcp_echo6}"], group="G nmap", rc=0, contains=["port open"])
 add("G.dns-fail", ["nmap", "no-such-host.invalid"], group="G nmap", rc=1)

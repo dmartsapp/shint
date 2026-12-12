@@ -144,7 +144,12 @@ def load_1m():
 
 
 def sysctl(name):
-    return out_of("sysctl", "-n", name, cwd=None)
+    """A sysctl's value, or "". NetBSD keeps sysctl in /sbin, off a normal user's PATH."""
+    for tool in ("sysctl", "/sbin/sysctl", "/usr/sbin/sysctl"):
+        v = out_of(tool, "-n", name, cwd=None)
+        if v:
+            return v
+    return ""
 
 
 def machine():
@@ -379,16 +384,26 @@ FAILED_MARKS = ("] ERROR ", '"success": false', '"success":false')
 # starts as a copy of it and "peaks" at this script's size (57 MiB with the servers running), not
 # shint's. So on Linux each run is started by a fresh, tiny interpreter that forks and execs shint,
 # times it from fork to exit and reports the child's own usage on a pipe - its peak then starts from
-# the wrapper's ~6 MiB, below anything shint uses. (macOS starts the count afresh at exec.)
+# the wrapper's ~6 MiB, below anything shint uses. (macOS starts the count afresh at exec.) The wrapper
+# starts shint with posix_spawn, not fork: on NetBSD a forked child keeps its parent's peak through
+# exec, so every scenario read the wrapper's 11 MiB (and the script's 41 MiB through it); a spawned
+# one starts afresh there, and Linux reads the same either way (measured: 11.5 MiB both).
 _WRAPPER = """import os, sys, time
 w = int(sys.argv[1])
 t0 = time.perf_counter()
-pid = os.fork()
-if pid == 0:
+if hasattr(os, "posix_spawnp"):
     try:
-        os.execvp(sys.argv[2], sys.argv[2:])
-    finally:
-        os._exit(127)
+        pid = os.posix_spawnp(sys.argv[2], sys.argv[2:], os.environ)
+    except OSError:
+        os.write(w, b"null")
+        sys.exit(127)
+else:
+    pid = os.fork()
+    if pid == 0:
+        try:
+            os.execvp(sys.argv[2], sys.argv[2:])
+        finally:
+            os._exit(127)
 _, status, ru = os.wait4(pid, 0)
 wall = time.perf_counter() - t0
 import json

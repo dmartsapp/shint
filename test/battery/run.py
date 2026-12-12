@@ -28,6 +28,27 @@ def version_of(repo):
     return m.group(1) if m else ""
 
 
+def refusals_unlimited():
+    """False on a system that sends only so many TCP resets a second - OpenBSD and NetBSD
+    (net.inet.tcp.rstppslimit, 100 by default), FreeBSD (net.inet.icmp.icmplim, which limits
+    resets for closed ports too, 200 by default) - where a connection to a closed port beyond
+    that goes unanswered and waits out --timeout: a scan of thousands of closed ports is then
+    bound by the system, not by shint."""
+    names = ["net.inet.tcp.rstppslimit"] + (["net.inet.icmp.icmplim"] if sys.platform.startswith(("freebsd", "dragonfly")) else [])
+    for name in names:
+        for tool in ("sysctl", "/sbin/sysctl", "/usr/sbin/sysctl"):
+            try:
+                r = subprocess.run([tool, "-n", name], capture_output=True, text=True, timeout=5)
+            except (OSError, subprocess.TimeoutExpired):
+                continue
+            v = r.stdout.strip()
+            if r.returncode == 0 and v.lstrip("-").isdigit():
+                if int(v) > 0:          # 0 or -1: no limit
+                    return False
+                break
+    return True
+
+
 def icmp_works():
     rc, _, _, _ = runner.spawn(["ping", "127.0.0.1", "--count", "1", "--timeout", "2"], timeout=15)
     return rc == 0
@@ -77,6 +98,7 @@ def main():
         env.FEATURES.update(feats)
         env.FEATURES["unix"] = os.name == "posix"
         env.FEATURES["icmp"] = False if a.list else icmp_works()
+        env.FEATURES["refusals"] = refusals_unlimited()
         for m in MODULES:
             importlib.import_module(m)
 

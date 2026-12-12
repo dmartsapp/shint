@@ -109,9 +109,17 @@ def invariants(args, rc, out, err, dur, timeout, limit):
     return flags
 
 
+TLS_PLACEHOLDERS = ("https", "https_bad", "good_pem", "good_key", "bad_pem", "bad_key")
+
+
 def run_case(c):
     r = dict(id=c["id"], group=c["group"], note=c.get("note", ""), known=c["known"], known_on=c["known_on"], flags=[], skipped=None, args=[], rc_actual=None, dur=0.0, out="", err="")
     missing = [n for n in c["needs"] if not env.FEATURES.get(n)]
+    # A case that names the TLS servers or the test certificates needs TLS, said or not: without
+    # Go (profile.py --binary on a test machine) there are neither, and it could only fail.
+    if not env.FEATURES.get("tls") and "tls" not in missing and any(
+            "{%s}" % name in str(a) for a in (c["args"] or ()) for name in TLS_PLACEHOLDERS):
+        missing.append("tls")
     if missing:
         r["skipped"] = "needs " + ", ".join(missing)
         return r
