@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 13:07:16 CST
+Showing nodes accounting for 45033.94kB, 100% of 45033.94kB total
+Showing top 30 nodes out of 75
+      flat  flat%   sum%        cum   cum%
+17431.46kB 38.71% 38.71% 17431.46kB 38.71%  runtime.mallocgc
+13000.06kB 28.87% 67.57% 13000.06kB 28.87%  runtime/pprof.StartCPUProfile
+ 3931.76kB  8.73% 76.31%  5059.43kB 11.23%  compress/flate.NewWriter (inline)
+ 2754.23kB  6.12% 82.42%  2754.23kB  6.12%  compress/flate.(*fastGen).addBlock
+    1634kB  3.63% 86.05%     1634kB  3.63%  github.com/dmartsapp/go-net/ping.(*run).read
+ 1570.33kB  3.49% 89.54%  1570.33kB  3.49%  regexp.(*bitState).reset
+ 1536.23kB  3.41% 92.95%  1536.23kB  3.41%  compress/gzip.NewWriterLevel
+ 1024.02kB  2.27% 95.22%  1024.02kB  2.27%  os/signal.NotifyContext
+  583.01kB  1.29% 96.52%   583.01kB  1.29%  compress/flate.newFastEnc (inline)
+  544.67kB  1.21% 97.73%  1127.67kB  2.50%  compress/flate.(*compressor).init
+  512.12kB  1.14% 98.86%   512.12kB  1.14%  github.com/dmartsapp/go-net/ping.(*run).finish (inline)
+  512.05kB  1.14%   100%   512.05kB  1.14%  main.interruptContext.func1
+         0     0%   100%  2754.23kB  6.12%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  2754.23kB  6.12%  compress/flate.(*compressor).close
+         0     0%   100%  2754.23kB  6.12%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  2754.23kB  6.12%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  2754.23kB  6.12%  compress/gzip.(*Writer).Close
+         0     0%   100%  5059.43kB 11.23%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.12kB  1.14%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+         0     0%   100%   512.12kB  1.14%  github.com/dmartsapp/go-net/ping.(*run).loop
+         0     0%   100%   512.12kB  1.14%  github.com/dmartsapp/go-net/ping.(*run).match
+         0     0%   100%   512.12kB  1.14%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%  3106.47kB  6.90%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0%   100%  3106.47kB  6.90%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%  3106.47kB  6.90%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%  1570.33kB  3.49%  main.init.0.func1
+         0     0%   100% 13000.06kB 28.87%  main.init.2
+         0     0%   100%  1536.13kB  3.41%  main.init.func2
+         0     0%   100%  1024.02kB  2.27%  main.interruptContext
+         0     0%   100%  3106.47kB  6.90%  main.main

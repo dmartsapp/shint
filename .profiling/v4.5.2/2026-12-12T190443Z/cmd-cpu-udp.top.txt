@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-12 13:07:10 CST
+Duration: 2.02s, Total samples = 200ms ( 9.89%)
+Showing nodes accounting for 200ms, 100% of 200ms total
+Showing top 30 nodes out of 122
+      flat  flat%   sum%        cum   cum%
+     110ms 55.00% 55.00%      110ms 55.00%  syscall.rawsyscalln
+      30ms 15.00% 70.00%       30ms 15.00%  runtime.usleep
+      10ms  5.00% 75.00%       10ms  5.00%  runtime.kevent
+      10ms  5.00% 80.00%       10ms  5.00%  runtime.mmap
+      10ms  5.00% 85.00%       10ms  5.00%  runtime.pthread_cond_wait
+      10ms  5.00% 90.00%       10ms  5.00%  runtime.pthread_kill
+      10ms  5.00% 95.00%       10ms  5.00%  runtime.scanblock
+      10ms  5.00%   100%       10ms  5.00%  runtime.unlock2
+         0     0%   100%       20ms 10.00%  fmt.Fprintln
+         0     0%   100%       20ms 10.00%  fmt.Println (inline)
+         0     0%   100%       20ms 10.00%  github.com/dmartsapp/go-net/udp.(*Prober).Run
+         0     0%   100%       20ms 10.00%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func1 (inline)
+         0     0%   100%      130ms 65.00%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func3
+         0     0%   100%      130ms 65.00%  github.com/dmartsapp/go-net/udp.(*Prober).probe
+         0     0%   100%       30ms 15.00%  github.com/dmartsapp/go-net/udp.(*Prober).probe.func2
+         0     0%   100%       20ms 10.00%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run
+         0     0%   100%       20ms 10.00%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run.func1
+         0     0%   100%       20ms 10.00%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%       20ms 10.00%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%       20ms 10.00%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%       30ms 15.00%  internal/poll.(*FD).Close
+         0     0%   100%       10ms  5.00%  internal/poll.(*FD).Read
+         0     0%   100%       20ms 10.00%  internal/poll.(*FD).Write
+         0     0%   100%       30ms 15.00%  internal/poll.(*FD).decref
+         0     0%   100%       30ms 15.00%  internal/poll.(*FD).destroy
+         0     0%   100%       20ms 10.00%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       10ms  5.00%  internal/poll.(*pollDesc).close (inline)
+         0     0%   100%       30ms 15.00%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms  5.00%  internal/poll.runtime_pollClose
+         0     0%   100%       20ms 10.00%  main.init.func6

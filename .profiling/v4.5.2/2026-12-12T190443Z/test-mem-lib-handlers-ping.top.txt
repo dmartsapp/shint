@@ -1,0 +1,30 @@
+File: lib-handlers-ping.test
+Type: alloc_space
+Time: 2026-12-12 13:06:13 CST
+Showing nodes accounting for 4356.76kB, 100% of 4356.76kB total
+      flat  flat%   sum%        cum   cum%
+ 2049.16kB 47.03% 47.03%  2049.16kB 47.03%  runtime.mallocgc
+ 1762.94kB 40.46% 87.50%  1762.94kB 40.46%  runtime/pprof.StartCPUProfile
+  544.67kB 12.50%   100%   544.67kB 12.50%  github.com/dmartsapp/go-net/ping.(*run).read
+         0     0%   100%  1762.94kB 40.46%  main.main
+         0     0%   100%   512.05kB 11.75%  runtime.(*scavengerState).init
+         0     0%   100%  1024.11kB 23.51%  runtime.acquireSudog
+         0     0%   100%      513kB 11.77%  runtime.allocm
+         0     0%   100%   512.05kB 11.75%  runtime.bgscavenge
+         0     0%   100%  1024.11kB 23.51%  runtime.gcBgMarkWorker
+         0     0%   100%  1024.11kB 23.51%  runtime.gcMarkDone
+         0     0%   100%  1762.94kB 40.46%  runtime.main
+         0     0%   100%      513kB 11.77%  runtime.mstart
+         0     0%   100%      513kB 11.77%  runtime.mstart0
+         0     0%   100%      513kB 11.77%  runtime.mstart1
+         0     0%   100%      513kB 11.77%  runtime.newm
+         0     0%   100%  2049.16kB 47.03%  runtime.newobject
+         0     0%   100%      513kB 11.77%  runtime.resetspinning
+         0     0%   100%      513kB 11.77%  runtime.schedule
+         0     0%   100%  1024.11kB 23.51%  runtime.semacquire (inline)
+         0     0%   100%  1024.11kB 23.51%  runtime.semacquire1
+         0     0%   100%      513kB 11.77%  runtime.startm
+         0     0%   100%      513kB 11.77%  runtime.wakep
+         0     0%   100%  1762.94kB 40.46%  testing.(*M).Run
+         0     0%   100%  1762.94kB 40.46%  testing.(*M).before
+         0     0%   100%  1762.94kB 40.46%  testing/internal/testdeps.TestDeps.StartCPUProfile

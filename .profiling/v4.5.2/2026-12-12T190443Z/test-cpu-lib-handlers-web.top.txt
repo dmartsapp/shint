@@ -1,0 +1,37 @@
+File: lib-handlers-web.test
+Type: cpu
+Time: 2026-12-12 13:06:14 CST
+Duration: 7.19s, Total samples = 890ms (12.38%)
+Showing nodes accounting for 890ms, 100% of 890ms total
+Showing top 30 nodes out of 230
+      flat  flat%   sum%        cum   cum%
+     190ms 21.35% 21.35%      190ms 21.35%  syscall.rawsyscalln
+     180ms 20.22% 41.57%      210ms 23.60%  encoding/json/internal/jsonwire.ConsumeStringResumable
+      90ms 10.11% 51.69%       90ms 10.11%  runtime.memmove
+      90ms 10.11% 61.80%       90ms 10.11%  runtime.usleep
+      50ms  5.62% 67.42%       60ms  6.74%  encoding/json/internal/jsonwire.appendEscapedUTF16 (inline)
+      50ms  5.62% 73.03%       50ms  5.62%  runtime.kevent
+      40ms  4.49% 77.53%       40ms  4.49%  encoding/json/internal/jsonwire.ConsumeSimpleString
+      40ms  4.49% 82.02%       40ms  4.49%  runtime.madvise
+      30ms  3.37% 85.39%       90ms 10.11%  encoding/json/internal/jsonwire.appendEscapedASCII
+      30ms  3.37% 88.76%       30ms  3.37%  runtime.pthread_cond_signal
+      20ms  2.25% 91.01%       20ms  2.25%  encoding/json/internal/jsonwire.parseHexUint16 (inline)
+      20ms  2.25% 93.26%       20ms  2.25%  runtime.memclrNoHeapPointers
+      10ms  1.12% 94.38%       10ms  1.12%  crypto/internal/fips140/nistec.p256SelectAffine
+      10ms  1.12% 95.51%       10ms  1.12%  crypto/tls.(*Conn).loadSession
+      10ms  1.12% 96.63%      110ms 12.36%  encoding/json/internal/jsonwire.AppendQuote
+      10ms  1.12% 97.75%       10ms  1.12%  runtime.asyncPreempt
+      10ms  1.12% 98.88%       10ms  1.12%  runtime.mmap
+      10ms  1.12%   100%       10ms  1.12%  runtime.pthread_cond_wait
+         0     0%   100%       20ms  2.25%  bufio.(*Reader).Read
+         0     0%   100%       10ms  1.12%  bufio.(*Writer).Write
+         0     0%   100%       40ms  4.49%  bytes.(*Buffer).ReadFrom
+         0     0%   100%       20ms  2.25%  bytes.(*Buffer).grow
+         0     0%   100%       10ms  1.12%  bytes.Clone
+         0     0%   100%       20ms  2.25%  bytes.growSlice
+         0     0%   100%       10ms  1.12%  crypto/ecdsa.GenerateKey
+         0     0%   100%       10ms  1.12%  crypto/ecdsa.generateFIPS[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%       10ms  1.12%  crypto/internal/fips140/ecdsa.GenerateKey[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%       10ms  1.12%  crypto/internal/fips140/ecdsa.randomPoint[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%       10ms  1.12%  crypto/internal/fips140/nistec.(*P256Point).ScalarBaseMult
+         0     0%   100%       10ms  1.12%  crypto/internal/fips140/nistec.(*P256Point).p256BaseMult

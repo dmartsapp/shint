@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 13:07:21 CST
+Showing nodes accounting for 75.95MB, 98.06% of 77.45MB total
+Showing top 30 nodes out of 122
+      flat  flat%   sum%        cum   cum%
+   15.02MB 19.39% 19.39%    15.02MB 19.39%  runtime.mallocgc
+   11.51MB 14.86% 34.26%    11.51MB 14.86%  runtime/pprof.StartCPUProfile
+    6.50MB  8.39% 42.65%     6.50MB  8.39%  syscall.anyToSockaddr
+    6.50MB  8.39% 51.04%     6.50MB  8.39%  net.IP.String
+       4MB  5.16% 56.21%     4.50MB  5.81%  net/textproto.(*Reader).ReadLine (inline)
+    3.36MB  4.34% 60.55%     3.36MB  4.34%  compress/flate.(*fastGen).addBlock
+    2.50MB  3.23% 63.78%     2.50MB  3.23%  net.(*conn).Read
+       2MB  2.58% 66.36%        2MB  2.58%  net/http.Header.Clone (inline)
+       2MB  2.58% 68.94%        2MB  2.58%  compress/gzip.NewWriterLevel
+       2MB  2.58% 71.52%        2MB  2.58%  internal/bytealg.MakeNoZero
+       2MB  2.58% 74.11%     4.50MB  5.81%  context.withCancel (inline)
+    1.71MB  2.21% 76.31%     1.71MB  2.21%  compress/flate.newFastEnc (inline)
+    1.50MB  1.94% 78.25%        7MB  9.04%  net/http.readRequestLimit
+    1.50MB  1.94% 80.19%     2.50MB  3.23%  context.(*cancelCtx).propagateCancel
+    1.50MB  1.94% 82.12%        4MB  5.17%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func3
+    1.50MB  1.94% 84.06%     4.50MB  5.81%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func2
+    1.28MB  1.65% 85.71%     4.05MB  5.23%  compress/flate.NewWriter
+    1.06MB  1.37% 87.09%     2.77MB  3.58%  compress/flate.(*compressor).init
+       1MB  1.29% 88.38%        1MB  1.29%  net/textproto.readMIMEHeader
+       1MB  1.29% 89.67%       11MB 14.20%  net/http.(*conn).readRequest
+       1MB  1.29% 90.96%        1MB  1.29%  context.(*cancelCtx).Done
+       1MB  1.29% 92.25%     2.50MB  3.23%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func4
+       1MB  1.29% 93.54%        1MB  1.29%  context.WithValue
+    0.50MB  0.65% 94.19%     0.50MB  0.65%  bufio.NewWriterSize (inline)
+    0.50MB  0.65% 94.84%     0.50MB  0.65%  net/textproto.MIMEHeader.Set (inline)
+    0.50MB  0.65% 95.48%        3MB  3.87%  github.com/dmartsapp/shint/v4/lib.Fields
+    0.50MB  0.65% 96.13%     0.50MB  0.65%  syscall.ByteSliceFromString
+    0.50MB  0.65% 96.77%    28.50MB 36.80%  net/http.(*conn).serve
+    0.50MB  0.65% 97.42%     0.50MB  0.65%  sync.NewCond (inline)
+    0.50MB  0.65% 98.06%     0.50MB  0.65%  regexp/syntax.map.init.0

@@ -1,0 +1,31 @@
+File: lib-handlers-rdns.test
+Type: alloc_space
+Time: 2026-12-12 13:06:40 CST
+Showing nodes accounting for 2737.49kB, 100% of 2737.49kB total
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 43.26% 43.26%  1184.27kB 43.26%  runtime/pprof.StartCPUProfile
+ 1025.05kB 37.44% 80.71%  1025.05kB 37.44%  runtime.mallocgc
+  528.17kB 19.29%   100%   528.17kB 19.29%  regexp.(*bitState).reset
+         0     0%   100%   528.17kB 19.29%  github.com/dmartsapp/shint/v4/lib/handlers/rdns.TestRDNSHandlerInterrupted
+         0     0%   100%   528.17kB 19.29%  github.com/dmartsapp/shint/v4/lib/internal/testutil.InterruptedCounts
+         0     0%   100%  1184.27kB 43.26%  main.main
+         0     0%   100%   528.17kB 19.29%  regexp.(*Regexp).FindStringSubmatch
+         0     0%   100%   528.17kB 19.29%  regexp.(*Regexp).backtrack
+         0     0%   100%   528.17kB 19.29%  regexp.(*Regexp).find
+         0     0%   100%   512.05kB 18.71%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 18.74%  runtime.allocm
+         0     0%   100%   512.05kB 18.71%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 43.26%  runtime.main
+         0     0%   100%      513kB 18.74%  runtime.mstart
+         0     0%   100%      513kB 18.74%  runtime.mstart0
+         0     0%   100%      513kB 18.74%  runtime.mstart1
+         0     0%   100%      513kB 18.74%  runtime.newm
+         0     0%   100%  1025.05kB 37.44%  runtime.newobject
+         0     0%   100%      513kB 18.74%  runtime.resetspinning
+         0     0%   100%      513kB 18.74%  runtime.schedule
+         0     0%   100%      513kB 18.74%  runtime.startm
+         0     0%   100%      513kB 18.74%  runtime.wakep
+         0     0%   100%  1184.27kB 43.26%  testing.(*M).Run
+         0     0%   100%  1184.27kB 43.26%  testing.(*M).before
+         0     0%   100%   528.17kB 19.29%  testing.tRunner
+         0     0%   100%  1184.27kB 43.26%  testing/internal/testdeps.TestDeps.StartCPUProfile

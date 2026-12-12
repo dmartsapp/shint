@@ -1,0 +1,36 @@
+File: lib-handlers-tlscheck.test
+Type: alloc_space
+Time: 2026-12-12 13:06:22 CST
+Showing nodes accounting for 9706.62kB, 100% of 9706.62kB total
+Showing top 30 nodes out of 122
+      flat  flat%   sum%        cum   cum%
+ 1538.05kB 15.85% 15.85%  1538.05kB 15.85%  runtime.mallocgc
+ 1184.27kB 12.20% 28.05%  1184.27kB 12.20%  runtime/pprof.StartCPUProfile
+ 1024.02kB 10.55% 38.60%  1024.02kB 10.55%  crypto/tls.(*Conn).unmarshalHandshakeMessage
+  688.56kB  7.09% 45.69%   688.56kB  7.09%  compress/flate.(*fastGen).addBlock
+  655.29kB  6.75% 52.44%   655.29kB  6.75%  compress/flate.NewWriter (inline)
+  516.01kB  5.32% 57.76%   516.01kB  5.32%  crypto/internal/fips140/mlkem.GenerateKey768 (inline)
+  513.50kB  5.29% 63.05%   513.50kB  5.29%  encoding/json/internal/jsonwire.ReformatString
+     513kB  5.29% 68.33%      513kB  5.29%  bytes.growSlice
+     513kB  5.29% 73.62%      513kB  5.29%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+  512.75kB  5.28% 78.90%   512.75kB  5.28%  crypto/x509.parseCertificate
+  512.09kB  5.28% 84.18%  3590.66kB 36.99%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.Run
+  512.03kB  5.28% 89.45%   512.03kB  5.28%  syscall.nametomib
+  512.02kB  5.27% 94.73%   512.02kB  5.27%  crypto/internal/fips140/nistec.NewP384Point (inline)
+  512.02kB  5.27%   100%   512.02kB  5.27%  crypto/internal/fips140/nistec.(*P256Point).BytesX
+         0     0%   100%      513kB  5.29%  bytes.(*Buffer).ReadFrom
+         0     0%   100%      513kB  5.29%  bytes.(*Buffer).grow
+         0     0%   100%   688.56kB  7.09%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  7.09%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  7.09%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  7.09%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  7.09%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB  6.75%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.02kB  5.27%  crypto/ecdh.(*nistCurve).GenerateKey
+         0     0%   100%   512.02kB  5.27%  crypto/ecdh.init.func5
+         0     0%   100%   512.02kB  5.27%  crypto/ecdsa.VerifyASN1
+         0     0%   100%   512.02kB  5.27%  crypto/ecdsa.verifyFIPS[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.02kB  5.27%  crypto/internal/fips140/ecdh.GenerateKey[go.shape.*crypto/internal/fips140/nistec.P384Point]
+         0     0%   100%   512.02kB  5.27%  crypto/internal/fips140/ecdh.NewPrivateKey[go.shape.*crypto/internal/fips140/nistec.P384Point]
+         0     0%   100%   512.02kB  5.27%  crypto/internal/fips140/ecdsa.Verify[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.02kB  5.27%  crypto/internal/fips140/ecdsa.verifyGeneric[go.shape.*crypto/internal/fips140/nistec.P256Point]

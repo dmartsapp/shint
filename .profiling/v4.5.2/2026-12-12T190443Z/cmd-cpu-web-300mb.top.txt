@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-12 13:07:08 CST
+Duration: 2.02s, Total samples = 610ms (30.16%)
+Showing nodes accounting for 610ms, 100% of 610ms total
+Showing top 30 nodes out of 32
+      flat  flat%   sum%        cum   cum%
+     520ms 85.25% 85.25%      520ms 85.25%  syscall.rawsyscalln
+      90ms 14.75%   100%       90ms 14.75%  runtime.kevent
+         0     0%   100%      520ms 85.25%  bufio.(*Reader).Read
+         0     0%   100%      520ms 85.25%  github.com/dmartsapp/go-net/web.(*Checker).Run.func3
+         0     0%   100%      520ms 85.25%  github.com/dmartsapp/go-net/web.(*Checker).do
+         0     0%   100%      520ms 85.25%  github.com/dmartsapp/go-net/web.(*countConn).Read
+         0     0%   100%      520ms 85.25%  internal/poll.(*FD).Read
+         0     0%   100%      520ms 85.25%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%      520ms 85.25%  io.(*LimitedReader).Read
+         0     0%   100%      520ms 85.25%  io.Copy (inline)
+         0     0%   100%      520ms 85.25%  io.copyBuffer
+         0     0%   100%      520ms 85.25%  io.discard.ReadFrom
+         0     0%   100%      520ms 85.25%  net.(*conn).Read
+         0     0%   100%      520ms 85.25%  net.(*netFD).Read
+         0     0%   100%      520ms 85.25%  net/http.(*body).Read
+         0     0%   100%      520ms 85.25%  net/http.(*body).readLocked
+         0     0%   100%      520ms 85.25%  net/http.(*bodyEOFSignal).Read
+         0     0%   100%      520ms 85.25%  net/http.(*cancelTimerBody).Read
+         0     0%   100%      520ms 85.25%  net/http.(*persistConn).Read
+         0     0%   100%       90ms 14.75%  runtime.findRunnable
+         0     0%   100%       20ms  3.28%  runtime.gopreempt_m (inline)
+         0     0%   100%       20ms  3.28%  runtime.goschedImpl
+         0     0%   100%       70ms 11.48%  runtime.mcall
+         0     0%   100%       20ms  3.28%  runtime.morestack
+         0     0%   100%       90ms 14.75%  runtime.netpoll
+         0     0%   100%       20ms  3.28%  runtime.newstack
+         0     0%   100%       70ms 11.48%  runtime.park_m
+         0     0%   100%       90ms 14.75%  runtime.schedule
+         0     0%   100%      520ms 85.25%  syscall.Read (inline)
+         0     0%   100%      520ms 85.25%  syscall.read

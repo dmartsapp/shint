@@ -1,0 +1,37 @@
+File: lib-handlers-telnet.test
+Type: cpu
+Time: 2026-12-12 13:06:08 CST
+Duration: 4.45s, Total samples = 40ms (  0.9%)
+Showing nodes accounting for 40ms, 100% of 40ms total
+Showing top 30 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+      20ms 50.00% 50.00%       20ms 50.00%  syscall.rawsyscalln
+      10ms 25.00% 75.00%       10ms 25.00%  encoding/json/jsontext.(*encoderState).WriteToken
+      10ms 25.00%   100%       10ms 25.00%  runtime.kevent
+         0     0%   100%       10ms 25.00%  encoding/json.Marshal (inline)
+         0     0%   100%       10ms 25.00%  encoding/json.MarshalIndent
+         0     0%   100%       10ms 25.00%  encoding/json/jsontext.(*Encoder).WriteToken
+         0     0%   100%       10ms 25.00%  encoding/json/v2.Marshal
+         0     0%   100%       10ms 25.00%  encoding/json/v2.makeStructArshaler.func2
+         0     0%   100%       10ms 25.00%  encoding/json/v2.marshalEncode
+         0     0%   100%       20ms 50.00%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%       20ms 50.00%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run.func1
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerDelayIsFromTheEnd
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerDelayIsFromTheEnd.func1
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       20ms 50.00%  net.(*Dialer).DialContext
+         0     0%   100%       20ms 50.00%  net.(*netFD).connect
+         0     0%   100%       20ms 50.00%  net.(*netFD).dial
+         0     0%   100%       20ms 50.00%  net.(*sysDialer).dialParallel
+         0     0%   100%       20ms 50.00%  net.(*sysDialer).dialSerial
+         0     0%   100%       20ms 50.00%  net.(*sysDialer).dialSingle
+         0     0%   100%       20ms 50.00%  net.(*sysDialer).dialTCP
+         0     0%   100%       20ms 50.00%  net.(*sysDialer).doDialTCP (inline)
+         0     0%   100%       20ms 50.00%  net.(*sysDialer).doDialTCPProto
+         0     0%   100%       20ms 50.00%  net.internetSocket
+         0     0%   100%       20ms 50.00%  net.socket
+         0     0%   100%       10ms 25.00%  runtime.findRunnable
+         0     0%   100%       10ms 25.00%  runtime.mcall
+         0     0%   100%       10ms 25.00%  runtime.netpoll

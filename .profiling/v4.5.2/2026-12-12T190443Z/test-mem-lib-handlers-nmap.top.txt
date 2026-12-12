@@ -1,0 +1,36 @@
+File: lib-handlers-nmap.test
+Type: alloc_space
+Time: 2026-12-12 13:06:28 CST
+Showing nodes accounting for 29016.93kB, 100% of 29016.93kB total
+Showing top 30 nodes out of 122
+      flat  flat%   sum%        cum   cum%
+ 3166.62kB 10.91% 10.91%  8293.78kB 28.58%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+ 3076.28kB 10.60% 21.51%  3076.28kB 10.60%  runtime.mallocgc
+ 2368.55kB  8.16% 29.68%  3392.56kB 11.69%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.sweepAddresses
+ 2368.55kB  8.16% 37.84%  2368.55kB  8.16%  slices.Clone[go.shape.[]string,go.shape.string]
+ 2277.49kB  7.85% 45.69%  2277.49kB  7.85%  bytes.growSlice
+ 1536.19kB  5.29% 50.98%  1536.19kB  5.29%  net.newFD (inline)
+ 1211.07kB  4.17% 55.16%  1211.07kB  4.17%  fmt.(*buffer).writeString (inline)
+ 1185.57kB  4.09% 59.24%  1185.57kB  4.09%  bytes.(*Buffer).String
+ 1184.27kB  4.08% 63.32%  1184.27kB  4.08%  runtime/pprof.StartCPUProfile
+ 1024.19kB  3.53% 66.85%  4615.11kB 15.90%  net.(*Dialer).DialContext
+ 1024.08kB  3.53% 70.38%  5109.61kB 17.61%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+ 1024.02kB  3.53% 73.91%  1024.02kB  3.53%  net/netip.Addr.String
+ 1024.02kB  3.53% 77.44%  1024.02kB  3.53%  reflect.unsafe_New
+  659.99kB  2.27% 79.72%   659.99kB  2.27%  encoding/json/jsontext.(*encoderState).reformatObject
+  600.58kB  2.07% 81.78%  1126.71kB  3.88%  encoding/json/jsontext.(*encoderState).WriteToken
+  578.66kB  1.99% 83.78%  2128.81kB  7.34%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.nmapStatsFromJSON
+  553.04kB  1.91% 85.69%   553.04kB  1.91%  bytes.Clone (inline)
+  548.84kB  1.89% 87.58%  1208.83kB  4.17%  encoding/json/jsontext.AppendFormat[go.shape.[]uint8]
+  526.13kB  1.81% 89.39%   526.13kB  1.81%  encoding/json/jsontext.stateMachine.MayAppendDelim (inline)
+  518.65kB  1.79% 91.18%   518.65kB  1.79%  context.(*cancelCtx).propagateCancel
+  512.05kB  1.76% 92.94%  1030.71kB  3.55%  context.WithDeadlineCause
+  512.05kB  1.76% 94.71%   512.05kB  1.76%  time.Sleep
+  512.02kB  1.76% 96.47%   512.02kB  1.76%  net.ipToSockaddr
+  512.02kB  1.76% 98.24%   512.02kB  1.76%  syscall.anyToSockaddr
+  512.01kB  1.76%   100%   512.01kB  1.76%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+         0     0%   100%  2277.49kB  7.85%  bytes.(*Buffer).ReadFrom
+         0     0%   100%  2277.49kB  7.85%  bytes.(*Buffer).grow
+         0     0%   100%  1030.71kB  3.55%  context.WithDeadline (inline)
+         0     0%   100%  1679.75kB  5.79%  encoding/json.Marshal (inline)
+         0     0%   100%  2362.45kB  8.14%  encoding/json.MarshalIndent

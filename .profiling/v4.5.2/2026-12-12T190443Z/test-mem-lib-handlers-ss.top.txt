@@ -1,0 +1,31 @@
+File: lib-handlers-ss.test
+Type: alloc_space
+Time: 2026-12-12 13:06:46 CST
+Showing nodes accounting for 3377.61kB, 100% of 3377.61kB total
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 35.06% 35.06%  1184.27kB 35.06%  runtime/pprof.StartCPUProfile
+ 1025.05kB 30.35% 65.41%  1025.05kB 30.35%  runtime.mallocgc
+  655.29kB 19.40% 84.81%  1168.29kB 34.59%  compress/flate.NewWriter (inline)
+     513kB 15.19%   100%      513kB 15.19%  compress/flate.newHuffmanEncoder (inline)
+         0     0%   100%      513kB 15.19%  compress/flate.(*compressor).init
+         0     0%   100%      513kB 15.19%  compress/flate.newHuffmanBitWriter
+         0     0%   100%  1168.29kB 34.59%  compress/gzip.(*Writer).Write
+         0     0%   100%  1184.27kB 35.06%  main.main
+         0     0%   100%   512.05kB 15.16%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 15.19%  runtime.allocm
+         0     0%   100%   512.05kB 15.16%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 35.06%  runtime.main
+         0     0%   100%      513kB 15.19%  runtime.mstart
+         0     0%   100%      513kB 15.19%  runtime.mstart0
+         0     0%   100%      513kB 15.19%  runtime.mstart1
+         0     0%   100%      513kB 15.19%  runtime.newm
+         0     0%   100%  1025.05kB 30.35%  runtime.newobject
+         0     0%   100%      513kB 15.19%  runtime.resetspinning
+         0     0%   100%      513kB 15.19%  runtime.schedule
+         0     0%   100%      513kB 15.19%  runtime.startm
+         0     0%   100%      513kB 15.19%  runtime.wakep
+         0     0%   100%  1168.29kB 34.59%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%  1168.29kB 34.59%  runtime/pprof.profileWriter
+         0     0%   100%  1184.27kB 35.06%  testing.(*M).Run
+         0     0%   100%  1184.27kB 35.06%  testing.(*M).before
+         0     0%   100%  1184.27kB 35.06%  testing/internal/testdeps.TestDeps.StartCPUProfile

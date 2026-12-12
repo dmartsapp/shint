@@ -4,7 +4,7 @@ Notable changes to shint, newest first. Versions follow [semantic versioning](ht
 
 Releases before v3.0.0 predate this file; see the [GitHub releases](https://github.com/dmartsapp/shint/releases) and tags.
 
-## v4.5.2 - unreleased
+## v4.5.2 - 2026-12-12
 
 - **The apt and dnf repository at [pkg.dmarts.app](https://pkg.dmarts.app) now has shint: `sudo apt install shint`, `sudo dnf install shint` ([#124](https://github.com/dmartsapp/shint/issues/124), [#129](https://github.com/dmartsapp/shint/issues/129)).** v4.5.1 built, signed and attached the `.deb` and `.rpm` files, but its last step, putting them in the repository, failed: the machine that builds releases no longer had one of the tools it needs. This release fills the repository, so the setup on [Install](https://shint.dmarts.app/docs/install.html#debian-and-ubuntu-apt) works, and every later release keeps it current. shint itself is unchanged from v4.5.0.
 

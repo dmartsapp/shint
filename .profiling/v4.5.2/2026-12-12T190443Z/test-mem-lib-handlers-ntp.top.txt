@@ -1,0 +1,36 @@
+File: lib-handlers-ntp.test
+Type: alloc_space
+Time: 2026-12-12 13:06:35 CST
+Showing nodes accounting for 6036.14kB, 100% of 6036.14kB total
+Showing top 30 nodes out of 53
+      flat  flat%   sum%        cum   cum%
+ 1762.94kB 29.21% 29.21%  1762.94kB 29.21%  runtime/pprof.StartCPUProfile
+ 1537.10kB 25.46% 54.67%  1537.10kB 25.46%  runtime.mallocgc
+  655.29kB 10.86% 65.53%  1199.96kB 19.88%  compress/flate.NewWriter (inline)
+  544.67kB  9.02% 74.55%   544.67kB  9.02%  compress/flate.(*compressor).init
+  512.06kB  8.48% 83.03%   512.06kB  8.48%  syscall.ByteSliceFromString
+  512.05kB  8.48% 91.52%   512.05kB  8.48%  fmt.Sprintf
+  512.02kB  8.48%   100%   512.02kB  8.48%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%  1199.96kB 19.88%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.05kB  8.48%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+         0     0%   100%   512.05kB  8.48%  github.com/dmartsapp/shint/v4/lib.LogWithTimestamp (inline)
+         0     0%   100%   512.05kB  8.48%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.Run
+         0     0%   100%   512.05kB  8.48%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerReportsUntrustworthyAndMissingReplies
+         0     0%   100%   512.05kB  8.48%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.run
+         0     0%   100%   512.05kB  8.48%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.run.func1
+         0     0%   100%   512.05kB  8.48%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%     2275kB 37.69%  main.main
+         0     0%   100%   512.06kB  8.48%  os.Create (inline)
+         0     0%   100%   512.06kB  8.48%  os.OpenFile
+         0     0%   100%   512.06kB  8.48%  os.ignoringEINTR (inline)
+         0     0%   100%   512.06kB  8.48%  os.open (inline)
+         0     0%   100%   512.06kB  8.48%  os.openFileNolog
+         0     0%   100%   512.06kB  8.48%  os.openFileNolog.func1 (inline)
+         0     0%   100%   512.05kB  8.48%  runtime.(*scavengerState).init
+         0     0%   100%   512.05kB  8.48%  runtime.acquireSudog
+         0     0%   100%      513kB  8.50%  runtime.allocm
+         0     0%   100%   512.05kB  8.48%  runtime.bgscavenge
+         0     0%   100%   512.05kB  8.48%  runtime.gcBgMarkWorker
+         0     0%   100%   512.05kB  8.48%  runtime.gcMarkDone
+         0     0%   100%     2275kB 37.69%  runtime.main
+         0     0%   100%      513kB  8.50%  runtime.mstart

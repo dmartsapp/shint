@@ -1,0 +1,36 @@
+File: lib-tlsconf.test
+Type: alloc_space
+Time: 2026-12-12 13:06:59 CST
+Showing nodes accounting for 3922.78kB, 100% of 3922.78kB total
+Showing top 30 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 30.19% 30.19%  1184.27kB 30.19%  runtime/pprof.StartCPUProfile
+ 1025.05kB 26.13% 56.32%  1025.05kB 26.13%  runtime.mallocgc
+  688.56kB 17.55% 73.87%   688.56kB 17.55%  compress/flate.(*fastGen).addBlock
+  512.88kB 13.07% 86.95%   512.88kB 13.07%  flag.(*FlagSet).Var
+  512.02kB 13.05%   100%   512.02kB 13.05%  crypto/x509.parseName
+         0     0%   100%   688.56kB 17.55%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 17.55%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 17.55%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 17.55%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 17.55%  compress/gzip.(*Writer).Close
+         0     0%   100%   512.02kB 13.05%  crypto/x509.ParseCertificate
+         0     0%   100%   512.02kB 13.05%  crypto/x509.parseCertificate
+         0     0%   100%   512.88kB 13.07%  flag.Var (inline)
+         0     0%   100%   512.02kB 13.05%  github.com/dmartsapp/shint/v4/lib/internal/testutil.NewCA
+         0     0%   100%   512.02kB 13.05%  github.com/dmartsapp/shint/v4/lib/tlsconf.TestBuildTLSConfigKeyWithoutCert
+         0     0%   100%  1697.15kB 43.26%  main.main
+         0     0%   100%   512.05kB 13.05%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 13.08%  runtime.allocm
+         0     0%   100%   512.05kB 13.05%  runtime.bgscavenge
+         0     0%   100%  1697.15kB 43.26%  runtime.main
+         0     0%   100%      513kB 13.08%  runtime.mstart
+         0     0%   100%      513kB 13.08%  runtime.mstart0
+         0     0%   100%      513kB 13.08%  runtime.mstart1
+         0     0%   100%      513kB 13.08%  runtime.newm
+         0     0%   100%  1025.05kB 26.13%  runtime.newobject
+         0     0%   100%      513kB 13.08%  runtime.resetspinning
+         0     0%   100%      513kB 13.08%  runtime.schedule
+         0     0%   100%      513kB 13.08%  runtime.startm
+         0     0%   100%      513kB 13.08%  runtime.wakep
+         0     0%   100%   688.56kB 17.55%  runtime/pprof.(*profileBuilder).build

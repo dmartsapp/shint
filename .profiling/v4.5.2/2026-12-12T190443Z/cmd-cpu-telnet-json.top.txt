@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-12 13:07:02 CST
+Duration: 2.02s, Total samples = 150ms ( 7.41%)
+Showing nodes accounting for 150ms, 100% of 150ms total
+Showing top 30 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+     130ms 86.67% 86.67%      130ms 86.67%  syscall.rawsyscalln
+      10ms  6.67% 93.33%       10ms  6.67%  runtime.pthread_cond_signal
+      10ms  6.67%   100%       10ms  6.67%  runtime.pthread_cond_wait
+         0     0%   100%      130ms 86.67%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      130ms 86.67%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%       20ms 13.33%  internal/poll.(*FD).Close
+         0     0%   100%       10ms  6.67%  internal/poll.(*FD).SetsockoptInt
+         0     0%   100%       20ms 13.33%  internal/poll.(*FD).decref
+         0     0%   100%       20ms 13.33%  internal/poll.(*FD).destroy
+         0     0%   100%       20ms 13.33%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%      110ms 73.33%  net.(*Dialer).DialContext
+         0     0%   100%       10ms  6.67%  net.(*TCPConn).SetKeepAliveConfig
+         0     0%   100%       20ms 13.33%  net.(*conn).Close
+         0     0%   100%       20ms 13.33%  net.(*netFD).Close
+         0     0%   100%       80ms 53.33%  net.(*netFD).connect
+         0     0%   100%      100ms 66.67%  net.(*netFD).dial
+         0     0%   100%      110ms 73.33%  net.(*sysDialer).dialParallel
+         0     0%   100%      110ms 73.33%  net.(*sysDialer).dialSerial
+         0     0%   100%      110ms 73.33%  net.(*sysDialer).dialSingle
+         0     0%   100%      110ms 73.33%  net.(*sysDialer).dialTCP
+         0     0%   100%      110ms 73.33%  net.(*sysDialer).doDialTCP (inline)
+         0     0%   100%      110ms 73.33%  net.(*sysDialer).doDialTCPProto
+         0     0%   100%      100ms 66.67%  net.internetSocket
+         0     0%   100%       10ms  6.67%  net.newTCPConn
+         0     0%   100%       10ms  6.67%  net.setKeepAlive
+         0     0%   100%      100ms 66.67%  net.socket
+         0     0%   100%       10ms  6.67%  runtime.findRunnable
+         0     0%   100%       10ms  6.67%  runtime.mPark (inline)
+         0     0%   100%       20ms 13.33%  runtime.mcall
+         0     0%   100%       10ms  6.67%  runtime.notesleep

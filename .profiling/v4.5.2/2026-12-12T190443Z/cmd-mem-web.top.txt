@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 13:07:05 CST
+Showing nodes accounting for 84.50MB, 100% of 84.50MB total
+Showing top 30 nodes out of 148
+      flat  flat%   sum%        cum   cum%
+   36.57MB 43.28% 43.28%    36.57MB 43.28%  runtime.mallocgc
+   12.13MB 14.36% 57.63%    12.13MB 14.36%  runtime/pprof.StartCPUProfile
+    5.50MB  6.51% 64.14%     5.50MB  6.51%  internal/bytealg.MakeNoZero
+    3.36MB  3.98% 68.12%     3.36MB  3.98%  compress/flate.(*fastGen).addBlock
+    3.01MB  3.56% 71.69%     3.01MB  3.56%  bufio.NewReaderSize (inline)
+    2.58MB  3.05% 74.74%     2.58MB  3.05%  net/http.init.func2
+    2.56MB  3.03% 77.77%     3.13MB  3.70%  compress/flate.NewWriter
+    2.50MB  2.96% 80.73%     8.52MB 10.08%  net/http.(*Transport).dialConn
+    2.01MB  2.38% 83.10%     2.01MB  2.38%  bufio.NewWriterSize (inline)
+       2MB  2.37% 85.47%        2MB  2.37%  compress/gzip.NewWriterLevel
+    1.67MB  1.98% 87.45%     2.67MB  3.16%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    1.03MB  1.22% 88.67%     1.03MB  1.22%  regexp.(*bitState).reset
+       1MB  1.18% 89.85%        1MB  1.18%  net/http.Header.Clone
+    0.57MB  0.67% 90.52%     0.57MB  0.67%  compress/flate.newFastEnc (inline)
+    0.50MB   0.6% 91.12%     0.50MB   0.6%  io.init.func1
+    0.50MB  0.59% 91.71%     0.50MB  0.59%  time.readFile
+    0.50MB  0.59% 92.31%     0.50MB  0.59%  sync.(*Pool).pinSlow
+    0.50MB  0.59% 92.90%     0.50MB  0.59%  github.com/spf13/pflag.sortFlags
+    0.50MB  0.59% 93.49%     0.50MB  0.59%  net/textproto.MIMEHeader.Set
+    0.50MB  0.59% 94.08%     0.50MB  0.59%  net/textproto.readMIMEHeader
+    0.50MB  0.59% 94.67%     0.50MB  0.59%  runtime/pprof.(*pcDeck).tryAdd
+    0.50MB  0.59% 95.27%     0.50MB  0.59%  net/http.newTransferWriter
+    0.50MB  0.59% 95.86%     0.50MB  0.59%  context.(*cancelCtx).Done
+    0.50MB  0.59% 96.45%     0.50MB  0.59%  time.map.init.0
+    0.50MB  0.59% 97.04%     0.50MB  0.59%  fmt.Sprint
+    0.50MB  0.59% 97.63%     0.50MB  0.59%  net/http.(*Client).makeHeadersCopier
+    0.50MB  0.59% 98.22%        1MB  1.18%  net/http.(*persistConn).readLoop
+    0.50MB  0.59% 98.82%     0.50MB  0.59%  syscall.anyToSockaddr
+    0.50MB  0.59% 99.41%        1MB  1.18%  net.(*netFD).connect
+    0.50MB  0.59%   100%     0.50MB  0.59%  os/signal.NotifyContext

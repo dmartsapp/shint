@@ -1,0 +1,36 @@
+File: lib-handlers-dns.test
+Type: alloc_space
+Time: 2026-12-12 13:06:43 CST
+Showing nodes accounting for 14214.64kB, 100% of 14214.64kB total
+Showing top 30 nodes out of 56
+      flat  flat%   sum%        cum   cum%
+ 4357.33kB 30.65% 30.65%  4357.33kB 30.65%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+ 2723.33kB 19.16% 49.81%  3235.47kB 22.76%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS.func3
+ 2051.05kB 14.43% 64.24%  2051.05kB 14.43%  runtime.mallocgc
+ 1762.94kB 12.40% 76.64%  1762.94kB 12.40%  runtime/pprof.StartCPUProfile
+  688.56kB  4.84% 81.49%   688.56kB  4.84%  compress/flate.(*fastGen).addBlock
+  583.01kB  4.10% 85.59%   583.01kB  4.10%  compress/flate.newFastEnc (inline)
+  512.14kB  3.60% 89.19%   512.14kB  3.60%  golang.org/x/net/dns/dnsmessage.(*Parser).AllAdditionals
+  512.12kB  3.60% 92.80%   512.12kB  3.60%  github.com/dmartsapp/shint/v4/lib/handlers/dns.nsRR
+  512.12kB  3.60% 96.40%  1024.25kB  7.21%  github.com/dmartsapp/shint/v4/lib/handlers/dns.zonesServer.start.func1
+  512.04kB  3.60%   100%   512.04kB  3.60%  net.(*conn).SetDeadline
+         0     0%   100%   688.56kB  4.84%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  4.84%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  4.84%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB  4.10%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB  4.84%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   583.01kB  4.10%  compress/flate.NewWriter (inline)
+         0     0%   100%   688.56kB  4.84%  compress/gzip.(*Writer).Close
+         0     0%   100%   583.01kB  4.10%  compress/gzip.(*Writer).Write
+         0     0%   100%  4357.33kB 30.65%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%  4357.33kB 30.65%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%   512.04kB  3.60%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange.func2
+         0     0%   100%     1634kB 11.50%  github.com/dmartsapp/shint/v4/lib/handlers/dns.FindAuthoritative.func2
+         0     0%   100%  2723.33kB 19.16%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%   544.67kB  3.83%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSAnnouncesEDNSAndTheRecursionBit
+         0     0%   100%  1089.33kB  7.66%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSAsksAgainWithoutEDNSWhenAServerRejectsIt
+         0     0%   100%   544.67kB  3.83%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSCountRepeatsTheQuestion
+         0     0%   100%   544.67kB  3.83%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSSilenceIsATimeoutAndSaysWhatWasIgnored
+         0     0%   100%     1634kB 11.50%  github.com/dmartsapp/shint/v4/lib/handlers/dns.init.func3
+         0     0%   100%  4357.33kB 30.65%  github.com/dmartsapp/shint/v4/lib/handlers/dns.queryServers
+         0     0%   100%  2723.33kB 19.16%  github.com/dmartsapp/shint/v4/lib/handlers/dns.runDNS

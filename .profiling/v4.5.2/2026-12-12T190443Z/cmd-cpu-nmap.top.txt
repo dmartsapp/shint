@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-12 13:07:13 CST
+Duration: 2.02s, Total samples = 1.67s (82.65%)
+Showing nodes accounting for 1.67s, 100% of 1.67s total
+Showing top 30 nodes out of 116
+      flat  flat%   sum%        cum   cum%
+     1.33s 79.64% 79.64%      1.33s 79.64%  syscall.rawsyscalln
+     0.19s 11.38% 91.02%      0.19s 11.38%  runtime.kevent
+     0.03s  1.80% 92.81%      0.03s  1.80%  runtime.pthread_cond_signal
+     0.03s  1.80% 94.61%      0.03s  1.80%  runtime.usleep
+     0.02s  1.20% 95.81%      0.02s  1.20%  runtime.(*mspan).ensureSwept
+     0.02s  1.20% 97.01%      0.02s  1.20%  runtime.pthread_cond_wait
+     0.01s   0.6% 97.60%      0.01s   0.6%  runtime.madvise
+     0.01s   0.6% 98.20%      0.01s   0.6%  runtime.mmap
+     0.01s   0.6% 98.80%      0.01s   0.6%  runtime.pthread_kill
+     0.01s   0.6% 99.40%      0.01s   0.6%  runtime.scanObject
+     0.01s   0.6%   100%      0.01s   0.6%  runtime.step
+         0     0%   100%      0.01s   0.6%  _.goready.func1
+         0     0%   100%      1.49s 89.22%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      1.49s 89.22%  github.com/dmartsapp/shint/v4/lib.IsPortUp
+         0     0%   100%      1.49s 89.22%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+         0     0%   100%      0.30s 17.96%  internal/poll.(*FD).Close
+         0     0%   100%      0.14s  8.38%  internal/poll.(*FD).Init
+         0     0%   100%      0.30s 17.96%  internal/poll.(*FD).decref
+         0     0%   100%      0.30s 17.96%  internal/poll.(*FD).destroy
+         0     0%   100%      0.30s 17.96%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%      0.14s  8.38%  internal/poll.(*pollDesc).init
+         0     0%   100%      0.14s  8.38%  internal/poll.runtime_pollOpen
+         0     0%   100%      1.49s 89.22%  net.(*Dialer).DialContext
+         0     0%   100%      0.32s 19.16%  net.(*netFD).Close
+         0     0%   100%      0.80s 47.90%  net.(*netFD).connect
+         0     0%   100%      0.80s 47.90%  net.(*netFD).dial
+         0     0%   100%      1.49s 89.22%  net.(*sysDialer).dialParallel
+         0     0%   100%      1.49s 89.22%  net.(*sysDialer).dialSerial
+         0     0%   100%      1.49s 89.22%  net.(*sysDialer).dialSingle
+         0     0%   100%      1.49s 89.22%  net.(*sysDialer).dialTCP

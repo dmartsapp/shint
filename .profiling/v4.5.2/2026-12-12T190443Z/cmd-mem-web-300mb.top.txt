@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 13:07:08 CST
+Showing nodes accounting for 36728.35kB, 100% of 36728.35kB total
+Showing top 30 nodes out of 55
+      flat  flat%   sum%        cum   cum%
+13844.08kB 37.69% 37.69% 13844.08kB 37.69%  runtime.mallocgc
+ 9474.19kB 25.80% 63.49%  9474.19kB 25.80%  runtime/pprof.StartCPUProfile
+ 4819.91kB 13.12% 76.61%  4819.91kB 13.12%  compress/flate.(*fastGen).addBlock
+ 2621.17kB  7.14% 83.75%  5459.52kB 14.86%  compress/flate.NewWriter (inline)
+ 1749.02kB  4.76% 88.51%  1749.02kB  4.76%  compress/flate.newFastEnc (inline)
+ 1089.33kB  2.97% 91.48%  2838.35kB  7.73%  compress/flate.(*compressor).init
+ 1024.16kB  2.79% 94.26%  1024.16kB  2.79%  compress/gzip.NewWriterLevel
+ 1024.11kB  2.79% 97.05%  1024.11kB  2.79%  context.(*cancelCtx).Done
+  570.04kB  1.55% 98.61%   570.04kB  1.55%  github.com/dmartsapp/go-net/web.(*Checker).Run
+  512.34kB  1.39%   100%   512.34kB  1.39%  net/http.(*Transport).tryPutIdleConn
+         0     0%   100%  4819.91kB 13.12%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  4819.91kB 13.12%  compress/flate.(*compressor).close
+         0     0%   100%  4819.91kB 13.12%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  4819.91kB 13.12%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  4819.91kB 13.12%  compress/gzip.(*Writer).Close
+         0     0%   100%  5459.52kB 14.86%  compress/gzip.(*Writer).Write
+         0     0%   100%   570.04kB  1.55%  github.com/dmartsapp/shint/v4/lib/handlers/web.Run
+         0     0%   100%   570.04kB  1.55%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0%   100%   570.04kB  1.55%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%   570.04kB  1.55%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%  9474.19kB 25.80%  main.init.2
+         0     0%   100%   570.04kB  1.55%  main.init.func3
+         0     0%   100%   570.04kB  1.55%  main.main
+         0     0%   100%   512.34kB  1.39%  net/http.(*persistConn).readLoop
+         0     0%   100%   512.34kB  1.39%  net/http.(*persistConn).readLoop.func2
+         0     0%   100%   512.34kB  1.39%  net/http.(*persistConn).readLoop.func5 (inline)
+         0     0%   100%  1024.11kB  2.79%  os/signal.NotifyContext.func1
+         0     0%   100%  3072.28kB  8.36%  runtime.(*scavengerState).init
+         0     0%   100% 10259.57kB 27.93%  runtime.allocm
+         0     0%   100%  3072.28kB  8.36%  runtime.bgscavenge

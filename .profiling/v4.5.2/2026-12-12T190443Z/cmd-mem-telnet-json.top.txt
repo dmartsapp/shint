@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 13:07:02 CST
+Showing nodes accounting for 74.95MB, 100% of 74.95MB total
+Showing top 30 nodes out of 118
+      flat  flat%   sum%        cum   cum%
+   36.06MB 48.12% 48.12%    36.06MB 48.12%  runtime.mallocgc
+   11.54MB 15.40% 63.52%    11.54MB 15.40%  runtime/pprof.StartCPUProfile
+       5MB  6.67% 70.19%        5MB  6.67%  net/netip.AddrPort.String
+    4.03MB  5.38% 75.57%     4.03MB  5.38%  compress/flate.(*fastGen).addBlock
+    2.56MB  3.42% 78.99%     4.20MB  5.60%  compress/flate.NewWriter
+       2MB  2.67% 81.66%        2MB  2.67%  compress/gzip.NewWriterLevel
+       2MB  2.67% 84.32%        2MB  2.67%  internal/poll.runtime_pollSetDeadline
+    1.56MB  2.09% 86.41%     2.07MB  2.76%  github.com/dmartsapp/go-net/telnet.(*Checker).Run
+    1.14MB  1.52% 87.93%     1.14MB  1.52%  compress/flate.newFastEnc (inline)
+       1MB  1.34% 89.27%        1MB  1.34%  syscall.init.func1
+    0.52MB  0.69% 89.96%     0.52MB  0.69%  reflect.compiledTypelinks
+    0.51MB  0.68% 90.64%     0.51MB  0.68%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func1 (inline)
+    0.51MB  0.68% 91.31%     0.51MB  0.68%  internal/strconv.AppendBool (inline)
+    0.50MB  0.67% 91.98%     2.53MB  3.38%  encoding/json/v2.makeStructArshaler.func2
+    0.50MB  0.67% 92.65%     0.50MB  0.67%  unicode.map.init.2
+    0.50MB  0.67% 93.33%     0.50MB  0.67%  internal/strconv.AppendUint
+    0.50MB  0.67% 93.99%     0.50MB  0.67%  compress/flate.newHuffmanEncoder (inline)
+    0.50MB  0.67% 94.66%     1.02MB  1.36%  encoding/json/v2.makeStructFields
+    0.50MB  0.67% 95.33%        1MB  1.33%  github.com/spf13/cobra.(*Command).InitDefaultCompletionCmd
+    0.50MB  0.67% 96.00%     0.50MB  0.67%  encoding/base64.NewEncoding
+    0.50MB  0.67% 96.66%     0.50MB  0.67%  github.com/spf13/pflag.(*FlagSet).AddFlag
+    0.50MB  0.67% 97.33%     0.50MB  0.67%  net.newFD
+    0.50MB  0.67% 98.00%     0.50MB  0.67%  time.newTimer
+    0.50MB  0.67% 98.67%        1MB  1.33%  context.WithDeadlineCause
+    0.50MB  0.67% 99.33%     0.50MB  0.67%  main.interruptContext.func1
+    0.50MB  0.67%   100%     0.50MB  0.67%  os/signal.NotifyContext
+         0     0%   100%     4.03MB  5.38%  compress/flate.(*Writer).Close
+         0     0%   100%     4.03MB  5.38%  compress/flate.(*compressor).close
+         0     0%   100%     4.03MB  5.38%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     1.64MB  2.19%  compress/flate.(*compressor).init
