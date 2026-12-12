@@ -6,6 +6,8 @@ Releases before v3.0.0 predate this file; see the [GitHub releases](https://gith
 
 ## v4.5.2 - unreleased
 
+- **The apt and dnf repository at [pkg.dmarts.app](https://pkg.dmarts.app) now has shint: `sudo apt install shint`, `sudo dnf install shint` ([#124](https://github.com/dmartsapp/shint/issues/124), [#129](https://github.com/dmartsapp/shint/issues/129)).** v4.5.1 built, signed and attached the `.deb` and `.rpm` files, but its last step, putting them in the repository, failed: the machine that builds releases no longer had one of the tools it needs. This release fills the repository, so the setup on [Install](https://shint.dmarts.app/docs/install.html#debian-and-ubuntu-apt) works, and every later release keeps it current. shint itself is unchanged from v4.5.0.
+
 ## v4.5.1 - 2026-12-12
 
 - **apt and dnf now work: `sudo apt install shint`, `sudo dnf install shint` ([#124](https://github.com/dmartsapp/shint/issues/124), [#126](https://github.com/dmartsapp/shint/issues/126)).** v4.5.0 announced them, but its release never built the packages: the machine that builds releases moved to a newer rpm (6), which broke how the `.rpm` files were signed. This release builds them, puts them in the repository at [pkg.dmarts.app](https://pkg.dmarts.app) and attaches the `.deb` and `.rpm` files to the release, as v4.5.0 should have. The `.rpm` files are signed in the form every rpm reads, so dnf accepts them on RHEL, Rocky and Alma 8 and 9 as well as current Fedora. Setup: [Install](https://shint.dmarts.app/docs/install.html#debian-and-ubuntu-apt). shint itself is unchanged from v4.5.0.
