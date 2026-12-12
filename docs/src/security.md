@@ -1,7 +1,7 @@
 ---
 title: Security
-lead: Which releases get security fixes, how to report a vulnerability, how to use shint responsibly, how shint handles its dependencies' vulnerabilities, every release's software bill of materials - and every advisory so far, with its original sources.
-description: shint's security and support policy, and its security advisories with CVE numbers, sources, impact and resolution.
+lead: Which releases get security fixes, how to report a vulnerability, how to use shint responsibly, how shint handles its dependencies' vulnerabilities, how it is watched for new ones every day, every release's software bill of materials - and every advisory so far, with its original sources.
+description: shint's security and support policy, its security posture - checked at every change, every release and every day - and its security advisories with CVE numbers, sources, impact and resolution.
 section: Reference
 order: 3
 nav: Security
@@ -49,11 +49,64 @@ shint is built with the [Go](https://go.dev) toolchain and its standard library 
 
 - **[`govulncheck`](https://go.dev/doc/security/vuln/)**, the Go project's vulnerability scanner, gates every release: the Release workflow refuses to publish a release whose code reaches a known vulnerability in the [Go vulnerability database](https://pkg.go.dev/vuln/). It also runs in every local `make check` ([Testing](tech-testing.md)).
 - **It reports what shint's code can reach**, not only what it contains: a vulnerability counts when there is a call path from shint to the vulnerable function. A path is not proof that the flaw can be triggered - it often needs conditions shint never creates - so each advisory below says how shint was affected in practice. shint takes the fix either way.
-- **Between releases, a daily check.** Every morning (06:47 UTC) `govulncheck` scans `main`, the release being built and the latest release's binary, and takes in go-net's own daily check: a vulnerability shint calls opens an issue at once, and the report goes to the Discussion [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) and to the maintainer on Slack ([the daily vulnerability check](tech-ci.md#the-daily-vulnerability-check)). Before it existed, an advisory published between two releases waited for the next `make check` or release - which is why the advisory below was found a month after its first fixes were published.
+- **Between releases, every day.** From v4.6.0 a daily check watches `main`, the release being built and the latest release's binary, and go-net with them - see [Security posture](#security-posture) below.
 - **Every image is scanned too.** From v4.3.0, [Grype](https://github.com/anchore/grype) scans each Docker image's SBOM - shint's binary in it, and the distroless base's Debian packages, which `govulncheck` cannot see - and [Dockle](https://github.com/goodwithtech/dockle) checks each image against the CIS Docker Benchmark; both reports are kept on the release. They report and do not gate: see [Vulnerability reports](#vulnerability-reports).
 - **The Dockerfile is linted** with [Hadolint](https://github.com/hadolint/hadolint) in every check on `main` and every release gate: an error-level finding stops the release.
 - **What the pipeline runs is pinned.** Every action the workflows use is named by its commit SHA, and the `Dockerfile`'s base images by digest, so a moved tag in someone else's repository cannot change a release; `make check` refuses anything unpinned. See [Pinned actions and images](tech-ci.md#pinned-actions-and-images).
 - **Release integrity** - checksums and signed build attestations for every binary - is described in [Install](install.md); what each binary and image is made of, in its [software bill of materials](#software-bill-of-materials).
+
+## Security posture
+
+**From v4.6.0, shint is checked for known vulnerabilities every day, not only when something is built** ([#135](https://github.com/dmartsapp/shint/issues/135)). Until then the checks ran at two moments: every change (`make check`) and every release (the gate). Between them nothing looked - so a flaw published the day after a release stayed unseen until the next one, and the Go 1.27.4 advisories below were found a month after their first fixes came out. Now a published vulnerability that reaches shint is found the next morning, wherever it is: in the code being written, in the release being built, or in the release you are running.
+
+### Every layer, and when it runs
+
+| When | What is checked | What a finding does |
+|---|---|---|
+| **Every change** | `make check`: `govulncheck` over the code, lint, the tests and the black-box battery - on the maintainer's machine, and again on GitHub's runners after each merge to `main` ([Check](tech-ci.md#check-after-a-merge-to-main)) | the change does not go in |
+| **Every release** | `govulncheck` gates the release; Hadolint lints the `Dockerfile`; Grype scans every image and Dockle checks it against the CIS Docker Benchmark; every binary and image gets SBOMs and signed attestations; every action and base image the pipeline uses is pinned ([How releases are checked](#how-releases-are-checked)) | a `govulncheck` or Hadolint finding stops the release; Grype's and Dockle's reports are kept with it |
+| **Every day** | `govulncheck` over `main`, the release being built and the latest release's binary, with go-net's own daily check ([below](#the-daily-check)) | an issue, a comment on the [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) discussion, a message to the maintainer |
+| **Any time** | your report, sent privately ([Reporting a vulnerability](#reporting-a-vulnerability)) | an answer in the report, a fix, and an advisory on this page |
+
+### The daily check
+
+Every day at 06:47 UTC the [daily vulnerability check](tech-ci.md#the-daily-vulnerability-check) runs [`govulncheck`](https://go.dev/doc/security/vuln/) against the [Go vulnerability database](https://pkg.go.dev/vuln/) - which gains new entries every day - over three things, each for its own reason:
+
+| Scanned | Why |
+|---|---|
+| **`main`** | what every release is cut from, with the Go of `go.mod` |
+| **each release branch newer than the latest tag** | the next release, while it is being built: a flaw it would ship is found before it ships |
+| **the latest release's `shint.linux.amd64`**, in binary mode | what you actually run: the binary records the Go release and every module compiled into it, so this sees a flaw in the standard library a release was built with even after `main` has moved to a fixed Go |
+
+**And go-net with it.** Most of shint's networking runs on [go-net](https://github.com/dmartsapp/go-net), this project's own library (its `ping`, `telnet`, `udp`, `web`, `dns`, `route`, `neigh` and `iface` modules). go-net runs its own daily check half an hour earlier, at 06:17 UTC: every one of its modules, on its `main` and at its latest release - what any program importing go-net gets. Its result is part of shint's report every day, whatever shint's own result is; if go-net's report is missing or more than 36 hours old, shint's report says so. A flaw in go-net that shint reaches is also found by shint's own scan, which follows every call into go-net.
+
+**What counts.** `govulncheck` reports what shint's code *calls*, not only what it contains: a vulnerability counts when there is a path from shint's code to the vulnerable function. One in a module shint imports but never calls into is listed in the report as needing nothing. A path is not proof the flaw can be triggered in shint - each advisory says how shint was really affected - but it is acted on either way.
+
+### When something is found
+
+1. **An issue opens at once**, assigned to the maintainer, labelled `bug`, `security` and `priority-HIGH`, on the release being built: one issue per vulnerability (its title names the `GO-` identifier), not one a day. It says what the flaw is, where it was found - `main`, the release branch, the release binary - the vulnerable function and the call from shint's code, and the version that fixes it.
+2. **The report is added to the [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) discussion** as a comment - one comment per run, newest last. When the result changes (clean to findings, or back), the comment opens with **Status changed**.
+3. **The maintainer gets the report on Slack** after every run, passed or failed, with go-net's result in it.
+4. **The fix follows the [dependency policy](#dependencies)**: in the next scheduled release, or a patch release outside the cycle when the flaw is serious for shint as released. The advisory goes on this page, with the releases affected and the one that fixes it.
+5. **The next run confirms it.** Once the fix is in, the daily report lists the issue as *no longer found*, and it is closed.
+
+### Following it yourself
+
+- **Watch the [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) discussion** (Subscribe, on the discussion): you get every daily report, and a *Status changed* comment stands out.
+- **The open issues labelled [`security`](https://github.com/dmartsapp/shint/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity)** are what is known and not yet fixed.
+- **Every run** is on the [Actions page](https://github.com/dmartsapp/shint/actions/workflows/vulncheck-daily.yaml), with its report on the run's summary.
+- **Check a release you run yourself**: `govulncheck -mode=binary ./shint` on the binary, or feed its [SBOM](#software-bill-of-materials) to your own scanner.
+
+### What it cannot see
+
+- **Only Go code.** `govulncheck` knows the Go vulnerability database: the Go toolchain and Go modules. The Docker images' Debian packages are scanned by Grype when each release is built, not every day.
+- **Only known flaws.** A vulnerability nobody has published yet is not in any database; that is what [private reports](#reporting-a-vulnerability) are for.
+- **Only the latest release.** Older releases are not scanned every day, and are not patched ([Supported versions](#supported-versions)). Move to the latest release.
+- **A schedule can pause.** GitHub pauses a repository's scheduled workflows after 60 days without a commit; the maintainer turns it back on. A run that could not scan something says so and fails, rather than reporting clean.
+
+### Why a schedule, and how it is held in
+
+shint's [workflow trigger rule](tech-ci.md#the-workflow-trigger-rule) is that only a release tag or a merge to `main` runs a workflow - nothing a branch, a schedule or a person can start. The daily check is its one exception, and the check that enforces the rule holds it in: only this one file may run on a schedule or by hand; it may read the code and releases, open issues and comment on discussions, and nothing else - it builds and publishes nothing; and it can use no secret but its own token and the Slack webhook. A schedule always runs `main`'s own copy of the file, so no branch can change what it does.
 
 ## Software bill of materials
 

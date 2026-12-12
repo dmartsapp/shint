@@ -123,6 +123,8 @@ Everything keeps the ground rules: one small file, nothing to configure, never r
 
 shint sends only what a check needs, to the addresses you name, and collects nothing. Every release binary comes with a checksum, a signed build attestation and SBOMs; every Docker image with SBOMs and vulnerability reports. Report a vulnerability privately [through GitHub](https://github.com/dmartsapp/shint/security/advisories/new); the policy is in [SECURITY.md](SECURITY.md).
 
+**Watched every day, not only at release.** Every change and every release is checked for known vulnerabilities, and from v4.6.0 so is everything else, every morning: `main`, the release being built and the latest release's binary, together with go-net, the networking library under shint. A vulnerability shint's code calls opens an issue at once, and every day's report is posted to the [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) discussion - watch it to follow along. How it works: [Security posture](https://shint.dmarts.app/docs/security.html#security-posture).
+
 ## License
 
 [MIT](LICENSE) &copy; Farhan Sabbir Siddique

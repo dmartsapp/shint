@@ -16,12 +16,26 @@ A vulnerability that is already public - in shint or in one of its dependencies 
 
 ## Dependencies
 
-shint is built with the Go toolchain and its standard library, and a few modules: `golang.org/x/net` and `golang.org/x/sys` (the Go project), `github.com/spf13/cobra` and its own dependencies, and `github.com/dmartsapp/go-net/ping` (maintained by this project). How their vulnerabilities are handled:
+shint is built with the Go toolchain and its standard library, and a few modules: `golang.org/x/net` and `golang.org/x/sys` (the Go project), `github.com/spf13/cobra` and its own dependencies, and the `github.com/dmartsapp/go-net` modules `ping`, `telnet`, `udp`, `web`, `dns`, `route`, `neigh` and `iface`, with `netlink` under them (maintained by this project). How their vulnerabilities are handled:
 
 - **Fixes are taken in the release cycle.** When a dependency publishes a fix - a Go release, a new module version - shint moves to it in its next scheduled release.
 - **Out of cycle, when it is serious.** When a dependency's flaw is serious for shint as it is released - it changes what shint reports, or breaks how shint is used or our own tooling - shint gets a patch release outside the cycle, as soon as the fix is public. v4.2.4 was one.
 - **Every release is checked.** `govulncheck` gates every release - it refuses to publish one whose code reaches a known vulnerability - and runs on every local `make check` too.
+- **And every day.** From v4.6.0 a daily check finds a newly published vulnerability the next morning - see [Security posture](#security-posture).
 - **Not liable for code we did not write.** shint is provided "as is", without warranty of any kind, under its [MIT license](LICENSE). The Go toolchain, its standard library and the modules shint uses are the work and responsibility of their own authors; we follow their advisories and ship their fixes as described above, but we are not liable for flaws in code we did not write.
+
+## Security posture
+
+**From v4.6.0, shint is checked for known vulnerabilities every day, not only when something is built** ([#135](https://github.com/dmartsapp/shint/issues/135)):
+
+| When | What is checked | What a finding does |
+|---|---|---|
+| Every change | `make check` - `govulncheck`, lint, tests, the black-box battery - locally and after each merge to `main` | the change does not go in |
+| Every release | the `govulncheck` gate, Hadolint, Grype and Dockle on every image, SBOMs and signed attestations, pinned actions and base images | `govulncheck` or Hadolint stops the release |
+| **Every day** (06:47 UTC) | `govulncheck` over `main`, the release being built and the latest release's binary (binary mode: the Go and modules actually compiled in), with go-net's own daily check of every go-net module | an issue, a comment on the [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) discussion, and the maintainer on Slack |
+| Any time | your private report (above) | an answer, a fix, an advisory |
+
+When the daily check finds a vulnerability shint's code calls, an issue opens at once - assigned, labelled `security` and `priority-HIGH`, one per vulnerability - and the report, with go-net's result, is added to the [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) discussion: one comment per run, opening with **Status changed** when the result changes. Watch that discussion to follow it. The fix then follows the dependency policy above, and the advisory goes on the Security page. How it works, what it cannot see (only Go code; only known flaws; only the latest release) and why it is the one scheduled workflow allowed: the [Security posture](https://shint.dmarts.app/docs/security.html#security-posture) page.
 
 ## Software bill of materials
 
