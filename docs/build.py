@@ -369,8 +369,9 @@ def performance_data(base=None):
                 scenarios.append((name, sc.get("what", "")))
             if not sc.get("available"):
                 continue
+            # A metric the machine does not keep (peak memory on Solaris) is left out.
             run["s"][name] = {k: [round(sc[key][f], 2) for f in ("median", "min", "max")]
-                              for k, key in (("w", "wall_ms"), ("c", "cpu_ms"), ("r", "max_rss_mib"))}
+                              for k, key in (("w", "wall_ms"), ("c", "cpu_ms"), ("r", "max_rss_mib")) if sc.get(key)}
             if not sc.get("ok", True):
                 run["s"][name]["failed"] = True
         runs.append(run)
