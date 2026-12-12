@@ -477,10 +477,13 @@ jobs:
             LICENSE
           sparse-checkout-cone-mode: false
 
+      # Every tool the two scripts use, named here rather than assumed to be on the
+      # runner: ubuntu-26.04's image has no apt-utils (apt-ftparchive), which
+      # ubuntu-24.04's had, and that stopped v4.5.1's repository step (#126).
       - name: The distributions' packaging tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c
+          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c apt-utils gnupg git openssh-client
 
       - name: Download the Linux binaries
         env:

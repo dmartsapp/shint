@@ -62,12 +62,13 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       # The distributions' packaging tools, for the tests of the release's deb and
-      # rpm packages (dpkg-deb, apt-ftparchive and gpg are already on the runner).
-      - name: Install rpm and createrepo_c
+      # rpm packages - the same list as the Release workflow's, none assumed to be
+      # on the runner (ubuntu-26.04's image has no apt-utils, #126).
+      - name: Install the packaging tools
         if: steps.receipt.outputs.fast != 'true'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c
+          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c apt-utils gnupg git openssh-client
 
       # Hadolint, for make dockerfile-lint, on both paths: a laptop seldom has
       # it, so a signed local report does not stand for it. Pinned, its download
