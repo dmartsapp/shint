@@ -4,6 +4,8 @@ Notable changes to shint, newest first. Versions follow [semantic versioning](ht
 
 Releases before v3.0.0 predate this file; see the [GitHub releases](https://github.com/dmartsapp/shint/releases) and tags.
 
+## v4.5.1 - unreleased
+
 ## v4.5.0 - 2026-12-12
 
 - **New: install with Homebrew, on macOS and Linux - `brew install dmartsapp/tap/shint` ([#122](https://github.com/dmartsapp/shint/issues/122)).** The formula installs the release's own binary, checked against its published SHA-256, with the bash, zsh and fish completions; `brew upgrade shint` moves to the next release. Every release now updates the tap, [dmartsapp/homebrew-tap](https://github.com/dmartsapp/homebrew-tap), by itself (see [Install](https://shint.dmarts.app/docs/install.html)).
