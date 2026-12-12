@@ -284,6 +284,7 @@ workflows:
 	bash .github/scripts/test-verify-release-tag.sh
 	bash .github/scripts/test-write-ci-failure-issue.sh
 	bash .github/scripts/test-write-checksums.sh
+	bash .github/scripts/test-image-binaries.sh
 	python3 .github/scripts/test_homebrew_formula.py
 	bash .github/scripts/test-homebrew-tap.sh
 	bash .github/scripts/test-linux-packages.sh

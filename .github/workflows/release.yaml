@@ -568,9 +568,9 @@ jobs:
 
   docker-hub:
     name: Docker Hub image
-    needs: [verify-tag, lint, vulncheck, hadolint]
+    needs: [verify-tag, binaries]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     permissions:
       contents: read
       # Only for the SBOM attestations: a short-lived OIDC token for a Sigstore
@@ -584,8 +584,21 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - name: Set up QEMU (for cross-arch image builds)
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+      # The image holds the release's own Linux binaries - the bytes the binaries
+      # job built, checksummed and attested - copied in by the Dockerfile's
+      # release stage, so nothing is compiled twice and an arm64 image needs no
+      # emulation (#131). Each binary is checked against its .sha256 first, and
+      # only shint.linux.amd64 and shint.linux.arm64 go into the build context
+      # (the pattern also brings linux/arm and linux/ppc64le, which stay out).
+      - name: Download the Linux binaries
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: binary-for-linux-*
+          merge-multiple: true
+          path: linux-binaries
+
+      - name: Check them and make the build context
+        run: bash .github/scripts/image-binaries.sh prepare linux-binaries image-context
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
@@ -621,7 +634,9 @@ jobs:
         id: push
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
-          context: .
+          context: image-context
+          file: Dockerfile
+          target: release
           platforms: linux/amd64,linux/arm64
           push: true
           # Docker's own attestations in the image index, beside each platform's
@@ -630,13 +645,19 @@ jobs:
           # imagetools inspect read.
           sbom: true
           provenance: mode=max
-          build-args: |
-            VERSION=${{ github.ref_name }}
           tags: ${{ steps.image-tags.outputs.tags }}
           labels: |
             org.opencontainers.image.version=${{ needs.verify-tag.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      # What was pushed is checked, not assumed: /shint out of each platform's
+      # image must match the published shint.linux.<arch>.sha256.
+      - name: Check the images hold the release binaries
+        env:
+          IMAGE: ${{ steps.image-tags.outputs.image }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: bash .github/scripts/image-binaries.sh check "$IMAGE" "$DIGEST" linux-binaries
 
       # The image's SBOMs, Grype's vulnerability reports and Dockle's checks, one
       # set per platform, each by its platform's own digest
@@ -705,13 +726,13 @@ jobs:
         env:
           IMAGE: ${{ steps.image-tags.outputs.image }}
           DIGEST: ${{ steps.push.outputs.digest }}
-        run: echo "Pushed \`$IMAGE\` (index \`$DIGEST\`) for linux/amd64 and linux/arm64, with SBOMs, Grype and Dockle reports." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Pushed \`$IMAGE\` (index \`$DIGEST\`) for linux/amd64 and linux/arm64 - each holding the release's own shint.linux.<arch>, checked - with SBOMs, Grype and Dockle reports." >> "$GITHUB_STEP_SUMMARY"
 
   ghcr:
     name: GHCR image
-    needs: [verify-tag, lint, vulncheck, hadolint]
+    needs: [verify-tag, binaries]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
@@ -724,8 +745,21 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - name: Set up QEMU (for cross-arch image builds)
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+      # The image holds the release's own Linux binaries - the bytes the binaries
+      # job built, checksummed and attested - copied in by the Dockerfile's
+      # release stage, so nothing is compiled twice and an arm64 image needs no
+      # emulation (#131). Each binary is checked against its .sha256 first, and
+      # only shint.linux.amd64 and shint.linux.arm64 go into the build context
+      # (the pattern also brings linux/arm and linux/ppc64le, which stay out).
+      - name: Download the Linux binaries
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: binary-for-linux-*
+          merge-multiple: true
+          path: linux-binaries
+
+      - name: Check them and make the build context
+        run: bash .github/scripts/image-binaries.sh prepare linux-binaries image-context
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
@@ -760,18 +794,26 @@ jobs:
         id: push
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
-          context: .
+          context: image-context
+          file: Dockerfile
+          target: release
           platforms: linux/amd64,linux/arm64
           push: true
           sbom: true
           provenance: mode=max
-          build-args: |
-            VERSION=${{ github.ref_name }}
           tags: ${{ steps.image-tags.outputs.tags }}
           labels: |
             org.opencontainers.image.version=${{ needs.verify-tag.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      # What was pushed is checked, not assumed: /shint out of each platform's
+      # image must match the published shint.linux.<arch>.sha256.
+      - name: Check the images hold the release binaries
+        env:
+          IMAGE: ${{ steps.image-tags.outputs.image }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: bash .github/scripts/image-binaries.sh check "$IMAGE" "$DIGEST" linux-binaries
 
       - name: Install Syft, Grype and Dockle
         run: |
@@ -829,7 +871,7 @@ jobs:
         env:
           IMAGE: ${{ steps.image-tags.outputs.image }}
           DIGEST: ${{ steps.push.outputs.digest }}
-        run: echo "Pushed \`$IMAGE\` (index \`$DIGEST\`) for linux/amd64 and linux/arm64, with SBOMs, Grype and Dockle reports." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Pushed \`$IMAGE\` (index \`$DIGEST\`) for linux/amd64 and linux/arm64 - each holding the release's own shint.linux.<arch>, checked - with SBOMs, Grype and Dockle reports." >> "$GITHUB_STEP_SUMMARY"
 
   # The images' SBOMs and reports go on the release too, for whoever has a binary
   # and no registry access. It runs once the release exists, whatever the images

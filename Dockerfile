@@ -22,6 +22,19 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     -ldflags="-s -w -X main.Version=${VERSION}" \
     -o /out/shint .
 
+# --- Release image -------------------------------------------------------
+# What every release publishes (docker build --target release): the release's
+# own Linux binary - built, checksummed and attested by the release workflow -
+# copied in, so the image holds the same bytes as the published
+# shint.linux.<arch>. The build context holds shint.linux.amd64 and
+# shint.linux.arm64 and nothing else. Nothing runs here, so an arm64 image
+# needs no emulation. Built from source, below, is still the default.
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab AS release
+ARG TARGETARCH
+COPY --chmod=0755 shint.linux.${TARGETARCH} /shint
+ENTRYPOINT ["/shint"]
+CMD ["--help"]
+
 # --- Final stage ---------------------------------------------------------
 # distroless/static carries CA certificates (needed for the "web" command's
 # HTTPS requests) and nothing else - no shell, no package manager - keeping
