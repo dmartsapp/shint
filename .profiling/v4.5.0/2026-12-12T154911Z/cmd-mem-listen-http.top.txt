@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 09:50:52 CST
+Showing nodes accounting for 77.69MB, 100% of 77.69MB total
+Showing top 30 nodes out of 133
+      flat  flat%   sum%        cum   cum%
+   14.02MB 18.05% 18.05%    14.02MB 18.05%  runtime.mallocgc
+   12.70MB 16.34% 34.39%    12.70MB 16.34%  runtime/pprof.StartCPUProfile
+    7.50MB  9.65% 44.04%     7.50MB  9.65%  syscall.anyToSockaddr
+    6.50MB  8.37% 52.41%     6.50MB  8.37%  net.IP.String
+    6.50MB  8.37% 60.78%     6.50MB  8.37%  net/textproto.(*Reader).ReadLine (inline)
+    5.38MB  6.92% 67.70%     5.38MB  6.92%  compress/flate.(*fastGen).addBlock
+       4MB  5.15% 72.85%        4MB  5.15%  net.(*conn).Read
+    3.42MB  4.40% 77.25%     3.42MB  4.40%  compress/flate.newFastEnc (inline)
+    1.50MB  1.93% 79.18%     1.50MB  1.93%  net/textproto.MIMEHeader.Set
+    1.50MB  1.93% 81.11%     1.50MB  1.93%  net/http.Header.Clone
+    1.50MB  1.93% 83.04%     1.50MB  1.93%  context.(*cancelCtx).propagateCancel
+    1.03MB  1.33% 84.37%     1.03MB  1.33%  regexp.(*bitState).reset
+       1MB  1.29% 85.66%        1MB  1.29%  encoding/json/jsontext.init.func1
+       1MB  1.29% 86.94%        8MB 10.30%  net/http.readRequestLimit
+       1MB  1.29% 88.23%        1MB  1.29%  compress/gzip.NewWriterLevel
+       1MB  1.29% 89.52%    10.50MB 13.52%  net/http.(*conn).readRequest
+       1MB  1.29% 90.81%     1.50MB  1.93%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func2
+       1MB  1.29% 92.09%        1MB  1.29%  net.sockaddrToTCP
+    0.64MB  0.82% 92.92%     4.06MB  5.22%  compress/flate.NewWriter
+    0.50MB  0.65% 93.56%     0.50MB  0.65%  bufio.NewReaderSize
+    0.50MB  0.64% 94.21%     0.50MB  0.64%  time.readFile
+    0.50MB  0.64% 94.85%     0.50MB  0.64%  github.com/spf13/pflag.NewFlagSet
+    0.50MB  0.64% 95.49%     0.50MB  0.64%  net/http.(*Server).newConn
+    0.50MB  0.64% 96.14%        9MB 11.59%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.Listener.Accept
+    0.50MB  0.64% 96.78%     0.50MB  0.64%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func4
+    0.50MB  0.64% 97.43%     0.50MB  0.64%  runtime/pprof.allFrames
+    0.50MB  0.64% 98.07%        2MB  2.57%  context.withCancel (inline)
+    0.50MB  0.64% 98.71%     0.50MB  0.64%  net/textproto.readMIMEHeader
+    0.50MB  0.64% 99.36%     0.50MB  0.64%  github.com/dmartsapp/shint/v4/lib.Fields
+    0.50MB  0.64%   100%     0.50MB  0.64%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.(*Conn).Write

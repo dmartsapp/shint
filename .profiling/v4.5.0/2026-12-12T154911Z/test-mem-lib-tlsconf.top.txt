@@ -1,0 +1,30 @@
+File: lib-tlsconf.test
+Type: alloc_space
+Time: 2026-12-12 09:50:29 CST
+Showing nodes accounting for 2721.88kB, 100% of 2721.88kB total
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 43.51% 43.51%  1184.27kB 43.51%  runtime/pprof.StartCPUProfile
+ 1025.05kB 37.66% 81.17%  1025.05kB 37.66%  runtime.mallocgc
+  512.56kB 18.83%   100%   512.56kB 18.83%  encoding/base64.NewEncoder (inline)
+         0     0%   100%   512.56kB 18.83%  encoding/pem.Encode
+         0     0%   100%   512.56kB 18.83%  github.com/dmartsapp/shint/v4/lib/internal/testutil.NewCA
+         0     0%   100%   512.56kB 18.83%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WritePEM
+         0     0%   100%   512.56kB 18.83%  github.com/dmartsapp/shint/v4/lib/tlsconf.TestBuildTLSConfigBadCertKeyPair
+         0     0%   100%  1184.27kB 43.51%  main.main
+         0     0%   100%   512.05kB 18.81%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 18.85%  runtime.allocm
+         0     0%   100%   512.05kB 18.81%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 43.51%  runtime.main
+         0     0%   100%      513kB 18.85%  runtime.mstart
+         0     0%   100%      513kB 18.85%  runtime.mstart0
+         0     0%   100%      513kB 18.85%  runtime.mstart1
+         0     0%   100%      513kB 18.85%  runtime.newm
+         0     0%   100%  1025.05kB 37.66%  runtime.newobject
+         0     0%   100%      513kB 18.85%  runtime.resetspinning
+         0     0%   100%      513kB 18.85%  runtime.schedule
+         0     0%   100%      513kB 18.85%  runtime.startm
+         0     0%   100%      513kB 18.85%  runtime.wakep
+         0     0%   100%  1184.27kB 43.51%  testing.(*M).Run
+         0     0%   100%  1184.27kB 43.51%  testing.(*M).before
+         0     0%   100%   512.56kB 18.83%  testing.tRunner
+         0     0%   100%  1184.27kB 43.51%  testing/internal/testdeps.TestDeps.StartCPUProfile

@@ -1,0 +1,32 @@
+File: lib-handlers-ss.test
+Type: cpu
+Time: 2026-12-12 09:50:17 CST
+Duration: 204.03ms, Total samples = 20ms ( 9.80%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      20ms   100%   100%       20ms   100%  syscall.rawsyscalln
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ss.TestReadProcSocketsErrors
+         0     0%   100%       10ms 50.00%  internal/syscall/unix.Openat (inline)
+         0     0%   100%       10ms 50.00%  os.OpenFile
+         0     0%   100%       10ms 50.00%  os.RemoveAll (inline)
+         0     0%   100%       10ms 50.00%  os.WriteFile
+         0     0%   100%       20ms   100%  os.ignoringEINTR (inline)
+         0     0%   100%       10ms 50.00%  os.open (inline)
+         0     0%   100%       10ms 50.00%  os.openDirAt
+         0     0%   100%       10ms 50.00%  os.openFileNolog
+         0     0%   100%       10ms 50.00%  os.openFileNolog.func1 (inline)
+         0     0%   100%       10ms 50.00%  os.removeAll
+         0     0%   100%       10ms 50.00%  os.removeAllFrom
+         0     0%   100%       10ms 50.00%  os.rootOpenDir (inline)
+         0     0%   100%       10ms 50.00%  os.rootOpenDir.func1 (inline)
+         0     0%   100%       10ms 50.00%  syscall.Open
+         0     0%   100%       10ms 50.00%  syscall.openat
+         0     0%   100%       10ms 50.00%  syscall.syscall
+         0     0%   100%       10ms 50.00%  syscall.syscall6
+         0     0%   100%       20ms   100%  syscall.syscalln
+         0     0%   100%       10ms 50.00%  testing.(*common).Cleanup.func1
+         0     0%   100%       10ms 50.00%  testing.(*common).makeTempDir.func1
+         0     0%   100%       10ms 50.00%  testing.(*common).runCleanup
+         0     0%   100%       10ms 50.00%  testing.removeAll
+         0     0%   100%       20ms   100%  testing.tRunner
+         0     0%   100%       10ms 50.00%  testing.tRunner.func2

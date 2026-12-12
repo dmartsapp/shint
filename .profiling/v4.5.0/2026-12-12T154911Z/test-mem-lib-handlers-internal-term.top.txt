@@ -1,0 +1,36 @@
+File: lib-handlers-internal-term.test
+Type: alloc_space
+Time: 2026-12-12 09:50:27 CST
+Showing nodes accounting for 3410.47kB, 100% of 3410.47kB total
+Showing top 30 nodes out of 34
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 34.72% 34.72%  1184.27kB 34.72%  runtime/pprof.StartCPUProfile
+ 1025.56kB 30.07% 64.80%  1025.56kB 30.07%  runtime.mallocgc
+  688.56kB 20.19% 84.99%   688.56kB 20.19%  compress/flate.(*fastGen).addBlock
+  512.08kB 15.01%   100%   512.08kB 15.01%  compress/gzip.NewWriterLevel
+         0     0%   100%   688.56kB 20.19%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 20.19%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 20.19%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 20.19%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 20.19%  compress/gzip.(*Writer).Close
+         0     0%   100%  1184.27kB 34.72%  main.main
+         0     0%   100%  1025.56kB 30.07%  runtime.allocm
+         0     0%   100%   512.56kB 15.03%  runtime.gcStart.func4
+         0     0%   100%   512.56kB 15.03%  runtime.mProfStackInit (inline)
+         0     0%   100%  1184.27kB 34.72%  runtime.main
+         0     0%   100%   512.56kB 15.03%  runtime.makeProfStackFP (inline)
+         0     0%   100%   512.56kB 15.03%  runtime.makeslice
+         0     0%   100%   512.56kB 15.03%  runtime.mcommoninit
+         0     0%   100%      513kB 15.04%  runtime.mstart
+         0     0%   100%      513kB 15.04%  runtime.mstart0
+         0     0%   100%      513kB 15.04%  runtime.mstart1
+         0     0%   100%  1025.56kB 30.07%  runtime.newm
+         0     0%   100%      513kB 15.04%  runtime.newobject
+         0     0%   100%      513kB 15.04%  runtime.resetspinning
+         0     0%   100%      513kB 15.04%  runtime.schedule
+         0     0%   100%   512.56kB 15.03%  runtime.startTheWorldWithSema
+         0     0%   100%  1025.56kB 30.07%  runtime.startm
+         0     0%   100%   512.56kB 15.03%  runtime.systemstack
+         0     0%   100%  1025.56kB 30.07%  runtime.wakep
+         0     0%   100%   688.56kB 20.19%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   512.08kB 15.01%  runtime/pprof.newProfileBuilder

@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 09:50:36 CST
+Showing nodes accounting for 82.08MB, 100% of 82.08MB total
+Showing top 30 nodes out of 120
+      flat  flat%   sum%        cum   cum%
+   31.06MB 37.84% 37.84%    31.06MB 37.84%  runtime.mallocgc
+   12.70MB 15.47% 53.31%    12.70MB 15.47%  runtime/pprof.StartCPUProfile
+       5MB  6.09% 59.40%        5MB  6.09%  internal/bytealg.MakeNoZero
+       4MB  4.87% 64.27%        4MB  4.87%  compress/gzip.NewWriterLevel
+    3.36MB  4.10% 68.37%     3.36MB  4.10%  compress/flate.(*fastGen).addBlock
+    3.01MB  3.67% 72.04%     3.01MB  3.67%  bufio.NewReaderSize (inline)
+       3MB  3.66% 75.69%     4.50MB  5.48%  net.(*netFD).connect
+    2.56MB  3.12% 78.81%     4.77MB  5.81%  compress/flate.NewWriter
+    1.71MB  2.08% 80.89%     1.71MB  2.08%  compress/flate.newFastEnc (inline)
+    1.55MB  1.89% 82.78%     1.55MB  1.89%  net/http.init.func2
+    1.51MB  1.83% 84.61%     1.51MB  1.83%  bufio.NewWriterSize (inline)
+    1.50MB  1.83% 86.44%     1.50MB  1.83%  context.(*cancelCtx).Done
+    1.11MB  1.36% 87.80%     2.13MB  2.59%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    1.01MB  1.23% 89.03%     1.01MB  1.23%  github.com/dmartsapp/go-net/web.(*Checker).Run.func1 (inline)
+       1MB  1.22% 90.25%        1MB  1.22%  context.(*cancelCtx).propagateCancel
+       1MB  1.22% 91.47%        1MB  1.22%  syscall.anyToSockaddr
+    0.50MB  0.61% 92.08%     0.50MB  0.61%  regexp.(*bitState).reset
+    0.50MB  0.61% 92.69%     0.50MB  0.61%  compress/flate.newHuffmanEncoder (inline)
+    0.50MB  0.61% 93.30%     0.50MB  0.61%  net/http.(*Request).WithContext
+    0.50MB  0.61% 93.91%     0.50MB  0.61%  net/http.send.func1
+    0.50MB  0.61% 94.52%     0.50MB  0.61%  runtime/pprof.(*profileBuilder).stringIndex (inline)
+    0.50MB  0.61% 95.13%     0.50MB  0.61%  os.statNolog
+    0.50MB  0.61% 95.74%     0.50MB  0.61%  github.com/dmartsapp/go-net/web.(*attempt).trace
+    0.50MB  0.61% 96.34%     0.50MB  0.61%  github.com/dmartsapp/go-net/web.(*attempt).trace.func1
+    0.50MB  0.61% 96.95%    10.02MB 12.21%  net/http.(*Transport).dialConn
+    0.50MB  0.61% 97.56%     0.50MB  0.61%  net/http.(*persistConn).roundTrip
+    0.50MB  0.61% 98.17%        1MB  1.22%  runtime/pprof.(*profileBuilder).emitLocation
+    0.50MB  0.61% 98.78%     0.50MB  0.61%  net.sockaddrToTCP
+    0.50MB  0.61% 99.39%     0.50MB  0.61%  time.map.init.0
+    0.50MB  0.61%   100%     0.50MB  0.61%  context.WithDeadlineCause

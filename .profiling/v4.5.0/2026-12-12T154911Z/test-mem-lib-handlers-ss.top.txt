@@ -1,0 +1,36 @@
+File: lib-handlers-ss.test
+Type: alloc_space
+Time: 2026-12-12 09:50:17 CST
+Showing nodes accounting for 5526.59kB, 100% of 5526.59kB total
+Showing top 30 nodes out of 46
+      flat  flat%   sum%        cum   cum%
+ 1762.94kB 31.90% 31.90%  1762.94kB 31.90%  runtime/pprof.StartCPUProfile
+ 1538.05kB 27.83% 59.73%  1538.05kB 27.83%  runtime.mallocgc
+ 1024.05kB 18.53% 78.26%  1024.05kB 18.53%  os.newFile
+  688.56kB 12.46% 90.72%   688.56kB 12.46%  compress/flate.(*fastGen).addBlock
+     513kB  9.28%   100%      513kB  9.28%  bytes.growSlice
+         0     0%   100%      513kB  9.28%  bytes.(*Buffer).ReadFrom
+         0     0%   100%      513kB  9.28%  bytes.(*Buffer).grow
+         0     0%   100%   688.56kB 12.46%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 12.46%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 12.46%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 12.46%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 12.46%  compress/gzip.(*Writer).Close
+         0     0%   100%      513kB  9.28%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%      513kB  9.28%  io.Copy (inline)
+         0     0%   100%      513kB  9.28%  io.copyBuffer
+         0     0%   100%  2786.99kB 50.43%  main.main
+         0     0%   100%      513kB  9.28%  os.(*File).WriteTo
+         0     0%   100%  1024.05kB 18.53%  os.Create (inline)
+         0     0%   100%  1024.05kB 18.53%  os.OpenFile
+         0     0%   100%      513kB  9.28%  os.genericWriteTo
+         0     0%   100%  1024.05kB 18.53%  os.openFileNolog
+         0     0%   100%   512.05kB  9.27%  runtime.(*scavengerState).init
+         0     0%   100%     1026kB 18.56%  runtime.allocm
+         0     0%   100%   512.05kB  9.27%  runtime.bgscavenge
+         0     0%   100%  2786.99kB 50.43%  runtime.main
+         0     0%   100%      513kB  9.28%  runtime.mcall
+         0     0%   100%      513kB  9.28%  runtime.mstart
+         0     0%   100%      513kB  9.28%  runtime.mstart0
+         0     0%   100%      513kB  9.28%  runtime.mstart1
+         0     0%   100%     1026kB 18.56%  runtime.newm

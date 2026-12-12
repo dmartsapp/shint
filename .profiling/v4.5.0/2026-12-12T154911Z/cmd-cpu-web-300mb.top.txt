@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-12 09:50:38 CST
+Duration: 2.02s, Total samples = 500ms (24.73%)
+Showing nodes accounting for 500ms, 100% of 500ms total
+Showing top 30 nodes out of 46
+      flat  flat%   sum%        cum   cum%
+     450ms 90.00% 90.00%      450ms 90.00%  syscall.rawsyscalln
+      50ms 10.00%   100%       50ms 10.00%  runtime.kevent
+         0     0%   100%      440ms 88.00%  bufio.(*Reader).Read
+         0     0%   100%       10ms  2.00%  fmt.Fprintln
+         0     0%   100%       10ms  2.00%  fmt.Println (inline)
+         0     0%   100%      440ms 88.00%  github.com/dmartsapp/go-net/web.(*Checker).Run.func3
+         0     0%   100%      440ms 88.00%  github.com/dmartsapp/go-net/web.(*Checker).do
+         0     0%   100%      440ms 88.00%  github.com/dmartsapp/go-net/web.(*countConn).Read
+         0     0%   100%       10ms  2.00%  github.com/dmartsapp/shint/v4/lib/handlers/web.Run
+         0     0%   100%       10ms  2.00%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0%   100%       10ms  2.00%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%       10ms  2.00%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%      440ms 88.00%  internal/poll.(*FD).Read
+         0     0%   100%       10ms  2.00%  internal/poll.(*FD).Write
+         0     0%   100%      450ms 90.00%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%      440ms 88.00%  io.(*LimitedReader).Read
+         0     0%   100%      440ms 88.00%  io.Copy (inline)
+         0     0%   100%      440ms 88.00%  io.copyBuffer
+         0     0%   100%      440ms 88.00%  io.discard.ReadFrom
+         0     0%   100%       10ms  2.00%  main.init.func3
+         0     0%   100%       10ms  2.00%  main.main
+         0     0%   100%      440ms 88.00%  net.(*conn).Read
+         0     0%   100%      440ms 88.00%  net.(*netFD).Read
+         0     0%   100%      440ms 88.00%  net/http.(*body).Read
+         0     0%   100%      440ms 88.00%  net/http.(*body).readLocked
+         0     0%   100%      440ms 88.00%  net/http.(*bodyEOFSignal).Read
+         0     0%   100%      440ms 88.00%  net/http.(*cancelTimerBody).Read
+         0     0%   100%      440ms 88.00%  net/http.(*persistConn).Read
+         0     0%   100%       10ms  2.00%  os.(*File).Write
+         0     0%   100%       10ms  2.00%  os.(*File).write (inline)

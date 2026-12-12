@@ -1,0 +1,36 @@
+File: lib-handlers-ip.test
+Type: alloc_space
+Time: 2026-12-12 09:50:16 CST
+Showing nodes accounting for 4258.43kB, 100% of 4258.43kB total
+Showing top 30 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+ 2562.16kB 60.17% 60.17%  2562.16kB 60.17%  runtime.mallocgc
+ 1184.27kB 27.81% 87.98%  1184.27kB 27.81%  runtime/pprof.StartCPUProfile
+     512kB 12.02%   100%      512kB 12.02%  os.newFile
+         0     0%   100%  1696.28kB 39.83%  main.main
+         0     0%   100%      512kB 12.02%  os.Create (inline)
+         0     0%   100%      512kB 12.02%  os.OpenFile
+         0     0%   100%      512kB 12.02%  os.openFileNolog
+         0     0%   100%   512.05kB 12.02%  runtime.(*scavengerState).init
+         0     0%   100%  1024.11kB 24.05%  runtime.acquireSudog
+         0     0%   100%     1026kB 24.09%  runtime.allocm
+         0     0%   100%   512.05kB 12.02%  runtime.bgscavenge
+         0     0%   100%      513kB 12.05%  runtime.forEachP.func1
+         0     0%   100%      513kB 12.05%  runtime.forEachPInternal
+         0     0%   100%  1024.11kB 24.05%  runtime.gcBgMarkWorker
+         0     0%   100%  1024.11kB 24.05%  runtime.gcMarkDone
+         0     0%   100%      513kB 12.05%  runtime.handoffp
+         0     0%   100%  1696.28kB 39.83%  runtime.main
+         0     0%   100%      513kB 12.05%  runtime.mstart
+         0     0%   100%      513kB 12.05%  runtime.mstart0
+         0     0%   100%      513kB 12.05%  runtime.mstart1
+         0     0%   100%     1026kB 24.09%  runtime.newm
+         0     0%   100%  2562.16kB 60.17%  runtime.newobject
+         0     0%   100%      513kB 12.05%  runtime.resetspinning
+         0     0%   100%      513kB 12.05%  runtime.schedule
+         0     0%   100%  1024.11kB 24.05%  runtime.semacquire (inline)
+         0     0%   100%  1024.11kB 24.05%  runtime.semacquire1
+         0     0%   100%     1026kB 24.09%  runtime.startm
+         0     0%   100%      513kB 12.05%  runtime.systemstack
+         0     0%   100%      513kB 12.05%  runtime.wakep
+         0     0%   100%      512kB 12.02%  sync.(*Once).Do (inline)

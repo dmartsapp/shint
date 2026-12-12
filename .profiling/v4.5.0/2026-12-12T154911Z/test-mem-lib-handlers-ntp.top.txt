@@ -1,0 +1,36 @@
+File: lib-handlers-ntp.test
+Type: alloc_space
+Time: 2026-12-12 09:50:05 CST
+Showing nodes accounting for 4400.74kB, 100% of 4400.74kB total
+Showing top 30 nodes out of 48
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 26.91% 26.91%  1184.27kB 26.91%  runtime/pprof.StartCPUProfile
+  655.29kB 14.89% 41.80%   655.29kB 14.89%  compress/flate.NewWriter (inline)
+     513kB 11.66% 53.46%      513kB 11.66%  runtime.mallocgc
+  512.08kB 11.64% 65.09%   512.08kB 11.64%  compress/gzip.NewWriterLevel
+  512.06kB 11.64% 76.73%   512.06kB 11.64%  syscall.ByteSliceFromString
+  512.02kB 11.63% 88.37%   512.02kB 11.63%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  512.01kB 11.63%   100%   512.01kB 11.63%  internal/strconv.FormatInt
+         0     0%   100%   655.29kB 14.89%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.01kB 11.63%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.Run
+         0     0%   100%   512.01kB 11.63%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot
+         0     0%   100%   512.01kB 11.63%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot.func1
+         0     0%   100%   512.01kB 11.63%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.queryNTP
+         0     0%   100%   512.01kB 11.63%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%   512.01kB 11.63%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%   512.01kB 11.63%  internal/strconv.Itoa (inline)
+         0     0%   100%  1696.34kB 38.55%  main.main
+         0     0%   100%   512.06kB 11.64%  os.Create (inline)
+         0     0%   100%   512.06kB 11.64%  os.OpenFile
+         0     0%   100%   512.06kB 11.64%  os.ignoringEINTR (inline)
+         0     0%   100%   512.06kB 11.64%  os.open (inline)
+         0     0%   100%   512.06kB 11.64%  os.openFileNolog
+         0     0%   100%   512.06kB 11.64%  os.openFileNolog.func1 (inline)
+         0     0%   100%      513kB 11.66%  runtime.allocm
+         0     0%   100%  1696.34kB 38.55%  runtime.main
+         0     0%   100%      513kB 11.66%  runtime.mstart
+         0     0%   100%      513kB 11.66%  runtime.mstart0
+         0     0%   100%      513kB 11.66%  runtime.mstart1
+         0     0%   100%      513kB 11.66%  runtime.newm
+         0     0%   100%      513kB 11.66%  runtime.newobject
+         0     0%   100%      513kB 11.66%  runtime.resetspinning

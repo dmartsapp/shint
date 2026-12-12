@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-12 09:50:33 CST
+Showing nodes accounting for 72.45MB, 100% of 72.45MB total
+Showing top 30 nodes out of 121
+      flat  flat%   sum%        cum   cum%
+   32.56MB 44.94% 44.94%    32.56MB 44.94%  runtime.mallocgc
+   11.51MB 15.89% 60.83%    11.51MB 15.89%  runtime/pprof.StartCPUProfile
+    5.50MB  7.59% 68.42%     5.50MB  7.59%  net/netip.AddrPort.String
+       4MB  5.52% 73.94%        4MB  5.52%  internal/poll.runtime_pollSetDeadline
+    2.85MB  3.93% 77.87%     2.85MB  3.93%  compress/flate.newFastEnc (inline)
+    2.02MB  2.78% 80.66%     2.02MB  2.78%  compress/flate.(*fastGen).addBlock
+    1.92MB  2.65% 83.30%     5.80MB  8.00%  compress/flate.NewWriter
+    1.50MB  2.07% 85.38%     1.50MB  2.07%  syscall.anyToSockaddr
+    1.02MB  1.41% 86.78%     1.02MB  1.41%  reflect.compiledTypelinks
+       1MB  1.38% 88.17%        1MB  1.38%  context.(*cancelCtx).propagateCancel
+       1MB  1.38% 89.55%        1MB  1.38%  os/signal.NotifyContext
+    0.53MB  0.73% 90.28%     3.88MB  5.35%  compress/flate.(*compressor).init
+    0.51MB   0.7% 90.98%     0.51MB   0.7%  encoding/json/jsontext.AppendFormat[go.shape.[]uint8]
+    0.51MB   0.7% 91.69%     0.51MB   0.7%  fmt.(*buffer).writeString (inline)
+    0.51MB   0.7% 92.39%     3.05MB  4.21%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run.func1
+    0.50MB  0.69% 93.09%     0.50MB  0.69%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.map.init.0
+    0.50MB  0.69% 93.78%     0.50MB  0.69%  unicode.map.init.2
+    0.50MB  0.69% 94.47%     0.50MB  0.69%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func1
+    0.50MB  0.69% 95.17%     0.50MB  0.69%  github.com/dmartsapp/shint/v4/lib.map.init.0
+    0.50MB  0.69% 95.86%     1.52MB  2.10%  encoding/json/v2.makeStructArshaler.func2
+    0.50MB  0.69% 96.55%     0.50MB  0.69%  compress/flate.newHuffmanEncoder (inline)
+    0.50MB  0.69% 97.24%     0.50MB  0.69%  github.com/spf13/cobra.(*Command).initCompleteCmd
+    0.50MB  0.69% 97.93%     0.50MB  0.69%  github.com/dmartsapp/shint/v4/lib/handlers/ss.init
+    0.50MB  0.69% 98.62%     0.50MB  0.69%  compress/gzip.NewWriterLevel
+    0.50MB  0.69% 99.31%     0.50MB  0.69%  time.newTimer
+    0.50MB  0.69%   100%     0.50MB  0.69%  time.map.init.0
+         0     0%   100%     2.02MB  2.78%  compress/flate.(*Writer).Close
+         0     0%   100%     2.02MB  2.78%  compress/flate.(*compressor).close
+         0     0%   100%     2.02MB  2.78%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     2.02MB  2.78%  compress/flate.(*fastEncL1).encode

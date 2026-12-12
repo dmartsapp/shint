@@ -1,0 +1,36 @@
+File: lib-handlers-telnet.test
+Type: alloc_space
+Time: 2026-12-12 09:49:43 CST
+Showing nodes accounting for 6579.54kB, 100% of 6579.54kB total
+Showing top 30 nodes out of 48
+      flat  flat%   sum%        cum   cum%
+ 2178.66kB 33.11% 33.11%  2178.66kB 33.11%  github.com/dmartsapp/go-net/telnet.(*Checker).Run
+ 2049.29kB 31.15% 64.26%  2049.29kB 31.15%  runtime.mallocgc
+ 1184.27kB 18.00% 82.26%  1184.27kB 18.00%  runtime/pprof.StartCPUProfile
+  655.29kB  9.96% 92.22%   655.29kB  9.96%  compress/flate.NewWriter (inline)
+  512.02kB  7.78%   100%   512.02kB  7.78%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   655.29kB  9.96%  compress/gzip.(*Writer).Write
+         0     0%   100%  2178.66kB 33.11%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+         0     0%   100%   544.67kB  8.28%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerDelayIsFromTheEnd
+         0     0%   100%   544.67kB  8.28%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerDelayIsFromTheEnd.func1
+         0     0%   100%   544.67kB  8.28%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerFailureText
+         0     0%   100%   544.67kB  8.28%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerFailureText.func1
+         0     0%   100%   544.67kB  8.28%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerMultipleIterationsNoRace
+         0     0%   100%   544.67kB  8.28%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerMultipleIterationsNoRace.func1
+         0     0%   100%   544.67kB  8.28%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerSuccessJSON
+         0     0%   100%   544.67kB  8.28%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerSuccessJSON.func1
+         0     0%   100%  2178.66kB 33.11%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1184.27kB 18.00%  main.main
+         0     0%   100%   512.05kB  7.78%  runtime.(*scavengerState).init
+         0     0%   100%   512.01kB  7.78%  runtime.(*timer).maybeAdd
+         0     0%   100%   512.01kB  7.78%  runtime.(*timer).modify
+         0     0%   100%   512.01kB  7.78%  runtime.(*timer).reset (inline)
+         0     0%   100%   512.01kB  7.78%  runtime.(*timers).addHeap
+         0     0%   100%      513kB  7.80%  runtime.allocm
+         0     0%   100%   512.05kB  7.78%  runtime.bgscavenge
+         0     0%   100%   512.01kB  7.78%  runtime.growslice
+         0     0%   100%  1184.27kB 18.00%  runtime.main
+         0     0%   100%   512.23kB  7.79%  runtime.malg
+         0     0%   100%   512.01kB  7.78%  runtime.mcall
+         0     0%   100%      513kB  7.80%  runtime.mstart
+         0     0%   100%      513kB  7.80%  runtime.mstart0

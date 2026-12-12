@@ -1,0 +1,36 @@
+File: lib-handlers-nmap.test
+Type: alloc_space
+Time: 2026-12-12 09:49:58 CST
+Showing nodes accounting for 33514.22kB, 100% of 33514.22kB total
+Showing top 30 nodes out of 128
+      flat  flat%   sum%        cum   cum%
+ 5761.36kB 17.19% 17.19% 10363.98kB 30.92%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+ 3072.05kB  9.17% 26.36%  3072.05kB  9.17%  net/netip.Addr.String
+ 2563.28kB  7.65% 34.01%  2563.28kB  7.65%  runtime.mallocgc
+ 2368.55kB  7.07% 41.07%  5440.59kB 16.23%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.sweepAddresses
+ 2368.55kB  7.07% 48.14%  2368.55kB  7.07%  slices.Clone[go.shape.[]string,go.shape.string]
+ 2075.27kB  6.19% 54.33%  2075.27kB  6.19%  reflect.growslice
+ 1536.28kB  4.58% 58.92%  3072.46kB  9.17%  net.(*Dialer).DialContext
+ 1215.39kB  3.63% 62.54%  1215.39kB  3.63%  encoding/json/jsontext.AppendFormat[go.shape.[]uint8]
+ 1185.57kB  3.54% 66.08%  1185.57kB  3.54%  fmt.(*buffer).writeString (inline)
+ 1184.27kB  3.53% 69.61%  1184.27kB  3.53%  runtime/pprof.StartCPUProfile
+ 1128.13kB  3.37% 72.98%  1128.13kB  3.37%  bytes.Clone (inline)
+ 1089.35kB  3.25% 76.23%  1089.35kB  3.25%  slices.Grow[go.shape.[]uint8,go.shape.uint8]
+ 1034.07kB  3.09% 79.32%  6154.70kB 18.36%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+ 1024.06kB  3.06% 82.37%  1024.06kB  3.06%  net/netip.AddrPort.String
+  688.56kB  2.05% 84.43%   688.56kB  2.05%  compress/flate.(*fastGen).addBlock
+  561.50kB  1.68% 86.10%   561.50kB  1.68%  encoding/json/v2.makeStructArshaler.func2
+  561.50kB  1.68% 87.78%   561.50kB  1.68%  internal/strconv.fmtEFG
+  512.14kB  1.53% 89.31%   512.14kB  1.53%  reflect.mapassign_faststr0
+  512.10kB  1.53% 90.83%   512.10kB  1.53%  context.(*cancelCtx).propagateCancel
+  512.05kB  1.53% 92.36%   512.05kB  1.53%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.TestNmapHandlerReportsInterruptedScan.func1
+  512.05kB  1.53% 93.89%   512.05kB  1.53%  os.NewSyscallError (inline)
+  512.05kB  1.53% 95.42%   512.05kB  1.53%  time.Sleep
+  512.02kB  1.53% 96.94%   512.02kB  1.53%  github.com/dmartsapp/shint/v4/lib.Fields
+  512.02kB  1.53% 98.47%   512.02kB  1.53%  net.(*Resolver).internetAddrList.func1
+  512.02kB  1.53%   100%   512.02kB  1.53%  reflect.makemap
+         0     0%   100%   688.56kB  2.05%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  2.05%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  2.05%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  2.05%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  2.05%  compress/gzip.(*Writer).Close

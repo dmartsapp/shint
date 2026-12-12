@@ -1,0 +1,26 @@
+File: lib-handlers-cidr.test
+Type: alloc_space
+Time: 2026-12-12 09:50:15 CST
+Showing nodes accounting for 3300.10kB, 100% of 3300.10kB total
+      flat  flat%   sum%        cum   cum%
+ 1762.94kB 53.42% 53.42%  1762.94kB 53.42%  runtime/pprof.StartCPUProfile
+ 1025.05kB 31.06% 84.48%  1025.05kB 31.06%  runtime.mallocgc
+  512.12kB 15.52%   100%   512.12kB 15.52%  github.com/dmartsapp/shint/v4/lib/handlers/cidr.TestSubnetStats
+         0     0%   100%  1762.94kB 53.42%  main.main
+         0     0%   100%   512.05kB 15.52%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 15.54%  runtime.allocm
+         0     0%   100%   512.05kB 15.52%  runtime.bgscavenge
+         0     0%   100%  1762.94kB 53.42%  runtime.main
+         0     0%   100%      513kB 15.54%  runtime.mstart
+         0     0%   100%      513kB 15.54%  runtime.mstart0
+         0     0%   100%      513kB 15.54%  runtime.mstart1
+         0     0%   100%      513kB 15.54%  runtime.newm
+         0     0%   100%  1025.05kB 31.06%  runtime.newobject
+         0     0%   100%      513kB 15.54%  runtime.resetspinning
+         0     0%   100%      513kB 15.54%  runtime.schedule
+         0     0%   100%      513kB 15.54%  runtime.startm
+         0     0%   100%      513kB 15.54%  runtime.wakep
+         0     0%   100%  1762.94kB 53.42%  testing.(*M).Run
+         0     0%   100%  1762.94kB 53.42%  testing.(*M).before
+         0     0%   100%   512.12kB 15.52%  testing.tRunner
+         0     0%   100%  1762.94kB 53.42%  testing/internal/testdeps.TestDeps.StartCPUProfile

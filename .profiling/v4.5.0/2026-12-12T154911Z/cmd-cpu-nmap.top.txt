@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-12 09:50:44 CST
+Duration: 2.02s, Total samples = 1.90s (93.84%)
+Showing nodes accounting for 1.90s, 100% of 1.90s total
+Showing top 30 nodes out of 123
+      flat  flat%   sum%        cum   cum%
+     1.43s 75.26% 75.26%      1.43s 75.26%  syscall.rawsyscalln
+     0.29s 15.26% 90.53%      0.29s 15.26%  runtime.kevent
+     0.05s  2.63% 93.16%      0.05s  2.63%  runtime.pthread_cond_wait
+     0.03s  1.58% 94.74%      0.03s  1.58%  runtime.madvise
+     0.03s  1.58% 96.32%      0.03s  1.58%  runtime.mmap
+     0.01s  0.53% 96.84%      0.01s  0.53%  runtime.(*_panic).nextDefer
+     0.01s  0.53% 97.37%      0.01s  0.53%  runtime.memclrNoHeapPointers
+     0.01s  0.53% 97.89%      0.01s  0.53%  runtime.pcvalue
+     0.01s  0.53% 98.42%      0.01s  0.53%  runtime.pthread_cond_signal
+     0.01s  0.53% 98.95%      0.01s  0.53%  runtime.pthread_kill
+     0.01s  0.53% 99.47%      0.03s  1.58%  runtime.scanObjectsSmall
+     0.01s  0.53%   100%      0.01s  0.53%  runtime.usleep
+         0     0%   100%      0.01s  0.53%  _.goready.func1
+         0     0%   100%      0.01s  0.53%  context.(*cancelCtx).propagateCancel
+         0     0%   100%      0.01s  0.53%  context.AfterFunc
+         0     0%   100%      1.70s 89.47%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      1.70s 89.47%  github.com/dmartsapp/shint/v4/lib.IsPortUp
+         0     0%   100%      1.70s 89.47%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+         0     0%   100%      0.30s 15.79%  internal/poll.(*FD).Close
+         0     0%   100%      0.25s 13.16%  internal/poll.(*FD).Init
+         0     0%   100%      0.30s 15.79%  internal/poll.(*FD).decref
+         0     0%   100%      0.30s 15.79%  internal/poll.(*FD).destroy
+         0     0%   100%      0.30s 15.79%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%      0.25s 13.16%  internal/poll.(*pollDesc).init
+         0     0%   100%      0.25s 13.16%  internal/poll.runtime_pollOpen
+         0     0%   100%      0.01s  0.53%  internal/runtime/maps.(*Map).growToSmall
+         0     0%   100%      0.01s  0.53%  internal/runtime/maps.newGroups (inline)
+         0     0%   100%      0.01s  0.53%  internal/runtime/maps.newarray
+         0     0%   100%      1.70s 89.47%  net.(*Dialer).DialContext
+         0     0%   100%      0.30s 15.79%  net.(*netFD).Close

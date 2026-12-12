@@ -1,0 +1,36 @@
+File: lib-handlers-ping.test
+Type: alloc_space
+Time: 2026-12-12 09:49:44 CST
+Showing nodes accounting for 5122.84kB, 100% of 5122.84kB total
+Showing top 30 nodes out of 44
+      flat  flat%   sum%        cum   cum%
+ 1538.05kB 30.02% 30.02%  1538.05kB 30.02%  runtime.mallocgc
+ 1184.27kB 23.12% 53.14%  1184.27kB 23.12%  runtime/pprof.StartCPUProfile
+  688.56kB 13.44% 66.58%   688.56kB 13.44%  compress/flate.(*fastGen).addBlock
+  655.29kB 12.79% 79.37%   655.29kB 12.79%  compress/flate.NewWriter (inline)
+  544.67kB 10.63% 90.01%   544.67kB 10.63%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+     512kB  9.99%   100%      512kB  9.99%  os.newFile
+         0     0%   100%   688.56kB 13.44%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 13.44%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 13.44%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 13.44%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 13.44%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB 12.79%  compress/gzip.(*Writer).Write
+         0     0%   100%   544.67kB 10.63%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%   544.67kB 10.63%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPShowsPayloadSize
+         0     0%   100%   544.67kB 10.63%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPShowsPayloadSize.func1
+         0     0%   100%   544.67kB 10.63%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1696.28kB 33.11%  main.main
+         0     0%   100%      512kB  9.99%  os.Create (inline)
+         0     0%   100%      512kB  9.99%  os.OpenFile
+         0     0%   100%      512kB  9.99%  os.openFileNolog
+         0     0%   100%   512.05kB 10.00%  runtime.(*scavengerState).init
+         0     0%   100%     1026kB 20.03%  runtime.allocm
+         0     0%   100%   512.05kB 10.00%  runtime.bgscavenge
+         0     0%   100%  1696.28kB 33.11%  runtime.main
+         0     0%   100%     1026kB 20.03%  runtime.mstart
+         0     0%   100%     1026kB 20.03%  runtime.mstart0
+         0     0%   100%     1026kB 20.03%  runtime.mstart1
+         0     0%   100%     1026kB 20.03%  runtime.newm
+         0     0%   100%  1538.05kB 30.02%  runtime.newobject
+         0     0%   100%     1026kB 20.03%  runtime.resetspinning

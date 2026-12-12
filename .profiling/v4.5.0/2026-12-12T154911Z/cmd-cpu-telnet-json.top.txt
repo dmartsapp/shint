@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-12 09:50:33 CST
+Duration: 2.07s, Total samples = 110ms ( 5.32%)
+Showing nodes accounting for 110ms, 100% of 110ms total
+Showing top 30 nodes out of 84
+      flat  flat%   sum%        cum   cum%
+      60ms 54.55% 54.55%       60ms 54.55%  syscall.rawsyscalln
+      30ms 27.27% 81.82%       30ms 27.27%  runtime.kevent
+      10ms  9.09% 90.91%       10ms  9.09%  runtime.getGCMaskOnDemand
+      10ms  9.09%   100%       10ms  9.09%  runtime.usleep
+         0     0%   100%       10ms  9.09%  encoding/json.Marshal (inline)
+         0     0%   100%       10ms  9.09%  encoding/json.MarshalIndent
+         0     0%   100%       10ms  9.09%  encoding/json/internal/jsonwire.AppendQuote
+         0     0%   100%       10ms  9.09%  encoding/json/v2.Marshal
+         0     0%   100%       10ms  9.09%  encoding/json/v2.makeInterfaceArshaler.func1
+         0     0%   100%       10ms  9.09%  encoding/json/v2.makeSliceArshaler.func2
+         0     0%   100%       10ms  9.09%  encoding/json/v2.makeStringArshaler.func1
+         0     0%   100%       10ms  9.09%  encoding/json/v2.makeStructArshaler.func2
+         0     0%   100%       10ms  9.09%  encoding/json/v2.marshalEncode
+         0     0%   100%       10ms  9.09%  encoding/json/v2.marshalValueAny
+         0     0%   100%       80ms 72.73%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%       80ms 72.73%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run.func1
+         0     0%   100%       10ms  9.09%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%       10ms  9.09%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%       10ms  9.09%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%       20ms 18.18%  internal/poll.(*FD).Close
+         0     0%   100%       20ms 18.18%  internal/poll.(*FD).Init
+         0     0%   100%       10ms  9.09%  internal/poll.(*FD).SetsockoptInt
+         0     0%   100%       20ms 18.18%  internal/poll.(*FD).decref
+         0     0%   100%       20ms 18.18%  internal/poll.(*FD).destroy
+         0     0%   100%       20ms 18.18%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       20ms 18.18%  internal/poll.(*pollDesc).init
+         0     0%   100%       20ms 18.18%  internal/poll.runtime_pollOpen
+         0     0%   100%       10ms  9.09%  main.init.func1

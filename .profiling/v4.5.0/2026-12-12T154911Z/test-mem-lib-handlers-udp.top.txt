@@ -1,0 +1,36 @@
+File: lib-handlers-udp.test
+Type: alloc_space
+Time: 2026-12-12 09:50:02 CST
+Showing nodes accounting for 7535.59kB, 100% of 7535.59kB total
+Showing top 30 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+ 2051.05kB 27.22% 27.22%  2051.05kB 27.22%  runtime.mallocgc
+    1634kB 21.68% 48.90%     1634kB 21.68%  github.com/dmartsapp/go-net/udp.(*Prober).probe
+ 1114.52kB 14.79% 63.69%  1114.52kB 14.79%  github.com/dmartsapp/go-net/udp.(*Prober).Run
+ 1024.02kB 13.59% 77.28%  1024.02kB 13.59%  net.(*UDPConn).readFrom
+  655.29kB  8.70% 85.98%   655.29kB  8.70%  compress/flate.NewWriter (inline)
+  544.67kB  7.23% 93.20%   544.67kB  7.23%  github.com/dmartsapp/shint/v4/lib/handlers/udp.ParseHexPayload
+  512.05kB  6.80%   100%   512.05kB  6.80%  runtime/pprof.(*profileBuilder).emitLocation
+         0     0%   100%   655.29kB  8.70%  compress/gzip.(*Writer).Write
+         0     0%   100%     1634kB 21.68%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func3
+         0     0%   100%  1114.52kB 14.79%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run
+         0     0%   100%   544.67kB  7.23%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestParseHexPayload
+         0     0%   100%   557.26kB  7.40%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerLogLevelFollowsWhetherTheProbeFailed
+         0     0%   100%   557.26kB  7.40%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerLogLevelFollowsWhetherTheProbeFailed.func1 (inline)
+         0     0%   100%   557.26kB  7.40%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerLogLevelFollowsWhetherTheProbeFailed.func1.func1
+         0     0%   100%   557.26kB  7.40%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerUsesGeneratedPayloadWhenDataEmpty
+         0     0%   100%   557.26kB  7.40%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerUsesGeneratedPayloadWhenDataEmpty.func1
+         0     0%   100%   512.01kB  6.79%  github.com/dmartsapp/shint/v4/lib/handlers/udp.startEchoUDPServer.func1
+         0     0%   100%   512.01kB  6.79%  github.com/dmartsapp/shint/v4/lib/handlers/udp.startSilentUDPServer.func1
+         0     0%   100%  1114.52kB 14.79%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1024.02kB 13.59%  net.(*UDPConn).ReadFromUDP (inline)
+         0     0%   100%  1024.02kB 13.59%  net.(*UDPConn).readFromUDP
+         0     0%   100%   512.05kB  6.80%  runtime.(*scavengerState).init
+         0     0%   100%     1539kB 20.42%  runtime.allocm
+         0     0%   100%   512.05kB  6.80%  runtime.bgscavenge
+         0     0%   100%     1539kB 20.42%  runtime.mstart
+         0     0%   100%     1539kB 20.42%  runtime.mstart0
+         0     0%   100%     1539kB 20.42%  runtime.mstart1
+         0     0%   100%     1539kB 20.42%  runtime.newm
+         0     0%   100%  2051.05kB 27.22%  runtime.newobject
+         0     0%   100%     1539kB 20.42%  runtime.resetspinning

@@ -4,7 +4,7 @@ Notable changes to shint, newest first. Versions follow [semantic versioning](ht
 
 Releases before v3.0.0 predate this file; see the [GitHub releases](https://github.com/dmartsapp/shint/releases) and tags.
 
-## v4.5.0 - unreleased
+## v4.5.0 - 2026-12-12
 
 - **New: install with Homebrew, on macOS and Linux - `brew install dmartsapp/tap/shint` ([#122](https://github.com/dmartsapp/shint/issues/122)).** The formula installs the release's own binary, checked against its published SHA-256, with the bash, zsh and fish completions; `brew upgrade shint` moves to the next release. Every release now updates the tap, [dmartsapp/homebrew-tap](https://github.com/dmartsapp/homebrew-tap), by itself (see [Install](https://shint.dmarts.app/docs/install.html)).
 - **New: install with apt and dnf, on Debian, Ubuntu, Fedora, RHEL, Rocky and Alma - `sudo apt install shint`, `sudo dnf install shint` ([#124](https://github.com/dmartsapp/shint/issues/124)).** After adding the dmarts.app package repository once ([Install](https://shint.dmarts.app/docs/install.html#debian-and-ubuntu-apt)), `apt upgrade` and `dnf upgrade` move to each new release. The packages hold the release's own Linux binaries - amd64, arm64, 32-bit arm and ppc64le - checked against their published SHA-256, with the bash, zsh and fish completions; the repository, at [pkg.dmarts.app](https://pkg.dmarts.app), and every `.rpm` are signed, and it keeps the last five releases. Every release builds the packages and updates the repository by itself, and attaches the `.deb` and `.rpm` files to the release too, each with a `.sha256` file and a build attestation.
