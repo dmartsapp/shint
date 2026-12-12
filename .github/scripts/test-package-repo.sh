@@ -3,7 +3,7 @@
 # A local bare repository stands in for dmartsapp/packages, and packages built
 # by linux-packages.sh from stand-in binaries for a release's. Without secrets
 # it runs anywhere; the rest needs dpkg-deb, rpmbuild, rpmsign, apt-ftparchive,
-# createrepo_c and gpg (CI installs rpm and createrepo-c; a Mac has none of
+# createrepo_c and gpg (CI installs them and fails without them; a Mac has none of
 # them, and says the rest was skipped), with a throw-away key made here.
 set -uo pipefail
 
@@ -13,6 +13,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 failures=0
 check() { if [ "$2" = 0 ]; then echo "PASS  $1"; else echo "FAIL  $1"; failures=$((failures+1)); fi; }
+# On a Mac the tools are missing and the rest is skipped; in CI a missing tool
+# is a failure, so a runner image without one cannot pass by skipping (#126).
+skip() { if [ -n "${GITHUB_ACTIONS:-}" ]; then check "$1 - CI must have the tools" 1; else echo "SKIP  $1"; fi; }
 if command -v sha256sum >/dev/null 2>&1; then hasher=(sha256sum); else hasher=(shasum -a 256); fi
 
 git init -q --bare -b main "$tmp/repo.git"
@@ -45,7 +48,7 @@ check "no TAG: refuses"                          "$([ $? -ne 0 ]; echo $?)"
 missing=""
 for t in dpkg-deb rpmbuild rpmsign apt-ftparchive createrepo_c gpg; do command -v "$t" >/dev/null 2>&1 || missing="$missing $t"; done
 if [ -n "$missing" ]; then
-  echo "SKIP  publishing: no$missing here (CI has them)"
+  skip "publishing: no$missing here"
 else
   # Stand-in release binaries, and a throw-away key.
   mkdir -p "$tmp/bins"

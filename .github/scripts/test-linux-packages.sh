@@ -2,7 +2,7 @@
 # Tests for linux-packages.sh:  bash .github/scripts/test-linux-packages.sh
 # Stand-in binaries (shell scripts that write completions) take the release's
 # place. The checks of the input run anywhere; building needs dpkg-deb and
-# rpmbuild (CI installs rpm; a Mac has neither, and says the build was skipped),
+# rpmbuild (CI installs rpm and fails without it; a Mac has neither, and says the build was skipped),
 # and signing needs gpg and rpmsign too, with a throw-away key made here.
 set -uo pipefail
 
@@ -12,6 +12,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 failures=0
 check() { if [ "$2" = 0 ]; then echo "PASS  $1"; else echo "FAIL  $1"; failures=$((failures+1)); fi; }
+# On a Mac the tools are missing and the rest is skipped; in CI a missing tool
+# is a failure, so a runner image without one cannot pass by skipping (#126).
+skip() { if [ -n "${GITHUB_ACTIONS:-}" ]; then check "$1 - CI must have the tools" 1; else echo "SKIP  $1"; fi; }
 if command -v sha256sum >/dev/null 2>&1; then hasher=(sha256sum); else hasher=(shasum -a 256); fi
 
 # A release's four Linux binaries and their .sha256 files.
@@ -49,7 +52,7 @@ mv "$tmp/arm.good" "$tmp/bins/shint.linux.arm"
 
 # ---- the build
 if ! command -v dpkg-deb >/dev/null 2>&1 || ! command -v rpmbuild >/dev/null 2>&1; then
-  echo "SKIP  building the packages: no dpkg-deb or rpmbuild here (CI has them)"
+  skip "building the packages: no dpkg-deb or rpmbuild here"
 else
   run v4.5.0 "$tmp/out"
   check "builds"                                 "$?"
@@ -86,7 +89,7 @@ else
     check "signatures that check"                "$(rpm --dbpath "$tmp/rpmdb" -K "$tmp/signed/shint-4.5.0-1.x86_64.rpm" 2>/dev/null | grep -qi 'signatures OK\|pgp.*OK\|digests signatures OK'; echo $?)"
     check "and says by which key"                "$(grep -q 'signed by' "$tmp/log"; echo $?)"
   else
-    echo "SKIP  signing: no gpg or rpmsign here"
+    skip "signing: no gpg or rpmsign here"
   fi
 fi
 
