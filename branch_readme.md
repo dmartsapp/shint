@@ -1,6 +1,6 @@
 # shint v4.6.0 - work in progress
 
-Summary:
+Summary: `speed` - the throughput between two of your machines; `disk` - how fast a disk reads and writes; and `ss` on FreeBSD, NetBSD and OpenBSD
 Includes:
 
 > The working page for `release/v4.6.0`: what the release is meant to deliver, the bugs it fixes, what changed, and what is left to do - kept up to date as the branch moves. **`Summary:`** is the one plain-language line main's README roadmap will show for this release; **`Includes:`** names releases folded into this one (like `v4.4.0`), if any. `make release` reads both, refuses to publish while anything under **To do** is unchecked, and moves this file to `releases/v4.6.0.md` in the release commit, where it stays on `main` as the release's record. Main's roadmap row links here in the meantime.
@@ -16,11 +16,28 @@ Includes:
 - [ ] every target and bug below is done, or moved to a later milestone
 - [ ] the changelog has an entry for every change a user would notice
 - [ ] `Summary:` above says what this release is, in plain language
+- [ ] go-net's new `speed` module tagged, its docs and an Example for every exported name on go-net.dmarts.app, and `go.mod` on the tag
+- [ ] `speed` run between two real machines (Linux and macOS at least), its numbers compared with `iperf3` on the same path
+- [ ] `ss` tried on FreeBSD, NetBSD and OpenBSD, as a normal user and as root, each kernel layout checked against the system's own `sockstat`/`fstat`
+- [ ] `disk` tried on real disks on Linux, macOS and Windows, and on a Linux loop device for raw-device reads (the loop device made by the maintainer as root)
+- [ ] the test binaries tried on FreeBSD, NetBSD, OpenBSD, Solaris and Windows, and profiled on each of them, with the runs filed under `.profiling/v4.6.0/` ([#132](https://github.com/dmartsapp/shint/issues/132))
 
 ## Targets
 
+Scope settled on 2026-12-12 (owner's decisions): all seven issues stay. `speed`'s network code goes into go-net as a new module, like `ping` and `telnet`, and shint adds the commands. `disk` ships directory runs and raw-device **reads**; raw-device writes move to [#133](https://github.com/dmartsapp/shint/issues/133). `ss` covers OpenBSD too.
+
+Order of work: the release items first (they're small, and v4.6.0 then ships through them), then `speed`, then `ss` on the BSDs, then `disk`. If the date gets tight, `disk` moves to v4.7.0.
+
 | Target | Issue | State |
 |---|---|---|
+| Release images built from the release's own Linux binaries: no second compile under QEMU, built once for both registries, the image's binary byte-identical to the published one | [#131](https://github.com/dmartsapp/shint/issues/131) | To do |
+| The Performance page shows every platform the release was tested on: `make profile-import` files a platform's run under the release, and the working page's To do asks for them | [#132](https://github.com/dmartsapp/shint/issues/132) | To do |
+| shellcheck back on in `make workflows`, its findings in the workflow scripts fixed | [#51](https://github.com/dmartsapp/shint/issues/51) | To do |
+| Release approval gate: the release builds everything, `make release` shows a summary and waits for the owner's `y` on the command line, then publishes, including the docs | [#128](https://github.com/dmartsapp/shint/issues/128) | To do |
+| `speed`: `shint listen speed <port>` and `shint speed <host> <port>` - TCP goodput per stream and in total, UDP loss and jitter, `--reverse` and `--bidir`; shint's own small protocol, the listener only ever sending to its control connection's address; the network code in go-net's new `speed` module | [#118](https://github.com/dmartsapp/shint/issues/118) | To do |
+| `ss` on FreeBSD, NetBSD and OpenBSD: sockets and their owners from the kernel's `sysctl` tables, without privileges; an unknown table layout refused, never guessed | [#105](https://github.com/dmartsapp/shint/issues/105) | To do |
+| `disk <dir\|device>`: sequential and random reads and writes on a directory (shint's own files, cleaned up), and reads on a raw device - IOPS, throughput and latency percentiles, direct I/O, random data a storage array can't shrink; never asks for privileges | [#85](https://github.com/dmartsapp/shint/issues/85) | To do |
+| `disk`: writes to a raw device | [#133](https://github.com/dmartsapp/shint/issues/133) | Moved to v4.7.0 |
 
 ## Bugs
 
