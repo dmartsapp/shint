@@ -66,6 +66,7 @@ PARTS = [
     ("ghcr", "GHCR image", "GHCR image"),
     ("image-reports", "Attach the images", "Images' SBOMs and reports on the release"),
     ("homebrew", "Homebrew tap", "Homebrew tap"),
+    ("winget", "winget pull request", "winget pull request"),
     ("readme", "Propose main's README", "README proposal for main"),
 ]
 # What a release is: these all passed means it was published, whole. The README
@@ -85,8 +86,18 @@ NEEDS_OF = {
     "image-reports": ["github-release", "docker-hub", "ghcr"],
     "readme": ["github-release"],
     "homebrew": ["github-release"],
+    "winget": ["github-release"],
 }
 LABEL = {p[0]: p[2] for p in PARTS}
+# What the winget job's `state` output means, in a part's line.
+WINGET_STATES = {
+    "submitted": "submitted, waiting for Microsoft's review:",
+    "open": "a pull request was already open:",
+    "present": "already in winget",
+    "older": "winget has a newer version",
+    "not-yet": "not in winget yet (the first version is submitted by hand)",
+    "skipped": "no WINGET_TOKEN",
+}
 
 GREEN, RED, AMBER = "#2EB67D", "#E01E5A", "#ECB22E"
 ICON = {"success": ":white_check_mark:", "failure": ":x:", "cancelled": ":no_entry_sign:", "skipped": ":fast_forward:"}
@@ -203,6 +214,8 @@ def extra_for(part, outputs):
         return "%s files" % outputs["assets"]
     if part == "homebrew" and outputs.get("formula"):
         return outputs["formula"]
+    if part == "winget" and outputs.get("state"):
+        return WINGET_STATES.get(outputs["state"], outputs["state"]) + (" %s" % outputs["pr"] if outputs.get("pr") else "")
     if part in ("docker-hub", "ghcr") and outputs.get("digest"):
         return "`%s`" % outputs["digest"].replace("sha256:", "")[:12]
     return None

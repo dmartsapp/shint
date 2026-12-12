@@ -6,6 +6,7 @@ name: Release
 #   verify-tag ─┬─ lint ──────┐
 #               ├─ vulncheck ─┼─┬─ binaries (a job per platform) ── github-release ─┬─ readme
 #               └─ hadolint ──┘ │                                                   ├─ homebrew
+#                               │                                                   ├─ winget
 #                               ├─ docker-hub ─┐                                    │
 #                               └─ ghcr ───────┴─────────────────────── image-reports
 #   then:  report-failure (only when a job failed) ── announce (always)
@@ -449,6 +450,45 @@ jobs:
           TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
         run: bash .github/scripts/homebrew-tap.sh
 
+  # Submits the release to winget: a pull request to microsoft/winget-pkgs with
+  # the Windows binaries as portable installers, made by komac (pinned, checked
+  # against its SHA-256). Microsoft's validation merges it; then `winget install
+  # dmartsapp.shint` installs this release. The token (secret WINGET_TOKEN, a
+  # classic token with public_repo) forks winget-pkgs and opens the pull
+  # request; without it - a fork - and until the package's first version, which
+  # is submitted by hand, is in winget-pkgs, the job says so and succeeds.
+  winget:
+    name: winget pull request
+    needs: github-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read     # the scripts; the pull request goes through WINGET_TOKEN
+    outputs:
+      state: ${{ steps.submit.outputs.state }}
+      pr: ${{ steps.submit.outputs.pr }}
+    env:
+      KOMAC_VERSION: 2.17.2
+      KOMAC_SHA256: b03b020eec98acfb0b53e284a6e21815b884be33de6785b97e7a120f0e748966
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Komac, pinned and checked
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/komac.tar.gz" "https://github.com/russellbanks/Komac/releases/download/v$KOMAC_VERSION/komac-$KOMAC_VERSION-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$KOMAC_SHA256  $RUNNER_TEMP/komac.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/komac" && tar -xzf "$RUNNER_TEMP/komac.tar.gz" -C "$RUNNER_TEMP/komac" komac
+          echo "KOMAC=$RUNNER_TEMP/komac/komac" >> "$GITHUB_ENV"
+
+      - name: Submit the release
+        id: submit
+        env:
+          TAG: ${{ github.ref_name }}
+          GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: bash .github/scripts/winget-submit.sh
+
   # ---- the container images ----------------------------------------------------------
   # The same build twice, once per registry. Two jobs rather than a matrix, so each
   # holds only its own credentials: Docker Hub's secrets, or GHCR's packages: write.
@@ -776,7 +816,7 @@ jobs:
   # tag: nothing ran, and verify-tag's error says why.
   report-failure:
     name: Open an issue for the failure
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, docker-hub, ghcr, image-reports]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, winget, docker-hub, ghcr, image-reports]
     if: always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -819,7 +859,7 @@ jobs:
   # says so and succeeds.
   announce:
     name: Announce the result
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, docker-hub, ghcr, image-reports, report-failure]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, winget, docker-hub, ghcr, image-reports, report-failure]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15

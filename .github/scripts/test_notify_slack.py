@@ -36,8 +36,9 @@ def needs(**results):
     for part, _, _ in ns.PARTS:
         out[part] = {"result": results.get(part.replace("-", "_"), "success"), "outputs": {}}
     # The Homebrew tap needs the GitHub release: skipped without it, as in a real run.
-    if out["github-release"]["result"] != "success" and "homebrew" not in results:
-        out["homebrew"]["result"] = "skipped"
+    for after in ("homebrew", "winget"):
+        if out["github-release"]["result"] != "success" and after not in results:
+            out[after]["result"] = "skipped"
     out["verify-tag"]["outputs"] = {"version": "4.5.0", "minor": "4.5", "major": "4"}
     if out["github-release"]["result"] == "success":
         out["github-release"]["outputs"] = {"url": RELEASE_URL, "assets": "73"}
@@ -113,6 +114,12 @@ class ResultTests(unittest.TestCase):
     def test_the_homebrew_line_names_the_formula(self):
         self.assertEqual(ns.extra_for("homebrew", {"formula": "shint 4.5.0"}), "shint 4.5.0")
         self.assertIsNone(ns.extra_for("homebrew", {}))
+
+    def test_the_winget_line_says_what_happened(self):
+        pr = "https://github.com/microsoft/winget-pkgs/pull/1"
+        self.assertEqual(ns.extra_for("winget", {"state": "submitted", "pr": pr}), "submitted, waiting for Microsoft's review: " + pr)
+        self.assertEqual(ns.extra_for("winget", {"state": "not-yet", "pr": ""}), "not in winget yet (the first version is submitted by hand)")
+        self.assertIsNone(ns.extra_for("winget", {}))
 
 
 class MessageTests(unittest.TestCase):
