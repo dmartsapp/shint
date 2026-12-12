@@ -130,7 +130,7 @@ HADOLINT ?= hadolint
 # Keep in step with the golangci-lint version pinned in .github/workflows/*.yaml.
 GOLANGCI_LINT_VERSION = 2.15.0
 
-.PHONY: help check check-quick attest hooks test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile profile profile-compare profile-history profile-machines profile-ab platform-tests platform-summary
+.PHONY: help check check-quick attest hooks test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile profile profile-compare profile-history profile-machines profile-ab platform-tests platform-summary vulncheck-daily
 
 help:
 	echo "make check       fmt, vet, race tests, black-box battery, lint, vulncheck, docs and workflow checks (no network)"
@@ -141,6 +141,7 @@ help:
 	echo "make test-full   check + test-live"
 	echo "make platform-tests     write test/platforms/<os>-<arch>.sh|.ps1 from the templates, and a blank results file for any platform without one"
 	echo "make platform-summary   every platform's results: release, passed/failed/skipped, when (VERIFY=1 checks each binary against its release's SHA-256)"
+	echo "make vulncheck-daily  the daily vulnerability check here: main, release branches, the latest release binary, go-net's report - prints the report, changes nothing on GitHub"
 	echo "make release-start VERSION=X.Y.Z   start release/vX.Y.Z from main: its changelog heading and its working page releases/vX.Y.Z.md"
 	echo "make release VERSION=X.Y.Z   release day, from any branch (it switches to release/vX.Y.Z; on it, VERSION may be left out): stamp, check, commit, then (after one yes) push main, wait for Check, tag, verify (DRY_RUN=1 rehearses)"
 	echo "make release-check   on a release branch, after the release commit: is it safe to fast-forward main and tag?"
@@ -296,6 +297,7 @@ workflows:
 	bash .github/scripts/test-install-tools.sh
 	bash .github/scripts/test-upload-release-assets.sh
 	python3 .github/scripts/test_notify_slack.py
+	python3 .github/scripts/test_vulncheck_daily.py
 	python3 .github/scripts/test_readme_reconcile.py
 	bash .github/scripts/test-readme-release.sh
 	python3 .github/scripts/test_check_report.py
@@ -339,6 +341,11 @@ profile-ab:
 # Nothing is merged. The release workflow "README Reconcile" does the same after every tag.
 #   make readme-reconcile TAG=v4.2.0            branch + commit, for you to read and push
 #   make readme-reconcile TAG=v4.2.0 PUSH=1     ... and push it and open the pull request
+# The daily vulnerability check (.github/workflows/vulncheck-daily.yaml), run here: no issues,
+# no Discussion, no Slack - the report is printed.
+vulncheck-daily:
+	DRY_RUN=1 SLACK_WEBHOOK_URL= python3 -B .github/scripts/vulncheck-daily.py
+
 readme-reconcile:
 	TAG="$(TAG)" PUSH="$(PUSH)" bash .github/scripts/readme-release.sh
 
