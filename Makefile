@@ -208,6 +208,7 @@ tools:
 	command -v $(GOLANGCI_LINT) >/dev/null 2>&1 || { echo "missing golangci-lint $(GOLANGCI_LINT_VERSION): go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v$(GOLANGCI_LINT_VERSION)"; missing=1; }; \
 	command -v $(GOVULNCHECK) >/dev/null 2>&1 || { echo "missing govulncheck: go install golang.org/x/vuln/cmd/govulncheck@latest"; missing=1; }; \
 	command -v $(ACTIONLINT) >/dev/null 2>&1 || { echo "missing actionlint: go install github.com/rhysd/actionlint/cmd/actionlint@latest"; missing=1; }; \
+	command -v shellcheck >/dev/null 2>&1 || { echo "missing shellcheck (actionlint runs it over the workflows' scripts): brew install shellcheck, or apt install shellcheck"; missing=1; }; \
 	command -v python3 >/dev/null 2>&1 || { echo "missing python3 (the documentation generator and workflow checks use it)"; missing=1; }; \
 	[ $$missing -eq 0 ] || exit 1; \
 	$(GOLANGCI_LINT) --version | grep -q "version $(GOLANGCI_LINT_VERSION) " || { echo "golangci-lint must be v$(GOLANGCI_LINT_VERSION), as CI uses; found: $$($(GOLANGCI_LINT) --version | head -n1)"; exit 1; }
@@ -271,11 +272,9 @@ docs-check:
 
 # The release pipeline. Workflows only run on a release tag, so they cannot be
 # tried out any other way: the trigger rule, the scripts they call (against a
-# fake gh, and so on) and actionlint. actionlint runs without shellcheck, so the
-# result does not depend on whether the machine has it: CI runners do and most
-# laptops do not, and the style findings it reports in the older workflow scripts
-# (unquoted variables and the like) are tracked in issue #51 - turn it back on
-# when they are fixed.
+# fake gh, and so on) and actionlint, with shellcheck over every `run:` script
+# (#51). `make tools` requires shellcheck, so the result is the same on every
+# machine; CI installs it by name.
 workflows:
 	echo "==> workflows"
 	python3 .github/scripts/test_check_workflow_triggers.py
@@ -306,7 +305,7 @@ workflows:
 	python3 test/profile/test_profile.py
 	python3 test/platforms/test_platforms.py
 	python3 test/platforms/platforms.py check
-	$(ACTIONLINT) -shellcheck= .github/workflows/*.yaml
+	$(ACTIONLINT) .github/workflows/*.yaml
 
 # Runtime stats and profiles of this tree's build, kept as history (test/profile/profile.py, and
 # docs: Testing, "Profiling"): shint run against loopback servers - wall time, CPU time and peak
