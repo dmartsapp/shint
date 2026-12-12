@@ -65,7 +65,7 @@ shint is built with the [Go](https://go.dev) toolchain and its standard library 
 |---|---|---|
 | **Every change** | `make check`: `govulncheck` over the code, lint, the tests and the black-box battery - on the maintainer's machine, and again on GitHub's runners after each merge to `main` ([Check](tech-ci.md#check-after-a-merge-to-main)) | the change does not go in |
 | **Every release** | `govulncheck` gates the release; Hadolint lints the `Dockerfile`; Grype scans every image and Dockle checks it against the CIS Docker Benchmark; every binary and image gets SBOMs and signed attestations; every action and base image the pipeline uses is pinned ([How releases are checked](#how-releases-are-checked)) | a `govulncheck` or Hadolint finding stops the release; Grype's and Dockle's reports are kept with it |
-| **Every day** | `govulncheck` over `main`, the release being built and the latest release's binary, with go-net's own daily check ([below](#the-daily-check)) | an issue, a comment on the [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) discussion, a message to the maintainer |
+| **Every day** | `govulncheck` over `main`, the release being built and the latest release's binary, with go-net's own daily check ([below](#the-daily-check)) | an issue, a comment on the [Security status](https://github.com/dmartsapp/shint/discussions/136) discussion, a message to the maintainer |
 | **Any time** | your report, sent privately ([Reporting a vulnerability](#reporting-a-vulnerability)) | an answer in the report, a fix, and an advisory on this page |
 
 ### The daily check
@@ -85,14 +85,14 @@ Every day at 06:47 UTC the [daily vulnerability check](tech-ci.md#the-daily-vuln
 ### When something is found
 
 1. **An issue opens at once**, assigned to the maintainer, labelled `bug`, `security` and `priority-HIGH`, on the release being built: one issue per vulnerability (its title names the `GO-` identifier), not one a day. It says what the flaw is, where it was found - `main`, the release branch, the release binary - the vulnerable function and the call from shint's code, and the version that fixes it.
-2. **The report is added to the [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) discussion** as a comment - one comment per run, newest last. When the result changes (clean to findings, or back), the comment opens with **Status changed**.
+2. **The report is added to the [Security status](https://github.com/dmartsapp/shint/discussions/136) discussion** as a comment - one comment per run, newest last. When the result changes (clean to findings, or back), the comment opens with **Status changed**.
 3. **The maintainer gets the report on Slack** after every run, passed or failed, with go-net's result in it.
 4. **The fix follows the [dependency policy](#dependencies)**: in the next scheduled release, or a patch release outside the cycle when the flaw is serious for shint as released. The advisory goes on this page, with the releases affected and the one that fixes it.
 5. **The next run confirms it.** Once the fix is in, the daily report lists the issue as *no longer found*, and it is closed.
 
 ### Following it yourself
 
-- **Watch the [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22) discussion** (Subscribe, on the discussion): you get every daily report, and a *Status changed* comment stands out.
+- **Watch the [Security status](https://github.com/dmartsapp/shint/discussions/136) discussion** (Subscribe, on the discussion): you get every daily report, and a *Status changed* comment stands out.
 - **The open issues labelled [`security`](https://github.com/dmartsapp/shint/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity)** are what is known and not yet fixed.
 - **Every run** is on the [Actions page](https://github.com/dmartsapp/shint/actions/workflows/vulncheck-daily.yaml), with its report on the run's summary.
 - **Check a release you run yourself**: `govulncheck -mode=binary ./shint` on the binary, or feed its [SBOM](#software-bill-of-materials) to your own scanner.

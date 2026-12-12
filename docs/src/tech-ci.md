@@ -412,7 +412,7 @@ And it reads **go-net's own daily check** (in [dmartsapp/go-net](https://github.
 A vulnerability counts when shint's code calls the vulnerable function; one only imported is listed but needs nothing. Then:
 
 - **each vulnerability shint calls gets an issue**, assigned to the owner, labelled `bug`, `security` and `priority-HIGH`, on the open milestone due soonest - one per vulnerability (the title names it), not one a day;
-- **the report is added to the Discussion [Security status](https://github.com/dmartsapp/shint/discussions?discussions_q=%22Security+status%22)** (Announcements) as a comment, opening with *Status changed* when it has, so watching that discussion tells you; open issues whose vulnerability is no longer found are listed there, to be closed by hand;
+- **the report is added to the Discussion [Security status](https://github.com/dmartsapp/shint/discussions/136)** (Announcements) as a comment, opening with *Status changed* when it has, so watching that discussion tells you; open issues whose vulnerability is no longer found are listed there, to be closed by hand;
 - **the report goes to Slack**, passed or failed: green when shint and go-net are clean, amber when shint is clean but go-net is not (or its report is missing), red when shint itself calls a vulnerability;
 - **the run fails** when shint calls a vulnerability or a scan could not run, so it shows red in the Actions list.
 
