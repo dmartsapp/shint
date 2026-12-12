@@ -4,15 +4,16 @@ name: Release
 # waits for what (docs: Technical > CI/CD, "The release workflow"):
 #
 #   verify-tag ─┬─ lint ──────┐
-#               ├─ vulncheck ─┼─┬─ binaries (a job per platform) ── github-release ─┬─ readme
-#               └─ hadolint ──┘ │                                                   ├─ homebrew
-#                               │                                                   ├─ winget
-#                               ├─ docker-hub ─┐                                    │
-#                               └─ ghcr ───────┴─────────────────────── image-reports
+#               ├─ vulncheck ─┼── binaries (a job per platform) ─┬─ github-release ─┬─ readme
+#               └─ hadolint ──┘                                  │                  ├─ homebrew
+#                                                                │                  ├─ winget
+#                                                                ├─ docker-hub ─┐   │
+#                                                                └─ ghcr ───────┴───┴─ image-reports
 #   then:  report-failure (only when a job failed) ── announce (always)
 #
 # The checks run once, and nothing is published unless all three passed. The
-# binaries and the two images build side by side. Every job hands on what the
+# binaries build side by side; the two images hold the Linux binaries, so they
+# follow the binaries (#131). Every job hands on what the
 # ones after it need as outputs (the version, the release's URL, each image's
 # digest, the vulnerability count), and the last jobs get every job's result
 # through `needs`: report-failure opens one issue naming each failed job and

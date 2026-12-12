@@ -109,7 +109,10 @@ class ResultTests(unittest.TestCase):
 
     def test_published(self):
         self.assertEqual(ns.published(needs()), ["GitHub release", "Docker Hub image", "GHCR image", "Homebrew tap", "deb and rpm packages"])
-        self.assertEqual(ns.published(needs(binaries="failure", github_release="skipped")), ["Docker Hub image", "GHCR image"])
+        # The images need the binaries (#131): a failed build publishes nothing.
+        self.assertEqual(ns.published(needs(binaries="failure", github_release="skipped", docker_hub="skipped", ghcr="skipped")), [])
+        # The release's notes or upload failed after the binaries built: the images are still out.
+        self.assertEqual(ns.published(needs(github_release="failure")), ["Docker Hub image", "GHCR image"])
 
     def test_the_homebrew_line_names_the_formula(self):
         self.assertEqual(ns.extra_for("homebrew", {"formula": "shint 4.5.0"}), "shint 4.5.0")
