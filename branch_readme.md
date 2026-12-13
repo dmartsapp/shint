@@ -19,7 +19,7 @@ Includes:
 - [x] go-net's new `speed` module tagged, its docs and an Example for every exported name on go-net.dmarts.app, and `go.mod` on the tag
 - [x] `speed` run between two real machines (Linux and macOS at least), its numbers compared with `iperf3` on the same path
 - [x] `ss` tried on FreeBSD, NetBSD and OpenBSD, as a normal user and as root, each kernel layout checked against the system's own `sockstat`/`fstat`
-- [ ] `disk` tried on real disks on Linux, macOS and Windows, and on a Linux loop device for raw-device reads (the loop device made by the maintainer as root)
+- [x] `disk` tried on real disks on Linux, macOS and Windows, and on a Linux loop device for raw-device reads (the loop device made by the maintainer as root) - raw reads on an unused LVM volume and its PV on the old jump host instead, as the owner offered; Windows on a second virtual disk, and `\\.\PhysicalDrive0`/`1` as administrator
 - [ ] every platform test run for this release has its results file committed in `test/platforms/results/` (`.root.txt` for a run as root), and `make readme` has written the README and the Limitations page from them
 - [ ] the test binaries tried on FreeBSD, NetBSD, OpenBSD, Solaris and Windows, and profiled on each of them, with the runs filed under `.profiling/v4.6.0/` ([#132](https://github.com/dmartsapp/shint/issues/132))
 
@@ -53,3 +53,4 @@ Order of work (owner's decision, 2026-12-12: `disk` before `speed`): the release
 - A patch release's notes and announcements carry what's new in its minor version (`changelog-minor.sh`, `721d438`), after v4.5.2's page read as an apt and dnf fix only
 - Battery on a one-CPU OpenBSD: the 100-connection and 150-connection cases overflowed its listen queue (128) and waited out a 6 s SYN retry; the 100-connection cases now allow 10 s, and the 150-connection listen case sends on each connection as it opens - not a shint bug
 - Secret scanning and push protection turned on for the repository (2026-12-13)
+- Windows: every short time shint measures itself - DNS lookups, TLS handshakes, NTP round trips and offsets, listener requests, disk I/Os - uses the performance counter (`lib/clock`, `4079ca7`, `f4ad544`); Go's clock there moves only every 0.5 to 15.6 ms. Found by the Windows `disk` run (p50 of 0 or 100 ns)

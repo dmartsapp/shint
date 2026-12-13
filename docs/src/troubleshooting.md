@@ -88,6 +88,18 @@ A file downloaded through a browser is quarantined. Clear the flag once: `xattr 
 
 The operating system's firewall is asking whether `shint` may accept connections from the network. Allow it if you want other machines to reach it, or start the listener with `--bind 127.0.0.1` to keep it local.
 
+## PowerShell shows `time_taken_┬╡s` instead of `time_taken_µs`
+
+shint writes its JSON in UTF-8, and the `µ` in the field names is two bytes there. PowerShell on Windows reads a program's output in the console's code page unless told otherwise, so a piped `--json` comes out as `time_taken_┬╡s`, and `ConvertFrom-Json` gives you properties by that name. Tell PowerShell the output is UTF-8 first:
+
+```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$r = .\shint.exe telnet example.com 443 --json | ConvertFrom-Json
+$r.stats[0].'time_taken_µs'
+```
+
+Redirecting to a file with `cmd /c "shint ... --json > out.json"` keeps the bytes as they are, too.
+
 ## "address already in use"
 
 Another program owns that port. Pick another, or find the owner: `shint ss -l --ports 8080` names the process on Linux, Windows and the BSDs (on Linux, as root for another user's process), and `lsof -i :8080` does on macOS. `shint listen` exits with status `1` in this case.

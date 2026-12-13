@@ -31,13 +31,15 @@ shint is built to check your own infrastructure, and it leaves out what is mainl
 - **No fingerprinting.** No banner grabbing, no version or OS detection, no vulnerability checks, no password guessing. `nmap`'s service names are a guess from the port number.
 - **Limits.** At most 500 connections in flight and 65,536 addresses in a run. `dns` asks for ordinary records only: no zone transfers.
 - **Public sweeps say so, and slow down.** A sweep of public addresses warns before it starts and spaces its probes by `--delay` (1 s by default). A host, or a sweep of a private range, runs at full speed. See [Public addresses](nmap.md#public-addresses).
+- **`speed` cannot be aimed at anyone else.** `shint listen speed` only ever sends to the machine whose test it runs, refuses a test longer, wider or faster than its limits, and runs one test at a time. See [speed](speed.md#who-can-reach-it).
+- **`disk` never writes to a device.** On a raw device it only reads; in a directory it writes only its own files, removes them at the end, and refuses a run that would leave less than 10% free.
 - **It says what it is.** `web` sends `User-Agent: shint/<version> (+https://github.com/dmartsapp/shint)`, so whoever finds a request in their logs can tell what made it.
 
 What shint will **not** do is check up on its users: no telemetry, no phoning home, no accounts, no lists of forbidden targets. In an open-source tool, such checks are deleted in minutes and stop no one. They would only break the promise that shint collects nothing. The rule for new features is on the [design page](tech-design.md#checking-not-reconnaissance).
 
 ## Dependencies
 
-shint is built with the [Go](https://go.dev) toolchain and its standard library - which carries nearly all of its networking: DNS, TCP, UDP, HTTP and TLS - and a few modules: `golang.org/x/net` and `golang.org/x/sys` (from the Go project), `github.com/spf13/cobra` with its own dependencies, and the `github.com/dmartsapp/go-net` modules `ping`, `telnet`, `udp`, `web`, `dns`, `route`, `neigh` and `iface`, with `netlink` under them (maintained by this project, themselves built on the standard library). The [dependency table](tech-architecture.md#dependencies) lists their versions.
+shint is built with the [Go](https://go.dev) toolchain and its standard library - which carries nearly all of its networking: DNS, TCP, UDP, HTTP and TLS - and a few modules: `golang.org/x/net` and `golang.org/x/sys` (from the Go project), `github.com/spf13/cobra` with its own dependencies, and the `github.com/dmartsapp/go-net` modules `ping`, `telnet`, `udp`, `web`, `dns`, `route`, `neigh`, `iface` and `speed`, with `netlink` under them (maintained by this project, themselves built on the standard library). The [dependency table](tech-architecture.md#dependencies) lists their versions.
 
 **How their vulnerabilities are handled:**
 
