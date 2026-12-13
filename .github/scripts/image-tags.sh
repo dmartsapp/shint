@@ -21,10 +21,20 @@ for t in "$@"; do
   [[ "$t" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || { echo "image-tags.sh: '$t' is not a valid tag" >&2; exit 2; }
   args+=(-t "$image:$t")
 done
-docker buildx imagetools create "${args[@]}" "$image@$digest"
+echo "image-tags.sh: tagging $image@$digest as $*"
+if ! docker buildx imagetools create "${args[@]}" "$image@$digest"; then
+  echo "image-tags.sh: docker buildx imagetools create failed (exit $?) - re-run this job: the tags are names, nothing is rebuilt" >&2
+  exit 1
+fi
 
 for t in "$@"; do
-  got="$(docker buildx imagetools inspect "$image:$t" | awk '/^Digest:/ {print $2; exit}')"
+  # read all of it first: a reader that stops at Digest makes docker's write fail, and
+  # pipefail would end the script there without a word
+  if ! out="$(docker buildx imagetools inspect "$image:$t")"; then
+    echo "image-tags.sh: cannot inspect $image:$t (exit $?) - re-run this job: the tags are names, nothing is rebuilt" >&2
+    exit 1
+  fi
+  got="$(awk '/^Digest:/ {print $2; exit}' <<<"$out")"
   if [ "$got" != "$digest" ]; then
     echo "image-tags.sh: $image:$t is $got, not $digest" >&2
     exit 1

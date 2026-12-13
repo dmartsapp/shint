@@ -51,7 +51,7 @@ git rev-parse -q --verify "$base" >/dev/null || die "the base $base does not exi
 
 tag="${TAG:-}"
 if [ -z "$tag" ]; then
-  tag="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)"
+  tag="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | sed -n 1p)"   # sed reads it all: no early close under pipefail
   [ -n "$tag" ] || die "there is no vX.Y.Z tag to reconcile the README with"
 fi
 [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "TAG must look like v1.2.3, not '$tag'"

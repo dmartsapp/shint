@@ -65,7 +65,8 @@ else
   fail "CHANGELOG's newest section is '${heading:-<none>}', expected '## v$version - YYYY-MM-DD'"
 fi
 
-if git log -1 --format=%B | grep -q "Full changelog for v${version}"; then pass "the tip commit carries the full changelog"; else fail "the tip commit's message lacks 'Full changelog for v$version' - it becomes the release notes"; fi
+tip_message="$(git log -1 --format=%B)"   # read whole: grep -q stops early, and pipefail would count the writer's failure
+if grep -q "Full changelog for v${version}" <<<"$tip_message"; then pass "the tip commit carries the full changelog"; else fail "the tip commit's message lacks 'Full changelog for v$version' - it becomes the release notes"; fi
 
 if git log "$base..HEAD" --format=%B | grep -Eiq '^co-authored-by:|generated with|noreply@anthropic\.com'; then fail "a commit on the branch has a Co-Authored-By trailer or a 'Generated with' line"; else pass "no attribution trailers in the branch's commits"; fi
 
