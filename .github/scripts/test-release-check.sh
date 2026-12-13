@@ -50,21 +50,8 @@ expect() { # name, expected exit (0/1), text that must appear
 
 new_repo good;               expect "a good release passes"                          0 "release-check: all passed"
 new_repo readme
-  printf 'branch text\n' >> readme.md; git commit -qam "readme"
-                             expect "a README change beyond Roadmap rows is refused"  1 "FAIL  readme.md changes more than"
-
-# make readme's generated regions may change; their markers and everything around them may not
-with_region() { # the README with a generated region holding $1
-  roadmap '| **v1.2.3** | Released Feb 2 | new things |'; printf '<!-- generated: platforms - x -->\n%s\n<!-- end generated: platforms -->\n' "$1"
-}
-new_repo region
-  git switch -q main; { roadmap '| **v1.2.3** | Feb 1 - Feb 14 | planned |'; printf '<!-- generated: platforms - x -->\nold grid\n<!-- end generated: platforms -->\n'; } > readme.md
-  git commit -qam "main: regions"; git switch -q release/v1.2.3; git rebase -q main 2>/dev/null || { git checkout -q --theirs readme.md 2>/dev/null; with_region "old grid" > readme.md; git add readme.md; GIT_EDITOR=true git rebase --continue >/dev/null 2>&1; }
-  with_region "new grid
-with more rows" > readme.md; git commit -q -a --amend --no-edit
-                             expect "a generated region may change"                    0 "PASS  readme.md differs from main's only in Roadmap rows and make readme's generated parts"
-  with_region "new grid" | sed 's/generated: platforms - x/generated: platforms - y/' > readme.md; git commit -q -a --amend --no-edit
-                             expect "...but not its marker"                           1 "FAIL  readme.md changes more than"
+  printf 'branch text\n' >> readme.md; git commit -q -a --amend --no-edit
+                             expect "a README change on the branch goes with the release" 0 "release-check: all passed"
 new_repo planned
   roadmap '| **v1.2.3** | Feb 1 - Feb 14 | planned |' > readme.md; git commit -qam "readme"
                              expect "a Roadmap row that is not Released is refused"   1 "FAIL  readme.md's Roadmap has no 'Released' row"

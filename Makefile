@@ -407,8 +407,7 @@ release:
 	python3 .github/scripts/release.py $(if $(DRY_RUN),--dry-run,) $(if $(filter command line,$(origin VERSION)),$(VERSION),)
 
 # Release day preflight, run by make release after the release commit: the branch is
-# on top of main, readme.md changes only main's Roadmap rows (and says this release is
-# Released), releases/vX.Y.Z.md exists, the version, changelog and release commit agree,
+# on top of main, readme.md's Roadmap says this release is Released, releases/vX.Y.Z.md exists, the version, changelog and release commit agree,
 # and the tag is free. See docs/src/tech-release.md.
 release-check:
 	bash .github/scripts/release-check.sh
