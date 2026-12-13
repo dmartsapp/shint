@@ -6,19 +6,31 @@
 With no arguments it checks every file in .github/workflows/. Exit status 0
 means every workflow follows the rule; 1 lists what does not.
 
-The rule (only main runs actions; a release is a vX.Y.Z tag on main):
+The rule (only main runs actions):
 
   * The only events are `push` and `workflow_call`. No pull_request, schedule,
     workflow_dispatch, workflow_run, ... - nothing a branch or a person can
     start.
   * A `push` trigger is one of two shapes, and nothing else:
-      - tags: exactly ['v[0-9]+.[0-9]+.[0-9]+']  (the release pipeline), or
+      - tags: exactly ['v[0-9]+.[0-9]+.[0-9]+'], or
       - branches: [main] together with paths-ignore: ['.github/**'], so a merge
         that only touches .github (workflow changes) runs nothing.
   * A reusable workflow (`workflow_call`) has no other trigger, so it cannot be
     started directly.
 
-One exception, as narrow as it can be: the daily vulnerability check
+The release (RELEASE, release.yaml) is started by hand - `workflow_dispatch`,
+with no inputs, and nothing else; make release starts it on main, and its first
+job refuses any other branch. Since anyone with write access could start it, the
+file is held to more, so that a run can build but never publish on its own:
+  * a job `approve` with `environment:` `name: release` - the environment's
+    required reviewer is the gate;
+  * every job in PUBLISH_JOBS exists and waits for `approve` (through `needs:`,
+    directly or not);
+  * the secrets that publish (PUBLISH_SECRETS: the tap's and the package
+    repository's deploy keys, the winget token) appear only in jobs that wait
+    for `approve`.
+
+The other exception, as narrow as it can be: the daily vulnerability check
 (SCHEDULED, vulncheck-daily.yaml) may run on a `schedule` - one `- cron:` line -
 and by hand (`workflow_dispatch`), and nothing else may start it. A schedule
 always runs main's own copy of the file, so no branch can change what it does,
@@ -42,6 +54,10 @@ IGNORED_PATH = ".github/**"
 SCHEDULED = {"vulncheck-daily.yaml"}
 SCHEDULED_WRITES = {"issues", "discussions"}
 SCHEDULED_SECRETS = {"GITHUB_TOKEN", "SLACK_WEBHOOK_URL"}
+RELEASE = {"release.yaml"}
+GATE_JOB, GATE_ENVIRONMENT = "approve", "release"
+PUBLISH_JOBS = {"publish", "docker-hub-tags", "ghcr-tags", "homebrew", "package-repo", "winget", "readme"}
+PUBLISH_SECRETS = {"HOMEBREW_TAP_DEPLOY_KEY", "PACKAGES_DEPLOY_KEY", "WINGET_TOKEN"}
 
 
 def strip_comment(line):
@@ -232,6 +248,78 @@ def scheduled_problems(tree, source):
     return found
 
 
+def jobs_of(source):
+    """{job id: (its needs, its lines)} from the top-level `jobs:` block. A job is a
+    `  id:` line at the block's first indentation; `needs:` may be a scalar or a
+    flow list. Raises ValueError for a shape it does not read."""
+    lines = source.splitlines()
+    try:
+        start = lines.index("jobs:")
+    except ValueError:
+        raise ValueError("no top-level `jobs:` block")
+    jobs, current = {}, None
+    for raw in lines[start + 1:]:
+        line = strip_comment(raw).rstrip()
+        if not line.strip():
+            continue
+        if not line.startswith(" "):
+            break
+        indent = len(line) - len(line.lstrip())
+        if indent == 2:
+            name = line.strip()
+            if not name.endswith(":"):
+                raise ValueError("unexpected line in `jobs:`: " + name)
+            current = name[:-1]
+            jobs[current] = ([], [])
+        elif current is None:
+            raise ValueError("unexpected indentation in `jobs:`")
+        else:
+            jobs[current][1].append(line)
+            if indent == 4 and line.strip().startswith("needs:"):
+                needs = scalar_or_flow_list(line.strip()[len("needs:"):])
+                jobs[current][0].extend([needs] if isinstance(needs, str) else needs or [])
+    return jobs
+
+
+def waits_for(job, gate, jobs, seen=None):
+    """Whether `job` needs `gate`, directly or through the jobs it needs."""
+    seen = seen or set()
+    for dep in jobs.get(job, ([], []))[0]:
+        if dep == gate or (dep not in seen and waits_for(dep, gate, jobs, seen | {dep})):
+            return True
+    return False
+
+
+def release_problems(tree, source):
+    """The release's own rules, for a file in RELEASE."""
+    found = []
+    if set(tree) != {"workflow_dispatch"}:
+        found.append("the release may only be started by `workflow_dispatch`, found: %s" % ", ".join("`%s`" % e for e in sorted(tree)))
+    elif tree["workflow_dispatch"] not in (None, {}):
+        found.append("`workflow_dispatch:` takes no inputs here: the release is read from main.go and CHANGELOG.md")
+    try:
+        jobs = jobs_of(source)
+    except ValueError as err:
+        return found + [str(err)]
+    gate = jobs.get(GATE_JOB)
+    if gate is None:
+        found.append("no `%s` job: nothing gates publishing" % GATE_JOB)
+    else:
+        body = [l.strip() for l in gate[1]]
+        if "environment:" not in body or "name: %s" % GATE_ENVIRONMENT not in body:
+            found.append("the `%s` job must have `environment:` with `name: %s` (the required reviewer is the gate)" % (GATE_JOB, GATE_ENVIRONMENT))
+    for job in sorted(PUBLISH_JOBS):
+        if job not in jobs:
+            found.append("the publishing job `%s` is missing" % job)
+        elif not waits_for(job, GATE_JOB, jobs):
+            found.append("the publishing job `%s` does not wait for `%s`" % (job, GATE_JOB))
+    for job, (_, body) in sorted(jobs.items()):
+        used = set(re.findall(r"secrets\.([A-Za-z0-9_]+)", "\n".join(body))) & PUBLISH_SECRETS
+        if used and not waits_for(job, GATE_JOB, jobs):
+            found.append("job `%s` uses %s before the gate: only jobs that wait for `%s` may" % (job, ", ".join(sorted(used)), GATE_JOB))
+    return found
+
+
 def check_file(path):
     try:
         with open(path, encoding="utf-8") as handle:
@@ -241,6 +329,8 @@ def check_file(path):
         return ["cannot read the triggers (%s)" % err]
     if os.path.basename(path) in SCHEDULED:
         return scheduled_problems(tree, source)
+    if os.path.basename(path) in RELEASE:
+        return release_problems(tree, source)
     return problems_in(tree)
 
 

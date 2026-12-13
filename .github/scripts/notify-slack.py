@@ -56,24 +56,35 @@ from datetime import datetime
 # the job's `name:` - a matrix job's names share it -, the label shown). Tests keep
 # this list, and NEEDS_OF, in step with release.yaml.
 PARTS = [
-    ("verify-tag", "Verify the tag", "Release tag"),
+    ("verify-tag", "Verify the release", "Release checks"),
     ("lint", "golangci-lint", "golangci-lint"),
     ("vulncheck", "govulncheck", "govulncheck"),
     ("hadolint", "hadolint", "Dockerfile (hadolint)"),
     ("binaries", "Build ", "Binaries"),
-    ("github-release", "Publish the GitHub release", "GitHub release"),
+    ("github-release", "Draft the GitHub release", "GitHub release (draft)"),
     ("docker-hub", "Docker Hub image", "Docker Hub image"),
     ("ghcr", "GHCR image", "GHCR image"),
-    ("image-reports", "Attach the images", "Images' SBOMs and reports on the release"),
-    ("homebrew", "Homebrew tap", "Homebrew tap"),
+    ("image-reports", "Attach the images", "Images' SBOMs and reports on the draft"),
     ("linux-packages", "deb and rpm packages", "deb and rpm packages"),
+    ("approve", "Approve publishing", "Approval"),
+    ("publish", "Publish the release", "GitHub release published"),
+    ("docker-hub-tags", "Docker Hub tags", "Docker Hub tags"),
+    ("ghcr-tags", "GHCR tags", "GHCR tags"),
+    ("homebrew", "Homebrew tap", "Homebrew tap"),
+    ("package-repo", "Package repository", "apt and dnf repository"),
     ("winget", "winget pull request", "winget pull request"),
     ("readme", "Propose main's README", "README proposal for main"),
 ]
+# The build: everything before the gate. All of it passed (Docker Hub may be
+# skipped where it does not run) means the release was ready to approve.
+BUILD = ["verify-tag", "lint", "vulncheck", "hadolint", "binaries", "github-release", "docker-hub", "ghcr", "image-reports", "linux-packages"]
 # What a release is: these all passed means it was published, whole. The README
 # proposal comes after and publishes nothing, so its failure is reported, not a
 # reason to withhold the announcement.
 PUBLISHING = [p[0] for p in PARTS if p[0] != "readme"]
+# Docker Hub runs only in dmartsapp/shint (or where the variable DOCKER_HUB is
+# "on"): skipped there - a fork or a rehearsal repository - it is not a gap.
+MAY_SKIP = {"docker-hub", "docker-hub-tags"}
 # Each part's `needs:` in release.yaml - to say why a part was skipped.
 NEEDS_OF = {
     "verify-tag": [],
@@ -84,11 +95,16 @@ NEEDS_OF = {
     "github-release": ["verify-tag", "vulncheck", "binaries"],
     "docker-hub": ["verify-tag", "binaries"],
     "ghcr": ["verify-tag", "binaries"],
-    "image-reports": ["github-release", "docker-hub", "ghcr"],
-    "readme": ["github-release"],
-    "homebrew": ["github-release"],
-    "linux-packages": ["github-release"],
-    "winget": ["github-release"],
+    "image-reports": ["verify-tag", "github-release", "docker-hub", "ghcr"],
+    "linux-packages": ["verify-tag", "github-release"],
+    "approve": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "image-reports"],
+    "publish": ["verify-tag", "github-release", "approve"],
+    "docker-hub-tags": ["verify-tag", "docker-hub", "publish"],
+    "ghcr-tags": ["verify-tag", "ghcr", "publish"],
+    "homebrew": ["verify-tag", "publish"],
+    "package-repo": ["verify-tag", "linux-packages", "publish"],
+    "winget": ["verify-tag", "publish"],
+    "readme": ["verify-tag", "publish"],
 }
 LABEL = {p[0]: p[2] for p in PARTS}
 # What the winget job's `state` output means, in a part's line.
@@ -191,19 +207,29 @@ def why_skipped(part, needs):
     return None
 
 
+def passed_part(part, needs):
+    r = result_of(part, needs)
+    return r == "success" or (r == "skipped" and part in MAY_SKIP)
+
+
 def classify(needs):
-    """('refused' | 'published' | 'failed', parts that passed)."""
-    passed = sum(1 for p, _, _ in PARTS if result_of(p, needs) == "success")
+    """('refused' | 'published' | 'unapproved' | 'failed', parts that passed).
+    'unapproved': everything built, and the approval did not pass - rejected, or
+    the run cancelled at the gate - so nothing was published."""
+    passed = sum(1 for p, _, _ in PARTS if passed_part(p, needs))
     if result_of("verify-tag", needs) != "success":
         return "refused", passed
-    if all(result_of(p, needs) == "success" for p in PUBLISHING):
+    if all(passed_part(p, needs) for p in PUBLISHING):
         return "published", passed
+    if all(passed_part(p, needs) for p in BUILD) and result_of("approve", needs) != "success":
+        return "unapproved", passed
     return "failed", passed
 
 
 def published(needs):
-    """What went out: the GitHub release and each image that was pushed."""
-    return [LABEL[p] for p in ("github-release", "docker-hub", "ghcr", "homebrew", "linux-packages") if result_of(p, needs) == "success"]
+    """What went out - only the publish phase publishes: the release, each image's
+    tags, the tap and the package repository."""
+    return [LABEL[p] for p in ("publish", "docker-hub-tags", "ghcr-tags", "homebrew", "package-repo") if result_of(p, needs) == "success"]
 
 
 def extra_for(part, outputs):
@@ -216,7 +242,7 @@ def extra_for(part, outputs):
         return "%s files" % outputs["assets"]
     if part == "homebrew" and outputs.get("formula"):
         return outputs["formula"]
-    if part == "linux-packages" and outputs.get("repo"):
+    if part == "package-repo" and outputs.get("repo"):
         return outputs["repo"] + " in pkg.dmarts.app"
     if part == "winget" and outputs.get("state"):
         return WINGET_STATES.get(outputs["state"], outputs["state"]) + (" %s" % outputs["pr"] if outputs.get("pr") else "")
@@ -278,8 +304,11 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
         color, headline = AMBER, ":rocket:  *shint %s is released* - the README proposal did not go through" % tag
         summary = "%d of %d parts passed" % (passed, total)
     elif state == "refused":
-        color, headline = RED, ":no_entry:  *shint %s - the tag was refused; nothing was built or published*" % tag
-        summary = "A release tag must be vX.Y.Z on a commit on main"
+        color, headline = RED, ":no_entry:  *shint %s - the release was refused; nothing was built or published*" % tag
+        summary = "A release is started on main, stamped (main.go and CHANGELOG.md), with its tag not made yet"
+    elif state == "unapproved":
+        color, headline = AMBER, ":hand:  *shint %s was built but not published* - the approval did not pass (%s)" % (tag, result_of("approve", needs))
+        summary = "%d of %d parts passed  ·  published: nothing - the draft and the untagged images stay unseen" % (passed, total)
     else:
         color, headline = RED, ":rotating_light:  *shint %s - the release failed*" % tag
         out = published(needs)
@@ -292,7 +321,7 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
     if subject:
         context.append(subject if len(subject) <= 80 else subject[:77] + "...")
     if actor:
-        context.append("pushed by %s" % actor)
+        context.append("started by %s" % actor)
 
     buttons = []
     if release_url and state == "published":
@@ -311,7 +340,8 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
         {"type": "actions", "elements": buttons},
     ]
     fallback = {"published": "shint %s released: %d of %d parts passed" % (tag, passed, total),
-                "refused": "shint %s: the tag was refused, nothing was built" % tag,
+                "refused": "shint %s: the release was refused, nothing was built" % tag,
+                "unapproved": "shint %s: built, not published - the approval did not pass" % tag,
                 "failed": "shint %s: the release failed (%d of %d parts passed)" % (tag, passed, total)}[state]
     return {"text": fallback, "attachments": [{"color": color, "blocks": blocks}]}
 
@@ -563,7 +593,7 @@ def main(env=None, gh=gh_json, sleep=time.sleep):
 
     jobs = fetch_jobs(gh, repo, run_id)
     state, _ = classify(needs)
-    release_url = needs.get("github-release", {}).get("outputs", {}).get("url") or None
+    release_url = needs.get("publish", {}).get("outputs", {}).get("url") or None
     issue = needs.get("report-failure", {}).get("outputs", {}).get("issue") or None
     subject = None
     try:

@@ -36,9 +36,14 @@ one, on release/vX.Y.Z. Then:
   "Publish vX.Y.Z? [y/N]"
   publish
     7. main fast-forwarded to the release commit and pushed; then the wait for Check on
-       that commit - a red Check stops here, and nothing is tagged
-    8. the annotated tag (its message from the changelog), pushed: the release pipeline
-    9. the Release workflow watched (every job's result shown), the binaries counted - each with its checksum and SBOMs - this machine's binary downloaded
+       that commit - a red Check stops here, and nothing is started
+    8. the Release workflow started on main (gh workflow run release.yaml --ref main): it
+       builds everything - binaries, packages, images pushed by digest - and drafts the
+       release, publishing nothing; then it waits at the gate, and this prints the draft
+       and where to approve it. Nothing is published until the maintainer approves on
+       GitHub; then the run makes the annotated tag (its message from the changelog) on the
+       commit it built, publishes the draft and names the images
+    9. the run watched to the end (every job's result shown), the binaries counted - each with its checksum and SBOMs - this machine's binary downloaded
        and its checksum, attestation and --version checked, the milestone closed
 
 Every step recognises work already done, so after a failure (or a "no" at the prompt) the
@@ -508,8 +513,8 @@ def ask(tag):
         return True
     try:
         with open("/dev/tty") as tty:
-            print("\nPublish %s? This pushes main and then the tag, which starts the release pipeline "
-                  "and cannot be taken back. [y/N] " % tag, end="", flush=True)
+            print("\nPublish %s? This pushes main and starts the release run, which builds everything and "
+                  "then waits for your approval on GitHub before it publishes anything. [y/N] " % tag, end="", flush=True)
             return tty.readline().strip().lower() in ("y", "yes")
     except OSError:
         raise Stop("no terminal to ask 'Publish %s?' on - run make release in a terminal (or RELEASE_YES=1)" % tag)
@@ -556,13 +561,34 @@ def check_on_main(sha):
     return runs[0]
 
 
-def release_run(tag):
-    """The tag's Release workflow run, once it has finished, with its jobs."""
-    fetch = lambda: gh_json("run", "list", "--repo", REPO, "--workflow", "release.yaml", "--branch", tag, "--limit", "1",
+RUNNING = ("queued", "in_progress", "waiting", "requested", "pending")
+
+
+def release_run(sha, start=False):
+    """The Release workflow's run for sha (main's tip), followed to the end, with its jobs.
+    With start, a run is started when there is none, or when the last one ended without
+    publishing (a new run deletes the old draft); a run still going is followed. At the
+    gate it says where the draft is and where to approve it, and waits for the approval."""
+    fetch = lambda: gh_json("run", "list", "--repo", REPO, "--workflow", "release.yaml", "--commit", sha, "--limit", "1",
                             "--json", "databaseId,status,conclusion,url", default=[]) or []
-    runs = wait_for("the Release workflow to start", fetch, lambda r: bool(r), 600)
-    say("Release started: %s" % runs[0].get("url", ""))
-    runs = wait_for("the Release workflow", fetch, lambda r: r and r[0].get("status") == "completed", 3600)
+    runs = fetch()
+    if start and not (runs and runs[0].get("status") in RUNNING):
+        previous = runs[0].get("databaseId") if runs else None
+        gh("workflow", "run", "release.yaml", "--repo", REPO, "--ref", "main")
+        say("started the Release workflow on main")
+        runs = wait_for("the Release workflow to start", fetch, lambda r: bool(r) and r[0].get("databaseId") != previous, 600)
+    else:
+        runs = wait_for("the Release workflow", fetch, lambda r: bool(r), 600)
+    say("Release run: %s" % runs[0].get("url", ""))
+    runs = wait_for("the build", fetch, lambda r: r and r[0].get("status") in ("waiting", "completed"), 3600)
+    if runs[0].get("status") == "waiting":
+        draft = (gh_json("release", "list", "--repo", REPO, "--json", "tagName,isDraft,url", default=[]) or [])
+        draft = next((d.get("url") for d in draft if d.get("isDraft")), None)
+        step("built - waiting for your approval")
+        say("the draft:   %s" % (draft or "(on the releases page, as a draft)"))
+        say("approve it:  %s  >  Review deployments  >  release  >  Approve and deploy" % runs[0].get("url", ""))
+        say("(only then is anything published; reject it, or leave it, and nothing is)")
+        runs = wait_for("the approval and the publish", fetch, lambda r: r and r[0].get("status") == "completed", 7 * 24 * 3600)
     run_ = runs[0]
     view = gh_json("run", "view", str(run_.get("databaseId", "")), "--repo", REPO, "--json", "jobs", default={}) or {}
     run_["jobs"] = view.get("jobs", [])
@@ -665,35 +691,34 @@ def publish(version, summary, includes):
     if ok("git", "merge-base", "--is-ancestor", "refs/heads/main", sha):
         git("update-ref", "refs/heads/main", sha)   # the local main follows (a fast-forward)
 
+    target = git("rev-parse", "origin/main")       # what the run builds: main's tip, the release commit
     if not remote_tag(tag):
         step("Check on main")
-        r = check_on_main(sha)
+        r = check_on_main(target)
         if r.get("conclusion") != "success":
-            raise Stop("Check on main ended '%s' for the release commit (%s). Nothing is tagged. If it was a "
+            raise Stop("Check on main ended '%s' for the release commit (%s). Nothing was started. If it was a "
                        "flake, re-run it (gh run rerun %s) and run make release again - it waits for Check again and "
-                       "tags. If the release commit itself is broken, fix it forward on main; the tag then goes on "
-                       "the fix, by hand (docs/src/tech-release.md)." % (r.get("conclusion"), r.get("url", ""), r.get("databaseId", "")))
+                       "starts the release. If the release commit itself is broken, fix it forward on main and run "
+                       "make release again (docs/src/tech-release.md)." % (r.get("conclusion"), r.get("url", ""), r.get("databaseId", "")))
         say("Check passed")
 
-        step("the tag")
-        if not local_tag(tag):
-            r = subprocess.run(["git", "tag", "-a", tag, sha, "-F", "-"], input="%s: %s\n\n%s\n" % (tag, summary, body),
-                               text=True, capture_output=True)
-            if r.returncode != 0:
-                raise Stop("git tag failed: " + r.stderr.strip()[:200])
-        git("push", "-q", "origin", "refs/tags/" + tag)
-        say("pushed %s - the release pipeline is running" % tag)
+        step("the release run")
+        rr = release_run(target, start=True)
     else:
-        say("the tag %s is already on origin" % tag)
+        say("the tag %s is already on origin: the release was published" % tag)
+        rr = release_run(target)
+    git("fetch", "-q", "origin", "--tags")
 
-    step("the release pipeline")
-    rr = release_run(tag)
     for j in rr["jobs"]:
         say("%-46s %s" % (j.get("name", "?"), j.get("conclusion")))
     failed = rr.get("conclusion") != "success"
+    if failed and not remote_tag(tag):
+        raise Stop("the Release workflow ended '%s' before publishing: %s - nothing was published (a failed build, or "
+                   "no approval: its announce job lists every part, and an issue names a failed step). Fix it and run make "
+                   "release again: a new run builds again and replaces the draft." % (rr.get("conclusion"), rr.get("url", "")))
     if failed:
-        say("FAIL the Release workflow ended '%s': %s (its announce job lists every part, and an issue names the "
-            "failed step)" % (rr.get("conclusion"), rr.get("url", "")))
+        say("FAIL the Release workflow ended '%s' after publishing: %s - re-run its failed jobs on GitHub (Re-run failed "
+            "jobs); nothing is built again" % (rr.get("conclusion"), rr.get("url", "")))
     rel = gh_json("release", "view", tag, "--repo", REPO, "--json", "assets,url") or {"assets": []}
     assets = [a["name"] for a in rel.get("assets", [])]
     bins, missing, want = binaries(assets), missing_files(assets), previous_binary_count(tag)
@@ -709,7 +734,7 @@ def publish(version, summary, includes):
         good = verify_binary(tag, assets) and good
     close_milestones([tag] + includes)
     if not good:
-        raise Stop("%s is tagged, but something above failed - look at it; nothing here can be undone, fix forward" % tag)
+        raise Stop("%s is published, but something above failed - look at it; re-run the failed jobs of the run, or fix forward" % tag)
     step("%s is released" % tag)
     say("main's README already shows it; releases/%s.md is on main as its record." % tag)
 

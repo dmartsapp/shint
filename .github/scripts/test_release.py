@@ -18,12 +18,18 @@ TOP = os.path.dirname(os.path.dirname(HERE))
 SCRIPT = os.path.join(HERE, "release.py")
 
 FAKE_GH = r'''#!/usr/bin/env python3
-import json, os, sys
+# The fake GitHub. `workflow run release.yaml` starts a run (id 8, 9, ...); the run
+# polls as "waiting" (at the gate) state["gate"] times, then completes with
+# state["release"] (default success) - and a successful run makes the annotated tag
+# on origin's main, as the gated workflow's publish job does.
+import json, os, subprocess, sys
 path = os.environ["FAKE_GH_STATE"]
 state = json.load(open(path))
 a = sys.argv[1:]
 with open(path + ".log", "a") as log:
     log.write(" ".join(a) + "\n")
+def save():
+    json.dump(state, open(path, "w"))
 def out(x):
     print(json.dumps(x)); sys.exit(0)
 if a[:2] == ["auth", "status"]: sys.exit(0)
@@ -31,13 +37,31 @@ if a[:1] == ["api"]:
     if "-X" in a: sys.exit(0)
     out(state.get("milestones", []))
 if a[:2] == ["issue", "list"]: out(state.get("issues", []))
+if a[:3] == ["workflow", "run", "release.yaml"]:
+    state["run"] = state.get("run", 7) + 1
+    state["polls"] = 0
+    save()
+    if state.get("release", "success") == "success":
+        origin = os.environ["FAKE_ORIGIN"]
+        subprocess.run(["git", "--git-dir", origin, "tag", "-a", state.get("tag", "v4.3.0"), "-m",
+                        state.get("tag", "v4.3.0") + ": made by the run", "refs/heads/main"], check=True)
+    sys.exit(0)
 if a[:2] == ["run", "list"]:
     if "release.yaml" in a:
-        out([{"databaseId": 8, "status": "completed", "conclusion": state.get("release", "success"), "url": "https://example/release-run"}])
+        if "run" not in state:
+            out([])
+        state["polls"] = state.get("polls", 0) + 1
+        save()
+        waiting = state["polls"] <= state.get("gate", 0)
+        out([{"databaseId": state["run"], "status": "waiting" if waiting else "completed",
+              "conclusion": "" if waiting else state.get("release", "success"), "url": "https://example/release-run"}])
     out([{"databaseId": 7, "status": "completed", "conclusion": state.get("check", "success"), "url": "https://example/check"}])
+if a[:2] == ["release", "list"]:
+    out([{"tagName": state.get("tag", "v4.3.0"), "isDraft": True, "url": "https://example/draft"}])
 if a[:2] == ["run", "view"]:
-    out({"jobs": [{"name": n, "conclusion": "success"} for n in ["Verify the tag (vX.Y.Z, on main)", "golangci-lint", "govulncheck",
-                  "Build linux/amd64", "Publish the GitHub release", "Docker Hub image", "GHCR image", "Announce the result"]]})
+    out({"jobs": [{"name": n, "conclusion": "success"} for n in ["Verify the release (stamped, on main, tag free)", "golangci-lint",
+                  "govulncheck", "Build linux/amd64", "Draft the GitHub release", "Docker Hub image", "GHCR image",
+                  "Approve publishing", "Publish the release", "Announce the result"]]})
 if a[:2] == ["release", "view"]:
     names = state.get("assets", ["shint.linux.amd64", "shint.linux.amd64.sha256", "shint.linux.amd64.cdx.json", "shint.linux.amd64.spdx.json",
                                  "govulncheck.txt"] + ["image.%s.linux.%s.%s" % (r, a, k) for r in ("dockerhub", "ghcr")
@@ -93,6 +117,7 @@ class Fixture(unittest.TestCase):
         self.env = dict(os.environ, **ENV, GH=self.gh, FAKE_GH_STATE=self.state)
 
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", self.origin], check=True)
+        self.env["FAKE_ORIGIN"] = self.origin
         seed = os.path.join(self.tmp, "seed")
         os.makedirs(os.path.join(seed, ".github", "scripts"))
         self.put(seed, "main.go", 'package main\n\nvar (\n\tVersion string = "4.2.2"\n)\n')
@@ -275,9 +300,12 @@ class Release(Fixture):
         self.assertIn("Full changelog for v4.3.0", msg)
         self.assertIn("**`tls` is new.**", msg)
         self.assertNotRegex(msg, r"(?i)co-authored-by|generated with")
-        tagmsg = self.git(self.work, "tag", "-l", "--format=%(contents)", "v4.3.0")
-        self.assertTrue(tagmsg.startswith("v4.3.0: `tls` checks certificates"), tagmsg[:80])
-        self.assertIn("**`tls` is new.**", tagmsg)
+        # release.py never tags: it starts the run on main, and the run (here the fake) makes the tag
+        # after the approval - its message is release-tag.sh's (test-release-tag.sh)
+        calls = open(self.state + ".log").read()
+        self.assertIn("workflow run release.yaml --repo dmartsapp/shint --ref main", calls)
+        self.assertNotRegex(calls, r"(?m)^push|tag -a")
+        self.assertEqual(self.git(self.work, "tag", "-l", "--format=%(contents:subject)", "v4.3.0"), "v4.3.0: made by the run")
         self.assertIn("v4.3.0 is released", out)
         self.assertIn("README    | [**v4.3.0**](releases/v4.3.0.md) | Released Nov 15 |", out)   # the summary card shows the row
         self.assertIn("every binary has its checksum and its CycloneDX and SPDX SBOMs; the images' SBOMs, Grype reports and Dockle", out)
@@ -292,16 +320,43 @@ class Release(Fixture):
         self.assertIn("FAIL missing: shint.linux.amd64.spdx.json, govulncheck.txt, image.dockerhub.linux.amd64.cdx.json", out)
         self.assertIn("and 12 more", out)
         self.assertNotIn("v4.3.0 is released", out)
-        self.assertEqual(self.origin_ref("refs/tags/v4.3.0^{commit}"), self.git(self.work, "rev-parse", "HEAD"))  # tagged all the same
+        self.assertEqual(self.origin_ref("refs/tags/v4.3.0^{commit}"), self.git(self.work, "rev-parse", "HEAD"))  # published all the same
 
     def test_a_failed_release_run_is_not_released(self):
         self.ready()
         self.set_gh(release="failure")
         rc, out = self.release()
         self.assertNotEqual(rc, 0, out)
-        self.assertIn("FAIL the Release workflow ended 'failure': https://example/release-run", out)
-        self.assertIn("Publish the GitHub release", out)                    # each job's result is shown
+        self.assertIn("the Release workflow ended 'failure' before publishing: https://example/release-run", out)
+        self.assertIn("nothing was published", out)
+        self.assertIn("Draft the GitHub release", out)                      # each job's result is shown
         self.assertNotIn("v4.3.0 is released", out)
+        self.assertIsNone(self.origin_ref("refs/tags/v4.3.0"))              # a failed build makes no tag
+        # fixed: the same command starts a new run, which builds again and publishes
+        self.set_gh(release="success", run=8)
+        rc, out = self.release()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("started the Release workflow on main", out)
+        self.assertEqual(self.origin_ref("refs/tags/v4.3.0^{commit}"), self.git(self.work, "rev-parse", "HEAD"))
+
+    def test_the_run_waits_at_the_gate_and_says_where_to_approve(self):
+        self.ready()
+        self.set_gh(gate=3)          # polls: the start, then twice at the gate, then done
+        rc, out = self.release()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("built - waiting for your approval", out)
+        self.assertIn("the draft:   https://example/draft", out)
+        self.assertIn("approve it:  https://example/release-run  >  Review deployments  >  release  >  Approve and deploy", out)
+        self.assertIn("v4.3.0 is released", out)
+
+    def test_an_unapproved_run_publishes_nothing(self):
+        self.ready()
+        self.set_gh(gate=3, release="failure")                              # rejected at the gate
+        rc, out = self.release()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("built - waiting for your approval", out)
+        self.assertIn("nothing was published", out)
+        self.assertIsNone(self.origin_ref("refs/tags/v4.3.0"))
 
     def test_main_that_moved_is_merged_in(self):
         self.ready()
@@ -367,7 +422,7 @@ class Release(Fixture):
         self.set_gh(check="failure")
         rc, out = self.release()
         self.assertEqual(rc, 1)
-        self.assertIn("Nothing is tagged", out)
+        self.assertIn("Nothing was started", out)
         head = self.git(self.work, "rev-parse", "HEAD")
         self.assertEqual(self.origin_ref("refs/heads/main"), head)
         self.assertIsNone(self.origin_ref("refs/tags/v4.3.0"))
@@ -396,7 +451,7 @@ class Release(Fixture):
         head = self.origin_ref("refs/heads/main")
         rc, out = self.release()
         self.assertEqual(rc, 0, out)
-        self.assertIn("already on origin", out)
+        self.assertIn("already on origin: the release was published", out)
         self.assertEqual(self.origin_ref("refs/heads/main"), head)
 
     def test_includes_marks_folded_releases_shipped_in_this_one(self):

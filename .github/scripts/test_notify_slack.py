@@ -33,15 +33,24 @@ def needs(**results):
     """NEEDS as the workflow sends it: every part passed, unless a result is given
     (keyword names use _ for -)."""
     out = {}
+    # In the workflow's order: a part not given is skipped when a part it needs did
+    # not pass, as GitHub does - except where release.yaml's `if:` lets it run
+    # (image-reports and approve go on without a Docker Hub image that was skipped).
     for part, _, _ in ns.PARTS:
-        out[part] = {"result": results.get(part.replace("-", "_"), "success"), "outputs": {}}
-    # The Homebrew tap needs the GitHub release: skipped without it, as in a real run.
-    for after in ("homebrew", "linux-packages", "winget"):
-        if out["github-release"]["result"] != "success" and after not in results:
-            out[after]["result"] = "skipped"
-    out["verify-tag"]["outputs"] = {"version": "4.5.0", "minor": "4.5", "major": "4"}
+        key = part.replace("-", "_")
+        if key in results:
+            r = results[key]
+        else:
+            def ok(dep):
+                d = out[dep]["result"]
+                return d == "success" or (dep == "docker-hub" and d == "skipped" and part in ("image-reports", "approve"))
+            r = "success" if all(ok(d) for d in ns.NEEDS_OF[part]) else "skipped"
+        out[part] = {"result": r, "outputs": {}}
+    out["verify-tag"]["outputs"] = {"tag": "v4.5.0", "version": "4.5.0", "minor": "4.5", "major": "4"}
     if out["github-release"]["result"] == "success":
-        out["github-release"]["outputs"] = {"url": RELEASE_URL, "assets": "73"}
+        out["github-release"]["outputs"] = {"url": "https://github.com/dmartsapp/shint/releases/tag/untagged-1", "assets": "73"}
+    if out["publish"]["result"] == "success":
+        out["publish"]["outputs"] = {"url": RELEASE_URL}
     out["vulncheck"]["outputs"] = {"vulnerabilities": "0"}
     out["docker-hub"]["outputs"] = {"digest": "sha256:" + "ab" * 32, "image": "docker.io/farhansabbir/shint"}
     return out
@@ -85,9 +94,9 @@ class ResultTests(unittest.TestCase):
         self.assertEqual(ns.parse_needs(""), {})
 
     def test_a_skipped_part_says_which_part_it_needed(self):
-        n = needs(binaries="failure", github_release="skipped", image_reports="skipped", readme="skipped")
+        n = needs(binaries="failure")
         self.assertEqual(ns.why_skipped("github-release", n), "Binaries did not pass (failure)")
-        self.assertEqual(ns.why_skipped("readme", n), "GitHub release was skipped")
+        self.assertEqual(ns.why_skipped("readme", n), "GitHub release published was skipped")
         # a skipped job's start and end are the same moment: no "0s" next to it (seen in the rehearsal)
         jobs = [job("Attach the images' SBOMs and reports", "skipped", start="2026-11-30T10:05:00Z", end="2026-11-30T10:05:00Z")]
         line = [l for l in ns.part_lines(n, jobs, slack=False) if l.startswith("| [Images'")][0]
@@ -108,19 +117,20 @@ class ResultTests(unittest.TestCase):
         self.assertIsNone(ns.part_duration("ghcr", JOBS))
 
     def test_published(self):
-        self.assertEqual(ns.published(needs()), ["GitHub release", "Docker Hub image", "GHCR image", "Homebrew tap", "deb and rpm packages"])
-        # The images need the binaries (#131): a failed build publishes nothing.
-        self.assertEqual(ns.published(needs(binaries="failure", github_release="skipped", docker_hub="skipped", ghcr="skipped")), [])
-        # The release's notes or upload failed after the binaries built: the images are still out.
-        self.assertEqual(ns.published(needs(github_release="failure")), ["Docker Hub image", "GHCR image"])
+        self.assertEqual(ns.published(needs()), ["GitHub release published", "Docker Hub tags", "GHCR tags", "Homebrew tap", "apt and dnf repository"])
+        # Only the publish phase publishes: a failed build, or no approval, publishes nothing.
+        self.assertEqual(ns.published(needs(binaries="failure")), [])
+        self.assertEqual(ns.published(needs(approve="failure")), [])
+        # A failure after the release went out: the rest is still out.
+        self.assertEqual(ns.published(needs(homebrew="failure")), ["GitHub release published", "Docker Hub tags", "GHCR tags", "apt and dnf repository"])
 
     def test_the_homebrew_line_names_the_formula(self):
         self.assertEqual(ns.extra_for("homebrew", {"formula": "shint 4.5.0"}), "shint 4.5.0")
         self.assertIsNone(ns.extra_for("homebrew", {}))
 
     def test_the_packages_line_names_the_repository(self):
-        self.assertEqual(ns.extra_for("linux-packages", {"repo": "shint 4.5.0"}), "shint 4.5.0 in pkg.dmarts.app")
-        self.assertIsNone(ns.extra_for("linux-packages", {}))
+        self.assertEqual(ns.extra_for("package-repo", {"repo": "shint 4.5.0"}), "shint 4.5.0 in pkg.dmarts.app")
+        self.assertIsNone(ns.extra_for("package-repo", {}))
 
     def test_the_winget_line_says_what_happened(self):
         pr = "https://github.com/microsoft/winget-pkgs/pull/1"
@@ -153,14 +163,14 @@ class MessageTests(unittest.TestCase):
         self.assertIn("/commit/" + SHA, json.dumps(p))
 
     def test_a_failure_names_what_failed_what_was_skipped_and_what_went_out(self):
-        n = needs(binaries="failure", github_release="skipped", image_reports="skipped", readme="skipped")
+        n = needs(binaries="failure")
         jobs = JOBS + [job("Build aix/ppc64", "failure", "Build the binary", jid=8)]
         p = payload(n, jobs=jobs, release_url=None, issue="120")
         att = p["attachments"][0]
         self.assertEqual(att["color"], ns.RED)
         head = att["blocks"][0]["text"]["text"]
         self.assertIn("the release failed", head)
-        self.assertIn("published: Docker Hub image, GHCR image", head)
+        self.assertIn("published: nothing", head)                                   # a failed build publishes nothing
         body = body_of(p)
         self.assertIn(":x:  *Binaries*", body)
         self.assertIn("`Build aix/ppc64 › Build the binary`", body)
@@ -179,9 +189,29 @@ class MessageTests(unittest.TestCase):
         n = {part: {"result": "skipped", "outputs": {}} for part, _, _ in ns.PARTS}
         n["verify-tag"]["result"] = "failure"
         p = payload(n, jobs=[], release_url=None)
-        self.assertIn("the tag was refused", p["attachments"][0]["blocks"][0]["text"]["text"])
-        self.assertIn(":fast_forward:  *golangci-lint*  ·  skipped: Release tag did not pass (failure)", body_of(p))
+        self.assertIn("the release was refused", p["attachments"][0]["blocks"][0]["text"]["text"])
+        self.assertIn(":fast_forward:  *golangci-lint*  ·  skipped: Release checks did not pass (failure)", body_of(p))
         self.assertEqual(ns.classify({})[0], "refused")   # and with nothing known, nothing is claimed
+
+    def test_built_but_not_approved(self):
+        # The gate rejected (or the run cancelled there): everything built, nothing published.
+        p = payload(needs(approve="failure"), release_url=None)
+        att = p["attachments"][0]
+        self.assertEqual(att["color"], ns.AMBER)
+        head = att["blocks"][0]["text"]["text"]
+        self.assertIn("was built but not published", head)
+        self.assertIn("published: nothing", head)
+        self.assertIn("skipped: Approval did not pass (failure)", body_of(p))
+        self.assertEqual(ns.classify(needs(approve="cancelled"))[0], "unapproved")
+
+    def test_a_skipped_docker_hub_is_not_a_gap(self):
+        # A rehearsal repository or a fork has no Docker Hub: the release is still whole there.
+        n = needs(docker_hub="skipped")
+        self.assertEqual(n["approve"]["result"], "success")
+        self.assertEqual(n["docker-hub-tags"]["result"], "skipped")
+        self.assertEqual(ns.classify(n)[0], "published")
+        # ...but a Docker Hub image that failed is.
+        self.assertEqual(ns.classify(needs(docker_hub="failure"))[0], "failed")
 
     def test_slack_limits(self):
         many = [job("Build x/%d %s" % (i, "y" * 80), "failure", "Build the binary " * 5) for i in range(30)]
@@ -200,22 +230,21 @@ class MessageTests(unittest.TestCase):
 
 class IssueTests(unittest.TestCase):
     def test_the_issue_lists_every_part_and_the_failed_step(self):
-        n = needs(binaries="failure", github_release="skipped", image_reports="skipped", readme="skipped")
+        n = needs(binaries="failure")
         jobs = JOBS + [job("Build aix/ppc64", "failure", "Build the binary", jid=8)]
         body = ns.issue_body(TAG, SHA, SERVER, REPO, "9", n, jobs)
         self.assertTrue(body.startswith("### CI failure: Release v4.5.0\n"))
         self.assertIn("%s/%s/actions/runs/9" % (SERVER, REPO), body)
-        self.assertIn("**Published:** Docker Hub image, GHCR image.", body)
+        self.assertIn("**Published:** nothing.", body)
         self.assertIn("| Binaries | ❌ failure · 2m 30s - failed in `Build aix/ppc64 › Build the binary` |", body)
-        self.assertIn("| GitHub release | ⏭️ skipped: Binaries did not pass (failure) |", body)
+        self.assertIn("| GitHub release (draft) | ⏭️ skipped: Binaries did not pass (failure) |", body)
         self.assertEqual(body.count("\n| "), len(ns.PARTS) + 1)                      # the header and a row per part
 
     def test_main_writes_the_issue_body_and_posts_nothing(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         path = os.path.join(tmp.name, "issue.md")
-        n = needs(lint="failure", binaries="skipped", github_release="skipped", docker_hub="skipped", ghcr="skipped",
-                  image_reports="skipped", readme="skipped")
+        n = needs(lint="failure")
         env = {"REPO": REPO, "TAG": TAG, "SHA": SHA, "RUN_ID": "9", "NEEDS": json.dumps(n), "ISSUE_BODY": path,
                "SLACK_WEBHOOK_URL": "http://127.0.0.1:9/services/TSECRET/BSECRET/XSECRET"}
         calls = []
@@ -336,7 +365,7 @@ class PostTests(unittest.TestCase):
         self.assertEqual(len(FakeSlack.seen), 2)                     # the result, then the announcement
         self.assertIn("released", FakeSlack.seen[0]["text"])
         self.assertIn("release: a thing (v4.5.0)", json.dumps(FakeSlack.seen[0]))
-        self.assertIn(RELEASE_URL, json.dumps(FakeSlack.seen[0]))   # the release's URL came from github-release's output
+        self.assertIn(RELEASE_URL, json.dumps(FakeSlack.seen[0]))   # the release's URL came from publish's output
         self.assertEqual(FakeSlack.seen[1]["text"], "shint v4.5.0 is out: Two wrong answers fixed")
         self.assertEqual(len(created), 1)
         self.assertIn("Announced in Discussions", out)

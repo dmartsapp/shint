@@ -148,12 +148,93 @@ class DailyCheckException(unittest.TestCase):
         self.assert_refused(DAILY + "          X: ${{ secrets.DOCKERHUB_TOKEN }}\n", "secret DOCKERHUB_TOKEN is not allowed")
 
 
+GATED = """name: Release
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verify-tag:
+    runs-on: x
+  binaries:
+    needs: verify-tag
+    runs-on: x
+  approve:
+    needs: [verify-tag, binaries]
+    environment:
+      name: release
+      url: x
+    runs-on: x
+  publish:
+    needs: [verify-tag, approve]
+    runs-on: x
+  docker-hub-tags:
+    needs: [verify-tag, publish]
+    runs-on: x
+  ghcr-tags:
+    needs: [verify-tag, publish]
+    runs-on: x
+  homebrew:
+    needs: [verify-tag, publish]
+    runs-on: x
+    steps:
+      - run: x
+        env:
+          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+  package-repo:
+    needs: [verify-tag, publish]
+    runs-on: x
+  winget:
+    needs: publish
+    runs-on: x
+  readme:
+    needs: [verify-tag, publish]
+    runs-on: x
+"""
+
+
+class ReleaseGate(unittest.TestCase):
+    """release.yaml is started by hand, and nothing in it publishes before `approve`."""
+
+    check = DailyCheckException.check
+    assert_refused = DailyCheckException.assert_refused
+
+    def refused(self, text, fragment):
+        self.assert_refused(text, fragment, name="release.yaml")
+
+    def test_the_gated_release_is_accepted(self):
+        self.assertEqual(self.check(GATED, name="release.yaml"), [])
+
+    def test_only_a_manual_start(self):
+        self.refused(GATED.replace("  workflow_dispatch:\n", "  push:\n    tags:\n      - 'v[0-9]+.[0-9]+.[0-9]+'\n"), "only be started by `workflow_dispatch`")
+        self.refused(GATED.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n    branches: [main]\n"), "only be started by `workflow_dispatch`")
+        self.refused(GATED.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n    inputs:\n      version:\n        required: true\n"), "takes no inputs")
+
+    def test_a_manual_start_elsewhere_is_still_refused(self):
+        self.assert_refused(GATED, "`workflow_dispatch` is not allowed", name="other.yaml")
+
+    def test_the_gate_must_exist_in_its_environment(self):
+        self.refused(GATED.replace("    environment:\n      name: release\n      url: x\n", ""), "must have `environment:` with `name: release`")
+        self.refused(GATED.replace("      name: release\n", "      name: production\n"), "must have `environment:` with `name: release`")
+        no_gate = GATED.replace("  approve:\n    needs: [verify-tag, binaries]\n    environment:\n      name: release\n      url: x\n    runs-on: x\n", "")
+        self.refused(no_gate, "no `approve` job")
+
+    def test_every_publishing_job_waits_for_the_gate(self):
+        self.refused(GATED.replace("  ghcr-tags:\n    needs: [verify-tag, publish]", "  ghcr-tags:\n    needs: [verify-tag, binaries]"), "`ghcr-tags` does not wait for `approve`")
+        self.refused(GATED.replace("  publish:\n    needs: [verify-tag, approve]", "  publish:\n    needs: [verify-tag, binaries]"), "`publish` does not wait for `approve`")
+        self.refused(GATED.replace("  winget:\n    needs: publish\n    runs-on: x\n", ""), "publishing job `winget` is missing")
+
+    def test_publishing_secrets_only_after_the_gate(self):
+        early = GATED.replace("  binaries:\n    needs: verify-tag\n    runs-on: x\n",
+                              "  binaries:\n    needs: verify-tag\n    runs-on: x\n    steps:\n      - run: x\n        env:\n          K: ${{ secrets.PACKAGES_DEPLOY_KEY }}\n")
+        self.refused(early, "job `binaries` uses PACKAGES_DEPLOY_KEY before the gate")
+
+
 class RealWorkflows(unittest.TestCase):
     def test_every_workflow_in_the_repository_follows_the_rule(self):
         root = os.path.normpath(os.path.join(here, "..", "workflows"))
         names = sorted(n for n in os.listdir(root) if n.endswith((".yaml", ".yml")))
-        # the Release workflow (everything a tag starts), Check (pushes to main) and
-        # the daily vulnerability check (the one exception)
+        # the Release workflow (started by hand, gated), Check (pushes to main) and
+        # the daily vulnerability check (the scheduled exception)
         self.assertEqual(sorted(os.path.basename(n) for n in names), ["check.yaml", "release.yaml", "vulncheck-daily.yaml"])
         for name in names:
             self.assertEqual(triggers.check_file(os.path.join(root, name)), [], name)

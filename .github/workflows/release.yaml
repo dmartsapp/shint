@@ -1,77 +1,86 @@
 name: Release
 
-# Everything a release tag starts, in one workflow, so the run's graph shows what
-# waits for what (docs: Technical > CI/CD, "The release workflow"):
+# Everything a release does, in one workflow, so the run's graph shows what waits
+# for what (docs: Technical > CI/CD, "The release workflow"). It runs in two
+# phases with a gate between them, so a release is never half-published:
 #
+#   BUILD - nothing anyone else can see changes:
 #   verify-tag ─┬─ lint ──────┐
-#               ├─ vulncheck ─┼── binaries (a job per platform) ─┬─ github-release ─┬─ readme
-#               └─ hadolint ──┘                                  │                  ├─ homebrew
-#                                                                │                  ├─ winget
-#                                                                ├─ docker-hub ─┐   │
-#                                                                └─ ghcr ───────┴───┴─ image-reports
+#               ├─ vulncheck ─┼── binaries (x18) ─┬─ github-release (a DRAFT) ─┬─ linux-packages (on the draft)
+#               └─ hadolint ──┘                   ├─ docker-hub ─┐             │
+#                                                 └─ ghcr ───────┴─ image-reports (on the draft)
+#   GATE:     approve (environment "release": the maintainer approves the draft)
+#   PUBLISH - small steps, each re-runnable on its own, nothing rebuilt:
+#   publish (the draft becomes the release; GitHub makes the tag) ─┬─ docker-hub-tags, ghcr-tags
+#                                                                   ├─ homebrew, package-repo, winget
+#                                                                   └─ readme
 #   then:  report-failure (only when a job failed) ── announce (always)
 #
-# The checks run once, and nothing is published unless all three passed. The
-# binaries build side by side; the two images hold the Linux binaries, so they
-# follow the binaries (#131). Every job hands on what the
-# ones after it need as outputs (the version, the release's URL, each image's
-# digest, the vulnerability count), and the last jobs get every job's result
-# through `needs`: report-failure opens one issue naming each failed job and
-# step, and announce posts the outcome of every part to Slack - and, when the
-# release is published, announces it (Slack, Discussions).
+# A run is started by hand on main - make release does it, after Check passed on
+# the release commit - never by a tag. The tag vX.Y.Z is made by GitHub when the
+# draft is published, on the commit this run built, so a tag only ever exists
+# for a release that built whole and was approved. A build that fails leaves a
+# draft only the maintainers see and images no tag points at: fix it, and run
+# again. The images are pushed by digest in the build and only tagged after the
+# gate, which keeps their digest - and so their attestations - unchanged.
 #
-# The trigger rule (.github/scripts/check-workflow-triggers.py): a vX.Y.Z tag
-# push, nothing else - and verify-tag refuses one that is not on main.
+# Every job hands on what the ones after it need as outputs (the tag, the
+# draft's URL, each image's digest, the vulnerability count), and the last jobs
+# get every job's result through `needs`: report-failure opens one issue naming
+# each failed job and step, and announce posts the outcome of every part to
+# Slack - and, when the release is published, announces it (Slack, Discussions).
+#
+# The trigger rule (.github/scripts/check-workflow-triggers.py): workflow_dispatch
+# with no inputs, nothing else; every publishing job waits for approve.
 
 on:
-  push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
 
 # Nothing by default: each job asks for what it needs, and no more.
 permissions: {}
 
+# One release run at a time.
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release
   cancel-in-progress: false
 
 jobs:
-  # ---- the gate ---------------------------------------------------------------------
+  # ---- the build: nothing anyone else can see changes ------------------------------
 
-  # A release tag must be strictly vX.Y.Z and point at a commit on main. The
-  # trigger filter covers the first half; verify-release-tag.sh repeats it and
-  # adds the second, which a filter cannot express. Every other job waits for it.
+  # Which release this run builds, and whether it may (.github/scripts/verify-release.sh):
+  # started on main, main.go's Version X.Y.Z, CHANGELOG.md's newest section that
+  # version and dated, the commit on main, and the tag vX.Y.Z not made yet. Every
+  # other job waits for it. (Its id is kept from when a pushed tag started a run.)
   verify-tag:
-    name: Verify the tag (vX.Y.Z, on main)
+    name: Verify the release (stamped, on main, tag free)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     outputs:
-      version: ${{ steps.version.outputs.version }}   # 4.5.0
-      minor: ${{ steps.version.outputs.minor }}       # 4.5
-      major: ${{ steps.version.outputs.major }}       # 4
+      tag: ${{ steps.verify.outputs.tag }}           # v4.6.0
+      version: ${{ steps.verify.outputs.version }}   # 4.6.0
+      minor: ${{ steps.verify.outputs.minor }}       # 4.6
+      major: ${{ steps.verify.outputs.major }}       # 4
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/scripts
+            main.go
+            CHANGELOG.md
+          sparse-checkout-cone-mode: false
 
-      - name: Check the tag and the commit it points at
+      - name: Check what this run may release
+        id: verify
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          REF: ${{ github.ref }}
           SHA: ${{ github.sha }}
           REPO: ${{ github.repository }}
-        run: bash .github/scripts/verify-release-tag.sh
-
-      - name: The version, for the jobs after this one
-        id: version
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          MINOR="${VERSION%.*}"
-          MAJOR="${MINOR%.*}"
-          { echo "version=$VERSION"; echo "minor=$MINOR"; echo "major=$MAJOR"; } >> "$GITHUB_OUTPUT"
-          echo "Release **$GITHUB_REF_NAME** of \`$GITHUB_SHA\`: the tag is vX.Y.Z and on main." >> "$GITHUB_STEP_SUMMARY"
+          bash .github/scripts/verify-release.sh
+          echo "Building **$(grep '^tag=' "$GITHUB_OUTPUT" | cut -d= -f2)** from \`$GITHUB_SHA\` (main). Nothing is published before the approval." >> "$GITHUB_STEP_SUMMARY"
 
   # ---- the checks, once, side by side -----------------------------------------------
 
@@ -216,6 +225,7 @@ jobs:
             arch: ppc64le
     env:
       BINARY: bin/shint.${{ matrix.os }}.${{ matrix.arch }}${{ (matrix.os == 'windows' && '.exe') || '' }}
+      TAG: ${{ needs.verify-tag.outputs.tag }}
     steps:
       - name: Checkout code
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -237,7 +247,7 @@ jobs:
         run: |
           mkdir -p bin
           DT=$(date +%Y-%m-%dT%H:%M:%S%z)
-          go build -buildvcs=true -trimpath -ldflags="-s -w -X main.Version=${GITHUB_REF_NAME}/${GITHUB_SHA}/$DT" -o "$BINARY"
+          go build -buildvcs=true -trimpath -ldflags="-s -w -X main.Version=${TAG}/${GITHUB_SHA}/$DT" -o "$BINARY"
 
       # A signed statement that this exact file was built by this workflow from
       # this commit (SLSA build provenance, keyless via Sigstore). Users check it
@@ -258,7 +268,7 @@ jobs:
       # library Python and `go version -m` - no third-party tool runs here).
       # After the checksum, so the checksum is the binary's alone.
       - name: Write the SBOMs (CycloneDX and SPDX)
-        run: python3 .github/scripts/sbom.py --version "$GITHUB_REF_NAME" "$BINARY"
+        run: python3 .github/scripts/sbom.py --version "$TAG" "$BINARY"
 
       # Signed statements that these SBOMs describe this exact file, as the
       # provenance above is. Users check them with gh attestation verify <file>
@@ -283,17 +293,21 @@ jobs:
           path: bin/
           if-no-files-found: error
 
-  # Only when every binary built: a release is never published with some missing.
+  # The release as a DRAFT, with every binary's files and the govulncheck report:
+  # only the repository's maintainers see a draft, and it names its tag without
+  # making it. Only when every binary built. A draft left by an earlier, failed
+  # run of the same version is deleted first (drafts only - a published release
+  # is never touched: verify-tag refuses a version whose tag exists).
   github-release:
-    name: Publish the GitHub release
+    name: Draft the GitHub release
     needs: [verify-tag, vulncheck, binaries]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: write    # the draft and its files
     outputs:
-      url: ${{ steps.release.outputs.url }}
-      assets: ${{ steps.published.outputs.assets }}
+      url: ${{ steps.release.outputs.url }}         # the draft's page
+      assets: ${{ steps.release.outputs.assets }}
     steps:
       - name: Checkout code for the changelog and the diff
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -314,17 +328,14 @@ jobs:
 
       - name: Generate release notes
         env:
-          # Through env, never interpolated into the script: a commit message is
-          # text somebody chose, and inlined into `run:` it would be shell source.
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
           SERVER: ${{ github.server_url }}
           REPO: ${{ github.repository }}
         run: |
           echo "## Release Notes for $TAG" >> release_notes.md
           echo "" >> release_notes.md
-          # What's new is the changelog's section for this tag; the commit message
-          # is only the fallback for a tag with no changelog section.
+          # What's new is the changelog's section for this tag (verify-tag made sure
+          # there is one); the release commit's message is only the fallback.
           SECTION="$(bash .github/scripts/changelog-section.sh "$TAG" || true)"
           if [ -n "$SECTION" ]; then
             echo "### What's new" >> release_notes.md
@@ -334,7 +345,7 @@ jobs:
             echo "### Commit Message" >> release_notes.md
             echo "" >> release_notes.md
             echo "\`\`\`code" >> release_notes.md
-            echo "$COMMIT_MSG" >> release_notes.md
+            git log -1 --format=%B "$GITHUB_SHA" >> release_notes.md
             echo "\`\`\`" >> release_notes.md
           fi
           echo "" >> release_notes.md
@@ -362,29 +373,26 @@ jobs:
           echo "\`\`\`" >> release_notes.md
           # A diffstat, not the diff: a long release's diff would pass GitHub's
           # release body limit (~125,000 characters) and fail the release.
-          git diff --stat "$PREVIOUS_TAG..$TAG" | tail -c 60000 >> release_notes.md
+          # Against the commit: the tag is made only when the draft is published.
+          git diff --stat "$PREVIOUS_TAG..$GITHUB_SHA" | tail -c 60000 >> release_notes.md
           echo "\`\`\`" >> release_notes.md
         shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
 
-      - name: Create the release
+      - name: Create the draft
         id: release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
-        with:
-          tag_name: ${{ github.ref_name }}
-          body_path: release_notes.md
-          files: |
-            release-artifacts/*/*
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: What was published
-        id: published
-        env:
-          URL: ${{ steps.release.outputs.url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
         run: |
-          ASSETS=$(find release-artifacts -type f | wc -l | tr -d ' ')
-          echo "assets=$ASSETS" >> "$GITHUB_OUTPUT"
-          echo "Published [the release]($URL) with $ASSETS files: every binary, its checksum and SBOMs, and the govulncheck report." >> "$GITHUB_STEP_SUMMARY"
+          # An earlier run's draft of this version, if any: deleted, drafts only.
+          gh api "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" |
+            while read -r id; do gh api -X DELETE "repos/$GH_REPO/releases/$id"; echo "deleted an earlier draft of $TAG ($id)"; done
+          shopt -s nullglob
+          files=(release-artifacts/*/*)
+          URL="$(gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file release_notes.md "${files[@]}")"
+          { echo "url=$URL"; echo "assets=${#files[@]}"; } >> "$GITHUB_OUTPUT"
+          echo "Drafted [the release]($URL) of $TAG with ${#files[@]} files: every binary, its checksum and SBOMs, and the govulncheck report. Only maintainers see it until it is approved and published." >> "$GITHUB_STEP_SUMMARY"
 
   # Proposes main's README for the release (a branch readme/main-vX.Y.Z and a pull
   # request, or an issue linking the branch where Actions may not open pull
@@ -392,7 +400,7 @@ jobs:
   # make readme-reconcile TAG=vX.Y.Z
   readme:
     name: Propose main's README
-    needs: github-release
+    needs: [verify-tag, publish]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -413,7 +421,7 @@ jobs:
       - name: Propose the README
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
           REPO: ${{ github.repository }}
           PUSH: '1'
           NO_FETCH: '1'      # checkout fetched everything
@@ -430,7 +438,7 @@ jobs:
   # installs and tests the formula on macOS and Linux.
   homebrew:
     name: Homebrew tap
-    needs: github-release
+    needs: [verify-tag, publish]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -447,29 +455,25 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
           TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
         run: bash .github/scripts/homebrew-tap.sh
 
   # Builds the .deb and .rpm packages from the release's Linux binaries - checked
-  # against their .sha256 files and packed as they are - attaches them to the
-  # release with a .sha256 file and an attestation each, and puts them in the apt
-  # and dnf repository at https://pkg.dmarts.app (github.com/dmartsapp/packages,
-  # GitHub Pages). The signing key (secret PACKAGES_GPG_KEY) signs the .rpm files
-  # and the repository's metadata; a deploy key (secret PACKAGES_DEPLOY_KEY)
-  # pushes the repository. Without them - a fork - the packages are attached
-  # unsigned and the repository is left as it is, and the job says so and succeeds.
+  # against their .sha256 files and packed as they are - and attaches them to the
+  # draft with a .sha256 file and an attestation each. The signing key (secret
+  # PACKAGES_GPG_KEY) signs the .rpm files; without it - a fork - they are
+  # attached unsigned, and the job says so and succeeds. The apt and dnf
+  # repository is updated after the gate (package-repo).
   linux-packages:
     name: deb and rpm packages
-    needs: github-release
+    needs: [verify-tag, github-release]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write    # attach the packages to the release
+      contents: write    # attach the packages to the draft
       id-token: write    # the packages' attestations
       attestations: write
-    outputs:
-      repo: ${{ steps.repo.outputs.repo }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -478,26 +482,25 @@ jobs:
             LICENSE
           sparse-checkout-cone-mode: false
 
-      # Every tool the two scripts use, named here rather than assumed to be on the
+      # Every tool the script uses, named here rather than assumed to be on the
       # runner: ubuntu-26.04's image has no apt-utils (apt-ftparchive), which
       # ubuntu-24.04's had, and that stopped v4.5.1's repository step (#126).
       - name: The distributions' packaging tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c apt-utils gnupg git openssh-client
+          sudo apt-get install -y -q --no-install-recommends rpm gnupg
 
+      # From the binaries job, not the draft: the same files, checked again by the script.
       - name: Download the Linux binaries
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          for a in amd64 arm64 arm ppc64le; do set -- "$@" -p "shint.linux.$a" -p "shint.linux.$a.sha256"; done
-          gh release download "$TAG" "$@" -D bin
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: binary-for-linux-*
+          merge-multiple: true
+          path: bin
 
       - name: Build the packages
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
           GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
         run: bash .github/scripts/linux-packages.sh bin dist
 
@@ -508,21 +511,19 @@ jobs:
             dist/*.deb
             dist/*.rpm
 
-      - name: Attach them to the release
+      - name: Attach them to the draft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: bash .github/scripts/upload-release-assets.sh "$GITHUB_REF_NAME" dist/*
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+        run: bash .github/scripts/upload-release-assets.sh "$TAG" dist/*
 
-      - name: Put them in the package repository
-        id: repo
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-          REPO_KEY: ${{ secrets.PACKAGES_DEPLOY_KEY }}
-          GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
-        run: bash .github/scripts/package-repo.sh dist
+      - name: Hand the packages on, for the repository
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-packages
+          path: dist/
+          if-no-files-found: error
 
   # Submits the release to winget: a pull request to microsoft/winget-pkgs with
   # the Windows binaries as portable installers, made by komac (pinned, checked
@@ -533,7 +534,7 @@ jobs:
   # is submitted by hand, is in winget-pkgs, the job says so and succeeds.
   winget:
     name: winget pull request
-    needs: github-release
+    needs: [verify-tag, publish]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -559,17 +560,23 @@ jobs:
       - name: Submit the release
         id: submit
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
           GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: bash .github/scripts/winget-submit.sh
 
   # ---- the container images ----------------------------------------------------------
   # The same build twice, once per registry. Two jobs rather than a matrix, so each
   # holds only its own credentials: Docker Hub's secrets, or GHCR's packages: write.
+  # Each image is pushed BY DIGEST, with no tag: no `docker pull` finds it until the
+  # tag jobs, after the gate, name it - and naming it keeps its digest, so the
+  # attestations made here stay true. Docker Hub runs only in dmartsapp/shint, or
+  # where the repository variable DOCKER_HUB is "on" (a fork or a rehearsal
+  # repository has no Docker Hub account of its own).
 
   docker-hub:
     name: Docker Hub image
     needs: [verify-tag, binaries]
+    if: github.repository == 'dmartsapp/shint' || vars.DOCKER_HUB == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -579,7 +586,7 @@ jobs:
       id-token: write
       attestations: write
     outputs:
-      image: ${{ steps.image-tags.outputs.image }}
+      image: ${{ steps.image.outputs.image }}
       digest: ${{ steps.push.outputs.digest }}
     steps:
       - name: Checkout code
@@ -610,28 +617,13 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # The full tag and :latest, and the bare 4.5.0 / 4.5 / 4 roll-ups from verify-tag.
-      - name: Compute image tags
-        id: image-tags
+      - name: The image's name
+        id: image
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-          VERSION: ${{ needs.verify-tag.outputs.version }}
-          MINOR: ${{ needs.verify-tag.outputs.minor }}
-          MAJOR: ${{ needs.verify-tag.outputs.major }}
-        run: |
-          IMAGE="docker.io/$DOCKERHUB_USERNAME/shint"
-          {
-            echo "image=$IMAGE"
-            echo "tags<<EOF"
-            echo "$IMAGE:${GITHUB_REF_NAME}"
-            echo "$IMAGE:$VERSION"
-            echo "$IMAGE:$MINOR"
-            echo "$IMAGE:$MAJOR"
-            echo "$IMAGE:latest"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
+        run: echo "image=docker.io/$DOCKERHUB_USERNAME/shint" >> "$GITHUB_OUTPUT"
 
-      - name: Build and push
+      - name: Build and push (by digest, no tag)
         id: push
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
@@ -639,14 +631,13 @@ jobs:
           file: Dockerfile
           target: release
           platforms: linux/amd64,linux/arm64
-          push: true
+          outputs: type=image,name=${{ steps.image.outputs.image }},push-by-digest=true,name-canonical=true,push=true
           # Docker's own attestations in the image index, beside each platform's
           # image: an SBOM (made by BuildKit's scanner) and the build's full
           # provenance - what Docker Scout, on Docker Hub, and docker buildx
           # imagetools inspect read.
           sbom: true
           provenance: mode=max
-          tags: ${{ steps.image-tags.outputs.tags }}
           labels: |
             org.opencontainers.image.version=${{ needs.verify-tag.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -656,7 +647,7 @@ jobs:
       # image must match the published shint.linux.<arch>.sha256.
       - name: Check the images hold the release binaries
         env:
-          IMAGE: ${{ steps.image-tags.outputs.image }}
+          IMAGE: ${{ steps.image.outputs.image }}
           DIGEST: ${{ steps.push.outputs.digest }}
         run: bash .github/scripts/image-binaries.sh check "$IMAGE" "$DIGEST" linux-binaries
 
@@ -675,7 +666,7 @@ jobs:
       - name: SBOMs and reports of each platform's image
         id: image-sboms
         env:
-          IMAGE: ${{ steps.image-tags.outputs.image }}
+          IMAGE: ${{ steps.image.outputs.image }}
           DIGEST: ${{ steps.push.outputs.digest }}
         run: python3 .github/scripts/image-sboms.py --image "$IMAGE" --digest "$DIGEST" --name dockerhub --out image-sboms
 
@@ -687,7 +678,7 @@ jobs:
       - name: Attest the linux/amd64 image's CycloneDX SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.image-tags.outputs.image }}
+          subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.image-sboms.outputs.digest_linux_amd64 }}
           sbom-path: image-sboms/image.dockerhub.linux.amd64.cdx.json
           push-to-registry: false
@@ -695,7 +686,7 @@ jobs:
       - name: Attest the linux/amd64 image's SPDX SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.image-tags.outputs.image }}
+          subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.image-sboms.outputs.digest_linux_amd64 }}
           sbom-path: image-sboms/image.dockerhub.linux.amd64.spdx.json
           push-to-registry: false
@@ -703,7 +694,7 @@ jobs:
       - name: Attest the linux/arm64 image's CycloneDX SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.image-tags.outputs.image }}
+          subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.image-sboms.outputs.digest_linux_arm64 }}
           sbom-path: image-sboms/image.dockerhub.linux.arm64.cdx.json
           push-to-registry: false
@@ -711,7 +702,7 @@ jobs:
       - name: Attest the linux/arm64 image's SPDX SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.image-tags.outputs.image }}
+          subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.image-sboms.outputs.digest_linux_arm64 }}
           sbom-path: image-sboms/image.dockerhub.linux.arm64.spdx.json
           push-to-registry: false
@@ -725,9 +716,9 @@ jobs:
 
       - name: What was pushed
         env:
-          IMAGE: ${{ steps.image-tags.outputs.image }}
+          IMAGE: ${{ steps.image.outputs.image }}
           DIGEST: ${{ steps.push.outputs.digest }}
-        run: echo "Pushed \`$IMAGE\` (index \`$DIGEST\`) for linux/amd64 and linux/arm64 - each holding the release's own shint.linux.<arch>, checked - with SBOMs, Grype and Dockle reports." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Pushed \`$IMAGE@$DIGEST\` - no tag yet - for linux/amd64 and linux/arm64, each holding the release's own shint.linux.<arch>, checked, with SBOMs, Grype and Dockle reports. Tagged after the approval." >> "$GITHUB_STEP_SUMMARY"
 
   ghcr:
     name: GHCR image
@@ -740,7 +731,7 @@ jobs:
       id-token: write
       attestations: write
     outputs:
-      image: ${{ steps.image-tags.outputs.image }}
+      image: ${{ steps.image.outputs.image }}
       digest: ${{ steps.push.outputs.digest }}
     steps:
       - name: Checkout code
@@ -772,26 +763,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Compute image tags
-        id: image-tags
-        env:
-          VERSION: ${{ needs.verify-tag.outputs.version }}
-          MINOR: ${{ needs.verify-tag.outputs.minor }}
-          MAJOR: ${{ needs.verify-tag.outputs.major }}
-        run: |
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY}"
-          {
-            echo "image=$IMAGE"
-            echo "tags<<EOF"
-            echo "$IMAGE:${GITHUB_REF_NAME}"
-            echo "$IMAGE:$VERSION"
-            echo "$IMAGE:$MINOR"
-            echo "$IMAGE:$MAJOR"
-            echo "$IMAGE:latest"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
+      - name: The image's name
+        id: image
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY}" >> "$GITHUB_OUTPUT"
 
-      - name: Build and push
+      - name: Build and push (by digest, no tag)
         id: push
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
@@ -799,10 +775,9 @@ jobs:
           file: Dockerfile
           target: release
           platforms: linux/amd64,linux/arm64
-          push: true
+          outputs: type=image,name=${{ steps.image.outputs.image }},push-by-digest=true,name-canonical=true,push=true
           sbom: true
           provenance: mode=max
-          tags: ${{ steps.image-tags.outputs.tags }}
           labels: |
             org.opencontainers.image.version=${{ needs.verify-tag.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -812,7 +787,7 @@ jobs:
       # image must match the published shint.linux.<arch>.sha256.
       - name: Check the images hold the release binaries
         env:
-          IMAGE: ${{ steps.image-tags.outputs.image }}
+          IMAGE: ${{ steps.image.outputs.image }}
           DIGEST: ${{ steps.push.outputs.digest }}
         run: bash .github/scripts/image-binaries.sh check "$IMAGE" "$DIGEST" linux-binaries
 
@@ -824,7 +799,7 @@ jobs:
       - name: SBOMs and reports of each platform's image
         id: image-sboms
         env:
-          IMAGE: ${{ steps.image-tags.outputs.image }}
+          IMAGE: ${{ steps.image.outputs.image }}
           DIGEST: ${{ steps.push.outputs.digest }}
         run: python3 .github/scripts/image-sboms.py --image "$IMAGE" --digest "$DIGEST" --name ghcr --out image-sboms
 
@@ -832,7 +807,7 @@ jobs:
       - name: Attest the linux/amd64 image's CycloneDX SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.image-tags.outputs.image }}
+          subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.image-sboms.outputs.digest_linux_amd64 }}
           sbom-path: image-sboms/image.ghcr.linux.amd64.cdx.json
           push-to-registry: true
@@ -840,7 +815,7 @@ jobs:
       - name: Attest the linux/amd64 image's SPDX SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.image-tags.outputs.image }}
+          subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.image-sboms.outputs.digest_linux_amd64 }}
           sbom-path: image-sboms/image.ghcr.linux.amd64.spdx.json
           push-to-registry: true
@@ -848,7 +823,7 @@ jobs:
       - name: Attest the linux/arm64 image's CycloneDX SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.image-tags.outputs.image }}
+          subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.image-sboms.outputs.digest_linux_arm64 }}
           sbom-path: image-sboms/image.ghcr.linux.arm64.cdx.json
           push-to-registry: true
@@ -856,7 +831,7 @@ jobs:
       - name: Attest the linux/arm64 image's SPDX SBOM
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-name: ${{ steps.image-tags.outputs.image }}
+          subject-name: ${{ steps.image.outputs.image }}
           subject-digest: ${{ steps.image-sboms.outputs.digest_linux_arm64 }}
           sbom-path: image-sboms/image.ghcr.linux.arm64.spdx.json
           push-to-registry: true
@@ -870,17 +845,18 @@ jobs:
 
       - name: What was pushed
         env:
-          IMAGE: ${{ steps.image-tags.outputs.image }}
+          IMAGE: ${{ steps.image.outputs.image }}
           DIGEST: ${{ steps.push.outputs.digest }}
-        run: echo "Pushed \`$IMAGE\` (index \`$DIGEST\`) for linux/amd64 and linux/arm64 - each holding the release's own shint.linux.<arch>, checked - with SBOMs, Grype and Dockle reports." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Pushed \`$IMAGE@$DIGEST\` - no tag yet - for linux/amd64 and linux/arm64, each holding the release's own shint.linux.<arch>, checked, with SBOMs, Grype and Dockle reports. Tagged after the approval." >> "$GITHUB_STEP_SUMMARY"
 
-  # The images' SBOMs and reports go on the release too, for whoever has a binary
-  # and no registry access. It runs once the release exists, whatever the images
-  # did: it attaches the reports of each image that was pushed, and fails - naming
-  # the image - when one was not, so the gap is in the run's result, not hidden.
+  # The images' SBOMs and reports go on the draft too, for whoever has a binary and
+  # no registry access. It runs once the draft exists, whatever the images did: it
+  # attaches the reports of each image that was pushed, and fails - naming the
+  # image - when one failed, so the gap is in the run's result, not hidden. A
+  # Docker Hub image that did not run (a fork or a rehearsal) is said, not a failure.
   image-reports:
     name: Attach the images' SBOMs and reports
-    needs: [github-release, docker-hub, ghcr]
+    needs: [verify-tag, github-release, docker-hub, ghcr]
     if: always() && needs.github-release.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -900,39 +876,220 @@ jobs:
           path: image-sboms
           merge-multiple: true
 
-      - name: Attach them to the release
+      - name: Attach them to the draft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
           DOCKER_HUB: ${{ needs.docker-hub.result }}
           GHCR: ${{ needs.ghcr.result }}
         run: |
           shopt -s nullglob
           files=(image-sboms/*)
           if [ "${#files[@]}" -gt 0 ]; then
-            bash .github/scripts/upload-release-assets.sh "$GITHUB_REF_NAME" "${files[@]}"
+            bash .github/scripts/upload-release-assets.sh "$TAG" "${files[@]}"
           fi
           {
-            echo "Attached ${#files[@]} image SBOMs and reports to the release."
+            echo "Attached ${#files[@]} image SBOMs and reports to the draft."
             echo "- Docker Hub image: $DOCKER_HUB"
             echo "- GHCR image: $GHCR"
           } >> "$GITHUB_STEP_SUMMARY"
           missing=""
-          [ "$DOCKER_HUB" = "success" ] || missing="$missing Docker Hub ($DOCKER_HUB)"
+          case "$DOCKER_HUB" in success|skipped) ;; *) missing="$missing Docker Hub ($DOCKER_HUB)" ;; esac
           [ "$GHCR" = "success" ] || missing="$missing GHCR ($GHCR)"
           if [ -n "$missing" ]; then
             echo "::error title=Image reports missing::no SBOMs or reports for:$missing - that image was not pushed"
             exit 1
           fi
 
+  # ---- the gate -----------------------------------------------------------------------
+
+  # Everything is built, checked, attested and on the draft. This job waits for
+  # the maintainer's approval in the environment "release" (Settings >
+  # Environments: required reviewer, main only); the run shows "Review
+  # deployments", and the environment's page keeps who approved which release,
+  # and when. It runs only when every build part passed (Docker Hub may be
+  # skipped where it does not run); nothing after it starts without it.
+  approve:
+    name: Approve publishing
+    needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, image-reports]
+    if: >-
+      !cancelled() &&
+      needs.github-release.result == 'success' && needs.linux-packages.result == 'success' &&
+      needs.ghcr.result == 'success' && needs.image-reports.result == 'success' &&
+      (needs.docker-hub.result == 'success' || needs.docker-hub.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: release
+      url: ${{ needs.github-release.outputs.url }}
+    permissions: {}
+    steps:
+      - name: Approved
+        env:
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          DRAFT: ${{ needs.github-release.outputs.url }}
+          GHCR: ${{ needs.ghcr.outputs.image }}@${{ needs.ghcr.outputs.digest }}
+          DOCKER_HUB: ${{ needs.docker-hub.outputs.image }}@${{ needs.docker-hub.outputs.digest }}
+        run: |
+          {
+            echo "Approved: $TAG is published from what was built - nothing is built again."
+            echo "- the draft: $DRAFT"
+            echo "- GHCR: \`$GHCR\`"
+            echo "- Docker Hub: \`$DOCKER_HUB\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ---- the publish: small steps, each re-runnable on its own ---------------------------
+
+  # The draft becomes the release. First the tag: annotated, as every release tag
+  # is - `vX.Y.Z: <summary>` and the changelog's section - on the commit this run
+  # built, made through the API (.github/scripts/release-tag.sh); then the draft is
+  # published on it. Re-running this job finds the tag already there and carries on.
+  publish:
+    name: Publish the release
+    needs: [verify-tag, github-release, approve]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write    # the tag, and publishing the draft
+    outputs:
+      url: ${{ steps.publish.outputs.url }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: |
+            .github/scripts
+            CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      - name: The tag, then the release
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+        run: |
+          bash .github/scripts/release-tag.sh
+          URL="$(gh release edit "$TAG" --draft=false)"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Published [$TAG]($URL), on its annotated tag $TAG of \`$GITHUB_SHA\`, the commit this run built." >> "$GITHUB_STEP_SUMMARY"
+
+  # The images get their names: the full tag, the 4.6.0 / 4.6 / 4 roll-ups and
+  # latest, on the digest the build pushed - nothing is rebuilt, and the digest,
+  # and so every attestation, stays the same (checked). One job per registry, for
+  # the credentials.
+  docker-hub-tags:
+    name: Docker Hub tags
+    needs: [verify-tag, docker-hub, publish]
+    if: needs.docker-hub.result == 'success' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Tag the image
+        env:
+          IMAGE: ${{ needs.docker-hub.outputs.image }}
+          DIGEST: ${{ needs.docker-hub.outputs.digest }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          VERSION: ${{ needs.verify-tag.outputs.version }}
+          MINOR: ${{ needs.verify-tag.outputs.minor }}
+          MAJOR: ${{ needs.verify-tag.outputs.major }}
+        run: bash .github/scripts/image-tags.sh "$IMAGE" "$DIGEST" "$TAG" "$VERSION" "$MINOR" "$MAJOR" latest
+
+  ghcr-tags:
+    name: GHCR tags
+    needs: [verify-tag, ghcr, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag the image
+        env:
+          IMAGE: ${{ needs.ghcr.outputs.image }}
+          DIGEST: ${{ needs.ghcr.outputs.digest }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          VERSION: ${{ needs.verify-tag.outputs.version }}
+          MINOR: ${{ needs.verify-tag.outputs.minor }}
+          MAJOR: ${{ needs.verify-tag.outputs.major }}
+        run: bash .github/scripts/image-tags.sh "$IMAGE" "$DIGEST" "$TAG" "$VERSION" "$MINOR" "$MAJOR" latest
+
+  # The packages the build attached go into the apt and dnf repository at
+  # https://pkg.dmarts.app (github.com/dmartsapp/packages, GitHub Pages): signed
+  # with PACKAGES_GPG_KEY, pushed with PACKAGES_DEPLOY_KEY. Without them - a fork -
+  # the repository is left as it is, and the job says so and succeeds.
+  package-repo:
+    name: Package repository
+    needs: [verify-tag, linux-packages, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      repo: ${{ steps.repo.outputs.repo }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: The repository tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c apt-utils gnupg git openssh-client
+
+      - name: Download the packages
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: linux-packages
+          path: dist
+
+      - name: Put them in the package repository
+        id: repo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          REPO_KEY: ${{ secrets.PACKAGES_DEPLOY_KEY }}
+          GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
+        run: bash .github/scripts/package-repo.sh dist
+
   # ---- the outcome -------------------------------------------------------------------
 
   # One issue for a failed release, naming each failed job and the step it failed
   # in (from every job's result in `needs`, and the run's jobs). Not for a refused
-  # tag: nothing ran, and verify-tag's error says why.
+  # release: nothing ran, and verify-tag's error says why.
   report-failure:
     name: Open an issue for the failure
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, linux-packages, winget, docker-hub, ghcr, image-reports]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, readme]
     if: always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -952,7 +1109,7 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
           SHA: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
           SERVER_URL: ${{ github.server_url }}
@@ -963,7 +1120,7 @@ jobs:
         id: issue
         uses: peter-evans/create-issue-from-file@e8ef132d6df98ed982188e460ebb3b5d4ef3a9cd # v5.0.1
         with:
-          title: "CI Failure: Release ${{ github.ref_name }}"
+          title: "CI Failure: Release ${{ needs.verify-tag.outputs.tag }}"
           content-filepath: ${{ runner.temp }}/issue.md
           labels: bug, ci-failure
           assignees: ${{ github.actor }}
@@ -975,7 +1132,7 @@ jobs:
   # says so and succeeds.
   announce:
     name: Announce the result
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, readme, homebrew, linux-packages, winget, docker-hub, ghcr, image-reports, report-failure]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, readme, report-failure]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -997,7 +1154,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.verify-tag.outputs.tag || '(not verified)' }}
           SHA: ${{ github.sha }}
           ACTOR: ${{ github.actor }}
           RUN_ID: ${{ github.run_id }}
