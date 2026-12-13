@@ -18,6 +18,7 @@ import (
 	gospeed "github.com/dmartsapp/go-net/speed"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 )
 
@@ -208,7 +209,7 @@ func CountFields(c gospeed.Count, udp bool) []any {
 // not be looked up, the listener refused the test or could not be reached, or
 // the test failed or was interrupted (Ctrl+C) before the end.
 func Run(ctx context.Context, jsonoutput *bool, host string, port int, o Options) (ok bool) {
-	start := time.Now()
+	start, cstart := time.Now(), clock.Now()
 	output := lib.JSONOutput{ModuleName: module, StartTime: start.UnixMicro(),
 		InputParams: lib.InputParams{Mode: module, Interface: lib.SourceLabel(), Host: host, FromPort: port, ToPort: port, Protocol: protocolName(o.UDP)}}
 	emit := func(errText string) bool {
@@ -228,14 +229,14 @@ func Run(ctx context.Context, jsonoutput *bool, host string, port int, o Options
 	addrs, err := lib.ResolveAddrs(dnsCtx, host)
 	cancel()
 	if err != nil {
-		output.DNSLookup = lib.DNSLookup{Hostname: host, Error: err.Error(), TimeTaken: time.Since(start).Microseconds()}
+		output.DNSLookup = lib.DNSLookup{Hostname: host, Error: err.Error(), TimeTaken: clock.Since(cstart).Microseconds()}
 		if !*jsonoutput {
 			fmt.Println(lib.LogWithTimestamp(module, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", time.Since(start)), true))
 		}
 		return emit(err.Error())
 	}
 	ips := lib.AddrStrings(addrs)
-	output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: ips, TimeTaken: time.Since(start).Microseconds()}
+	output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: ips, TimeTaken: clock.Since(cstart).Microseconds()}
 	if !*jsonoutput {
 		fmt.Println(lib.LogWithTimestamp(module, "dns resolved "+lib.Fields("host", host, "addresses", len(addrs), "ips", "["+strings.Join(ips, ",")+"]", "time", time.Since(start)), false))
 		if _, err := netip.ParseAddr(host); err != nil {

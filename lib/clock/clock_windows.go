@@ -15,6 +15,7 @@ var (
 	qpf      = kernel32.NewProc("QueryPerformanceFrequency")
 	freq     int64
 	base     = time.Now()
+	precise  = windows.LoadGetSystemTimePreciseAsFileTime() == nil // Windows 8 and later
 )
 
 func init() {
@@ -38,4 +39,16 @@ func Now() Stamp {
 	_, _, _ = qpc.Call(uintptr(unsafe.Pointer(&c)))
 	// c*1e9 would overflow after about 15 minutes of a 10 MHz counter.
 	return Stamp(c/freq*int64(time.Second) + c%freq*int64(time.Second)/freq)
+}
+
+// Wall is the time of day, to 100 ns: GetSystemTimePreciseAsFileTime, or
+// time.Now (as coarse as the clock interrupt) before Windows 8. It carries no
+// monotonic reading, so use Now and Since for the time between two events.
+func Wall() time.Time {
+	if !precise {
+		return time.Now()
+	}
+	var ft windows.Filetime
+	windows.GetSystemTimePreciseAsFileTime(&ft)
+	return time.Unix(0, ft.Nanoseconds())
 }

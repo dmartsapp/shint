@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 )
 
@@ -190,7 +191,7 @@ func handleTCPConnection(conn net.Conn, echo bool, idleTimeout int, jsonoutput *
 		if idleTimeout > 0 {
 			_ = conn.SetReadDeadline(time.Now().Add(time.Duration(idleTimeout) * time.Second))
 		}
-		reqStart := time.Now()
+		reqStart := clock.Now()
 		n, err := conn.Read(buf)
 		if n > 0 {
 			received += n
@@ -206,7 +207,7 @@ func handleTCPConnection(conn net.Conn, echo bool, idleTimeout int, jsonoutput *
 					sent += wn
 				}
 			}
-			processingTime := time.Since(reqStart)
+			processingTime := clock.Since(reqStart)
 			if *jsonoutput {
 				event := lib.ListenEvent{
 					Protocol:         "tcp",

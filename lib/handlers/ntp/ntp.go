@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
 )
@@ -169,7 +170,10 @@ func queryNTP(ctx context.Context, address string, port int, timeoutSeconds int)
 	defer func() { _ = conn.Close() }()
 	defer pace.WatchCancel(ctx, conn)() // Ctrl+C ends the wait for the reply at once
 
-	t1 := time.Now()
+	// The receive time is the send time plus the time between on the fine
+	// clock: two readings of a coarse time of day (Windows) would put whole
+	// clock ticks into the round trip and the offset.
+	t1, c1 := clock.Wall(), clock.Now()
 	request := buildNTPRequest(t1)
 	if err := conn.SetDeadline(time.Now().Add(time.Duration(timeoutSeconds) * time.Second)); err != nil {
 		return ntpExchange{}, err
@@ -179,7 +183,7 @@ func queryNTP(ctx context.Context, address string, port int, timeoutSeconds int)
 	}
 	buf := make([]byte, 512)
 	n, err := conn.Read(buf)
-	t4 := time.Now()
+	t4 := t1.Add(clock.Since(c1))
 	if err != nil {
 		if ctx.Err() != nil { // cut off by Ctrl+C, not a timeout
 			return ntpExchange{sent: t1}, ctx.Err()
@@ -234,12 +238,13 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 	}
 	output.ModuleName = ntpModule
 	istart := time.Now()
+	cstart := clock.Now()
 	dnsCtx, cancelDNS := context.WithTimeout(ctx, time.Duration(timeout)*time.Second)
 	defer cancelDNS()
 	ipaddresses, err := lib.ResolveName(dnsCtx, host)
 	if err != nil {
 		if *jsonoutput {
-			output.DNSLookup = lib.DNSLookup{Hostname: host, Success: false, Error: err.Error(), TimeTaken: time.Since(istart).Microseconds()}
+			output.DNSLookup = lib.DNSLookup{Hostname: host, Success: false, Error: err.Error(), TimeTaken: clock.Since(cstart).Microseconds()}
 			output.Error = err.Error()
 			output.Stats = make([]lib.NTPStats, 0)
 			output.StartTime = istart.UnixMicro()
@@ -248,16 +253,16 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 			JS, _ := json.MarshalIndent(output, "", "  ")
 			fmt.Println(string(JS))
 		} else {
-			fmt.Println(lib.LogWithTimestamp(ntpModule, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", time.Since(istart)), true))
+			fmt.Println(lib.LogWithTimestamp(ntpModule, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", clock.Since(cstart)), true))
 		}
 		return false
 	}
 
 	if !*jsonoutput {
-		fmt.Println(lib.LogWithTimestamp(ntpModule, "dns resolved "+lib.Fields("host", host, "addresses", len(ipaddresses), "ips", "["+strings.Join(ipaddresses, ",")+"]", "time", time.Since(istart)), false))
+		fmt.Println(lib.LogWithTimestamp(ntpModule, "dns resolved "+lib.Fields("host", host, "addresses", len(ipaddresses), "ips", "["+strings.Join(ipaddresses, ",")+"]", "time", clock.Since(cstart)), false))
 		dns.PrintAuthoritative(ntpModule, dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout)))
 	} else {
-		output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: ipaddresses, TimeTaken: time.Since(istart).Microseconds(), Authoritative: dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout))}
+		output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: ipaddresses, TimeTaken: clock.Since(cstart).Microseconds(), Authoritative: dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout))}
 		output.Stats = make([]lib.NTPStats, 0)
 		output.StartTime = istart.UnixMicro()
 	}
@@ -272,8 +277,9 @@ attempts:
 				break attempts
 			}
 			begin := time.Now()
+			cbegin := clock.Now()
 			ex, qerr := queryNTP(ctx, ip, port, timeout)
-			taken := time.Since(begin)
+			taken := clock.Since(cbegin)
 			if qerr != nil && ctx.Err() != nil {
 				break attempts // cut off by Ctrl+C: never finished, so it neither passed nor failed
 			}

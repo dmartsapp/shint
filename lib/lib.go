@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/dmartsapp/go-net/telnet"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 )
 
 const (
@@ -44,7 +45,7 @@ func ResolveName(ctx context.Context, name string) ([]string, error) {
 		return []string{a.String()}, nil
 	}
 	LogVerbose("resolve", "starting "+Fields("host", name, "family", NetworkType))
-	start := time.Now()
+	start := clock.Now()
 	var resolver net.Resolver
 	ipaddresses, err := resolver.LookupIP(ctx, NetworkType, name)
 	var addresses = make([]string, 0)
@@ -52,9 +53,9 @@ func ResolveName(ctx context.Context, name string) ([]string, error) {
 		addresses = append(addresses, address.String())
 	}
 	if err != nil {
-		LogVerbose("resolve", "failed "+Fields("host", name, "time", time.Since(start), "error", err.Error()))
+		LogVerbose("resolve", "failed "+Fields("host", name, "time", clock.Since(start), "error", err.Error()))
 	} else {
-		LogVerbose("resolve", "returned "+Fields("host", name, "addresses", "["+strings.Join(addresses, ",")+"]", "time", time.Since(start)))
+		LogVerbose("resolve", "returned "+Fields("host", name, "addresses", "["+strings.Join(addresses, ",")+"]", "time", clock.Since(start)))
 	}
 	return addresses, err
 }
@@ -63,17 +64,17 @@ func ResolveName(ctx context.Context, name string) ([]string, error) {
 // that need the addresses themselves rather than their text.
 func ResolveNameToIPs(ctx context.Context, name string) ([]net.IP, error) {
 	LogVerbose("resolve", "starting "+Fields("host", name, "family", NetworkType))
-	start := time.Now()
+	start := clock.Now()
 	var resolver net.Resolver
 	addresses, err := resolver.LookupIP(ctx, NetworkType, name)
 	if err != nil {
-		LogVerbose("resolve", "failed "+Fields("host", name, "time", time.Since(start), "error", err.Error()))
+		LogVerbose("resolve", "failed "+Fields("host", name, "time", clock.Since(start), "error", err.Error()))
 	} else {
 		strs := make([]string, len(addresses))
 		for i, a := range addresses {
 			strs[i] = a.String()
 		}
-		LogVerbose("resolve", "returned "+Fields("host", name, "addresses", "["+strings.Join(strs, ",")+"]", "time", time.Since(start)))
+		LogVerbose("resolve", "returned "+Fields("host", name, "addresses", "["+strings.Join(strs, ",")+"]", "time", clock.Since(start)))
 	}
 	return addresses, err
 }

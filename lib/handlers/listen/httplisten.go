@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/wire"
 )
@@ -196,7 +197,7 @@ func HTTP(bind string, port int, maxRequests int, idleTimeout int, jsonoutput *b
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		reqStart := time.Now()
+		reqStart := clock.Now()
 
 		// Read the request body and throw it away unseen, before answering.
 		// Nothing is parsed or acted on; this is only about the byte count
@@ -212,7 +213,7 @@ func HTTP(bind string, port int, maxRequests int, idleTimeout int, jsonoutput *b
 			// framing that cannot be parsed is answered 400. Either way it is reported
 			// (see reportExchange) and counted.
 			ex, _ := r.Context().Value(exchangeKey{}).(*httpExchange)
-			since := time.Since(reqStart)
+			since := clock.Since(reqStart)
 			if isClientGone(err) {
 				if ex != nil {
 					ex.fail("incomplete", r.Method, r.URL.Path, 0, "the client did not finish sending the request: "+term.ShortError(err), since)
@@ -268,7 +269,7 @@ func HTTP(bind string, port int, maxRequests int, idleTimeout int, jsonoutput *b
 		if f, ok := w.(http.Flusher); ok {
 			f.Flush()
 		}
-		processingTime := time.Since(reqStart)
+		processingTime := clock.Since(reqStart)
 
 		if ex, ok := r.Context().Value(exchangeKey{}).(*httpExchange); ok {
 			ex.record(r.Method, r.URL.Path, status, r.RemoteAddr, processingTime)

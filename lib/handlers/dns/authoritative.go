@@ -11,6 +11,7 @@ import (
 	"golang.org/x/net/dns/dnsmessage"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 )
 
@@ -90,9 +91,9 @@ func FindAuthoritative(ctx context.Context, host string, timeout time.Duration) 
 	if len(candidates) == 0 {
 		return nil
 	}
-	start := time.Now()
+	start := clock.Now()
 	found := &lib.Authoritative{Nameservers: []string{}}
-	defer func() { found.TimeTaken = time.Since(start).Microseconds() }()
+	defer func() { found.TimeTaken = clock.Since(start).Microseconds() }()
 
 	lctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()

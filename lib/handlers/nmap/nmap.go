@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 )
 
@@ -124,7 +125,7 @@ func Run(ctx context.Context, scan Scan, iterations, timeout int, throttle bool,
 		}
 		// Each lookup gets --timeout to itself; the scan that follows does
 		// not (--timeout is what each port gets, not a budget for the range).
-		start := time.Now()
+		start := clock.Now()
 		ipaddresses, err := func() ([]string, error) {
 			dnsCtx, cancel := context.WithTimeout(ctx, time.Duration(timeout)*time.Second)
 			defer cancel()
@@ -133,7 +134,7 @@ func Run(ctx context.Context, scan Scan, iterations, timeout int, throttle bool,
 		if err != nil {
 			ok = false
 			if *jsonoutput {
-				failed := lib.DNSLookup{Hostname: t.Input, ResolvedAddresses: ipaddresses, Error: err.Error(), TimeTaken: time.Since(start).Microseconds()}
+				failed := lib.DNSLookup{Hostname: t.Input, ResolvedAddresses: ipaddresses, Error: err.Error(), TimeTaken: clock.Since(start).Microseconds()}
 				if single {
 					problems = append(problems, err.Error())
 					output.DNSLookup = &failed
@@ -142,19 +143,19 @@ func Run(ctx context.Context, scan Scan, iterations, timeout int, throttle bool,
 					output.DNSLookups = append(output.DNSLookups, failed)
 				}
 			} else {
-				fmt.Println(lib.LogWithTimestamp(nmapModule, "dns resolution failed "+lib.Fields("host", t.Input, "error", err.Error(), "time", time.Since(start)), true))
+				fmt.Println(lib.LogWithTimestamp(nmapModule, "dns resolution failed "+lib.Fields("host", t.Input, "error", err.Error(), "time", clock.Since(start)), true))
 			}
 			continue
 		}
 		if !*jsonoutput {
-			fmt.Println(lib.LogWithTimestamp(nmapModule, "dns resolved "+lib.Fields("host", t.Input, "addresses", len(ipaddresses), "ips", "["+strings.Join(ipaddresses, ",")+"]", "time", time.Since(start)), false))
+			fmt.Println(lib.LogWithTimestamp(nmapModule, "dns resolved "+lib.Fields("host", t.Input, "addresses", len(ipaddresses), "ips", "["+strings.Join(ipaddresses, ",")+"]", "time", clock.Since(start)), false))
 			dns.PrintAuthoritative(nmapModule, dns.FindAuthoritative(ctx, t.Input, dns.AuthoritativeTimeout(timeout)))
 		} else {
 			lookup := lib.DNSLookup{
 				Hostname:          t.Input,
 				Success:           true,
 				ResolvedAddresses: ipaddresses,
-				TimeTaken:         time.Since(start).Microseconds(),
+				TimeTaken:         clock.Since(start).Microseconds(),
 				Authoritative:     dns.FindAuthoritative(ctx, t.Input, dns.AuthoritativeTimeout(timeout)),
 			}
 			if single {

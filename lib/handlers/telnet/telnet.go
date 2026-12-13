@@ -10,6 +10,7 @@ import (
 
 	"github.com/dmartsapp/go-net/telnet"
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
 )
@@ -81,6 +82,7 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 	}
 	output.ModuleName = telnetModule
 	istart := time.Now()
+	cstart := clock.Now()
 	finish := func() {
 		if *jsonoutput {
 			output.EndTime = time.Now().UnixMicro()
@@ -97,9 +99,9 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 	cancelDNS()
 	if err != nil {
 		if *jsonoutput {
-			output.DNSLookup = lib.DNSLookup{Hostname: host, Success: false, Error: err.Error(), TimeTaken: time.Since(istart).Microseconds()}
+			output.DNSLookup = lib.DNSLookup{Hostname: host, Success: false, Error: err.Error(), TimeTaken: clock.Since(cstart).Microseconds()}
 		} else {
-			fmt.Println(lib.LogWithTimestamp(telnetModule, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", time.Since(istart)), true))
+			fmt.Println(lib.LogWithTimestamp(telnetModule, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", clock.Since(cstart)), true))
 			fmt.Println(lib.LogStats(telnetModule, nil, iterations))
 		}
 		finish()
@@ -111,12 +113,12 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 			Hostname:          host,
 			Success:           true,
 			ResolvedAddresses: ips,
-			TimeTaken:         time.Since(istart).Microseconds(),
+			TimeTaken:         clock.Since(cstart).Microseconds(),
 			Authoritative:     dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout)),
 		}
 		output.StartTime = istart.UnixMicro()
 	} else {
-		fmt.Println(lib.LogWithTimestamp(telnetModule, "dns resolved "+lib.Fields("host", host, "addresses", len(addrs), "ips", "["+strings.Join(ips, ",")+"]", "time", time.Since(istart)), false))
+		fmt.Println(lib.LogWithTimestamp(telnetModule, "dns resolved "+lib.Fields("host", host, "addresses", len(addrs), "ips", "["+strings.Join(ips, ",")+"]", "time", clock.Since(cstart)), false))
 		dns.PrintAuthoritative(telnetModule, dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout)))
 	}
 

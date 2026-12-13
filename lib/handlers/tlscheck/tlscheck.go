@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
 )
@@ -67,7 +68,7 @@ func tlsHandshake(ctx context.Context, address string, port int, serverName stri
 	if err := lib.BindSource(&dialer, "tcp", target); err != nil {
 		return tlsResult{}, err
 	}
-	begin := time.Now()
+	begin := clock.Now()
 	conn, err := dialer.DialContext(ctx, "tcp", target)
 	if err != nil {
 		return tlsResult{}, err
@@ -82,7 +83,7 @@ func tlsHandshake(ctx context.Context, address string, port int, serverName stri
 	if err := tc.HandshakeContext(ctx); err != nil {
 		return tlsResult{}, handshakeError{err: err, timeout: timeout}
 	}
-	return tlsResult{state: tc.ConnectionState(), handshakeIn: time.Since(begin)}, nil
+	return tlsResult{state: tc.ConnectionState(), handshakeIn: clock.Since(begin)}, nil
 }
 
 // tlsMinVersion and tlsMaxVersion are the TLS versions tls offers, set both ends
@@ -260,12 +261,13 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 	output.ModuleName = tlsModule
 	stats := make([]lib.TLSStats, 0)
 	istart := time.Now()
+	cstart := clock.Now()
 	dnsCtx, cancelDNS := context.WithTimeout(ctx, time.Duration(timeout)*time.Second)
 	defer cancelDNS()
 	ipaddresses, err := lib.ResolveName(dnsCtx, host)
 	if err != nil {
 		if *jsonoutput {
-			output.DNSLookup = lib.DNSLookup{Hostname: host, Success: false, Error: err.Error(), TimeTaken: time.Since(istart).Microseconds()}
+			output.DNSLookup = lib.DNSLookup{Hostname: host, Success: false, Error: err.Error(), TimeTaken: clock.Since(cstart).Microseconds()}
 			output.Error = err.Error()
 			output.Stats = stats
 			output.StartTime = istart.UnixMicro()
@@ -274,15 +276,15 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 			JS, _ := json.MarshalIndent(output, "", "  ")
 			fmt.Println(string(JS))
 		} else {
-			fmt.Println(lib.LogWithTimestamp(tlsModule, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", time.Since(istart)), true))
+			fmt.Println(lib.LogWithTimestamp(tlsModule, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", clock.Since(cstart)), true))
 		}
 		return false
 	}
 	if !*jsonoutput {
-		fmt.Println(lib.LogWithTimestamp(tlsModule, "dns resolved "+lib.Fields("host", host, "addresses", len(ipaddresses), "ips", "["+strings.Join(ipaddresses, ",")+"]", "time", time.Since(istart)), false))
+		fmt.Println(lib.LogWithTimestamp(tlsModule, "dns resolved "+lib.Fields("host", host, "addresses", len(ipaddresses), "ips", "["+strings.Join(ipaddresses, ",")+"]", "time", clock.Since(cstart)), false))
 		dns.PrintAuthoritative(tlsModule, dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout)))
 	} else {
-		output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: ipaddresses, TimeTaken: time.Since(istart).Microseconds(), Authoritative: dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout))}
+		output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: ipaddresses, TimeTaken: clock.Since(cstart).Microseconds(), Authoritative: dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout))}
 		output.StartTime = istart.UnixMicro()
 	}
 
@@ -297,8 +299,9 @@ attempts:
 				break attempts
 			}
 			begin := time.Now()
+			cbegin := clock.Now()
 			res, herr := tlsHandshake(ctx, ip, opts.Port, serverName, timeout)
-			taken := time.Since(begin)
+			taken := clock.Since(cbegin)
 			if herr != nil && ctx.Err() != nil {
 				break attempts // cut off by Ctrl+C: never finished, so it neither passed nor failed
 			}

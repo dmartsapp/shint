@@ -12,6 +12,7 @@ import (
 
 	"github.com/dmartsapp/go-net/ping"
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
 )
@@ -167,6 +168,7 @@ func Run(ctx context.Context, host string, jsonoutput *bool, iterations int, del
 	output.ModuleName = icmpModule
 	output.Stats = make([]lib.ICMPStats, 0)
 	start := time.Now()
+	cstart := clock.Now()
 	printJSON := func() {
 		output.StartTime = start.UnixMicro()
 		output.EndTime = time.Now().UnixMicro()
@@ -179,7 +181,7 @@ func Run(ctx context.Context, host string, jsonoutput *bool, iterations int, del
 	lookupCtx, cancel := context.WithTimeout(ctx, wait)
 	addrs, err := lib.ResolveAddrs(lookupCtx, host)
 	cancel()
-	resolveTime := time.Since(start)
+	resolveTime := clock.Since(cstart)
 	if err != nil {
 		if *jsonoutput {
 			// Still one JSON document, so `--json | jq` keeps working.

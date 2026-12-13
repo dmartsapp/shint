@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
 )
 
@@ -127,8 +128,9 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 		}
 		attempted++
 		begin := time.Now()
+		cbegin := clock.Now()
 		n, err := sendUDP(dest, packet, timeout)
-		taken := time.Since(begin)
+		taken := clock.Since(cbegin)
 		if err == nil && n != len(packet) {
 			err = fmt.Errorf("short write: %d of %d bytes", n, len(packet))
 		}

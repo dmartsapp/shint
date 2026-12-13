@@ -15,6 +15,7 @@ import (
 
 	"github.com/dmartsapp/go-net/web"
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
@@ -77,6 +78,7 @@ var HeadersOnly bool
 func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throttle *bool, timeout int, URL *url.URL, method string, data string, headers []string, includeresponsebody bool, tlsConfig *tls.Config, timing bool, showCredentials bool, maxBody int64) (ok bool) {
 	output := lib.JSONOutput{}
 	istart := time.Now()
+	cstart := clock.Now()
 	if tlsConfig == nil {
 		tlsConfig = &tls.Config{MinVersion: tls.VersionTLS12}
 	}
@@ -101,7 +103,7 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 		if err != nil {
 			fmt.Println(lib.LogWithTimestamp(webModule, "dns resolution failed "+lib.Fields("host", URL.Hostname(), "error", err.Error()), true))
 		} else {
-			fmt.Println(lib.LogWithTimestamp(webModule, "dns resolved "+lib.Fields("host", URL.Hostname(), "addresses", len(ipaddresses), "ips", "["+strings.Join(ipaddresses, ",")+"]", "time", time.Since(istart)), false))
+			fmt.Println(lib.LogWithTimestamp(webModule, "dns resolved "+lib.Fields("host", URL.Hostname(), "addresses", len(ipaddresses), "ips", "["+strings.Join(ipaddresses, ",")+"]", "time", clock.Since(cstart)), false))
 			dns.PrintAuthoritative(webModule, dns.FindAuthoritative(ctx, URL.Hostname(), dns.AuthoritativeTimeout(timeout)))
 		}
 	}
@@ -138,12 +140,12 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 			output.Error = err.Error()
 			output.DNSLookup.Error = err.Error()
 			output.DNSLookup.Success = false
-			output.DNSLookup.TimeTaken = time.Since(istart).Microseconds()
+			output.DNSLookup.TimeTaken = clock.Since(cstart).Microseconds()
 		} else {
 			output.DNSLookup = lib.DNSLookup{Hostname: URL.Hostname()}
 			output.DNSLookup.Success = true
 			output.DNSLookup.ResolvedAddresses = lib.ConvertIPToStringSlice(resolvedIPs)
-			output.DNSLookup.TimeTaken = time.Since(istart).Microseconds()
+			output.DNSLookup.TimeTaken = clock.Since(cstart).Microseconds()
 			output.DNSLookup.Authoritative = dns.FindAuthoritative(ctx, URL.Hostname(), dns.AuthoritativeTimeout(timeout))
 		}
 

@@ -19,6 +19,7 @@ import (
 
 	gonetdns "github.com/dmartsapp/go-net/dns"
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 )
@@ -578,6 +579,7 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 		Data:      strings.Join(types, ","),
 	}
 	istart := time.Now()
+	cstart := clock.Now()
 	output.StartTime = istart.UnixMicro()
 
 	finishEarly := func(text string, err error) bool {
@@ -588,7 +590,7 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 			JS, _ := json.MarshalIndent(output, "", "  ")
 			fmt.Println(string(JS))
 		} else {
-			fmt.Println(lib.LogWithTimestamp(dnsModule, text+" "+lib.Fields("error", err.Error(), "time", time.Since(istart)), true))
+			fmt.Println(lib.LogWithTimestamp(dnsModule, text+" "+lib.Fields("error", err.Error(), "time", clock.Since(cstart)), true))
 		}
 		return false
 	}
@@ -614,7 +616,7 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 		return finishEarly("no server to ask", err)
 	}
 	if !*jsonoutput && len(resolved) > 0 {
-		fmt.Println(lib.LogWithTimestamp(dnsModule, "server resolved "+lib.Fields("host", q.Server, "addresses", len(resolved), "ips", "["+strings.Join(resolved, ",")+"]", "time", time.Since(istart)), false))
+		fmt.Println(lib.LogWithTimestamp(dnsModule, "server resolved "+lib.Fields("host", q.Server, "addresses", len(resolved), "ips", "["+strings.Join(resolved, ",")+"]", "time", clock.Since(cstart)), false))
 	}
 
 	var answered, completed int
@@ -627,9 +629,10 @@ attempts:
 				break attempts
 			}
 			begin := time.Now()
+			cbegin := clock.Now()
 			var a dnsAnswer
 			if len(hostsIPs) > 0 && (qtype == dnsmessage.TypeA || qtype == dnsmessage.TypeAAAA) {
-				a = localDNSAnswer(q.Name, qtype, hostsIPs, time.Since(begin))
+				a = localDNSAnswer(q.Name, qtype, hostsIPs, clock.Since(cbegin))
 			} else {
 				a = queryServers(ctx, servers, q.Name, qtype, opt, time.Duration(timeout)*time.Second)
 			}
@@ -639,7 +642,7 @@ attempts:
 			completed++
 
 			stat := lib.DNSStats{Name: q.Name, Type: typeName(qtype), Flags: []string{}, Answers: []lib.DNSRecord{}, Authority: []lib.DNSRecord{},
-				Skipped: a.Skipped, SentTime: begin.UnixMicro(), RecvTime: time.Now().UnixMicro(), TimeTaken: time.Since(begin).Microseconds()}
+				Skipped: a.Skipped, SentTime: begin.UnixMicro(), RecvTime: time.Now().UnixMicro(), TimeTaken: clock.Since(cbegin).Microseconds()}
 			var success bool
 			var reason string
 			if a.Err != nil {

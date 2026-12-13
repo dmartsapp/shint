@@ -10,6 +10,7 @@ import (
 
 	gonetdns "github.com/dmartsapp/go-net/dns"
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/dns"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
 )
@@ -57,12 +58,13 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 	}
 	output.ModuleName = rdnsModule
 	istart := time.Now()
+	cstart := clock.Now()
 	dnsCtx, cancelDNS := context.WithTimeout(ctx, time.Duration(timeout)*time.Second)
 	addresses, err := lib.ResolveName(dnsCtx, host)
 	cancelDNS()
 	if err != nil {
 		if *jsonoutput {
-			output.DNSLookup = lib.DNSLookup{Hostname: host, Success: false, Error: err.Error(), TimeTaken: time.Since(istart).Microseconds()}
+			output.DNSLookup = lib.DNSLookup{Hostname: host, Success: false, Error: err.Error(), TimeTaken: clock.Since(cstart).Microseconds()}
 			output.Error = err.Error()
 			output.Stats = make([]lib.RDNSStats, 0)
 			output.StartTime = istart.UnixMicro()
@@ -71,17 +73,17 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 			JS, _ := json.MarshalIndent(output, "", "  ")
 			fmt.Println(string(JS))
 		} else {
-			fmt.Println(lib.LogWithTimestamp(rdnsModule, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", time.Since(istart)), true))
+			fmt.Println(lib.LogWithTimestamp(rdnsModule, "dns resolution failed "+lib.Fields("host", host, "error", err.Error(), "time", clock.Since(cstart)), true))
 		}
 		return false
 	}
 
 	if *jsonoutput {
-		output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: addresses, TimeTaken: time.Since(istart).Microseconds(), Authoritative: dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout))}
+		output.DNSLookup = lib.DNSLookup{Hostname: host, Success: true, ResolvedAddresses: addresses, TimeTaken: clock.Since(cstart).Microseconds(), Authoritative: dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout))}
 		output.Stats = make([]lib.RDNSStats, 0)
 		output.StartTime = istart.UnixMicro()
 	} else {
-		fmt.Println(lib.LogWithTimestamp(rdnsModule, "dns resolved "+lib.Fields("host", host, "addresses", len(addresses), "ips", "["+strings.Join(addresses, ",")+"]", "time", time.Since(istart)), false))
+		fmt.Println(lib.LogWithTimestamp(rdnsModule, "dns resolved "+lib.Fields("host", host, "addresses", len(addresses), "ips", "["+strings.Join(addresses, ",")+"]", "time", clock.Since(cstart)), false))
 		dns.PrintAuthoritative(rdnsModule, dns.FindAuthoritative(ctx, host, dns.AuthoritativeTimeout(timeout)))
 	}
 
@@ -99,10 +101,11 @@ attempts:
 				query = dns.ReverseName(ip)
 			}
 			begin := time.Now()
+			cbegin := clock.Now()
 			lctx, lcancel := context.WithTimeout(ctx, time.Duration(timeout)*time.Second)
 			names, lerr := lookupAddr(lctx, address)
 			lcancel()
-			taken := time.Since(begin)
+			taken := clock.Since(cbegin)
 			if len(names) == 0 && ctx.Err() != nil {
 				break attempts // cut off by Ctrl+C: never finished, so it neither resolved nor failed
 			}
