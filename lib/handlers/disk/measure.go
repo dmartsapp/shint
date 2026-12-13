@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 )
 
@@ -289,7 +290,7 @@ func (w *worker) io() {
 		reading := w.p.readPercent >= 100 || (w.p.readPercent > 0 && rng.IntN(100) < w.p.readPercent)
 		var n int
 		var err error
-		t0 := time.Now()
+		t0 := clock.Now()
 		if reading {
 			n, err = j.f.ReadAt(b, off)
 		} else {
@@ -300,7 +301,7 @@ func (w *worker) io() {
 				err = j.f.Sync()
 			}
 		}
-		took := time.Since(t0)
+		took := clock.Since(t0)
 		if err == nil && n != len(b) {
 			err = fmt.Errorf("moved %d of %d bytes", n, len(b))
 		}

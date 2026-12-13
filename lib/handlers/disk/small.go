@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
+	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 )
 
@@ -124,9 +125,9 @@ func (w *worker) files() {
 		if !pace.wait(w.ctx, w.deadline) {
 			return
 		}
-		t0 := time.Now()
+		t0 := clock.Now()
 		n, err := w.one(name, buf)
-		took := time.Since(t0)
+		took := clock.Since(t0)
 		if err != nil {
 			w.failed(w.p.name, 0, name, err)
 			return
