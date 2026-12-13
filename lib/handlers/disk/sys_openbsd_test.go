@@ -44,3 +44,22 @@ func TestTheIoctlReachesTheKernel(t *testing.T) {
 		t.Errorf("DIOCGDINFO on a regular file: %v, want ENOTTY", err)
 	}
 }
+
+func TestARawDeviceIsDirectAndAFileIsNot(t *testing.T) {
+	f, direct, note, err := openFile("/dev/null", false) // a character device anyone may open
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = f.Close()
+	if !direct || note != "" {
+		t.Errorf("a character device: direct %v note %q", direct, note)
+	}
+	f, direct, note, err = openFile(filepath.Join(t.TempDir(), "file"), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = f.Close()
+	if direct || note == "" {
+		t.Errorf("a file: direct %v note %q", direct, note)
+	}
+}

@@ -9,9 +9,17 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// OpenBSD has no direct I/O: runs are buffered, with an fsync after every write.
+// OpenBSD has no direct I/O: files are buffered, with an fsync after every write. A raw
+// disk (/dev/rsd0c, a character device) is the exception: nothing caches between it and
+// the disk, so reading it is direct. The block device (/dev/sd0c) goes through the cache.
 func openFile(path string, create bool) (*os.File, bool, string, error) {
-	return openWith(path, create, 0, "this system has no direct I/O")
+	f, direct, note, err := openWith(path, create, 0, "this system has no direct I/O")
+	if err == nil && !create {
+		if fi, e := f.Stat(); e == nil && fi.Mode()&os.ModeCharDevice != 0 {
+			return f, true, "", nil
+		}
+	}
+	return f, direct, note, err
 }
 
 // OpenBSD's disklabel, which x/sys/unix does not define: the ioctls and the offsets of

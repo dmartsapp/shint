@@ -73,7 +73,7 @@ In `--json`, the times are in microseconds under `latency_µs`, with `min` and `
 | Linux, FreeBSD, NetBSD, Solaris, illumos, AIX | `O_DIRECT` |
 | macOS | `F_NOCACHE` |
 | Windows | `FILE_FLAG_NO_BUFFERING` and `FILE_FLAG_WRITE_THROUGH` |
-| OpenBSD | None: OpenBSD has no direct I/O, so runs are buffered |
+| OpenBSD | None for files: OpenBSD has no direct I/O, so directory runs are buffered. A raw device (`/dev/rsd0c`) has no cache in front of it, so reading one is direct |
 
 A filesystem that refuses direct I/O (some network and FUSE filesystems, and `tmpfs` on Linux before 6.6) is run **buffered**, and a `WARN` line says so. Every write is then followed by an `fsync`, so writes still reach the disk, but reads may be answered from memory: compare them with care.
 
