@@ -57,6 +57,8 @@ type InputParams struct {
 	TLS *TLSSettings `json:"tls,omitempty"`
 	// Disk is what disk was asked to do (#85); nil for every other command.
 	Disk *DiskSettings `json:"disk,omitempty"`
+	// Speed is the test speed ran, after defaults (#118); nil for every other command.
+	Speed *SpeedSettings `json:"speed,omitempty"`
 	// Targets is what nmap was given when it was more than one target (host
 	// names, addresses, prefixes); Host is empty then. Ports is the port list
 	// nmap was given with --ports, written back sorted with runs as ranges
@@ -608,6 +610,69 @@ type DiskSettings struct {
 	RatePerJob        int   `json:"rate_per_job,omitempty"` // --rate: I/Os (files) a second for each job; 0: no limit
 	SmallFiles        bool  `json:"small_files,omitempty"`  // --smallfiles: phases create, read and delete whole files
 	FileSizeBytes     int64 `json:"file_size_bytes,omitempty"`
+}
+
+// SpeedSettings is the test "speed" ran (#118), after defaults, as the
+// server accepted it.
+type SpeedSettings struct {
+	Direction      string `json:"direction"` // "upload" (this machine sends), "download" (--reverse) or "both" (--bidir)
+	Protocol       string `json:"protocol"`  // "tcp" or "udp"
+	Streams        int    `json:"streams"`   // in each direction
+	DurationMs     int64  `json:"duration_ms"`
+	IntervalMs     int64  `json:"interval_ms"`
+	OmitMs         int64  `json:"omit_ms,omitempty"`  // left out of the totals (--omit)
+	BitsPerSecond  int64  `json:"bitrate_bits_per_s"` // in each direction; 0: TCP as fast as it goes
+	BlockSizeBytes int    `json:"block_size_bytes"`   // each TCP write, or each UDP datagram's payload
+}
+
+// SpeedCount is what arrived - in one stream, or all of a direction's streams
+// together - over some time, as the receiver counted it. The UDP fields are
+// set for a UDP test only: there, 0 lost is an answer.
+type SpeedCount struct {
+	Stream        int      `json:"stream,omitempty"` // 1 to streams; absent for a sum
+	Bytes         int64    `json:"bytes"`
+	Duration      int64    `json:"duration_µs"`
+	BitsPerSecond int64    `json:"bits_per_s"`
+	Datagrams     *int64   `json:"datagrams,omitempty"`    // UDP: arrived
+	Lost          *int64   `json:"lost,omitempty"`         // UDP: did not arrive
+	LossPercent   *float64 `json:"loss_percent,omitempty"` // UDP: of those sent
+	OutOfOrder    *int64   `json:"out_of_order,omitempty"` // UDP: arrived after one sent later
+	Jitter        *float64 `json:"jitter_µs,omitempty"`    // UDP: RFC 3550's estimate, at the end
+}
+
+// SpeedInterval is one interval of one direction: its sum, and each stream's
+// when there are several.
+type SpeedInterval struct {
+	Index   int   `json:"index"`
+	Start   int64 `json:"start_µs"` // since the receiver started counting
+	End     int64 `json:"end_µs"`
+	Omitted bool  `json:"omitted,omitempty"` // inside --omit: not in the totals
+	SpeedCount
+	Streams []SpeedCount `json:"streams,omitempty"`
+}
+
+// SpeedStats is one direction of a "speed" test: the totals over the
+// intervals not omitted, what the sender sent, each stream's totals when
+// there are several, and every interval.
+type SpeedStats struct {
+	Direction string `json:"direction"` // "upload" or "download"
+	SpeedCount
+	SentBytes     int64           `json:"sent_bytes"`
+	SentDatagrams *int64          `json:"sent_datagrams,omitempty"` // UDP
+	Streams       []SpeedCount    `json:"streams,omitempty"`
+	Intervals     []SpeedInterval `json:"intervals"`
+}
+
+// SpeedTestEvent is one test "listen speed" ran or refused, one JSON line
+// each with --json. Settings and Stats are absent for a test refused or failed
+// before it started; Refused says the client was told no, and Error why.
+type SpeedTestEvent struct {
+	Client     string         `json:"client"`
+	UnixTimeUs int64          `json:"unixtime_µs"`
+	Settings   *SpeedSettings `json:"settings,omitempty"`
+	Stats      []SpeedStats   `json:"stats,omitempty"`
+	Refused    bool           `json:"refused,omitempty"`
+	Error      string         `json:"error,omitempty"`
 }
 
 // DiskStats is one direction of one phase of "disk" on one target: what shint

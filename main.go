@@ -258,7 +258,7 @@ func finish(ok bool) {
 var rootCmd = &cobra.Command{
 	Use:     filepath.Base(os.Args[0]),
 	Short:   "shint - Simple Host INspection Toolkit",
-	Long:    `A simple network utility tool that provides telnet, ping, nmap, udp, web client, tls, ntp, wol, rdns, dns, cidr, ip, ss, disk and listener functionalities.`,
+	Long:    `A simple network utility tool that provides telnet, ping, nmap, udp, web client, tls, ntp, wol, rdns, dns, cidr, ip, ss, disk, speed and listener functionalities.`,
 	Version: Version,
 }
 
@@ -795,8 +795,8 @@ A reply that cannot be trusted - it answers a different request, the server says
 var listenCmd = &cobra.Command{
 	Use:   "listen",
 	Run:   unknownSubcommand,
-	Short: "Start a local TCP, UDP, or HTTP listener for testing",
-	Long:  `The listen command starts a simple TCP, UDP, or HTTP listener on this machine so that telnet, udp, web, and nmap can be exercised end-to-end without needing an external server. Use --count to bound how many connections/packets/requests are accepted (0 = run until Ctrl+C).`,
+	Short: "Start a local TCP, UDP, HTTP or speed-test listener for testing",
+	Long:  `The listen command starts a simple TCP, UDP, or HTTP listener on this machine so that telnet, udp, web, and nmap can be exercised end-to-end without needing an external server, or the far end of a speed test (listen speed). Use --count to bound how many connections/packets/requests are accepted (0 = run until Ctrl+C).`,
 }
 
 // unknownSubcommand is the Run of a command that only groups others (listen,

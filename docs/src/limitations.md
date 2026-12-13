@@ -71,6 +71,7 @@ These are choices, not gaps waiting to be filled. Each one keeps shint simple, s
 - **TCP and UDP cannot tell "nothing there" from "a firewall dropped it".** A port that does not answer, and a UDP probe with no reply (`open|filtered`), mean exactly that and no more.
 - **`web` never uses a proxy.** `HTTP_PROXY` and friends are ignored, on purpose: it measures the path from this machine to the server, not to a proxy.
 - **It changes nothing.** No command adds an address, closes a socket, stops a process or alters a setting. `disk` writes only its own files, in a directory of its own inside the one you name, and removes them; it only reads a raw device.
+- **`speed` needs shint at both ends.** It talks to `shint listen speed` only - not to an iperf3 server, and there is no public server: it measures the path between two machines you run shint on, not your internet connection. See [speed](speed.md).
 - **No banner grabbing, no iSCSI checks.** Both were planned and dropped; the reasons are on the [design page](tech-design.md#what-shint-does-not-do-and-why).
 
 ## Bugs still open

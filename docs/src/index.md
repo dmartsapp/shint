@@ -99,6 +99,7 @@ Sun Sep 20 01:50:37 MDT 2026: [nmap] OK done total_time=15.9805ms
   <a class="card" href="ip.html"><strong><code>ip</code></strong><span>What does this machine have? Its interfaces, routes and neighbours.</span></a>
   <a class="card" href="ss.html"><strong><code>ss</code></strong><span>What is listening here, and which process holds each socket?</span></a>
   <a class="card" href="disk.html"><strong><code>disk</code></strong><span>How many IOPS, how much throughput and what latency does this disk give?</span></a>
+  <a class="card" href="speed.html"><strong><code>speed</code></strong><span>How much gets through between two of your machines, TCP or UDP, with loss and jitter?</span></a>
   <a class="card" href="listen.html"><strong><code>listen</code></strong><span>Run a local TCP, UDP or HTTP server to test against.</span></a>
 </div>
 :::
@@ -124,6 +125,7 @@ Sun Sep 20 01:50:37 MDT 2026: [nmap] OK done total_time=15.9805ms
 | `ip route`, `netstat -rn`, `route print`, `ip route get 8.8.8.8` | `shint ip route`, `shint ip route 8.8.8.8` |
 | `arp -an`, `ip neigh` | `shint ip arp` |
 | `ss -tulpn`, `netstat -ano`, `lsof -i :5432` | `shint ss`, `shint ss -l --ports 5432` |
+| `iperf3 -s` there, `iperf3 -c host -R -P 4`, `iperf3 -c host -u -b 100M` | `shint listen speed` there, `shint speed host -R -P 4`, `shint speed host -u -b 100M` |
 | `fio --rw=randrw --bs=4k --direct=1 ...`, `dd if=/dev/sdb of=/dev/null` | `shint disk /data`, `sudo shint disk /dev/sdb` |
 
 shint covers the everyday checks; it does not replace the full feature sets of `curl` or `nmap`.

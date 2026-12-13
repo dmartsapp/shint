@@ -69,6 +69,7 @@ Windows and the other platforms, checksums and signed attestations: see the [ins
 | `shint ip arp` | `ip neigh`, `arp -a` | Which hardware addresses has this machine learned on its networks? |
 | `shint ss -l` | `ss`, `netstat -anp` | What is listening on this machine, and which process holds each socket? |
 | `shint disk <directory\|device>` | `fio`, `dd` | How many IOPS, how much throughput and what latency does this disk give? |
+| `shint speed <host>` (with `shint listen speed` there) | `iperf3` | How much gets through between these two machines, TCP or UDP, with what loss and jitter? |
 | `shint listen tcp\|udp\|http <port>` | `nc -l` | Give me a local server to test against. |
 
 Every command takes `--json`, `-4`/`-6` and `--help`. In a script:

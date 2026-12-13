@@ -20,7 +20,7 @@ import known_issues  # noqa: E402
 import runner  # noqa: E402
 import servers  # noqa: E402
 
-MODULES = ["cases_cli", "cases_web", "cases_tls", "cases_net", "cases_dns", "cases_listen", "cases_misc", "cases_disk"]
+MODULES = ["cases_cli", "cases_web", "cases_tls", "cases_net", "cases_dns", "cases_listen", "cases_misc", "cases_disk", "cases_speed"]
 
 
 def version_of(repo):
