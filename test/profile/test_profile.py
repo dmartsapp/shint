@@ -27,6 +27,16 @@ exit 0
 """
 
 
+def read_json(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+def write_json(path, data):
+    with open(path, "w") as f:
+        json.dump(data, f)
+
+
 def summary(tag, machine_id, wall, rss, size, kind="release", available=True, at="2026-09-27T00:00:00+00:00"):
     s = {"schema": 1, "tag": tag, "kind": kind, "run_at": at,
          "machine": {"id": machine_id, "power": "ac", "model": "Model-" + machine_id, "cpu": {"logical_cores": 8}, "load_1m_start": 1.5},
@@ -388,7 +398,7 @@ class Import(unittest.TestCase):
         out = os.path.join(self.repo, ".profiling")
         dest = P.import_run(self.run_dir("4.6.0-test.%s (go1.27.5 freebsd/amd64)" % self.built), "v4.6.0", self.repo, out)
         self.assertEqual(dest, os.path.join(out, "v4.6.0", "2026-12-13T070014Z-abc123"))
-        s = json.load(open(os.path.join(dest, "summary.json")))
+        s = read_json(os.path.join(dest, "summary.json"))
         self.assertEqual((s["tag"], s["kind"]), ("v4.6.0", "release"))
         self.assertEqual(s["imported"], {"from_tag": "4.6.0-test." + self.built, "from_kind": "dev", "commit": self.built})
         self.assertTrue(os.path.exists(os.path.join(dest, "cmd-cpu-web.top.txt")))
@@ -397,22 +407,22 @@ class Import(unittest.TestCase):
         self.commit("main.go", "package main // changed since the release\n")
         out = os.path.join(self.repo, ".profiling")
         run = self.run_dir("v4.5.2-12122026190443 (go1.27.5 freebsd/amd64)")
-        s = json.load(open(os.path.join(run, "summary.json")))
+        s = read_json(os.path.join(run, "summary.json"))
         s["kind"] = "backfill"
-        json.dump(s, open(os.path.join(run, "summary.json"), "w"))
+        write_json(os.path.join(run, "summary.json"), s)
         with self.assertRaises(SystemExit) as e:
             P.import_run(run, "v4.6.0", self.repo, out)
         self.assertIn("measured v4.5.2's published binary, not v4.6.0", str(e.exception))
         dest = P.import_run(run, "v4.5.2", self.repo, out)
-        self.assertEqual(json.load(open(os.path.join(dest, "summary.json")))["kind"], "backfill")
+        self.assertEqual(read_json(os.path.join(dest, "summary.json"))["kind"], "backfill")
 
     def test_two_machines_in_the_same_second_get_two_folders(self):
         out = os.path.join(self.repo, ".profiling")
         a = self.run_dir("4.6.0-test.%s (go1.27.5)" % self.built)
         b = self.run_dir("4.6.0-test.%s (go1.27.5)" % self.built)
-        s = json.load(open(os.path.join(b, "summary.json")))
+        s = read_json(os.path.join(b, "summary.json"))
         s["machine"]["id"] = "def456"
-        json.dump(s, open(os.path.join(b, "summary.json"), "w"))
+        write_json(os.path.join(b, "summary.json"), s)
         self.assertNotEqual(P.import_run(a, "v4.6.0", self.repo, out), P.import_run(b, "v4.6.0", self.repo, out))
 
     def test_refused_when_the_code_changed_since(self):
