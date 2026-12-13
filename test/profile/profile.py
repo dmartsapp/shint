@@ -38,6 +38,7 @@ quiet machine; the load it started at is recorded, and a run that started busy s
 Standard library only, like the battery.
 """
 import argparse
+import atexit
 import datetime
 import glob
 import hashlib
@@ -79,6 +80,8 @@ SCENARIOS = [
     ("cidr", ["cidr", "10.0.0.0/8", "2001:db8::/32"], 10, "pure computation"),
     ("ip", ["ip"], 10, "reading the interface table"),
     ("listen-http", None, 3, "shint as the server: 300 requests from 8 clients"),
+    ("disk", ["disk", "{disk_dir}", "--size", "64M", "--duration", "1"], 3, "64 MB of random 4K writes, then reads, 1 s each: CPU and memory per I/O"),
+    ("disk-jobs8", ["disk", "{disk_dir}", "--size", "64M", "--duration", "1", "--jobs", "8"], 3, "the same with 8 I/Os in flight"),
 ]
 LISTEN_REQUESTS = 300
 LISTEN_CLIENTS = 8
@@ -357,6 +360,10 @@ def start_servers():
     import servers  # noqa: E402
     servers.start(None)
     ports = dict(battery_env.PORTS)
+    # disk's scenarios write in a directory of their own, in their own subdirectory that
+    # shint removes; this one goes when the process ends
+    ports["disk_dir"] = tempfile.mkdtemp(prefix="shint-profile-disk-", dir=os.path.expanduser("~"))
+    atexit.register(shutil.rmtree, ports["disk_dir"], True)
     if WINDOWS:
         ports["tcp_echo"] = selector_echo_server()
     return ports

@@ -15,7 +15,7 @@ def doc(r):
 
 def disk(cid, args, **kw):
     kw.setdefault("max", 10)
-    add("K." + cid, ["disk", "{disk_dir}"] + args, group="K disk", **kw)
+    add("U." + cid, ["disk", "{disk_dir}"] + args, group="U disk", **kw)
 
 
 def phases(*want):
@@ -69,7 +69,7 @@ def keep_leaves_files():
     return None if len(kept) == 1 else ["--keep left %d directories, want 1" % len(kept)]
 
 
-add_func("K.keep-leaves-files", keep_leaves_files, group="K disk")
+add_func("U.keep-leaves-files", keep_leaves_files, group="U disk")
 
 # usage errors (2)
 disk("seq-and-rand", ["--seq", "--rand"], rc=2)
@@ -85,9 +85,9 @@ disk("jobs-too-many", ["--jobs", "100000"], rc=2)
 disk("duration-0", ["--duration", "0"], rc=2)
 disk("duration-too-long", ["--duration", "100000"], rc=2)
 disk("size-0", ["--size", "0"], rc=2)
-add("K.no-arg", ["disk"], rc=2, group="K disk", max=5)
+add("U.no-arg", ["disk"], rc=2, group="U disk", max=5)
 
 # refusals (1)
 disk("size-under-one-block-per-job", ["--size", "8K", "--jobs", "4", "--duration", "1"], rc=1, contains=["refused"])
-add("K.missing-target", ["disk", "{disk_dir}/no-such-dir", "--duration", "1"], rc=1, group="K disk", max=5, contains=["cannot use"])
-add("K.regular-file", ["disk", "{not_pem}", "--duration", "1"], rc=1, group="K disk", max=5, contains=["not a directory or a device"])
+add("U.missing-target", ["disk", "{disk_dir}/no-such-dir", "--duration", "1"], rc=1, group="U disk", max=5, contains=["cannot use"])
+add("U.regular-file", ["disk", "{not_pem}", "--duration", "1"], rc=1, group="U disk", max=5, contains=["not a directory or a device"])
