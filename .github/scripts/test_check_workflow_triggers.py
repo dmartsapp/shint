@@ -166,15 +166,19 @@ jobs:
     runs-on: x
   publish:
     needs: [verify-tag, approve]
+    if: ${{ !cancelled() && needs.approve.result == 'success' }}
     runs-on: x
   docker-hub-tags:
     needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: x
   ghcr-tags:
     needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: x
   homebrew:
     needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: x
     steps:
       - run: x
@@ -182,12 +186,15 @@ jobs:
           TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
   package-repo:
     needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: x
   winget:
     needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: x
   readme:
     needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: x
 """
 
@@ -218,10 +225,21 @@ class ReleaseGate(unittest.TestCase):
         no_gate = GATED.replace("  approve:\n    needs: [verify-tag, binaries]\n    environment:\n      name: release\n      url: x\n    runs-on: x\n", "")
         self.refused(no_gate, "no `approve` job")
 
+    def test_every_publishing_job_states_its_own_condition(self):
+        # the 2026-12-12 rehearsal: an approval that passed, a publish skipped because Docker Hub was
+        self.refused(GATED.replace("    if: ${{ !cancelled() && needs.approve.result == 'success' }}\n", ""),
+                     "`publish` needs its own `if:` with `!cancelled()` and `needs.approve.result == 'success'`")
+        self.refused(GATED.replace("  winget:\n    needs: publish\n    if: ${{ !cancelled() && needs.publish.result == 'success' }}",
+                                   "  winget:\n    needs: publish\n    if: needs.publish.result == 'success'"),
+                     "`winget` needs its own `if:` with `!cancelled()`")
+        self.refused(GATED.replace("  readme:\n    needs: [verify-tag, publish]\n    if: ${{ !cancelled() && needs.publish.result == 'success' }}",
+                                   "  readme:\n    needs: [verify-tag, publish]\n    if: ${{ !cancelled() }}"),
+                     "`readme` needs its own `if:`")
+
     def test_every_publishing_job_waits_for_the_gate(self):
         self.refused(GATED.replace("  ghcr-tags:\n    needs: [verify-tag, publish]", "  ghcr-tags:\n    needs: [verify-tag, binaries]"), "`ghcr-tags` does not wait for `approve`")
         self.refused(GATED.replace("  publish:\n    needs: [verify-tag, approve]", "  publish:\n    needs: [verify-tag, binaries]"), "`publish` does not wait for `approve`")
-        self.refused(GATED.replace("  winget:\n    needs: publish\n    runs-on: x\n", ""), "publishing job `winget` is missing")
+        self.refused(GATED.replace("  winget:\n    needs: publish\n    if: ${{ !cancelled() && needs.publish.result == 'success' }}\n    runs-on: x\n", ""), "publishing job `winget` is missing")
 
     def test_publishing_secrets_only_after_the_gate(self):
         early = GATED.replace("  binaries:\n    needs: verify-tag\n    runs-on: x\n",

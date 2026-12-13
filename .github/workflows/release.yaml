@@ -401,6 +401,7 @@ jobs:
   readme:
     name: Propose main's README
     needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -439,6 +440,7 @@ jobs:
   homebrew:
     name: Homebrew tap
     needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -535,6 +537,7 @@ jobs:
   winget:
     name: winget pull request
     needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -948,6 +951,8 @@ jobs:
   publish:
     name: Publish the release
     needs: [verify-tag, github-release, approve]
+    # explicit: a skipped job further up (Docker Hub outside dmartsapp/shint) would skip this one
+    if: ${{ !cancelled() && needs.approve.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -981,7 +986,7 @@ jobs:
   docker-hub-tags:
     name: Docker Hub tags
     needs: [verify-tag, docker-hub, publish]
-    if: needs.docker-hub.result == 'success' && needs.publish.result == 'success'
+    if: ${{ !cancelled() && needs.docker-hub.result == 'success' && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -1013,6 +1018,7 @@ jobs:
   ghcr-tags:
     name: GHCR tags
     needs: [verify-tag, ghcr, publish]
+    if: ${{ !cancelled() && needs.ghcr.result == 'success' && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -1050,6 +1056,7 @@ jobs:
   package-repo:
     name: Package repository
     needs: [verify-tag, linux-packages, publish]
+    if: ${{ !cancelled() && needs.linux-packages.result == 'success' && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

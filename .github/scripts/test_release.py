@@ -41,7 +41,7 @@ if a[:3] == ["workflow", "run", "release.yaml"]:
     state["run"] = state.get("run", 7) + 1
     state["polls"] = 0
     save()
-    if state.get("release", "success") == "success":
+    if state.get("release", "success") == "success" and state.get("publishes", True):
         origin = os.environ["FAKE_ORIGIN"]
         subprocess.run(["git", "--git-dir", origin, "tag", "-a", state.get("tag", "v4.3.0"), "-m",
                         state.get("tag", "v4.3.0") + ": made by the run", "refs/heads/main"], check=True)
@@ -66,7 +66,7 @@ if a[:2] == ["release", "view"]:
     names = state.get("assets", ["shint.linux.amd64", "shint.linux.amd64.sha256", "shint.linux.amd64.cdx.json", "shint.linux.amd64.spdx.json",
                                  "govulncheck.txt"] + ["image.%s.linux.%s.%s" % (r, a, k) for r in ("dockerhub", "ghcr")
                                                        for a in ("amd64", "arm64") for k in ("cdx.json", "spdx.json", "grype.json", "dockle.json")])
-    out({"assets": [{"name": n} for n in names], "url": "https://example/release"})
+    out({"assets": [{"name": n} for n in names], "url": "https://example/release", "isDraft": state.get("draft", False)})
 sys.exit(1)
 '''
 
@@ -327,7 +327,7 @@ class Release(Fixture):
         self.set_gh(release="failure")
         rc, out = self.release()
         self.assertNotEqual(rc, 0, out)
-        self.assertIn("the Release workflow ended 'failure' before publishing: https://example/release-run", out)
+        self.assertIn("the Release workflow ended 'failure' and v4.3.0 was not tagged: https://example/release-run", out)
         self.assertIn("nothing was published", out)
         self.assertIn("Draft the GitHub release", out)                      # each job's result is shown
         self.assertNotIn("v4.3.0 is released", out)
@@ -357,6 +357,24 @@ class Release(Fixture):
         self.assertIn("built - waiting for your approval", out)
         self.assertIn("nothing was published", out)
         self.assertIsNone(self.origin_ref("refs/tags/v4.3.0"))
+
+    def test_a_green_run_that_made_no_tag_published_nothing(self):
+        # the 2026-12-12 rehearsal: approved, the run green, the publish job skipped - no tag
+        self.ready()
+        self.set_gh(gate=3, publishes=False)
+        rc, out = self.release()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("ended 'success' and v4.3.0 was not tagged", out)
+        self.assertIn("nothing was published", out)
+        self.assertNotIn("v4.3.0 is released", out)
+
+    def test_a_release_left_as_a_draft_is_not_released(self):
+        self.ready()
+        self.set_gh(draft=True)
+        rc, out = self.release()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("is tagged but its release is still a draft", out)
+        self.assertNotIn("v4.3.0 is released", out)
 
     def test_main_that_moved_is_merged_in(self):
         self.ready()

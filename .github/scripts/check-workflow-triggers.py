@@ -290,6 +290,20 @@ def waits_for(job, gate, jobs, seen=None):
     return False
 
 
+def own_condition_problems(job, jobs):
+    """A publishing job states its own `if:` - `!cancelled()` and the success of the gate or
+    publishing job it needs. Without one, GitHub's implied `success()` looks at every job
+    further up, so a job skipped on purpose (Docker Hub outside dmartsapp/shint) skips the
+    publish after an approval that passed - found by the 2026-12-12 rehearsal."""
+    needs, body = jobs[job]
+    cond = next((l.strip()[len("if:"):].strip() for l in body if l.startswith("    if:")), "")
+    want = ["needs.%s.result == 'success'" % d for d in needs if d == GATE_JOB or d in PUBLISH_JOBS]
+    if "!cancelled()" in cond and all(w in cond for w in want):
+        return []
+    return ["the publishing job `%s` needs its own `if:` with `!cancelled()`%s: without it, a job skipped further up "
+            "(Docker Hub outside dmartsapp/shint) skips it" % (job, "".join(" and `%s`" % w for w in want))]
+
+
 def release_problems(tree, source):
     """The release's own rules, for a file in RELEASE."""
     found = []
@@ -313,6 +327,8 @@ def release_problems(tree, source):
             found.append("the publishing job `%s` is missing" % job)
         elif not waits_for(job, GATE_JOB, jobs):
             found.append("the publishing job `%s` does not wait for `%s`" % (job, GATE_JOB))
+        else:
+            found += own_condition_problems(job, jobs)
     for job, (_, body) in sorted(jobs.items()):
         used = set(re.findall(r"secrets\.([A-Za-z0-9_]+)", "\n".join(body))) & PUBLISH_SECRETS
         if used and not waits_for(job, GATE_JOB, jobs):

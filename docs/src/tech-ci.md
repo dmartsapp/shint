@@ -127,7 +127,9 @@ What is ready when it stops: the draft release with all its files (the binaries,
 
 **The environment** (once, by the maintainer): Settings > Environments > **New environment** `release` > **Required reviewers**: the maintainer; **Deployment branches**: `main` only. Without it, `approve` would run straight through - so a rehearsal repository has its own ([Rehearsing a change to the release flow](tech-release.md#rehearsing-a-change-to-the-release-flow)).
 
-**Held by `make check`.** The [trigger rule](#the-workflow-trigger-rule) refuses a `release.yaml` that has no `approve` job in that environment, a publishing job that does not wait for it, or a publishing secret used before it - so the gate cannot be dropped from the workflow by accident.
+**Held by `make check`.** The [trigger rule](#the-workflow-trigger-rule) refuses a `release.yaml` that has no `approve` job in that environment, a publishing job that does not wait for it, a publishing job without its own `if:`, or a publishing secret used before it - so the gate cannot be dropped from the workflow by accident.
+
+**Every publishing job states its own `if:`** - `!cancelled()` and the success of the job it waits for (`needs.approve.result == 'success'` for `publish`, `needs.publish.result == 'success'` after it). Without one, GitHub's implied `success()` looks at every job further up the chain, not just the ones named in `needs:`, so a job skipped on purpose - Docker Hub outside dmartsapp/shint - quietly skips the publish after an approval that passed, and the run still ends green. The second rehearsal found exactly that; `make release` now also refuses to call a release out unless the run made its tag and the release is no longer a draft.
 
 ## The workflow trigger rule
 
@@ -135,7 +137,7 @@ What is ready when it stops: the draft release with all its files (the binaries,
 
 | A workflow may be started by | Only in this shape |
 |---|---|
-| A person (**`release.yaml` only**: the release) | `workflow_dispatch:` with no inputs, and nothing else; the file must have an `approve` job with `environment:` `name: release`, every publishing job (`publish`, `docker-hub-tags`, `ghcr-tags`, `homebrew`, `package-repo`, `winget`, `readme`) must wait for it, and the publishing secrets (`HOMEBREW_TAP_DEPLOY_KEY`, `PACKAGES_DEPLOY_KEY`, `WINGET_TOKEN`) may appear only in jobs that wait for it |
+| A person (**`release.yaml` only**: the release) | `workflow_dispatch:` with no inputs, and nothing else; the file must have an `approve` job with `environment:` `name: release`, every publishing job (`publish`, `docker-hub-tags`, `ghcr-tags`, `homebrew`, `package-repo`, `winget`, `readme`) must wait for it and have its own `if:` with `!cancelled()` and its predecessor's success, and the publishing secrets (`HOMEBREW_TAP_DEPLOY_KEY`, `PACKAGES_DEPLOY_KEY`, `WINGET_TOKEN`) may appear only in jobs that wait for it |
 | A release tag | `push: tags: ['v[0-9]+.[0-9]+.[0-9]+']`, and no other filter (none uses it since v4.6.0) |
 | A merge to `main` | `push: branches: [main]` **with** `paths-ignore: ['.github/**']`, so a merge that only changes workflow files runs nothing |
 | Another workflow | `workflow_call` alone (a reusable workflow; none is used today) |

@@ -712,14 +712,20 @@ def publish(version, summary, includes):
     for j in rr["jobs"]:
         say("%-46s %s" % (j.get("name", "?"), j.get("conclusion")))
     failed = rr.get("conclusion") != "success"
-    if failed and not remote_tag(tag):
-        raise Stop("the Release workflow ended '%s' before publishing: %s - nothing was published (a failed build, or "
-                   "no approval: its announce job lists every part, and an issue names a failed step). Fix it and run make "
-                   "release again: a new run builds again and replaces the draft." % (rr.get("conclusion"), rr.get("url", "")))
+    if not remote_tag(tag):
+        # the tag is made by the publish job, after the approval: no tag, nothing went out - even if the run
+        # looks green (a publish job skipped by a job skipped further up: the 2026-12-12 rehearsal)
+        raise Stop("the Release workflow ended '%s' and %s was not tagged: %s - nothing was published (a failed build, "
+                   "no approval, or a publish job that did not run: its announce job lists every part, and an issue names "
+                   "a failed step). Fix it and run make release again: a new run builds again and replaces the draft."
+                   % (rr.get("conclusion"), tag, rr.get("url", "")))
     if failed:
         say("FAIL the Release workflow ended '%s' after publishing: %s - re-run its failed jobs on GitHub (Re-run failed "
             "jobs); nothing is built again" % (rr.get("conclusion"), rr.get("url", "")))
-    rel = gh_json("release", "view", tag, "--repo", REPO, "--json", "assets,url") or {"assets": []}
+    rel = gh_json("release", "view", tag, "--repo", REPO, "--json", "assets,url,isDraft") or {"assets": []}
+    if rel.get("isDraft"):
+        say("FAIL %s is tagged but its release is still a draft - re-run the run's Publish the release job" % tag)
+        failed = True
     assets = [a["name"] for a in rel.get("assets", [])]
     bins, missing, want = binaries(assets), missing_files(assets), previous_binary_count(tag)
     say("release %s: %d binaries, %d assets%s" % (rel.get("url", tag), len(bins), len(assets),
