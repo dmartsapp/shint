@@ -147,6 +147,7 @@ type run struct {
 	warnings []string
 	err      string // the first error, the JSON document's
 	pool     pool
+	fs       fsInfo // the filesystem of the directory being measured; zero for a device
 }
 
 func (r *run) line(level, msg string) {
@@ -277,8 +278,13 @@ func (r *run) directory(ctx context.Context, dir string) bool {
 		return false
 	}
 
-	if w := fsWarning(dir, fsTypeOf(dir)); w != "" {
+	r.fs = fsTypeOf(dir)
+	if w := fsWarning(dir, r.fs.name); w != "" {
 		r.warn(w)
+	}
+	if r.fs.network {
+		r.line(lib.LevelOK, "network filesystem "+lib.Fields("target", dir, "filesystem", r.fs.name,
+			"note", "this run measures the network filesystem as this machine sees it - the server's storage, its cache and the network between - not a local disk"))
 	}
 
 	sub, err := os.MkdirTemp(dir, "shint-disk-")
@@ -383,6 +389,7 @@ func (r *run) device(ctx context.Context, path string) bool {
 	}
 	working := perJob * int64(o.Jobs)
 	ps := o.phases(true)
+	r.fs = fsInfo{}
 	r.start(path, "device", direct, note, working, bs, ps)
 	return r.phase(ctx, path, "device", direct, note, ps[0], jobs, working)
 }
@@ -393,8 +400,13 @@ func (r *run) start(target, kind string, direct bool, note string, working, bs i
 		io = "buffered"
 		r.warn(fmt.Sprintf("buffered I/O on %s: %s - every write is followed by fsync, but reads may be answered from memory", target, note))
 	}
-	r.line(lib.LevelOK, "start "+lib.Fields("target", target, "kind", kind, "io", io, "working_set", bytesText(working),
-		"pattern", r.o.pattern(), "bs", bytesText(bs), "jobs", r.o.Jobs, "phases", phaseNames(ps), "duration", r.o.Duration))
+	fields := []any{"target", target, "kind", kind}
+	if r.fs.name != "" {
+		fields = append(fields, "filesystem", r.fs.name)
+	}
+	fields = append(fields, "io", io, "working_set", bytesText(working),
+		"pattern", r.o.pattern(), "bs", bytesText(bs), "jobs", r.o.Jobs, "phases", phaseNames(ps), "duration", r.o.Duration)
+	r.line(lib.LevelOK, "start "+lib.Fields(fields...))
 }
 
 // fill writes every job's file from start to end, unmeasured.
@@ -579,7 +591,7 @@ func (r *run) result(target, kind string, direct bool, note string, p phase, dir
 	}
 	secs := elapsed.Seconds()
 	st := lib.DiskStats{
-		Target: target, Kind: kind, IO: io, IONote: note, Phase: p.name, Direction: dir, Pattern: r.o.pattern(),
+		Target: target, Kind: kind, Filesystem: r.fs.name, NetworkFilesystem: r.fs.network, IO: io, IONote: note, Phase: p.name, Direction: dir, Pattern: r.o.pattern(),
 		BlockSizeBytes: bs, Jobs: r.o.Jobs, WorkingSetBytes: working, Ops: h.n, Bytes: h.bytes,
 		Duration: elapsed.Microseconds(), Interrupted: interrupted,
 		Latency: lib.DiskLatency{Min: micros(h.min), Avg: micros(h.avg()), P50: micros(h.percentile(0.50)), P90: micros(h.percentile(0.90)),
@@ -642,10 +654,10 @@ func nonNegative(v int64) uint64 {
 
 // fsWarning is what a run on a filesystem of type fs should be read with, or "".
 func fsWarning(dir, fs string) string {
-	switch fs {
-	case "tmpfs", "ramfs", "mfs":
+	switch {
+	case inMemoryFS(fs):
 		return fmt.Sprintf("%s is on %s, a filesystem in memory: these are memory's numbers, not a disk's - give a directory on the disk to measure", dir, fs)
-	case "zfs":
+	case strings.EqualFold(fs, "zfs"):
 		return fmt.Sprintf("%s is on ZFS, which may answer reads from its own cache (the ARC) even with direct I/O - always before OpenZFS 2.3, and for I/O smaller than the dataset's recordsize after it: use a --size larger than the machine's memory, or a --bs of the recordsize", dir)
 	}
 	return ""

@@ -4,19 +4,15 @@ package disk
 
 import "bytes"
 
-// fsType names the filesystem dir is on when it changes what a run measures
-// (see fsWarning), or is "".
-func fsType(dir string) string {
-	name, ok := fsTypeName(dir)
+// fsTypeName: the type the kernel gives for the mount dir is on (apfs, ufs, zfs, nfs,
+// smbfs, tmpfs ...).
+func fsTypeName(dir string) (string, bool) {
+	name, ok := statfsTypeName(dir)
 	if !ok {
-		return ""
+		return "", false
 	}
 	if i := bytes.IndexByte(name, 0); i >= 0 {
 		name = name[:i]
 	}
-	switch string(name) {
-	case "tmpfs", "mfs", "zfs":
-		return string(name)
-	}
-	return ""
+	return string(name), false
 }

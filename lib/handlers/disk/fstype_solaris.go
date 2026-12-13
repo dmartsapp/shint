@@ -2,13 +2,12 @@ package disk
 
 import "golang.org/x/sys/unix"
 
-// fsType names the filesystem dir is on when it changes what a run measures
-// (see fsWarning), or is "". Solaris and illumos keep /tmp on tmpfs, in memory
-// and swap, and most of everything else on ZFS.
-func fsType(dir string) string {
+// fsTypeName: the type statvfs gives for the mount dir is on (zfs, ufs, tmpfs, nfs ...).
+// Solaris and illumos keep /tmp on tmpfs, in memory and swap.
+func fsTypeName(dir string) (string, bool) {
 	var s unix.Statvfs_t
 	if unix.Statvfs(dir, &s) != nil {
-		return ""
+		return "", false
 	}
 	var name []byte
 	for _, c := range s.Basetype {
@@ -17,9 +16,5 @@ func fsType(dir string) string {
 		}
 		name = append(name, byte(c))
 	}
-	switch string(name) {
-	case "tmpfs", "zfs":
-		return string(name)
-	}
-	return ""
+	return string(name), false
 }

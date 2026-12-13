@@ -1301,15 +1301,17 @@ def run_commit(summary):
     m = re.search(r"-test\.([0-9a-f]{7,40})\b", out)
     if m:
         return m.group(1)
-    m = re.match(r"(v?\d+\.\d+\.\d+)[ -]", out)
+    m = re.match(r"(v?\d+\.\d+\.\d+)[ /-]", out)   # v4.5.2/<commit>/<time>, or older v4.2.3-<date>
     return ("v" + m.group(1).lstrip("v")) if m else None
 
 
 def import_run(run, tag, repo=REPO, out=OUT):
-    """Copy a run made elsewhere - on a platform with no Go, from a test build - into
-    .profiling/<tag>/<time>/ as one of the release's runs, so the Performance page draws it.
-    Refused unless the binary was built from a commit whose code (Go files, go.mod, go.sum)
-    is the same as this tree's: a profile is only filed under the release it measured."""
+    """Copy a run made elsewhere - on a platform with no Go - into .profiling/<tag>/<time>-<machine>/,
+    so the Performance page draws it. A test build's run becomes one of the release's runs, refused
+    unless the binary was built from a commit whose code (Go files, go.mod, go.sum) is the same as
+    this tree's; a backfill of a published release is filed under that release's own tag only.
+    Either way a profile is only filed under the release it measured. The folder carries the
+    machine's id: two machines can start a run in the same second."""
     if not re.match(r"^v\d+\.\d+\.\d+$", tag or ""):
         raise SystemExit("profile-import: TAG must be vX.Y.Z")
     path = os.path.join(run, "summary.json")
@@ -1321,24 +1323,30 @@ def import_run(run, tag, repo=REPO, out=OUT):
     if not commit:
         raise SystemExit("profile-import: cannot tell which commit %s measured (version %r)" % (
             run, (summary.get("source") or {}).get("version_output", "")))
-    try:
-        diff = subprocess.run(["git", "diff", "--name-only", commit, "HEAD", "--"] + CODE_PATHS,
-                              cwd=repo, capture_output=True, text=True, check=True).stdout.split()
-    except subprocess.CalledProcessError as e:
-        raise SystemExit("profile-import: commit %s is not in this repository (%s)" % (commit, e.stderr.strip()))
-    if diff:
-        raise SystemExit("profile-import: the code changed since %s, which the run measured (%s%s): "
-                         "measure this tree's build instead" % (commit, ", ".join(diff[:5]), ", ..." if len(diff) > 5 else ""))
+    if commit.startswith("v"):
+        # a published release's own binary (a backfill): it belongs to that release and no other
+        if commit != tag:
+            raise SystemExit("profile-import: the run measured %s's published binary, not %s" % (commit, tag))
+    else:
+        try:
+            diff = subprocess.run(["git", "diff", "--name-only", commit, "HEAD", "--"] + CODE_PATHS,
+                                  cwd=repo, capture_output=True, text=True, check=True).stdout.split()
+        except subprocess.CalledProcessError as e:
+            raise SystemExit("profile-import: commit %s is not in this repository (%s)" % (commit, e.stderr.strip()))
+        if diff:
+            raise SystemExit("profile-import: the code changed since %s, which the run measured (%s%s): "
+                             "measure this tree's build instead" % (commit, ", ".join(diff[:5]), ", ..." if len(diff) > 5 else ""))
     at = summary.get("run_at", "")
     try:
         stamp = datetime.datetime.fromisoformat(at).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
     except ValueError:
         raise SystemExit("profile-import: the run has no valid run_at (%r)" % at)
-    dest = os.path.join(out, tag, stamp)
+    mid = re.sub(r"[^0-9a-zA-Z]", "", str(summary.get("machine", {}).get("id", "")))[:8] or "unknown"
+    dest = os.path.join(out, tag, stamp + "-" + mid)
     if os.path.exists(dest):
         raise SystemExit("profile-import: %s already exists" % os.path.relpath(dest, repo))
     shutil.copytree(run, dest)
-    summary.update({"tag": tag, "kind": "release",
+    summary.update({"tag": tag, "kind": "backfill" if summary.get("kind") == "backfill" else "release",
                     "imported": {"from_tag": summary.get("tag"), "from_kind": summary.get("kind"), "commit": commit}})
     with open(os.path.join(dest, "summary.json"), "w") as f:
         json.dump(summary, f, indent=1, sort_keys=True)

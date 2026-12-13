@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -346,7 +347,7 @@ func TestTextMode(t *testing.T) {
 }
 
 func TestAFilesystemInMemoryIsNamed(t *testing.T) {
-	fsTypeOf = func(string) string { return "tmpfs" }
+	fsTypeOf = func(string) fsInfo { return fsInfo{name: "tmpfs"} }
 	defer func() { fsTypeOf = fsType }()
 	dir := t.TempDir()
 	o := quick(dir)
@@ -364,4 +365,47 @@ func TestZFSIsNamed(t *testing.T) {
 	if w := fsWarning("/data", ""); w != "" {
 		t.Errorf("an ordinary filesystem got a warning: %q", w)
 	}
+}
+
+func TestANetworkFilesystemIsSaid(t *testing.T) {
+	fsTypeOf = func(string) fsInfo { return fsInfo{name: "nfs4", network: true} }
+	defer func() { fsTypeOf = fsType }()
+	o := quick(t.TempDir())
+	o.Write = true
+	doc, stats, ok := runJSON(t, context.Background(), o)
+	if !ok || len(stats) != 1 || stats[0].Filesystem != "nfs4" || !stats[0].NetworkFilesystem || len(doc.Warnings) != 0 {
+		t.Fatalf("ok %v stats %+v warnings %q", ok, stats, doc.Warnings)
+	}
+	yes := false
+	out := testutil.CaptureStdout(t, func() { Run(context.Background(), o, &yes) })
+	for _, want := range []string{"filesystem=nfs4 io=", "OK network filesystem target=", "the server's storage, its cache and the network between"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("text lacks %q:\n%s", want, out)
+		}
+	}
+}
+
+func TestNetworkAndMemoryFilesystemsByName(t *testing.T) {
+	for name, want := range map[string]bool{"nfs": true, "nfs4": true, "cifs": true, "smbfs": true, "smb2": true, "fuse.sshfs": true,
+		"fusefs.sshfs": true, "9p": true, "ceph": true, "ext4": false, "apfs": false, "zfs": false, "tmpfs": false, "fuse.gocryptfs": false, "": false} {
+		if isNetworkFS(name) != want {
+			t.Errorf("isNetworkFS(%q) = %v", name, !want)
+		}
+	}
+	for name, want := range map[string]bool{"tmpfs": true, "ramfs": true, "mfs": true, "ext4": false, "nfs": false} {
+		if inMemoryFS(name) != want {
+			t.Errorf("inMemoryFS(%q) = %v", name, !want)
+		}
+	}
+}
+
+func TestTheRealFilesystemIsNamed(t *testing.T) {
+	info := fsType(t.TempDir())
+	switch runtime.GOOS {
+	case "linux", "darwin", "freebsd", "netbsd", "openbsd", "solaris", "illumos", "windows":
+		if info.name == "" {
+			t.Errorf("no filesystem name for the temporary directory on %s", runtime.GOOS)
+		}
+	}
+	t.Logf("temporary directory: %+v", info)
 }

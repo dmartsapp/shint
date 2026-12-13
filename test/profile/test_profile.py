@@ -380,17 +380,40 @@ class Import(unittest.TestCase):
     def test_the_commit_a_run_measured(self):
         self.assertEqual(P.run_commit({"source": {"version_output": "4.6.0-test.8c43821 (go1.27.5 freebsd/amd64)"}}), "8c43821")
         self.assertEqual(P.run_commit({"source": {"version_output": "v4.5.2-12122026190443 (go1.27.5 netbsd/amd64)"}}), "v4.5.2")
+        self.assertEqual(P.run_commit({"source": {"version_output": "v4.5.2/91744fd8/2026-12-12T19:16:11+0000 (go1.27.5 freebsd/amd64)"}}), "v4.5.2")
         self.assertIsNone(P.run_commit({"source": {"version_output": "dev-01012026 (go1.27.5)"}}))
 
     def test_a_run_of_this_code_is_filed_under_the_release(self):
         self.commit("readme.md", "docs only\n")   # no code changed since the build
         out = os.path.join(self.repo, ".profiling")
         dest = P.import_run(self.run_dir("4.6.0-test.%s (go1.27.5 freebsd/amd64)" % self.built), "v4.6.0", self.repo, out)
-        self.assertEqual(dest, os.path.join(out, "v4.6.0", "2026-12-13T070014Z"))
+        self.assertEqual(dest, os.path.join(out, "v4.6.0", "2026-12-13T070014Z-abc123"))
         s = json.load(open(os.path.join(dest, "summary.json")))
         self.assertEqual((s["tag"], s["kind"]), ("v4.6.0", "release"))
         self.assertEqual(s["imported"], {"from_tag": "4.6.0-test." + self.built, "from_kind": "dev", "commit": self.built})
         self.assertTrue(os.path.exists(os.path.join(dest, "cmd-cpu-web.top.txt")))
+
+    def test_a_backfill_is_filed_under_its_own_release_only(self):
+        self.commit("main.go", "package main // changed since the release\n")
+        out = os.path.join(self.repo, ".profiling")
+        run = self.run_dir("v4.5.2-12122026190443 (go1.27.5 freebsd/amd64)")
+        s = json.load(open(os.path.join(run, "summary.json")))
+        s["kind"] = "backfill"
+        json.dump(s, open(os.path.join(run, "summary.json"), "w"))
+        with self.assertRaises(SystemExit) as e:
+            P.import_run(run, "v4.6.0", self.repo, out)
+        self.assertIn("measured v4.5.2's published binary, not v4.6.0", str(e.exception))
+        dest = P.import_run(run, "v4.5.2", self.repo, out)
+        self.assertEqual(json.load(open(os.path.join(dest, "summary.json")))["kind"], "backfill")
+
+    def test_two_machines_in_the_same_second_get_two_folders(self):
+        out = os.path.join(self.repo, ".profiling")
+        a = self.run_dir("4.6.0-test.%s (go1.27.5)" % self.built)
+        b = self.run_dir("4.6.0-test.%s (go1.27.5)" % self.built)
+        s = json.load(open(os.path.join(b, "summary.json")))
+        s["machine"]["id"] = "def456"
+        json.dump(s, open(os.path.join(b, "summary.json"), "w"))
+        self.assertNotEqual(P.import_run(a, "v4.6.0", self.repo, out), P.import_run(b, "v4.6.0", self.repo, out))
 
     def test_refused_when_the_code_changed_since(self):
         run = self.run_dir("4.6.0-test.%s (go1.27.5 freebsd/amd64)" % self.built)

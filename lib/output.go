@@ -607,23 +607,28 @@ type DiskSettings struct {
 // measured itself, each of its own reads or writes timed from the call to its
 // return - never the operating system's disk counters (see docs/src/disk.md).
 type DiskStats struct {
-	Target          string      `json:"target"`            // the directory or device given
-	Kind            string      `json:"kind"`              // "directory" or "device"
-	IO              string      `json:"io"`                // "direct" or "buffered"
-	IONote          string      `json:"io_note,omitempty"` // why buffered
-	Phase           string      `json:"phase"`             // "write", "read" or "mixed"
-	Direction       string      `json:"direction"`         // "read" or "write"
-	Pattern         string      `json:"pattern"`           // "random" or "sequential"
-	BlockSizeBytes  int64       `json:"block_size_bytes"`
-	Jobs            int         `json:"jobs"`
-	WorkingSetBytes int64       `json:"working_set_bytes"`
-	Ops             int64       `json:"ops"`
-	Bytes           int64       `json:"bytes"`
-	Duration        int64       `json:"duration_µs"` // the phase's wall time
-	IOPS            float64     `json:"iops"`
-	BytesPerSecond  float64     `json:"throughput_bytes_per_s"`
-	Latency         DiskLatency `json:"latency_µs"`
-	Interrupted     bool        `json:"interrupted,omitempty"`
+	Target string `json:"target"` // the directory or device given
+	Kind   string `json:"kind"`   // "directory" or "device"
+	// Filesystem is the directory's filesystem as the system names it (ext4, apfs, zfs, nfs4,
+	// cifs, NTFS ...), when it can be read; NetworkFilesystem says its files are on another
+	// machine (NFS, SMB, sshfs, a Windows network drive), so the run measured that too.
+	Filesystem        string      `json:"filesystem,omitempty"`
+	NetworkFilesystem bool        `json:"network_filesystem,omitempty"`
+	IO                string      `json:"io"`                // "direct" or "buffered"
+	IONote            string      `json:"io_note,omitempty"` // why buffered
+	Phase             string      `json:"phase"`             // "write", "read" or "mixed"
+	Direction         string      `json:"direction"`         // "read" or "write"
+	Pattern           string      `json:"pattern"`           // "random" or "sequential"
+	BlockSizeBytes    int64       `json:"block_size_bytes"`
+	Jobs              int         `json:"jobs"`
+	WorkingSetBytes   int64       `json:"working_set_bytes"`
+	Ops               int64       `json:"ops"`
+	Bytes             int64       `json:"bytes"`
+	Duration          int64       `json:"duration_µs"` // the phase's wall time
+	IOPS              float64     `json:"iops"`
+	BytesPerSecond    float64     `json:"throughput_bytes_per_s"`
+	Latency           DiskLatency `json:"latency_µs"`
+	Interrupted       bool        `json:"interrupted,omitempty"`
 }
 
 // DiskLatency is the spread of one direction's I/O times, in microseconds:

@@ -1,17 +1,52 @@
 # shint platform test: netbsd/amd64
-# Blank until test/platforms/netbsd-amd64.sh has been run on netbsd/amd64; the script rewrites this file.
+# Written by test/platforms/netbsd-amd64.sh; run it again to replace this file.
 platform: netbsd/amd64
-release:
-commit:
-built:
-go:
-binary:
-binary_sha256:
-tested_at:
-os:
-privileges:
-internet:
-passed:
-failed:
-skipped:
-result: untested
+release: 4.6.0-test.8c43821
+commit: 
+built: 
+go: go1.27.5
+binary: shint.netbsd.amd64
+binary_sha256: b5a4b432574641fd994fdaf8818b7ede3d58c15a2c034b73b64ab799370b5ab7
+tested_at: 2026-12-13T07:02:20Z
+os: NetBSD 11.1
+privileges: normal user
+internet: yes
+passed: 34
+failed: 0
+skipped: 0
+result: pass
+
+PASS  version: --version names netbsd/amd64 (4.6.0-test.8c43821)
+PASS  help: lists the commands
+PASS  listen tcp: starts on 127.0.0.1
+PASS  listen udp: starts on 127.0.0.1, echoing
+PASS  listen http: starts on 127.0.0.1
+PASS  listen udp: a second one, for wol
+PASS  telnet: connects to the local TCP listener
+PASS  telnet: a closed port is a failed check (exit 1)
+PASS  telnet --interface 127.0.0.1: sends from that address
+PASS  --interface: an unknown name fails and lists the real ones
+PASS  nmap -p: one open port and one closed
+PASS  nmap --json: the open port in stats
+PASS  udp: the echoing listener answers
+PASS  wol: sends a magic packet
+PASS  wol: the listener received the 102-byte packet
+PASS  web: GET from the local HTTP listener
+PASS  web --json: status_code 200
+PASS  web --headers-only: the response's headers
+PASS  ip: lists the interfaces, loopback included
+PASS  cidr: a /24 has 254 hosts
+PASS  dns: localhost from the hosts file
+PASS  rdns: 127.0.0.1 has a name
+PASS  disk: writes, then reads, a scratch directory
+PASS  disk --json: a write phase and a read phase
+PASS  ip route: lists the routing table
+PASS  ip route 127.0.0.1: goes out through loopback
+PASS  ip arp: reads the neighbour table
+PASS  ss: says it is not supported yet (exit 1)
+PASS  ping: says it cannot open an ICMP socket (exit 1)
+PASS  telnet: example.com 443 over the internet
+PASS  dns: example.com through the system's name server
+PASS  web: https://example.com, its certificate trusted
+PASS  tls: example.com's chain verified
+PASS  ntp: pool.ntp.org answers
