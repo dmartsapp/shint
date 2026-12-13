@@ -195,6 +195,7 @@ And what a person starts: `make release` (or `gh workflow run release.yaml --ref
 
 - **Types** seen in the history: `feat:` (new capability), `fix:` (correction), `docs:` (documentation only), and `release:` for the two commits `make release-start` and `make release` write.
 - **The release commit is generated**, never typed: `release: <Summary> (vX.Y.Z)`, then the summary, then `Full changelog for vX.Y.Z` and the changelog's section for the version. The GitHub release page shows that section under "What's new" (`.github/scripts/changelog-section.sh`; the tagged commit's message is only the fallback for a tag with no section).
+- **A patch carries its minor version.** A patch made in a hurry - v4.5.1 and v4.5.2 fixed v4.5.0's package pipeline the same day - must not read as if it were only that fix: someone who lands on v4.5.2 should see what v4.5 brought. So a patch's release page adds **Also in this release: what's new in vX.Y**, the changelog's sections of vX.Y.0 and any patches between (`.github/scripts/changelog-minor.sh`), and the Slack and Discussions announcements say it is a patch of vX.Y and link vX.Y.0's release notes. The patch's own changelog section still says only what the patch changed.
 - Bodies explain *why*, especially for behaviour changes, and name the tests that pin the behaviour.
 
 ## How the version string gets into the binary
