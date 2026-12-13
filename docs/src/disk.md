@@ -13,7 +13,7 @@ nav: disk
 
 It measures one of two things:
 
-- **A directory**: the disk as your files see it, through its filesystem. shint makes a directory of its own inside, fills `--size` of files (1 GiB by default), writes into them for `--duration`, reads them back for `--duration`, and removes them.
+- **A directory**: the disk as your files see it, through its filesystem. shint makes a directory of its own inside, fills `--size` of files (1 GiB by default), writes into them for `--duration`, reads them back for `--duration`, and removes them. A directory on a network filesystem - an NFS export, an SMB share, a Windows network drive - measures that filesystem: see [Network filesystems](#network-filesystems-nfs-smb).
 - **A raw device** (`/dev/sdb`, `/dev/nvme0n1`, `/dev/rdisk2`, `\\.\PhysicalDrive1`): the disk itself, below any filesystem. A device is **only read**: shint never writes to one. Writing to a device is planned for a later release ([#133](https://github.com/dmartsapp/shint/issues/133)).
 
 I/O is **direct**: it goes to the disk, not the operating system's cache. Otherwise a read of a file that was just written is answered from memory, and the "disk" reads at memory speed.
@@ -53,6 +53,7 @@ One result line for each phase and direction (a mixed phase has two: its reads a
 | `p50` `p90` `p99` `p99.9` | The time below which that share of the I/Os finished. `p99=468µs` means 99 in 100 I/Os took at most 468 µs. |
 | `max` | The slowest single I/O. |
 | `io` | `direct`, or `buffered` when the filesystem refused direct I/O (see below). |
+| `filesystem` | On the `start` line and in `--json`, for a directory: its filesystem as the system names it - `ext4`, `xfs`, `apfs`, `zfs`, `ufs`, `NTFS`, `nfs4`, `cifs`, `fuse.sshfs` ... `--json` adds `"network_filesystem": true` for one whose files are on another machine. |
 
 In `--json`, the times are in microseconds under `latency_µs`, with `min` and `avg` too; `throughput_bytes_per_s`, `working_set_bytes` and `block_size_bytes` are in bytes.
 
@@ -143,6 +144,29 @@ Sun Dec 13 00:06:47 CST 2026: [disk] ERROR cannot read target=/dev/nvme1n1 error
 | Solaris, illumos | `/dev/rdsk/c0t0d0p0` | root |
 | Windows | `\\.\PhysicalDrive1` | an elevated (Administrator) prompt |
 
+### Network filesystems: NFS, SMB
+
+A directory is measured through whatever is mounted there. When that is a network filesystem, the run measures **that filesystem's performance as this machine sees it**: the server's storage, the server's cache and the network between, together - which is usually the question ("is the NAS slow, or is it us?"). shint reads the filesystem's type and says so. For an NFS export mounted at `/mnt/nas`, the first lines read:
+
+```bash
+shint disk /mnt/nas/scratch --size 1G
+```
+
+```text
+Sun Dec 13 01:20:04 CST 2026: [disk] OK network filesystem target=/mnt/nas/scratch filesystem=nfs4 note="this run measures the network filesystem as this machine sees it - the server's storage, its cache and the network between - not a local disk"
+Sun Dec 13 01:20:04 CST 2026: [disk] OK start target=/mnt/nas/scratch kind=directory filesystem=nfs4 io=direct working_set=1GiB pattern=random bs=4KiB jobs=1 phases=write,read duration=10s
+```
+
+It is recognised by name: NFS (`nfs`, `nfs4`), SMB (`cifs`, `smb3`, `smbfs`), AFP, WebDAV, 9p, Ceph, GlusterFS, Lustre, AFS, and FUSE filesystems that reach another machine (`fuse.sshfs`, `rclone`, `s3fs`, `gcsfuse`); on Windows, any network drive or `\\server\share`. With `--json` every result has `"filesystem"` and `"network_filesystem": true`, so runs against a share can be told apart from local ones later.
+
+Reading the numbers:
+
+- **The latency includes the round trip.** Each I/O is at least one request to the server and its answer, so `p50` is never below the network's round-trip time. On a LAN that is a few hundred microseconds; across sites, milliseconds.
+- **The client may cache.** Linux's NFS client honours `O_DIRECT`: each I/O goes to the server. Other clients decide for themselves what to do with shint's direct-I/O request, and a share mounted with client-side caching (`cache=loose` for CIFS, `fsc` for NFS) can answer reads locally. A `p50` below the network's round trip means the client answered.
+- **The server caches too.** A working set that fits in the server's memory measures its cache, not its disks: make `--size` larger than the server's RAM to measure the disks behind it.
+- **`--jobs` matters more than on a local disk.** One job waits a round trip for every I/O; NFS and SMB servers are built to work on many requests at once. `--jobs 8` or `--jobs 32` shows what the share can really do.
+- **The 10% free-space rule** is checked against what the server reports for the share.
+
 ### In a script
 
 ```bash
@@ -162,4 +186,4 @@ shint disk /data --read --json | jq '.stats[0].latency_µs.p99'
 - **macOS's `F_NOCACHE` is a request, not a rule.** A few I/Os may still be served from memory, which shows as a `min` of a few microseconds. The percentiles are not affected by a few of them.
 - **SSDs slow down as they fill.** A new or freshly trimmed SSD writes far faster than one that has been full for a while. A 10-second run measures the first; for the second, run long (`--duration 600`) on a large working set and watch the `progress` lines.
 - **Other programs share the disk.** shint counts only its own I/Os, but a busy disk is slower for everyone. Measure when it is quiet, or measure exactly because it is not.
-- **Network filesystems measure the network too.** A directory on NFS or SMB is measured end to end: the server's disk, its cache and the network between. That is often the right question, but it is not the disk alone.
+- **A network filesystem is measured end to end**: the server's disk, its cache and the network between. The run says so; see [Network filesystems](#network-filesystems-nfs-smb).
