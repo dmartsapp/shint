@@ -53,6 +53,7 @@ shint is built with the [Go](https://go.dev) toolchain and its standard library 
 - **Every image is scanned too.** From v4.3.0, [Grype](https://github.com/anchore/grype) scans each Docker image's SBOM - shint's binary in it, and the distroless base's Debian packages, which `govulncheck` cannot see - and [Dockle](https://github.com/goodwithtech/dockle) checks each image against the CIS Docker Benchmark; both reports are kept on the release. They report and do not gate: see [Vulnerability reports](#vulnerability-reports).
 - **The Dockerfile is linted** with [Hadolint](https://github.com/hadolint/hadolint) in every check on `main` and every release gate: an error-level finding stops the release.
 - **What the pipeline runs is pinned.** Every action the workflows use is named by its commit SHA, and the `Dockerfile`'s base images by digest, so a moved tag in someone else's repository cannot change a release; `make check` refuses anything unpinned. See [Pinned actions and images](tech-ci.md#pinned-actions-and-images).
+- **Nothing is published before it is built whole and approved.** From v4.6.0 a release is built, checked and attested first - the GitHub release as a draft, the images by digest - and published only when the maintainer has looked at it and approved it in GitHub's `release` environment, which keeps who approved each release, and when. The tag, the release, the image tags and the package updates all come after that, from what was built: nothing is built again, so what was checked is what is published. See [The approval gate](tech-ci.md#the-approval-gate).
 - **Release integrity** - checksums and signed build attestations for every binary - is described in [Install](install.md); what each binary and image is made of, in its [software bill of materials](#software-bill-of-materials).
 
 ## Security posture
@@ -106,7 +107,7 @@ Every day at 06:47 UTC the [daily vulnerability check](tech-ci.md#the-daily-vuln
 
 ### Why a schedule, and how it is held in
 
-shint's [workflow trigger rule](tech-ci.md#the-workflow-trigger-rule) is that only a release tag or a merge to `main` runs a workflow - nothing a branch, a schedule or a person can start. The daily check is its one exception, and the check that enforces the rule holds it in: only this one file may run on a schedule or by hand; it may read the code and releases, open issues and comment on discussions, and nothing else - it builds and publishes nothing; and it can use no secret but its own token and the Slack webhook. A schedule always runs `main`'s own copy of the file, so no branch can change what it does.
+shint's [workflow trigger rule](tech-ci.md#the-workflow-trigger-rule) is that only a merge to `main` or a maintainer's release run starts a workflow - nothing a branch or a schedule can start - and a release run cannot publish until the maintainer approves it ([The approval gate](tech-ci.md#the-approval-gate)). The daily check is the one scheduled exception, and the check that enforces the rule holds it in: only this one file may run on a schedule; it may read the code and releases, open issues and comment on discussions, and nothing else - it builds and publishes nothing; and it can use no secret but its own token and the Slack webhook. A schedule always runs `main`'s own copy of the file, so no branch can change what it does.
 
 ## Software bill of materials
 
