@@ -281,7 +281,7 @@ What counts as a failure, per command:
 | `ip` | the named interface does not exist, or the interface table (or one interface's addresses) could not be read |
 | `ip route` | there is no route to the address asked about, the routing table could not be read, or the system is not supported yet |
 | `ip arp` | the named interface does not exist, no neighbour is known, the table could not be read, or the system is not supported yet |
-| `ss` | no socket matches the filters (so `ss -l --ports 5432` fails when nothing listens there), the socket tables could not be read, or the system is not supported yet (only Linux and Windows are, so far; the AIX binary has no `ss` - see [ss](ss.md#platforms)) |
+| `ss` | no socket matches the filters (so `ss -l --ports 5432` fails when nothing listens there), the socket tables could not be read, or the system is not supported yet (Linux, Windows, FreeBSD, NetBSD and OpenBSD are, so far; the AIX binary has no `ss` - see [ss](ss.md#platforms)) |
 | `disk` | a target could not be used or was refused (too little free space, a write to a device) - the others still run - an I/O failed, or the run was stopped with `Ctrl+C` |
 | `listen` | the port could not be bound |
 

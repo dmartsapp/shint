@@ -28,7 +28,7 @@ TOP = os.path.dirname(os.path.dirname(HERE))
 REPO = "dmartsapp/shint"
 
 # What the platform-dependent commands do on each platform (and why):
-#   ss:    yes = lists sockets (Linux /proc, Windows iphlpapi); no = "not supported yet", exit 1;
+#   ss:    yes = lists sockets (Linux /proc, Windows iphlpapi, the BSDs' sysctl tables); no = "not supported yet", exit 1;
 #          absent = not in the binary at all (AIX: main_ss.go is built !aix), exit 2
 #   route: ip route and ip arp - yes on Linux, macOS, the BSDs and Windows; no elsewhere (exit 1)
 #   ping:  yes = 127.0.0.1 must answer; sysctl = Linux kernels, where a normal user may ping
@@ -42,17 +42,17 @@ PLATFORMS = [
     ("android", "arm64", "yes", "yes", "sysctl"),
     ("darwin", "amd64", "no", "yes", "yes"),
     ("darwin", "arm64", "no", "yes", "yes"),
-    ("freebsd", "amd64", "no", "yes", "no"),
-    ("freebsd", "arm64", "no", "yes", "no"),
+    ("freebsd", "amd64", "yes", "yes", "no"),
+    ("freebsd", "arm64", "yes", "yes", "no"),
     ("illumos", "amd64", "no", "no", "no"),
     ("linux", "amd64", "yes", "yes", "sysctl"),
     ("linux", "arm", "yes", "yes", "sysctl"),
     ("linux", "arm64", "yes", "yes", "sysctl"),
     ("linux", "ppc64le", "yes", "yes", "sysctl"),
-    ("netbsd", "amd64", "no", "yes", "no"),
-    ("netbsd", "arm64", "no", "yes", "no"),
-    ("openbsd", "amd64", "no", "yes", "no"),
-    ("openbsd", "arm64", "no", "yes", "no"),
+    ("netbsd", "amd64", "yes", "yes", "no"),
+    ("netbsd", "arm64", "yes", "yes", "no"),
+    ("openbsd", "amd64", "yes", "yes", "no"),
+    ("openbsd", "arm64", "yes", "yes", "no"),
     ("solaris", "amd64", "no", "no", "no"),
     ("windows", "amd64", "yes", "yes", "yes"),
     ("windows", "arm64", "yes", "yes", "yes"),

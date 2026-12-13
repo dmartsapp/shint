@@ -30,6 +30,11 @@ type Query struct {
 // supported). It is a variable so tests can substitute a table.
 var readSockets = platformSockets
 
+// platformWarnings are what the platform says about the list as a whole:
+// on FreeBSD, that other users' sockets are hidden. Platforms with nothing
+// to say leave it as it is.
+var platformWarnings = func() []string { return nil }
+
 // userName is the name of a user ID, or "" when it has none this machine
 // knows.
 func userName(uid uint32) string {
@@ -160,6 +165,10 @@ func boolRank(b bool) int {
 func Run(jsonoutput *bool, q Query) (ok bool) {
 	start := time.Now()
 	all, err := readSockets()
+	var warnings []string
+	if err == nil {
+		warnings = platformWarnings()
+	}
 
 	stats := make([]lib.SSStats, 0, len(all))
 	hidden := 0
@@ -196,6 +205,7 @@ func Run(jsonoutput *bool, q Query) (ok bool) {
 			ModuleName:  ssModule,
 			Stats:       stats,
 			Error:       failure,
+			Warnings:    warnings,
 			StartTime:   start.UnixMicro(), EndTime: end.UnixMicro(), TotalTimeTaken: end.Sub(start).Microseconds(),
 		}
 		JS, _ := json.MarshalIndent(output, "", "  ")
@@ -203,6 +213,9 @@ func Run(jsonoutput *bool, q Query) (ok bool) {
 		return failure == ""
 	}
 
+	for _, w := range warnings {
+		fmt.Println(lib.LogWithLevel(ssModule, lib.LevelWarn, "socket list "+lib.Fields("warning", w)))
+	}
 	if failure != "" {
 		fmt.Println(lib.LogWithTimestamp(ssModule, "failed "+lib.Fields("error", failure), true))
 		return false

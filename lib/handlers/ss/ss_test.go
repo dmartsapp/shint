@@ -210,3 +210,19 @@ func TestSSJSON(t *testing.T) {
 		t.Errorf("windows udp text: %q", lines)
 	}
 }
+
+func TestSSPlatformWarnings(t *testing.T) {
+	withSockets(t, ssTable(), nil)
+	orig := platformWarnings
+	platformWarnings = func() []string { return []string{"other users' sockets are not listed"} }
+	t.Cleanup(func() { platformWarnings = orig })
+
+	out, ok := ssRun(t, Query{}, false)
+	if !ok || !strings.Contains(out, "WARN") || !strings.Contains(out, "other users' sockets are not listed") {
+		t.Errorf("text: ok=%v, want a WARN line with the warning:\n%s", ok, out)
+	}
+	out, ok = ssRun(t, Query{}, true)
+	if got := ssJSON(t, out).Warnings; !ok || len(got) != 1 || got[0] != "other users' sockets are not listed" {
+		t.Errorf("JSON: ok=%v warnings=%q", ok, got)
+	}
+}

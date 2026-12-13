@@ -14,7 +14,8 @@ import (
 // ss is left out of the AIX binary: AIX offers no way to list its sockets
 // with the process holding each without root (its own netstat -A and rmsock,
 // and lsof, read kernel memory as root), and shint never requires root. On
-// other systems it is not written yet, and the command says so (#105).
+// macOS, Solaris and illumos it is not written yet, and the command says so
+// (#113, #114).
 
 // ss: -t, -u, -l, --ports (a port list read by lib.ParsePorts), --pid
 var (
@@ -30,7 +31,7 @@ var ssCmd = &cobra.Command{
 	Short: "List this machine's TCP and UDP sockets and the process holding each",
 	Long: `This command lists this machine's own TCP and UDP sockets, IPv4 and IPv6, one line (or one JSON entry) per socket with everything known about it: the protocol, the state (LISTEN, ESTABLISHED, TIME-WAIT, ...; UNCONN for a UDP socket with no peer), the local and remote address and port, the bytes queued, the user it belongs to, and the process holding it - its name, PID and file descriptor number.
 
-It reads the operating system's socket tables and sends nothing. It needs no privileges: without them, a socket of another user's process is still listed, but not which process holds it - the line says owner=hidden, and a WARN line counts them. Run it as root to see every process. It works on Linux and Windows; on other systems it says it is not supported yet (exit status 1), and the AIX binary has no ss command at all: AIX has no way to read its sockets and their processes without root.
+It reads the operating system's socket tables and sends nothing. It needs no privileges: without them, a socket of another user's process is still listed, but not which process holds it - the line says owner=hidden, and a WARN line counts them. Run it as root to see every process. That is Linux: Windows and the BSDs show every process to any user. It works on Linux, Windows, FreeBSD, NetBSD and OpenBSD; on macOS, Solaris and illumos it says it is not supported yet (exit status 1), and the AIX binary has no ss command at all: AIX has no way to read its sockets and their processes without root.
 
 -t and -u list only TCP or only UDP sockets, -l only listening ones, --ports only those with one of these ports at either end, --pid only those a process holds. When nothing matches, that is a failed check (exit status 1), so "ss -l --ports 5432" tells a script whether anything listens on port 5432. Only --json, -4 and -6 of the shared flags apply.`,
 	Args: cobra.NoArgs,

@@ -68,7 +68,7 @@ class Render(unittest.TestCase):
     def test_a_unix_script_has_its_settings_and_no_markers(self):
         text = P.render(platform("openbsd-arm64"))
         self.assertTrue(text.startswith("#!/bin/sh\n# shint platform test for openbsd/arm64"))
-        for line in ("PLATFORM=openbsd/arm64\n", "ASSET=shint.openbsd.arm64\n", "EXPECT_SS=no ", "EXPECT_ROUTE=yes "):
+        for line in ("PLATFORM=openbsd/arm64\n", "ASSET=shint.openbsd.arm64\n", "EXPECT_SS=yes ", "EXPECT_ROUTE=yes "):
             self.assertIn(line, text)
         self.assertIn("#   sh openbsd-arm64.sh ./shint.openbsd.arm64\n", text)
         self.assertNotIn("@@", text)

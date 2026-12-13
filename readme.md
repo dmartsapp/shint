@@ -84,7 +84,7 @@ More in the documentation: [using shint](https://shint.dmarts.app/docs/usage.htm
 
 - **Use it on networks you run, or have permission to test.** Its scans are ordinary connections that the target's firewall and services log, and it deliberately has nothing for scanning unnoticed. A sweep of public addresses warns before it starts and is paced by `--delay` (a probe a second by default).
 - **It never needs root**, so nothing that needs raw packets: no SYN scans, no packet capture, no traceroute.
-- **Some commands differ by platform.** `ss` lists sockets on Linux and Windows only (the BSDs, Solaris and illumos are planned; the AIX binary has no `ss`). `ip route` and `ip arp` work on Linux, macOS, the BSDs and Windows. On FreeBSD, NetBSD, OpenBSD and Solaris only root can `ping`: they have no ICMP socket a normal user may open ([#112](https://github.com/dmartsapp/shint/issues/112)).
+- **Some commands differ by platform.** `ss` lists sockets on Linux, Windows, FreeBSD, NetBSD and OpenBSD (Solaris and illumos are planned; the AIX binary has no `ss`). `ip route` and `ip arp` work on Linux, macOS, the BSDs and Windows. On FreeBSD, NetBSD, OpenBSD and Solaris only root can `ping`: they have no ICMP socket a normal user may open ([#112](https://github.com/dmartsapp/shint/issues/112)).
 <!-- generated: platforms - make readme writes this from test/platforms/results/; edit those, not this -->
 - **Not every build has been run.** Every release ships 18 binaries; the project has results for 6 of them:
 

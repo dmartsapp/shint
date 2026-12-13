@@ -23,7 +23,7 @@
 PLATFORM=openbsd/arm64
 SLUG=openbsd-arm64
 ASSET=shint.openbsd.arm64
-EXPECT_SS=no      # ss: yes = works; no = says "not supported yet"; absent = not in this binary
+EXPECT_SS=yes      # ss: yes = works; no = says "not supported yet"; absent = not in this binary
 EXPECT_ROUTE=yes   # ip route and ip arp: yes = work; no = say "not supported yet"
 EXPECT_PING=no    # ping 127.0.0.1: yes = must answer; sysctl = a permission error is a skip; no = must say it cannot open an ICMP socket, and answer as root (raw socket)
 
