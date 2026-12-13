@@ -443,6 +443,11 @@ def prepare(version, summary, includes, page, day):
 
     profile(tag, base)                         # before the site: its Performance page draws .profiling/
 
+    coverage = os.environ.get("RELEASE_COVERAGE_CMD", "python3 .github/scripts/coverage.py --version %s" % tag)
+    if not shell(coverage):                    # before the site too: the Test coverage page
+        raise Stop("measuring the test coverage failed (%s) - it says why above; make coverage runs it on its own. "
+                   "Fix it, then run make release again." % coverage)
+
     docs = os.environ.get("RELEASE_DOCS_CMD", "python3 docs/build.py")
     if not shell(docs):
         raise Stop("rebuilding the site failed (%s)" % docs)

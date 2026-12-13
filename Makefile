@@ -130,7 +130,7 @@ HADOLINT ?= hadolint
 # Keep in step with the golangci-lint version pinned in .github/workflows/*.yaml.
 GOLANGCI_LINT_VERSION = 2.15.0
 
-.PHONY: help check check-quick attest hooks test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile readme profile profile-compare profile-history profile-machines profile-ab profile-import platform-tests platform-summary vulncheck-daily
+.PHONY: help check check-quick attest hooks test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile readme coverage profile profile-compare profile-history profile-machines profile-ab profile-import platform-tests platform-summary vulncheck-daily
 
 help:
 	echo "make check       fmt, vet, race tests, black-box battery, lint, vulncheck, docs and workflow checks (no network)"
@@ -152,6 +152,7 @@ help:
 	echo "make profile-ab A=v4.2.3 B=HEAD   two builds head to head, now, interleaved on this machine - the fairest comparison (ONLY=startup,web to pick scenarios)"
 	echo "make profile-import RUN=<dir> TAG=vX.Y.Z   file a run made on another platform (profile.py --binary) under the release, for the Performance page"
 	echo "make readme             the README's and Limitations page's generated parts: platform results, open bugs, planned rows (#134)"
+	echo "make coverage           measure the Go tests' coverage: the Test coverage page and the README's coverage badge"
 	echo "make readme-reconcile   after a release: a branch readme/main-<tag> with main's README brought up to date (TAG=vX.Y.Z, PUSH=1 to push and open the pull request)"
 	echo "make test        the Go tests (race detector), then the black-box battery in test/battery"
 	echo "make test-go     just the Go tests, with the race detector"
@@ -310,6 +311,7 @@ workflows:
 	bash .github/scripts/test-attest.sh
 	bash .github/scripts/test-changelog-section.sh
 	bash .github/scripts/test-changelog-minor.sh
+	python3 .github/scripts/test_coverage.py
 	python3 test/profile/test_profile.py
 	python3 test/platforms/test_platforms.py
 	python3 test/platforms/platforms.py check
@@ -366,6 +368,11 @@ readme-reconcile:
 # when the offline parts drift; make release writes all of it into the release commit.
 readme:
 	python3 .github/scripts/readme-generate.py
+
+# The Test coverage page and the README's coverage badge (docs/coverage.json); make release runs it too.
+coverage:
+	python3 .github/scripts/coverage.py
+	python3 docs/build.py
 
 # Needs the internet and unprivileged ICMP; builds ./shint, runs one check per
 # command against real hosts, and removes the binary again.
