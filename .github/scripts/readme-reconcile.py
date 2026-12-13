@@ -16,7 +16,11 @@ brings it in line with three sources of truth, changing nothing else:
                                    (optional: --milestones FILE, the JSON of
                                    `gh api repos/OWNER/REPO/milestones?state=all`);
   * the binary's own --help      - a command the README's Commands table lacks gets a row
-                                   (optional: --help-file FILE).
+                                   (optional: --help-file FILE);
+  * the OPEN MILESTONES' plans   - every planned release has a row, its text the release's
+                                   Summary: line, linked to its working page when the branch
+                                   exists (optional: --plans FILE, written by readme-generate.py;
+                                   with it, a planned row with no open milestone is flagged).
 
 It also puts back what the README must always have (the tagline's expansion, the
 badge row - donate button included - and the support line at the bottom), and
@@ -40,6 +44,8 @@ Options:
                      "Shipped in vX.Y.Z" (make release reads them from releases/vX.Y.Z.md)
   --milestones FILE  milestones JSON, for sprint windows and "ahead of schedule" notes
   --help-file FILE   the output of `shint --help`, for the Commands table
+  --plans FILE       the open milestones' plans: JSON [{"title": "v4.7.0", "summary": ..., "link": ...,
+                     "url": ..., "due_on": ...}] - summary and link may be null
   --report FILE      write the changes and warnings as Markdown (a pull request body)
   --check            change nothing; exit 1 if the README is not reconciled
 Exit status: 0 done (or, with --check, nothing to do); 1 --check found work to do;
@@ -221,7 +227,25 @@ def read_milestones(path):
         data = json.loads(read_text(path))
     except (OSError, ValueError) as e:
         raise Unreadable("cannot read the milestones: %s" % e)
+    return read_milestones_data(data)
+
+
+def read_milestones_data(data):
     return {m["title"]: parse_day(m["due_on"]) for m in data if m.get("due_on") and TAG.match(m.get("title", ""))}
+
+
+def read_plans(path):
+    """{'v4.7.0': {summary, link, url, due}} - the open milestones named vX.Y.Z (#134)."""
+    try:
+        data = json.loads(read_text(path))
+    except (OSError, ValueError) as e:
+        raise Unreadable("cannot read the plans: %s" % e)
+    plans = {}
+    for m in data:
+        if TAG.match(m.get("title", "")):
+            plans[m["title"]] = {"summary": (m.get("summary") or "").strip() or None, "link": m.get("link") or None,
+                                 "url": m.get("url") or None, "due": parse_day(m["due_on"]) if m.get("due_on") else None}
+    return plans
 
 
 def read_commands(path):
@@ -243,14 +267,15 @@ def read_commands(path):
 
 # --- the reconciliation ---------------------------------------------------------------
 
-def reconcile(text, tags, changelog, milestones=None, commands=None, only_tag=None, summary=None, folded=()):
-    """Return (new text, changes, warnings). summary and folded apply to only_tag's release."""
+def reconcile(text, tags, changelog, milestones=None, commands=None, only_tag=None, summary=None, folded=(), plans=None):
+    """Return (new text, changes, warnings). summary and folded apply to only_tag's release;
+    plans, the open milestones' (read_plans), write the planned rows."""
     changes, warnings = [], []
     lines = text.split("\n")
 
     ensure_tagline(lines, changes, warnings)
     ensure_badges(lines, changes)
-    lines = reconcile_roadmap(lines, tags, changelog, milestones or {}, only_tag, changes, warnings, summary, folded)
+    lines = reconcile_roadmap(lines, tags, changelog, milestones or {}, only_tag, changes, warnings, summary, folded, plans)
     if commands:
         lines = reconcile_commands(lines, commands, changes)
     ensure_support_line(lines, changes)
@@ -301,7 +326,7 @@ def sprint_text(due):
     return "%s - %s" % (nice(due - datetime.timedelta(days=SPRINT_DAYS - 1)), nice(due))
 
 
-def reconcile_roadmap(lines, tags, changelog, milestones, only_tag, changes, warnings, summary=None, folded=()):
+def reconcile_roadmap(lines, tags, changelog, milestones, only_tag, changes, warnings, summary=None, folded=(), plans=None):
     table = Table(lines, "## Roadmap")
     if len(table.header) != 3:
         raise Unreadable("the Roadmap table should have three columns (Release, Sprint, What it brings)")
@@ -388,6 +413,38 @@ def reconcile_roadmap(lines, tags, changelog, milestones, only_tag, changes, war
             changes.append("**%s**: the sprint window follows its milestone (%s -> %s)." % (label(version), row[1], sprint_text(due)))
             row[1] = sprint_text(due)
 
+    # planned releases follow their open milestones (#134): a row for each, its text the
+    # release's Summary:, linked to its working page while the release branch exists
+    if plans is not None:
+        tagged_names = set(tags)
+        for name in sorted(plans, key=lambda n: tuple(int(x) for x in TAG.match(n).groups())):
+            if name in tagged_names:
+                continue
+            plan, version = plans[name], tuple(int(x) for x in TAG.match(name).groups())
+            first = "[**%s**](%s)" % (name, plan["link"]) if plan["link"] else "**%s**" % name
+            i = index_of(version)
+            if i is None:
+                where = " ([milestone](%s))" % plan["url"] if plan["url"] else ""
+                text = plan["summary"] or "Planned%s." % where
+                insert(version, [first, sprint_text(plan["due"]) if plan["due"] else "Not scheduled", cell_text(text)])
+                changes.append("Row added for **%s**, from its milestone." % name)
+            else:
+                row = table.rows[i]
+                if is_done(row[1]):
+                    continue
+                if row[0] != first:
+                    changes.append("**%s**: the row %s." % (name, "links to its working page" if plan["link"] else "no longer links to a working page"))
+                    row[0] = first
+                if plan["summary"] and row[2] != cell_text(plan["summary"]):
+                    changes.append("**%s**: the row's text is its plan's Summary." % name)
+                    row[2] = cell_text(plan["summary"])
+            if not plan["summary"]:
+                warnings.append("**%s** has no Summary: - put one in its working page (branch_readme.md) or, before the branch exists, a `Summary:` line in the milestone's description." % name)
+        for row in table.rows:
+            version = version_of(row[0])
+            if version and version[2] != X and not is_done(row[1]) and label(version) not in plans and label(version) not in tagged_names:
+                warnings.append("**%s** is planned but there is no open milestone %s: renamed, closed, or never made?" % (label(version), label(version)))
+
     # what cannot be known: warn
     tagged = set(read_all_tag_versions(tags))
     if tags:
@@ -460,6 +517,7 @@ def main(argv=None):
     ap.add_argument("--folded", default="")
     ap.add_argument("--milestones")
     ap.add_argument("--help-file")
+    ap.add_argument("--plans")
     ap.add_argument("--report")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
@@ -480,7 +538,8 @@ def main(argv=None):
             text, tags, read_changelog(a.changelog),
             read_milestones(a.milestones) if a.milestones else None,
             read_commands(a.help_file) if a.help_file else None,
-            a.tag, a.summary.strip() if a.summary else None, folded)
+            a.tag, a.summary.strip() if a.summary else None, folded,
+            read_plans(a.plans) if a.plans else None)
     except (Unreadable, OSError) as e:
         print("readme-reconcile: %s" % e, file=sys.stderr)
         return 2

@@ -132,7 +132,7 @@ Nothing. `main`'s README already shows the release, its row links to `releases/v
 |---|---|---|
 | Preflight | A clean tree; the tag is free; the changelog section has entries and still says `unreleased`; the working page has a `Summary:` and nothing unchecked under **To do**. The milestone's open issues are listed. | - |
 | Main | If `origin/main` moved since the branch was cut, it is merged in. A conflict stops here. | yes |
-| Stamp | `branch_readme.md` moves to `releases/vX.Y.Z.md`; the version from the branch name and **today's date from the clock** go into `main.go`, the changelog heading and the page's title; the release's roadmap row goes into `readme.md` (`readme-reconcile.py --summary`), now linking to the record. | yes |
+| Stamp | `branch_readme.md` moves to `releases/vX.Y.Z.md`; the version from the branch name and **today's date from the clock** go into `main.go`, the changelog heading and the page's title; the release's roadmap row goes into `readme.md` (`readme-reconcile.py --summary`), now linking to the record; then the README's and the Limitations page's [generated parts](#generated-parts-of-the-readme) are written again (`readme-generate.py`). | yes |
 | Profile | `make profile TAG=vX.Y.Z` on the stamped tree: runtime stats, profiles and the machine they were measured on, into `.profiling/vX.Y.Z/<time>/` ([Profiling](tech-testing.md#profiling)). A failure undoes the stamping. Then the site is rebuilt (`docs/build.py`), its [Performance](tech-performance.md) page now including this release. | yes |
 | Release commit | Its message is generated from the changelog (see [Commit messages](#commit-messages)); the profile is part of it. | yes |
 | Checks | [`make attest`](tech-ci.md#the-signed-local-check-report) - the whole `make check`, signed and attached to **this exact commit** - then `make test-live`, then `make release-check`. A failure takes the release commit back off the branch. | yes |
@@ -212,6 +212,20 @@ And what a person starts: `make release` (or `gh workflow run release.yaml --ref
 `--version` prints that string, then the Go toolchain the binary was built with and its platform, in brackets, as `go version` writes them: `v{{version}}/<full commit sha>/<UTC build time> (go{{go}} linux/amd64)` (since v4.2.3). So a release binary is traceable to an exact commit, moment and toolchain, and a source build tells you which release it descends from.
 
 **The documentation never hard-codes the current version.** A page that shows it - an install example, a tag list - writes `\{{version}}` (`{{version}}`), `\{{minor}}` (`{{minor}}`) or `\{{major}}` (`{{major}}`), and `docs/build.py` fills them in from `main.go`, so a release edits no page. The Go release shint is built with is the same: `\{{go}}` (`{{go}}`), from `go.mod`'s `go` line, so moving to a new Go edits no page either. A backslash keeps one literally: `\\{{version}}`.
+
+## Generated parts of the README
+
+Some of the README and the [Limitations](limitations.md) page change with every release, and after v4.5.0 none of those changes were made: the platform table still said v4.4.0, the planned rows described old plans, the Limitations page listed three bugs v4.5.0 had fixed, and Homebrew sat under "Later" ([#134](https://github.com/dmartsapp/shint/issues/134)). So those parts are no longer written by hand. `.github/scripts/readme-generate.py` (`make readme`) writes them from where the facts are kept:
+
+| What | Where it comes from | Checked by `make check` |
+|---|---|---|
+| The README's platform grid, and how many builds have results | The platform tests' committed results files, [`test/platforms/results/`](tech-testing.md#platform-tests) - `<os>-<arch>.txt` for a run as a normal user, `<os>-<arch>.root.txt` as root or administrator - plus the two platforms `make check` itself runs on | yes |
+| The Limitations page's "Last run" column | The same files: each run's release, system, user and counts, linked to its file. The row's platforms are the binaries named in its "Binaries" column; the "Notes" column is written by hand and kept | yes |
+| The Limitations page's open bugs | The open issues labelled `bug` | no (needs GitHub) |
+| The Roadmap's planned rows | The open milestones: the release's `Summary:` from its working page while `release/vX.Y.Z` exists, otherwise a `Summary:` line in the milestone's description; a row links to the working page while the branch exists. A milestone with no row gets one; a planned row with no open milestone is flagged | no (needs GitHub) |
+| The README's install channels | Not written, checked: every channel the release workflow publishes (Homebrew, apt and dnf, Docker; winget once Microsoft has listed it) must be in the Install section | yes |
+
+Each written part sits between `<!-- generated: NAME ... -->` and `<!-- end generated: NAME -->`, so the script touches nothing else, and the site's builder leaves the markers out. **When:** `make release` writes all of it into the release commit, so `main` is right the moment the release lands, and `release-check` accepts changes inside the markers (never to the markers themselves); `make readme` does it at any time; and `make check` fails when the offline parts - the platform parts and the install channels - drift, so a committed results file and its README cell always travel together. A platform's results are committed on the release branch when a tester's file comes in, and reach `main` with the release.
 
 ## README after a release
 

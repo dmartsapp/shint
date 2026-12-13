@@ -75,7 +75,7 @@ ENV = {
     "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
     "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null",
     "RELEASE_TODAY": "2026-11-15", "RELEASE_CHECK_CMD": "true", "RELEASE_LIVE_CMD": "true",
-    "RELEASE_DOCS_CMD": "true", "RELEASE_POLL": "0", "RELEASE_VERIFY_BINARY": "0", "RELEASE_YES": "1",
+    "RELEASE_DOCS_CMD": "true", "RELEASE_README_CMD": "true", "RELEASE_POLL": "0", "RELEASE_VERIFY_BINARY": "0", "RELEASE_YES": "1",
     "RELEASE_PROFILE_CMD": "mkdir -p .profiling/{tag}/2026-11-15T000000Z && echo '{\"tag\": \"{tag}\"}' > .profiling/{tag}/2026-11-15T000000Z/summary.json",
 }
 

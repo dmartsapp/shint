@@ -11,7 +11,8 @@
 # (ip, ip route, ip arp, ss, dns and rdns, cidr, ping 127.0.0.1), and - when
 # example.com answers - a few checks over the internet (dns, web, tls, ntp). About a
 # minute. It changes nothing on the machine and needs no administrator rights; run it
-# as a normal user.
+# as a normal user. Run as an administrator it writes results\<os>-<arch>.root.txt
+# instead, so a privileged run never replaces the normal one.
 #
 # The results file holds which release was tested (its version and the binary's
 # SHA-256), what the machine is (Windows edition and version - never its name or
@@ -29,7 +30,9 @@ $ErrorActionPreference = 'Continue'
 
 $here = Split-Path -Parent $PSCommandPath
 $resultsDir = Join-Path $here 'results'
-$out = Join-Path $resultsDir "$Slug.txt"
+# A run as an administrator has a file of its own, next to the normal user's.
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if ($isAdmin) { $privileges = 'administrator'; $out = Join-Path $resultsDir "$Slug.root.txt" } else { $privileges = 'normal user'; $out = Join-Path $resultsDir "$Slug.txt" }
 $scriptName = Split-Path -Leaf $PSCommandPath
 
 # The binary: the argument, or the release's file name here, or .\shint.exe, or shint.exe on PATH.
@@ -251,8 +254,6 @@ finally {
 
 # --- the results file ---
 if ($script:failed -eq 0) { $result = 'pass' } else { $result = 'fail' }
-$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if ($isAdmin) { $privileges = 'administrator' } else { $privileges = 'normal user' }
 $osInfo = [Environment]::OSVersion.VersionString
 $cim = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($cim) { $osInfo = "$($cim.Caption) $($cim.Version)" }

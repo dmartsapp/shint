@@ -50,8 +50,12 @@ if [ -z "$(git status --porcelain)" ]; then pass "working tree is clean"; else f
 
 if git merge-base --is-ancestor "$base" HEAD; then pass "the branch is on top of $base (a fast-forward merge is possible)"; else fail "the branch is not on top of $base - rebase it: git rebase $base"; fi
 
-other_lines="$(git diff -U0 "$base" -- readme.md | grep -E '^[-+]' | grep -v -E '^(\+\+\+|---) ' | grep -v -E '^[-+]\| \[?\*\*v[0-9]+\.[0-9]+\.([0-9]+|x)\*\*(\]\([^)]*\))? \|' || true)"
-if [ -z "$other_lines" ]; then pass "readme.md differs from $base's only in Roadmap rows"; else fail "readme.md changes more than $base's Roadmap rows - the release commit writes only its row (first other line: $(head -n1 <<<"$other_lines" | cut -c1-80))"; fi
+# make readme's generated regions (<!-- generated: NAME --> ... <!-- end generated: NAME -->,
+# readme-generate.py) are written by the release commit too: their insides are left out of the
+# comparison, their markers are not
+strip_generated() { python3 -c 'import re,sys; sys.stdout.write(re.sub(r"(?s)(<!-- generated: (\w+)\b[^\n]*-->\n).*?(<!-- end generated: \2 -->)", r"\1\3", sys.stdin.read()))'; }
+other_lines="$(diff -U0 <(git show "$base:readme.md" | strip_generated) <(strip_generated < readme.md) | grep -E '^[-+]' | grep -v -E '^(\+\+\+|---) ' | grep -v -E '^[-+]\| \[?\*\*v[0-9]+\.[0-9]+\.([0-9]+|x)\*\*(\]\([^)]*\))? \|' || true)"
+if [ -z "$other_lines" ]; then pass "readme.md differs from $base's only in Roadmap rows and make readme's generated parts"; else fail "readme.md changes more than $base's Roadmap rows and generated parts - the release commit writes only those (first other line: $(head -n1 <<<"$other_lines" | cut -c1-80))"; fi
 if grep -q -E "^\| \[?\*\*v${version//./\\.}\*\*(\]\([^)]*\))? \| Released " readme.md; then pass "readme.md's Roadmap says v$version is Released"; else fail "readme.md's Roadmap has no 'Released' row for v$version - make release writes it from releases/v$version.md's Summary"; fi
 if [ -f "releases/v$version.md" ]; then pass "releases/v$version.md exists"; else fail "releases/v$version.md is missing - the release commit moves branch_readme.md there"; fi
 profiles="$(git ls-files ".profiling/v$version" | grep -c '/summary\.json$' || true)"

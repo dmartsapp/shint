@@ -82,23 +82,24 @@ More in the documentation: [using shint](https://shint.dmarts.app/docs/usage.htm
 - **Use it on networks you run, or have permission to test.** Its scans are ordinary connections that the target's firewall and services log, and it deliberately has nothing for scanning unnoticed. A sweep of public addresses warns before it starts and is paced by `--delay` (a probe a second by default).
 - **It never needs root**, so nothing that needs raw packets: no SYN scans, no packet capture, no traceroute.
 - **Some commands differ by platform.** `ss` lists sockets on Linux and Windows only (the BSDs, Solaris and illumos are planned; the AIX binary has no `ss`). `ip route` and `ip arp` work on Linux, macOS, the BSDs and Windows. On FreeBSD, NetBSD, OpenBSD and Solaris only root can `ping`: they have no ICMP socket a normal user may open ([#112](https://github.com/dmartsapp/shint/issues/112)).
-- **Not every build has been run.** Every release ships 18 binaries; 7 have been run by the project:
+<!-- generated: platforms - make readme writes this from test/platforms/results/; edit those, not this -->
+- **Not every build has been run.** Every release ships 18 binaries; the project has results for 3 of them:
 
 | Platform | amd64 | arm64 | Other |
 |---|:-:|:-:|:-:|
 | macOS | ⬜ | ✅ every change | - |
 | Linux | ✅ every change | ⬜ | ⬜ arm &nbsp; ⬜ ppc64le |
-| Windows | ✅ v4.5.0 | ⬜ | - |
-| FreeBSD | ✅ v4.5.0 | ⬜ | - |
-| NetBSD | ✅ v4.5.0 | ⬜ | - |
-| OpenBSD | ✅ v4.5.0 | ⬜ | - |
-| Solaris | ✅ v4.5.0 | - | - |
+| Windows | ✅ a dev build of 2026-11-19 | ⬜ | - |
+| FreeBSD | ⬜ | ⬜ | - |
+| NetBSD | ⬜ | ⬜ | - |
+| OpenBSD | ⬜ | ⬜ | - |
+| Solaris | ⬜ | - | - |
 | illumos | ⬜ | - | - |
 | Android | - | ⬜ | - |
 | AIX | - | - | ⬜ ppc64 |
 
-✅ **every change**: the whole test suite runs on it. ✅ **v4.5.0**: its [platform test](test/platforms/) passed for v4.5.0. ⬜ built for every release, not run by the project yet: if you use one, a run of its platform test is the most useful thing you can send ([Testers wanted](https://shint.dmarts.app/docs/limitations.html#testers-wanted)). A dash: there is no such build.
-
+✅ **every change**: the whole test suite runs on it. ✅ **vX.Y.Z**: its [platform test](test/platforms/) passed with that release's binary, as a normal user or as root - the [results](test/platforms/results/) are committed. ❌: its last run failed. ⬜ built for every release, with no run committed yet: if you use one, a run of its platform test is the most useful thing you can send ([Testers wanted](https://shint.dmarts.app/docs/limitations.html#testers-wanted)). A dash: there is no such build.
+<!-- end generated: platforms -->
 Everything else - what was tested where, what differs, the bugs still open - is on the [Limitations page](https://shint.dmarts.app/docs/limitations.html).
 
 ## Roadmap

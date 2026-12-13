@@ -22,11 +22,12 @@ def platform(slug):
 
 
 def filled(platform_name="linux/amd64", release="v4.3.0", passed=2, failed=1, skipped=1,
-           result="fail", lines=None, sha=SHA, drop=None):
+           result="fail", lines=None, sha=SHA, drop=None, privileges="normal user", os_name="Linux 6.12, Debian GNU/Linux 13 (trixie)",
+           tested_at="2026-11-18T21:27:40Z"):
     fields = {"platform": platform_name, "release": release, "commit": "b245cc4", "built": "2026-11-17T19:49:21+0000",
               "go": "go1.27.4", "binary": "shint.linux.amd64", "binary_sha256": sha,
-              "tested_at": "2026-11-18T21:27:40Z", "os": "Linux 6.12, Debian GNU/Linux 13 (trixie)",
-              "privileges": "normal user", "internet": "yes", "passed": str(passed), "failed": str(failed),
+              "tested_at": tested_at, "os": os_name,
+              "privileges": privileges, "internet": "yes", "passed": str(passed), "failed": str(failed),
               "skipped": str(skipped), "result": result}
     if drop:
         del fields[drop]
@@ -149,6 +150,15 @@ class Results(unittest.TestCase):
         self.assertIn("no release", errors)
         self.assertEqual(P.validate_results(self.p, filled(sha="unknown")), [])
 
+    def test_privileges_follow_the_file(self):
+        self.assertEqual(P.validate_results(self.p, filled(privileges="root"), root=True), [])
+        self.assertIn("privileges is 'root': a privileged run belongs in linux-amd64.root.txt",
+                      P.validate_results(self.p, filled(privileges="root")))
+        self.assertIn("privileges is 'normal user' in a .root.txt file: root or administrator",
+                      P.validate_results(self.p, filled(), root=True))
+        self.assertEqual(P.validate_results(self.p, P.blank_results(self.p), root=True),
+                         ["a .root.txt file is written by a run as root or administrator: it is never untested"])
+
     def test_untested_with_results_is_wrong(self):
         text = P.blank_results(self.p).replace("release:", "release: v4.4.0")
         self.assertEqual(P.validate_results(self.p, text), ["result is untested but it has results (release)"])
@@ -220,6 +230,26 @@ class Tree(unittest.TestCase):
         self.assertRegex(text, r"freebsd/amd64 .*v9\.9\.9 publishes no shint\.freebsd\.amd64 \(not released yet\?\)")
         self.assertRegex(text, r"aix/ppc64 +- +untested +- +- +-")
         self.assertTrue(text.endswith("3 of 18 platforms tested, 0 passed"))
+
+    def test_a_root_run_has_its_own_file(self):
+        with open(os.path.join(self.here, "results", "freebsd-amd64.txt"), "w") as f:
+            f.write(filled("freebsd/amd64", release="v4.6.0", failed=0, result="pass", lines=["PASS  a", "PASS  b", "SKIP  c"]))
+        with open(os.path.join(self.here, "results", "freebsd-amd64.root.txt"), "w") as f:
+            f.write(filled("freebsd/amd64", release="v4.6.0", passed=3, failed=0, skipped=0, result="pass",
+                           lines=["PASS  a", "PASS  b", "PASS  c"], privileges="root"))
+        self.assertEqual(P.check(self.here), [])
+        runs = P.runs(self.here)
+        self.assertEqual([(r["file"], r["root"], r["passed"]) for r in runs["freebsd/amd64"]],
+                         [("results/freebsd-amd64.txt", False, "2"), ("results/freebsd-amd64.root.txt", True, "3")])
+        self.assertNotIn("aix/ppc64", runs)   # blank: no run
+        lines = []
+        P.summary(self.here, out=lines.append)
+        text = "\n".join(lines)
+        self.assertRegex(text, r"freebsd/amd64 \(root\) +v4\.6\.0 +pass +3/0/0")
+        self.assertTrue(text.endswith("1 of 18 platforms tested, 1 passed"))
+        with open(os.path.join(self.here, "results", "freebsd-amd64.root.txt"), "w") as f:
+            f.write(filled("freebsd/amd64", release="v4.6.0", failed=0, result="pass", lines=["PASS  a", "PASS  b", "SKIP  c"]))
+        self.assertEqual(P.check(self.here), ["results/freebsd-amd64.root.txt: privileges is 'normal user' in a .root.txt file: root or administrator"])
 
     def test_a_dev_build_is_not_verified(self):
         p = platform("linux-amd64")

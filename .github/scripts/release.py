@@ -26,7 +26,9 @@ one, on release/vX.Y.Z. Then:
     3. stamped: branch_readme.md moved to releases/vX.Y.Z.md (the record on main); the
        version from the branch name and today's date from the clock - never typed - into
        main.go, the changelog heading and the page's title; main's README roadmap row from
-       the Summary (readme-reconcile.py --summary), linking to the record
+       the Summary (readme-reconcile.py --summary), linking to the record; then the README's and
+       the Limitations page's generated parts (readme-generate.py: the platform grid and "Last run"
+       from test/platforms/results/, the open bugs, the planned rows)
     4. make profile TAG=vX.Y.Z on the stamped tree: the release's runtime stats and profiles,
        and the machine they were measured on, in .profiling/vX.Y.Z/<time>/ (test/profile); then
        the site rebuilt, its Performance page drawing .profiling/ with this release in it
@@ -53,7 +55,7 @@ clone with pushing disabled, and leaves the clone for you to look at.
 Environment, all optional: NO_ATTEST=1 (make check instead of make attest: Check on main
 then runs the whole suite), SKIP_LIVE=1 (no make test-live), RELEASE_YES=1 (answer the
 prompt yes). For the tests only: RELEASE_TODAY, RELEASE_CHECK_CMD, RELEASE_LIVE_CMD,
-RELEASE_DOCS_CMD, RELEASE_PROFILE_CMD ({tag} is replaced), RELEASE_POLL, RELEASE_VERIFY_BINARY=0, GH.
+RELEASE_DOCS_CMD, RELEASE_README_CMD, RELEASE_PROFILE_CMD ({tag} is replaced), RELEASE_POLL, RELEASE_VERIFY_BINARY=0, GH.
 
 Standard library only, like docs/build.py.
 """
@@ -248,6 +250,7 @@ Includes:
 - [ ] every target and bug below is done, or moved to a later milestone
 - [ ] the changelog has an entry for every change a user would notice
 - [ ] `Summary:` above says what this release is, in plain language
+- [ ] every platform test run for this release has its results file committed in `test/platforms/results/` (`.root.txt` for a run as root), and `make readme` has written the README and the Limitations page from them
 
 ## Targets
 
@@ -431,6 +434,12 @@ def prepare(version, summary, includes, page, day):
             say("readme.md " + line)
     if link_row(tag, "releases/%s.md" % tag):
         say("readme.md: the %s row links to releases/%s.md" % (tag, tag))
+    # the README's and the Limitations page's generated parts (#134): the platform grid and
+    # "Last run" from the committed platform results, the open bugs, the planned rows
+    generate = os.environ.get("RELEASE_README_CMD", "python3 .github/scripts/readme-generate.py")
+    if not shell(generate):
+        raise Stop("writing the README's and the Limitations page's generated parts failed (%s) - it says why above; "
+                   "make readme runs it on its own. Fix it, then run make release again." % generate)
 
     profile(tag, base)                         # before the site: its Performance page draws .profiling/
 

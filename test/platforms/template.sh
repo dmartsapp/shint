@@ -6,7 +6,8 @@
 # (ip, ip route, ip arp, ss, dns and rdns from the hosts file, cidr, ping 127.0.0.1),
 # and - when example.com answers - a few checks over the internet (dns, web, tls,
 # ntp). About a minute. It changes nothing on the machine and needs no root; run it
-# as a normal user.
+# as a normal user. Run as root it writes results/<os>-<arch>.root.txt instead, so a
+# privileged run (ping on the BSDs and Solaris needs one) never replaces the normal one.
 #
 # The results file holds which release was tested (its version and the binary's
 # SHA-256), what the machine is (system and version - never its host name or
@@ -28,7 +29,8 @@ fi
 
 here=$(cd "$(dirname "$0")" && pwd)
 results_dir="$here/results"
-out="$results_dir/$SLUG.txt"
+# A run as root has a file of its own, next to the normal user's.
+if [ "$(id -u)" = 0 ]; then privileges=root; out="$results_dir/$SLUG.root.txt"; else privileges="normal user"; out="$results_dir/$SLUG.txt"; fi
 
 # The binary: the argument, or the release's file name here, or ./shint, or shint on PATH.
 bin=${1:-}
@@ -279,7 +281,6 @@ fi
 for p in $pids; do kill "$p" 2>/dev/null; done
 pids=""
 if [ "$failed" = 0 ]; then result=pass; else result=fail; fi
-if [ "$(id -u)" = 0 ]; then privileges=root; else privileges="normal user"; fi
 {
   echo "# shint platform test: $PLATFORM"
   echo "# Written by test/platforms/$(basename "$0"); run it again to replace this file."

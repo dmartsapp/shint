@@ -115,8 +115,8 @@ def changelog():
         os.unlink(f.name)
 
 
-def run(text=OLD, tags=TAGS, milestones=None, commands=None, only_tag=None, summary=None, folded=()):
-    return rr.reconcile(text, tags, changelog(), milestones, commands, only_tag, summary, folded)
+def run(text=OLD, tags=TAGS, milestones=None, commands=None, only_tag=None, summary=None, folded=(), plans=None):
+    return rr.reconcile(text, tags, changelog(), milestones, commands, only_tag, summary, folded, plans)
 
 
 def row(text, version):
@@ -291,6 +291,68 @@ class LinkedRows(unittest.TestCase):
             with self.subTest(cell=cell):
                 self.assertEqual(rr.version_of(cell), (4, 2, 0))
         self.assertIsNone(rr.version_of("[v4.2.0](x.md)"))
+
+
+def plan(summary=None, link=None, due=None, url="https://github.com/dmartsapp/shint/milestone/9"):
+    return {"summary": summary, "link": link, "url": url, "due": due}
+
+
+class Plans(unittest.TestCase):
+    """The open milestones' plans write the planned rows (#134)."""
+
+    def plans(self, **extra):
+        p = {"v4.1.0": plan("web timing and wol."), "v4.3.0": plan("tls checks certificates."),
+             "v5.0.0": plan("Only changes that break scripts.")}
+        p.update(extra)
+        return p
+
+    def test_a_plans_summary_and_working_page_link_write_its_row(self):
+        link = "https://github.com/dmartsapp/shint/blob/release/v4.3.0/branch_readme.md"
+        new, changes, warnings = run(plans=self.plans(**{"v4.3.0": plan("tls checks certificates.", link)}))
+        self.assertIn("| [**v4.3.0**](%s) | Nov 2 - Nov 15 | tls checks certificates. |" % link, new)
+        self.assertIn("| **v4.1.0** | Oct 5 - Oct 18 | web timing and wol. |", new)
+        self.assertTrue(any("v4.3.0" in c and "working page" in c for c in changes))
+        self.assertEqual([w for w in warnings if "Summary" in w or "milestone" in w], [])
+
+    def test_a_milestone_without_a_row_gets_one(self):
+        new, changes, _ = run(plans=self.plans(**{"v4.4.0": plan("ss and ip route.", due=D(2026, 11, 29))}))
+        self.assertIn("| **v4.4.0** | Nov 16 - Nov 29 | ss and ip route. |", new)
+        lines = new.split("\n")
+        self.assertLess(lines.index(row(new, "v4.3.0")), lines.index(row(new, "v4.4.0")))
+        self.assertLess(lines.index(row(new, "v4.4.0")), lines.index(row(new, "v4.5.x")))
+        self.assertIn("Row added for **v4.4.0**, from its milestone.", changes)
+
+    def test_no_summary_keeps_the_text_and_warns(self):
+        new, _, warnings = run(plans=self.plans(**{"v4.3.0": plan()}))
+        self.assertIn("| **v4.3.0** | Nov 2 - Nov 15 | tls |", new)
+        self.assertTrue(any(w.startswith("**v4.3.0** has no Summary:") for w in warnings))
+
+    def test_a_planned_row_without_an_open_milestone_is_flagged(self):
+        p = self.plans()
+        del p["v4.3.0"]
+        _, _, warnings = run(plans=p)
+        self.assertIn("**v4.3.0** is planned but there is no open milestone v4.3.0: renamed, closed, or never made?", warnings)
+
+    def test_released_and_tagged_rows_are_left_alone(self):
+        new, _, warnings = run(plans=self.plans(**{"v4.0.4": plan("something else"), "v4.2.0": plan("other")}))
+        self.assertIn("| **v4.0.4** | Released Sep 20 | Fixes for ping |", new)
+        self.assertFalse(any("v4.2.0" in w and "milestone" in w for w in warnings))
+
+    def test_it_is_idempotent_with_plans(self):
+        p = self.plans(**{"v4.4.0": plan("ss.", due=D(2026, 11, 29))})
+        once, _, _ = run(plans=p)
+        twice, changes, _ = run(text=once, plans=p)
+        self.assertEqual(once, twice)
+        self.assertFalse(any("v4.4.0" in c or "Summary" in c for c in changes))
+
+    def test_plans_file_is_read(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump([{"title": "v4.7.0", "summary": " inspect ", "link": None, "url": "u", "due_on": "2027-01-17T00:00:00Z"},
+                       {"title": "Later", "summary": "x"}], f)
+        try:
+            self.assertEqual(rr.read_plans(f.name), {"v4.7.0": {"summary": "inspect", "link": None, "url": "u", "due": D(2027, 1, 17)}})
+        finally:
+            os.unlink(f.name)
 
 
 class Invariants(unittest.TestCase):

@@ -130,7 +130,7 @@ HADOLINT ?= hadolint
 # Keep in step with the golangci-lint version pinned in .github/workflows/*.yaml.
 GOLANGCI_LINT_VERSION = 2.15.0
 
-.PHONY: help check check-quick attest hooks test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile profile profile-compare profile-history profile-machines profile-ab platform-tests platform-summary vulncheck-daily
+.PHONY: help check check-quick attest hooks test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile readme profile profile-compare profile-history profile-machines profile-ab platform-tests platform-summary vulncheck-daily
 
 help:
 	echo "make check       fmt, vet, race tests, black-box battery, lint, vulncheck, docs and workflow checks (no network)"
@@ -150,6 +150,7 @@ help:
 	echo "make profile-history   every scenario across this machine's builds, with a trend (METRIC=wall|cpu|rss, LAST=N, MACHINE=<id>)"
 	echo "make profile-machines  every machine that has profiling runs, and what it is"
 	echo "make profile-ab A=v4.2.3 B=HEAD   two builds head to head, now, interleaved on this machine - the fairest comparison (ONLY=startup,web to pick scenarios)"
+	echo "make readme             the README's and Limitations page's generated parts: platform results, open bugs, planned rows (#134)"
 	echo "make readme-reconcile   after a release: a branch readme/main-<tag> with main's README brought up to date (TAG=vX.Y.Z, PUSH=1 to push and open the pull request)"
 	echo "make test        the Go tests (race detector), then the black-box battery in test/battery"
 	echo "make test-go     just the Go tests, with the race detector"
@@ -269,6 +270,8 @@ docs-check:
 	echo "==> documentation"
 	python3 docs/test_build.py
 	python3 docs/build.py --check
+	python3 .github/scripts/test_readme_generate.py
+	python3 .github/scripts/readme-generate.py --offline --check
 
 # The release pipeline. Workflows only run on a release tag, so they cannot be
 # tried out any other way: the trigger rule, the scripts they call (against a
@@ -350,6 +353,13 @@ vulncheck-daily:
 
 readme-reconcile:
 	TAG="$(TAG)" PUSH="$(PUSH)" bash .github/scripts/readme-release.sh
+
+# The README's and the Limitations page's generated parts, from their sources (#134): the
+# platform grid and "Last run" column from test/platforms/results/, the open bugs labelled
+# bug, the Roadmap's planned rows from the open milestones. make check (docs-check) fails
+# when the offline parts drift; make release writes all of it into the release commit.
+readme:
+	python3 .github/scripts/readme-generate.py
 
 # Needs the internet and unprivileged ICMP; builds ./shint, runs one check per
 # command against real hosts, and removes the binary again.
