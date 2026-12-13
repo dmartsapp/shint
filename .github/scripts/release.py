@@ -481,6 +481,17 @@ def profile(tag, base):
     if not runs:
         undo("`%s` wrote no run under %s/" % (cmd, where))
     say("%s/%s: this release's runtime stats, going into the release commit" % (where, runs[-1]))
+    # The other platforms' runs were filed earlier with make profile-import (#132): name every
+    # machine the release was measured on, so a missing one is seen before the release goes out.
+    for d in runs:
+        try:
+            with open(os.path.join(where, d, "summary.json")) as f:
+                s = json.load(f)
+        except (OSError, ValueError):
+            continue
+        m = s.get("machine", {})
+        say("  profiled on %s %s (machine %s)%s" % (m.get("os_version") or m.get("os", "?"), m.get("arch", ""), m.get("id", "?"),
+                                                   ", imported" if s.get("imported") else ""))
 
 
 def commit(message):

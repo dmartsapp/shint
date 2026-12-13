@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -336,6 +337,81 @@ class Compare(unittest.TestCase):
         self.assertTrue(P.noisy(a, {"w": {"median": 11, "min": 11, "max": 11}}, "w"))
         self.assertFalse(P.noisy(a, {"w": {"median": 20, "min": 20, "max": 20}}, "w"))
 
+
+
+
+class Import(unittest.TestCase):
+    """make profile-import: a run from another platform, filed under its release (#132)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.repo = os.path.join(self.tmp, "repo")
+        os.makedirs(self.repo)
+        git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"] + list(a),
+                                        cwd=self.repo, check=True, capture_output=True, text=True).stdout.strip()
+        self.git = git
+        git("init", "-q")
+        with open(os.path.join(self.repo, "main.go"), "w") as f:
+            f.write("package main\n")
+        git("add", "-A")
+        git("commit", "-qm", "code")
+        self.built = git("rev-parse", "--short", "HEAD")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def run_dir(self, version, at="2026-12-13T07:00:14+00:00"):
+        d = os.path.join(self.tmp, "run-%d" % len(os.listdir(self.tmp)))
+        os.makedirs(d)
+        s = summary("4.6.0-test." + self.built, "abc123", 10.0, 12.0, 1000, kind="dev", at=at)
+        s["source"] = {"binary": "shint.freebsd.amd64", "version_output": version}
+        with open(os.path.join(d, "summary.json"), "w") as f:
+            json.dump(s, f)
+        with open(os.path.join(d, "cmd-cpu-web.top.txt"), "w") as f:
+            f.write("top\n")
+        return d
+
+    def commit(self, name, text):
+        with open(os.path.join(self.repo, name), "w") as f:
+            f.write(text)
+        self.git("add", "-A")
+        self.git("commit", "-qm", name)
+
+    def test_the_commit_a_run_measured(self):
+        self.assertEqual(P.run_commit({"source": {"version_output": "4.6.0-test.8c43821 (go1.27.5 freebsd/amd64)"}}), "8c43821")
+        self.assertEqual(P.run_commit({"source": {"version_output": "v4.5.2-12122026190443 (go1.27.5 netbsd/amd64)"}}), "v4.5.2")
+        self.assertIsNone(P.run_commit({"source": {"version_output": "dev-01012026 (go1.27.5)"}}))
+
+    def test_a_run_of_this_code_is_filed_under_the_release(self):
+        self.commit("readme.md", "docs only\n")   # no code changed since the build
+        out = os.path.join(self.repo, ".profiling")
+        dest = P.import_run(self.run_dir("4.6.0-test.%s (go1.27.5 freebsd/amd64)" % self.built), "v4.6.0", self.repo, out)
+        self.assertEqual(dest, os.path.join(out, "v4.6.0", "2026-12-13T070014Z"))
+        s = json.load(open(os.path.join(dest, "summary.json")))
+        self.assertEqual((s["tag"], s["kind"]), ("v4.6.0", "release"))
+        self.assertEqual(s["imported"], {"from_tag": "4.6.0-test." + self.built, "from_kind": "dev", "commit": self.built})
+        self.assertTrue(os.path.exists(os.path.join(dest, "cmd-cpu-web.top.txt")))
+
+    def test_refused_when_the_code_changed_since(self):
+        run = self.run_dir("4.6.0-test.%s (go1.27.5 freebsd/amd64)" % self.built)
+        self.commit("main.go", "package main // changed\n")
+        with self.assertRaises(SystemExit) as e:
+            P.import_run(run, "v4.6.0", self.repo, os.path.join(self.repo, ".profiling"))
+        self.assertIn("the code changed since", str(e.exception))
+
+    def test_refused_without_a_known_commit_a_tag_or_a_new_folder(self):
+        out = os.path.join(self.repo, ".profiling")
+        for version, tag, want in (("dev-01012026 (go1.27.5)", "v4.6.0", "cannot tell which commit"),
+                                   ("4.6.0-test.0123abc (go1.27.5)", "v4.6.0", "not in this repository"),
+                                   ("4.6.0-test.%s (go1.27.5)" % self.built, "4.6.0", "TAG must be vX.Y.Z")):
+            with self.assertRaises(SystemExit) as e:
+                P.import_run(self.run_dir(version), tag, self.repo, out)
+            self.assertIn(want, str(e.exception))
+        run = self.run_dir("4.6.0-test.%s (go1.27.5)" % self.built)
+        P.import_run(run, "v4.6.0", self.repo, out)
+        with self.assertRaises(SystemExit) as e:
+            P.import_run(run, "v4.6.0", self.repo, out)
+        self.assertIn("already exists", str(e.exception))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

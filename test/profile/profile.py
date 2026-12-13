@@ -6,6 +6,8 @@
     make profile-compare A=v4.2.3 B=v4.3.0
     python3 test/profile/profile.py --backfill v4.0.0 v4.2.3 ...   released binaries, measured here
     python3 test/profile/profile.py --binary ./shint.freebsd.amd64 [--tag v4.5.0]
+    make profile-import RUN=<run folder> TAG=v4.6.0
+                                       files a run made on another machine under the release
                                        a given binary, nothing built: needs Python 3, not Go -
                                        for the BSDs, Solaris, illumos and Windows (no battery there)
 
@@ -1287,6 +1289,66 @@ def compare_summaries(a, b):
     return "\n".join(lines)
 
 
+# --- filing a platform's run under its release (#132) ---------------------------------------
+
+CODE_PATHS = ["*.go", "go.mod", "go.sum"]
+
+
+def run_commit(summary):
+    """The commit a run's binary was built from: a test build says it in its version
+    (4.6.0-test.<commit>), a release build is its tag. None when neither."""
+    out = (summary.get("source") or {}).get("version_output", "")
+    m = re.search(r"-test\.([0-9a-f]{7,40})\b", out)
+    if m:
+        return m.group(1)
+    m = re.match(r"(v?\d+\.\d+\.\d+)[ -]", out)
+    return ("v" + m.group(1).lstrip("v")) if m else None
+
+
+def import_run(run, tag, repo=REPO, out=OUT):
+    """Copy a run made elsewhere - on a platform with no Go, from a test build - into
+    .profiling/<tag>/<time>/ as one of the release's runs, so the Performance page draws it.
+    Refused unless the binary was built from a commit whose code (Go files, go.mod, go.sum)
+    is the same as this tree's: a profile is only filed under the release it measured."""
+    if not re.match(r"^v\d+\.\d+\.\d+$", tag or ""):
+        raise SystemExit("profile-import: TAG must be vX.Y.Z")
+    path = os.path.join(run, "summary.json")
+    try:
+        summary = json.loads(read(path))
+    except (OSError, ValueError) as e:
+        raise SystemExit("profile-import: %s is not a profiling run (%s)" % (run, e))
+    commit = run_commit(summary)
+    if not commit:
+        raise SystemExit("profile-import: cannot tell which commit %s measured (version %r)" % (
+            run, (summary.get("source") or {}).get("version_output", "")))
+    try:
+        diff = subprocess.run(["git", "diff", "--name-only", commit, "HEAD", "--"] + CODE_PATHS,
+                              cwd=repo, capture_output=True, text=True, check=True).stdout.split()
+    except subprocess.CalledProcessError as e:
+        raise SystemExit("profile-import: commit %s is not in this repository (%s)" % (commit, e.stderr.strip()))
+    if diff:
+        raise SystemExit("profile-import: the code changed since %s, which the run measured (%s%s): "
+                         "measure this tree's build instead" % (commit, ", ".join(diff[:5]), ", ..." if len(diff) > 5 else ""))
+    at = summary.get("run_at", "")
+    try:
+        stamp = datetime.datetime.fromisoformat(at).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
+    except ValueError:
+        raise SystemExit("profile-import: the run has no valid run_at (%r)" % at)
+    dest = os.path.join(out, tag, stamp)
+    if os.path.exists(dest):
+        raise SystemExit("profile-import: %s already exists" % os.path.relpath(dest, repo))
+    shutil.copytree(run, dest)
+    summary.update({"tag": tag, "kind": "release",
+                    "imported": {"from_tag": summary.get("tag"), "from_kind": summary.get("kind"), "commit": commit}})
+    with open(os.path.join(dest, "summary.json"), "w") as f:
+        json.dump(summary, f, indent=1, sort_keys=True)
+        f.write("\n")
+    m = summary.get("machine", {})
+    say("profile-import: %s -> %s (machine %s, %s %s, built from %s)" % (
+        run, os.path.relpath(dest, repo), m.get("id", "?"), m.get("os_version") or m.get("os", "?"), m.get("arch", ""), commit))
+    return dest
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description="Runtime stats and profiles of a shint build (see the docstring).")
     ap.add_argument("--tag", help="a release tag vX.Y.Z: the run goes to .profiling/<tag>/ (default: .profiling/dev/<git describe>/)")
@@ -1302,6 +1364,7 @@ def main(argv):
     ap.add_argument("--dev", action="store_true", help="for --history and --machines: include your own runs in .profiling/dev/")
     ap.add_argument("--ab", nargs=2, metavar=("A", "B"), help="two builds head to head, now, interleaved: a release tag, HEAD, or a binary's path")
     ap.add_argument("--only", help="for --ab: only these scenarios (comma-separated)")
+    ap.add_argument("--import", dest="import_run", metavar="RUN", help="file a run made on another machine (a .profiling/dev/... folder) under --tag vX.Y.Z")
     a = ap.parse_args(argv)
     if a.compare:
         print(compare(a.compare[0], a.compare[1], a.machine))
@@ -1317,6 +1380,9 @@ def main(argv):
         return 0
     if a.backfill:
         backfill(a.backfill)
+        return 0
+    if a.import_run:
+        import_run(a.import_run, a.tag)
         return 0
     if a.tag and not re.match(r"^v\d+\.\d+\.\d+$", a.tag):
         ap.error("--tag must be vX.Y.Z")

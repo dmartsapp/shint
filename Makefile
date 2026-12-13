@@ -130,7 +130,7 @@ HADOLINT ?= hadolint
 # Keep in step with the golangci-lint version pinned in .github/workflows/*.yaml.
 GOLANGCI_LINT_VERSION = 2.15.0
 
-.PHONY: help check check-quick attest hooks test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile readme profile profile-compare profile-history profile-machines profile-ab platform-tests platform-summary vulncheck-daily
+.PHONY: help check check-quick attest hooks test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile readme profile profile-compare profile-history profile-machines profile-ab profile-import platform-tests platform-summary vulncheck-daily
 
 help:
 	echo "make check       fmt, vet, race tests, black-box battery, lint, vulncheck, docs and workflow checks (no network)"
@@ -150,6 +150,7 @@ help:
 	echo "make profile-history   every scenario across this machine's builds, with a trend (METRIC=wall|cpu|rss, LAST=N, MACHINE=<id>)"
 	echo "make profile-machines  every machine that has profiling runs, and what it is"
 	echo "make profile-ab A=v4.2.3 B=HEAD   two builds head to head, now, interleaved on this machine - the fairest comparison (ONLY=startup,web to pick scenarios)"
+	echo "make profile-import RUN=<dir> TAG=vX.Y.Z   file a run made on another platform (profile.py --binary) under the release, for the Performance page"
 	echo "make readme             the README's and Limitations page's generated parts: platform results, open bugs, planned rows (#134)"
 	echo "make readme-reconcile   after a release: a branch readme/main-<tag> with main's README brought up to date (TAG=vX.Y.Z, PUSH=1 to push and open the pull request)"
 	echo "make test        the Go tests (race detector), then the black-box battery in test/battery"
@@ -324,6 +325,7 @@ workflows:
 #   make profile-history [METRIC=wall|cpu|rss] [LAST=N] [MACHINE=<id>]
 #   make profile-machines
 #   make profile-ab A=v4.2.3 B=HEAD [ONLY=startup,web]   head to head, now, interleaved on this machine
+#   make profile-import RUN=<dir> TAG=vX.Y.Z       a run from another platform, filed under the release
 # The docs site's Performance page draws the same history (docs/build.py reads .profiling/).
 PROFILE_ARGS ?=
 profile:
@@ -340,6 +342,9 @@ profile-machines:
 
 profile-ab:
 	python3 test/profile/profile.py --ab "$(A)" "$(B)" $(if $(ONLY),--only $(ONLY),)
+
+profile-import:
+	python3 test/profile/profile.py --import "$(RUN)" --tag "$(TAG)"
 
 # After a release: a branch off main with its README reconciled with the release tags,
 # the changelog, the milestones and the binary's --help (see docs: Releases and tagging).

@@ -163,7 +163,13 @@ python3 test/profile/profile.py --binary ./shint.freebsd.amd64 --tag v4.5.0  # .
 py test\profile\profile.py --binary .\shint.windows.amd64.exe --quick       # Windows (python.org's py launcher)
 ```
 
-The run's folder is copied back into a clone and committed like any other; the Performance page then has that machine too. On Windows, `listen http` makes the firewall ask about shint the first time: the scenario only takes connections from the machine itself, so the answer does not matter.
+**Filing the run under the release.** A test build's run lands in `.profiling/dev/`, which the Performance page leaves out (dev runs are each person's own). Copy the run's folder back into a clone and file it under the release it measured:
+
+```bash
+make profile-import RUN=path/to/2026-12-13T071530Z TAG=v4.6.0   # -> .profiling/v4.6.0/2026-12-13T071530Z/
+```
+
+It is refused unless the binary was built from a commit whose code - the Go files, `go.mod` and `go.sum` - is the same as the tree's (a test build names its commit in its version, `4.6.0-test.8c43821`), so a profile is only ever filed under the release it measured. The run keeps where it came from in its `summary.json` (`imported`), and `make release` lists every machine the release was profiled on before it publishes; the working page's To do asks for every platform tested. Then commit it like any other run: the Performance page has that machine too. On Windows, `listen http` makes the firewall ask about shint the first time: the scenario only takes connections from the machine itself, so the answer does not matter.
 
 **Interleaved, because a machine drifts.** Measured one after another, a machine slows down or speeds up over minutes - it warms up, other programs come and go - and the drift lands on whichever build ran later: a first backfill showed v4.2.3 30 to 45% slower than v4.0.6 on the short scenarios, which measured side by side are within 3%. So several builds are measured round by round, each round running every build once in a rotating order, and the drift falls on all of them alike. The backfill works this way, and so does `make profile-ab`, which takes two builds - a release tag (its published binary), `HEAD` (this tree, built) or a binary's path - and measures them head to head, now: the fairest comparison there is, and the one to trust for an optimization. A release's own run is necessarily measured on its own day, so comparing it with the history is a first look, not proof.
 

@@ -11,6 +11,10 @@ How fast and how lean each shint release is, measured the same way every time, s
     cmd-cpu-*.pprof         the binary's own profile in each scenario (from the `profiling`
     cmd-mem-*.pprof         build tag's hook, in releases that have it), also with .top.txt
   dev/                      your own runs (make profile without TAG); git ignores them
+
+A run made on another platform - FreeBSD, NetBSD, OpenBSD, Solaris, Windows: `profile.py --binary`
+on a test build - is filed under its release with `make profile-import RUN=<run folder> TAG=vX.Y.Z`,
+which refuses unless the code it measured is this tree's; its summary.json says so (`imported`).
 ```
 
 - **`kind`** in `summary.json`: `release` (made by `make release` on the release's own tree), or `backfill` (a release published before profiling existed, measured later from its published binary: scenarios and sizes only).
