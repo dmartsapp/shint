@@ -346,13 +346,22 @@ func TestTextMode(t *testing.T) {
 }
 
 func TestAFilesystemInMemoryIsNamed(t *testing.T) {
-	memoryFSOf = func(string) string { return "tmpfs" }
-	defer func() { memoryFSOf = memoryFS }()
+	fsTypeOf = func(string) string { return "tmpfs" }
+	defer func() { fsTypeOf = fsType }()
 	dir := t.TempDir()
 	o := quick(dir)
 	o.Read = true
 	doc, _, ok := runJSON(t, context.Background(), o)
 	if !ok || len(doc.Warnings) != 1 || !strings.Contains(doc.Warnings[0], "is on tmpfs, a filesystem in memory") {
 		t.Errorf("ok %v warnings %q", ok, doc.Warnings)
+	}
+}
+
+func TestZFSIsNamed(t *testing.T) {
+	if w := fsWarning("/tank", "zfs"); !strings.Contains(w, "ARC") || !strings.Contains(w, "/tank is on ZFS") {
+		t.Errorf("zfs warning: %q", w)
+	}
+	if w := fsWarning("/data", ""); w != "" {
+		t.Errorf("an ordinary filesystem got a warning: %q", w)
 	}
 }

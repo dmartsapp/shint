@@ -160,9 +160,15 @@ listen_case("J.tcp-echo-5MB-round-trip", "tcp", tcp_client(b"e" * 5_000_000, rea
 
 
 def many_clients(port):
-    ss = [socket.create_connection(("127.0.0.1", port)) for _ in range(150)]
-    for i, s in enumerate(ss):
+    # Each connection sends as soon as it is open. On a one-CPU machine the client can fill
+    # the listen queue (128) before the listener gets the CPU to accept, and the next connect
+    # waits for its SYN to be retried - 6 s on OpenBSD - which is longer than the listener's
+    # 5 s idle timeout: connections that had sent nothing yet were closed, empty.
+    ss = []
+    for i in range(150):
+        s = socket.create_connection(("127.0.0.1", port))
         s.sendall(b"n%d" % i)
+        ss.append(s)
     for s in ss:
         s.close()
 

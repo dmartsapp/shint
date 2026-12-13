@@ -76,7 +76,7 @@ In `--json`, the times are in microseconds under `latency_µs`, with `min` and `
 
 A filesystem that refuses direct I/O (some network and FUSE filesystems, and `tmpfs` on Linux before 6.6) is run **buffered**, and a `WARN` line says so. Every write is then followed by an `fsync`, so writes still reach the disk, but reads may be answered from memory: compare them with care.
 
-A directory on a **filesystem in memory** - `tmpfs`, Linux's `ramfs`, OpenBSD's `mfs` - is measured too, but a `WARN` line says the numbers are memory's, not a disk's. Watch for it with `/tmp`: Debian 13, Fedora, Arch, Solaris and illumos keep it on `tmpfs`. Linux 6.6 and later accept direct I/O there and ignore it, so the line says `io=direct` while no disk is involved.
+A directory on a **filesystem in memory** - `tmpfs`, Linux's `ramfs`, OpenBSD's `mfs` - is measured too, but a `WARN` line says the numbers are memory's, not a disk's. A directory on **ZFS** gets a `WARN` too: it may answer reads from its own cache whatever shint asks (see [Good to know](#good-to-know)). Watch for it with `/tmp`: Debian 13, Fedora, Arch, Solaris and illumos keep it on `tmpfs`. Linux 6.6 and later accept direct I/O there and ignore it, so the line says `io=direct` while no disk is involved.
 
 ## Examples
 
@@ -131,7 +131,7 @@ sudo shint disk /dev/nvme1n1 --duration 30
 A device is read from the start, across all of it unless `--size` says less. It is opened as the user running shint, which usually takes root. shint never asks for privileges itself; without them the run stops with:
 
 ```text
-Sun Dec 13 00:06:47 CST 2026: [disk] ERROR cannot read target=/dev/nvme1n1 error="open /dev/nvme1n1: permission denied - reading a raw device needs root, or the disk group on Linux; shint never asks for privileges"
+Sun Dec 13 00:06:47 CST 2026: [disk] ERROR cannot read target=/dev/nvme1n1 error="open /dev/nvme1n1: permission denied - reading a raw device needs root, or the disk group; shint never asks for privileges"
 ```
 
 | System | Device names | Who may read one |
@@ -158,7 +158,7 @@ shint disk /data --read --json | jq '.stats[0].latency_µs.p99'
 ## Good to know
 
 - **Measure the disk, not the cache in front of it.** A working set that fits in a drive's or a RAID controller's own cache measures that cache. Direct I/O skips the operating system's cache, but no program can skip the disk's. Make `--size` several times larger than any cache you know of.
-- **Some filesystems accept direct I/O and cache anyway.** ZFS before 2.3 takes `O_DIRECT` without complaint and still reads through its own cache (the ARC), so the run says `io=direct` while reads come from memory. Use a working set larger than the machine's memory there.
+- **ZFS caches anyway, and a `WARN` says so.** Before OpenZFS 2.3 (FreeBSD 14, most Linux distributions until 2025) ZFS takes `O_DIRECT` without complaint and still reads through its own cache, the ARC, so the run says `io=direct` while reads come from memory: on a FreeBSD 14 VM, 4K random reads took 2.4 µs. From 2.3 on it honours direct I/O only for whole records, so a 4K I/O on the default 128K `recordsize` is still cached. Use a `--size` larger than the machine's memory, or a `--bs` of the dataset's `recordsize` on OpenZFS 2.3 and later.
 - **macOS's `F_NOCACHE` is a request, not a rule.** A few I/Os may still be served from memory, which shows as a `min` of a few microseconds. The percentiles are not affected by a few of them.
 - **SSDs slow down as they fill.** A new or freshly trimmed SSD writes far faster than one that has been full for a while. A 10-second run measures the first; for the second, run long (`--duration 600`) on a large working set and watch the `progress` lines.
 - **Other programs share the disk.** shint counts only its own I/Os, but a busy disk is slower for everyone. Measure when it is quiet, or measure exactly because it is not.

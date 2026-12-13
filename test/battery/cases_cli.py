@@ -79,9 +79,12 @@ add("E.blackhole-timeout", ["telnet", "192.0.2.1", "80", "--delay", "0", "--time
 add("E.blackhole-json", ["telnet", "192.0.2.1", "80", "--delay", "0", "--timeout", "2", "--json"], rc=1, group="E telnet", max=8)
 add("E.dns-fail", ["telnet", "no-such-host.invalid", "80", "--delay", "0"], rc=1, group="E telnet")
 add("E.dns-fail-json", ["telnet", "no-such-host.invalid", "80", "--delay", "0", "--json"], rc=1, group="E telnet")
-add("E.count-100-fast", ["telnet", "127.0.0.1", E, "--count", "100", "--delay", "0"], rc=0, group="E telnet", serial=True,
+# 100 connects at once can overflow a listen queue of 128 on a one-CPU machine: the client
+# fills it before the server gets the CPU to accept. The dropped SYN is retried after 1 s on
+# Linux, 3 s on FreeBSD and 6 s on OpenBSD, so the attempts get 10 s rather than the default 5.
+add("E.count-100-fast", ["telnet", "127.0.0.1", E, "--count", "100", "--delay", "0", "--timeout", "10"], rc=0, group="E telnet", serial=True,
     check=lambda r: None if r["out"].count("connect ok") == 100 else "expected 100 'connect ok' lines, got %d" % r["out"].count("connect ok"))
-add("E.count-100-json", ["telnet", "127.0.0.1", E, "--count", "100", "--delay", "0", "--json"], rc=0, group="E telnet", serial=True,
+add("E.count-100-json", ["telnet", "127.0.0.1", E, "--count", "100", "--delay", "0", "--timeout", "10", "--json"], rc=0, group="E telnet", serial=True,
     check=lambda r: None if sum(s["success"] for s in json.loads(r["out"])["stats"]) == 100 else "expected 100 successful attempts in the JSON")
 
 # listen takes --count too, and -1 is not a valid value for it (0 means "until Ctrl+C")

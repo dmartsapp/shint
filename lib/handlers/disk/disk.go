@@ -16,6 +16,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -33,8 +34,8 @@ var progressInterval = 3 * time.Second
 // spaceOf is space, swapped in tests for a filesystem of any size.
 var spaceOf = space
 
-// memoryFSOf is memoryFS, swapped in tests for a filesystem in memory.
-var memoryFSOf = memoryFS
+// fsTypeOf is fsType, swapped in tests for a filesystem of any kind.
+var fsTypeOf = fsType
 
 const (
 	// Alignment is what every buffer, offset and block size is a multiple of:
@@ -276,8 +277,8 @@ func (r *run) directory(ctx context.Context, dir string) bool {
 		return false
 	}
 
-	if fs := memoryFSOf(dir); fs != "" {
-		r.warn(fmt.Sprintf("%s is on %s, a filesystem in memory: these are memory's numbers, not a disk's - give a directory on the disk to measure", dir, fs))
+	if w := fsWarning(dir, fsTypeOf(dir)); w != "" {
+		r.warn(w)
 	}
 
 	sub, err := os.MkdirTemp(dir, "shint-disk-")
@@ -347,7 +348,7 @@ func (r *run) device(ctx context.Context, path string) bool {
 	if err != nil {
 		reason := term.Reason(err)
 		if errors.Is(err, os.ErrPermission) {
-			reason += " - reading a raw device needs root, or the disk group on Linux; shint never asks for privileges"
+			reason += " - reading a raw device needs " + devicePrivileges() + "; shint never asks for privileges"
 		}
 		r.fail("cannot read " + lib.Fields("target", path, "error", reason))
 		return false
@@ -637,4 +638,29 @@ func nonNegative(v int64) uint64 {
 		return 0
 	}
 	return uint64(v)
+}
+
+// fsWarning is what a run on a filesystem of type fs should be read with, or "".
+func fsWarning(dir, fs string) string {
+	switch fs {
+	case "tmpfs", "ramfs", "mfs":
+		return fmt.Sprintf("%s is on %s, a filesystem in memory: these are memory's numbers, not a disk's - give a directory on the disk to measure", dir, fs)
+	case "zfs":
+		return fmt.Sprintf("%s is on ZFS, which may answer reads from its own cache (the ARC) even with direct I/O - always before OpenZFS 2.3, and for I/O smaller than the dataset's recordsize after it: use a --size larger than the machine's memory, or a --bs of the recordsize", dir)
+	}
+	return ""
+}
+
+// devicePrivileges is who may read a raw device on this system, for the
+// message when it cannot be opened.
+func devicePrivileges() string {
+	switch runtime.GOOS {
+	case "linux", "android":
+		return "root, or the disk group"
+	case "freebsd", "netbsd", "openbsd", "dragonfly":
+		return "root, or the operator group"
+	case "windows":
+		return "an elevated (Administrator) prompt"
+	}
+	return "root"
 }
