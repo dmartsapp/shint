@@ -29,6 +29,7 @@ shint/
 │   ├── source.go           --interface: the address the checks send from
 │   ├── output.go           JSON output types and the text log format
 │   ├── tlsconf/            the TLS client configuration web and tls share
+│   ├── clock/              a fine clock for short times (the performance counter on Windows)
 │   ├── internal/testutil/  what the tests share
 │   └── handlers/           a package per command (telnet/, web/, ip/, ss/, ...), with per-platform
 │                           files (_linux, _windows, ...), and internal/ (pace, term, wire)
@@ -114,10 +115,11 @@ The other commands follow the same six steps; only step 4 differs.
 | `github.com/dmartsapp/go-net/route` | v0.3.0 | The routing table, and which way traffic to an address goes (`ip route`) |
 | `github.com/dmartsapp/go-net/neigh` | v0.3.1 | The neighbour table, ARP and NDP (`ip arp`) |
 | `github.com/dmartsapp/go-net/iface` | v0.3.1 | Finding the interface `--interface` names, and its addresses |
+| `github.com/dmartsapp/go-net/speed` | v0.3.1 | Throughput tests, TCP and UDP, client and listener, with shint's own small protocol (`speed`, `listen speed`) |
 | `github.com/dmartsapp/go-net/netlink` | indirect | Linux's netlink, under `neigh` and `iface` |
 | `github.com/spf13/pflag`, `mousetrap` | indirect | cobra's flag parsing and Windows support |
 | `golang.org/x/net` | v0.65.0 | DNS messages (`dns/dnsmessage`) for `dns` and the authoritative-servers lookup; go-net uses it too |
-| `golang.org/x/sys` | indirect | Pulled in by go-net and x/net |
+| `golang.org/x/sys` | v0.51.0 | System calls the standard library lacks: direct I/O, free space and filesystem names (`disk`), the BSDs' and Windows' socket tables (`ss`), the Windows performance counter (`lib/clock`); go-net and x/net use it too |
 
 The go-net modules are this project's own network library, built on the standard library; everything else - name lookups, TLS, NTP, JSON, signal handling - is the standard library itself. There is no HTTP framework, no logging library and no configuration library.
 
@@ -133,8 +135,10 @@ The go-net modules are this project's own network library, built on the standard
 | `listen tcp` | An accept loop starts one goroutine per connection. |
 | `listen udp` | A single read loop. |
 | `listen http` | Go's `net/http` server; each connection is wrapped so its bytes can be counted and reported when it closes. |
+| `disk` | One goroutine per job (`--jobs`) per target, all targets in a phase at once; each keeps its own latency histogram, merged when the phase ends. A ticker prints progress. |
+| `speed`, `listen speed` | go-net's `speed` module: a goroutine per stream and direction, paced by its own pacer; the listener runs one test at a time. |
 
-Cancellation is by `context`. `nmap`, `telnet`, `web`, `tls`, `udp`, `ntp`, `rdns`, `wol` and the listeners cancel on `Ctrl+C` (`SIGINT`/`SIGTERM`); no command imposes a run-wide deadline, because `--timeout` bounds single operations only. A cancelled repeating check stops launching attempts, interrupts its `--delay` pause and any attempt in flight (which is dropped, not counted as a failure), then ends as usual - statistics, `done` line, complete JSON - with an `interrupted` line and exit status `1` (`lib/handlers/internal/pace`). A second `Ctrl+C` is not caught: `interruptContext` removes the handler after the first.
+Cancellation is by `context`. `nmap`, `telnet`, `web`, `tls`, `udp`, `ntp`, `rdns`, `wol`, `disk`, `speed` and the listeners cancel on `Ctrl+C` (`SIGINT`/`SIGTERM`); no command imposes a run-wide deadline, because `--timeout` bounds single operations only. A cancelled repeating check stops launching attempts, interrupts its `--delay` pause and any attempt in flight (which is dropped, not counted as a failure), then ends as usual - statistics, `done` line, complete JSON - with an `interrupted` line and exit status `1` (`lib/handlers/internal/pace`). A second `Ctrl+C` is not caught: `interruptContext` removes the handler after the first.
 
 ## Cross-cutting concerns
 
@@ -145,6 +149,7 @@ Cancellation is by `context`. `nmap`, `telnet`, `web`, `tls`, `udp`, `ntp`, `rdn
 | JSON schema | The structs in `lib/output.go`; field tags are the contract. |
 | Dual-stack | `lib.NetworkType = "ip"` makes every lookup return A and AAAA records; handlers test each address separately. |
 | Byte counting | `lib/handlers/internal/wire`, shared by `web` and `listen http`. |
+| Timing short intervals | `lib/clock`: Go's clock on Windows moves only every 0.5 to 15.6 ms, so lookups, handshakes and disk I/Os are timed with the performance counter there (go-net's modules do the same inside). |
 | Exit status | `exitCode`, `usage()` and `finish()` in `main.go`; handlers only report success or failure. |
 
 ## Where to change what

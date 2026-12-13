@@ -59,9 +59,12 @@ Latency: minimum: 4.606042ms, average: 4.606042ms, maximum: 4.606042ms
 | `ip-route` | `route`, `failed`, `done` |
 | `ip-arp` | `neighbour`, `failed`, `done` |
 | `ss` | `socket`, `failed`, `done`, `owners hidden` (`WARN`) |
+| `disk` | `start`, `network filesystem`, `filled`, `progress`, a result per phase (`write`, `read`, `<dir> (mixed, N% reads)`; with `--smallfiles` `create`, `read`, `delete`), `kept`, `removed`, `refused`, `cannot read`, `cannot write`, `cannot use`, `write failed`, `read failed`, `interrupted`, `done`; a `WARN` sentence for buffered I/O, a filesystem in memory, ZFS, or running low on space |
+| `speed` | `dns resolved`, `dns resolution failed`, `start`, `interval`, `stream` (with `--streams` above 1), `result`, `could not connect, trying the next address` (`WARN`), `refused`, `failed`, `interrupted` |
 | `listen-tcp` | `listening`, `connection accepted`, `data received`, `connection closed`, `done` |
 | `listen-udp` | `listening`, `packet received`, `done` |
 | `listen-http` | `listening`, `request`, `request rejected`, `request incomplete`, `done` |
+| `listen-speed` | `listening`, `test`, `refused` (`WARN`), `test failed`, `stopped`, `done` |
 
 ## JSON output
 
@@ -328,6 +331,10 @@ Latency: minimum: 4.606042ms, average: 4.606042ms, maximum: 4.606042ms
 | `processes` | The processes holding the socket: a list of `{pid, name, fd}` (no `fd` on Windows). More than one when the socket is shared. Left out when no process holds it, or when it could not be seen. |
 | `owner_hidden` | `true` when the socket belongs to a process this user may not inspect, so `processes` is unknown. Left out otherwise. |
 
+**disk** - one entry per target and phase, and a `total` when there are several targets. Latencies are under `latency_µs` (`min`, `avg`, `p50`, `p90`, `p99`, `p99.9`, `max`), sizes and rates in bytes: see [disk](disk.md#what-it-reports) for every field.
+
+**speed** - one entry per direction, upload first, each with its intervals (and per-stream entries with `--streams` above 1); UDP adds the datagram, loss, out-of-order and jitter fields. See [speed](speed.md#json) for an example and every field.
+
 ## Listener events
 
 The listen commands print one JSON object per line as events happen (JSON Lines), suitable for piping into another tool.
@@ -344,6 +351,8 @@ The listen commands print one JSON object per line as events happen (JSON Lines)
 | `preview` | A short, single-line preview of the data. |
 | `unixtime_µs` | When it happened. |
 | `error` | Present only on failure. |
+
+**listen speed** prints one line per test: `client`, `unixtime_µs`, `settings`, and `stats` as `speed --json` has them; a refused test has `"refused": true` and the reason in `error`. See [speed](speed.md#json).
 
 **listen http**
 
