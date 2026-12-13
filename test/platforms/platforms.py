@@ -97,7 +97,7 @@ def render(p, here=HERE):
                     "$Asset = '%s'" % p.asset,
                     "$ExpectSS = '%s'      # ss: yes = works; no = says \"not supported yet\"; absent = not in this binary" % p.ss,
                     "$ExpectRoute = '%s'   # ip route and ip arp: yes = work; no = say \"not supported yet\"" % p.route,
-                    "$ExpectPing = '%s'    # ping 127.0.0.1: yes = must answer; no = must say it cannot open an ICMP socket" % p.ping]
+                    "$ExpectPing = '%s'    # ping 127.0.0.1: yes = must answer; no = must say it cannot open an ICMP socket, and answer as root (raw socket)" % p.ping]
         template = "template.ps1"
     else:
         run = "sh %s ./%s" % (p.script, p.asset)
@@ -106,7 +106,7 @@ def render(p, here=HERE):
                     "ASSET=%s" % p.asset,
                     "EXPECT_SS=%s      # ss: yes = works; no = says \"not supported yet\"; absent = not in this binary" % p.ss,
                     "EXPECT_ROUTE=%s   # ip route and ip arp: yes = work; no = say \"not supported yet\"" % p.route,
-                    "EXPECT_PING=%s    # ping 127.0.0.1: yes = must answer; sysctl = a permission error is a skip; no = must say it cannot open an ICMP socket" % p.ping]
+                    "EXPECT_PING=%s    # ping 127.0.0.1: yes = must answer; sysctl = a permission error is a skip; no = must say it cannot open an ICMP socket, and answer as root (raw socket)" % p.ping]
         template = "template.sh"
     header = ["# shint platform test for %s - made by test/platforms/platforms.py from %s:" % (p.name, template),
               "# edit the template, not this file, then run `make platform-tests`.",

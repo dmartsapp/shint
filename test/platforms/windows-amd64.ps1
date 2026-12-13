@@ -24,7 +24,7 @@ $Slug = 'windows-amd64'
 $Asset = 'shint.windows.amd64.exe'
 $ExpectSS = 'yes'      # ss: yes = works; no = says "not supported yet"; absent = not in this binary
 $ExpectRoute = 'yes'   # ip route and ip arp: yes = work; no = say "not supported yet"
-$ExpectPing = 'yes'    # ping 127.0.0.1: yes = must answer; no = must say it cannot open an ICMP socket
+$ExpectPing = 'yes'    # ping 127.0.0.1: yes = must answer; no = must say it cannot open an ICMP socket, and answer as root (raw socket)
 
 $ErrorActionPreference = 'Continue'
 

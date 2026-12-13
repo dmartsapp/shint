@@ -25,7 +25,7 @@ SLUG=freebsd-amd64
 ASSET=shint.freebsd.amd64
 EXPECT_SS=no      # ss: yes = works; no = says "not supported yet"; absent = not in this binary
 EXPECT_ROUTE=yes   # ip route and ip arp: yes = work; no = say "not supported yet"
-EXPECT_PING=no    # ping 127.0.0.1: yes = must answer; sysctl = a permission error is a skip; no = must say it cannot open an ICMP socket
+EXPECT_PING=no    # ping 127.0.0.1: yes = must answer; sysctl = a permission error is a skip; no = must say it cannot open an ICMP socket, and answer as root (raw socket)
 
 set -u
 
@@ -257,7 +257,16 @@ case $EXPECT_SS in
 esac
 
 run ping 127.0.0.1
-if [ "$EXPECT_PING" = no ]; then
+if [ "$EXPECT_PING" = no ] && [ "$privileges" = root ]; then
+  # No unprivileged ICMP socket here, but root pings through a raw socket, as the
+  # system's own ping does (#112).
+  if [ "$code" = 0 ] && grep -q "received reply" "$work/out"; then
+    record PASS "ping: 127.0.0.1 answers as root (raw socket)"
+  else
+    record FAIL "ping: 127.0.0.1 answers as root (raw socket)" "exit=$code (wanted 0)
+$(errors)"
+  fi
+elif [ "$EXPECT_PING" = no ]; then
   # No unprivileged ICMP socket here (#112): ping must say so, not fail silently (#111).
   if [ "$code" = 1 ] && grep -q "ping failed .*socket:" "$work/out"; then
     record PASS "ping: says it cannot open an ICMP socket (exit 1)"
