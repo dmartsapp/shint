@@ -65,7 +65,7 @@ In `--json`, the times are in microseconds under `latency_µs`, with `min` and `
 
 ### How it measures
 
-- **Each I/O is timed by shint**, from the read or write call to its return. These are not the operating system's disk counters (`iostat`, Performance Monitor), which count at another point - in the driver, and including other programs - and may differ.
+- **Each I/O is timed by shint**, from the read or write call to its return, with the finest clock the system has - on Windows the performance counter, since Go's own clock there moves only every 0.5 to 15.6 ms. These are not the operating system's disk counters (`iostat`, Performance Monitor), which count at another point - in the driver, and including other programs - and may differ.
 - **One job is one I/O at a time.** `--jobs 1` measures latency: what one thread waiting on the disk sees. More jobs keep more I/Os in flight, which is how an SSD or an array reaches its full IOPS. Try `--jobs 8` or `--jobs 32` to find where IOPS stop rising and latency starts to.
 - **The data is random and every 4 KiB is different.** Each block is stamped with its offset and a counter, so a disk or array that compresses or deduplicates still has to store every byte. Zeros would make such a disk look much faster than it is.
 - **The files are filled before they are measured.** A write into a file that has no blocks yet measures the filesystem allocating them, and a read of one returns zeros without touching the disk. The `filled` line says how long filling took; it is not part of any result.
