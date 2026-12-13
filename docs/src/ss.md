@@ -1,7 +1,7 @@
 ---
 title: ss
 lead: What is listening here, and which process holds it? This machine's TCP and UDP sockets, one line each, with the process that holds each one - no privileges needed.
-description: shint ss lists this machine's TCP and UDP sockets, IPv4 and IPv6, one line each with the state, local and remote address, queues, user and the process holding it, on Linux and Windows, without privileges.
+description: shint ss lists this machine's TCP and UDP sockets, IPv4 and IPv6, one line each with the state, local and remote address, queues, user and the process holding it, on Linux, Windows, FreeBSD, NetBSD and OpenBSD, without privileges.
 section: Commands
 order: 13
 nav: ss
@@ -11,9 +11,9 @@ nav: ss
 
 "Is anything listening on 5432?", "which process has port 8080?" and "where is this machine connected to?" are questions about *this* machine's sockets. The tools that answer them differ on each system (`ss -tulpn` on Linux, `netstat -ano` on Windows, `lsof -i` elsewhere), and most show the socket in one place and its process in another. `shint ss` gives one line per socket with everything known about it - protocol, state, addresses, queues, user, and the process holding it - in shint's usual format.
 
-It reads the operating system's socket tables and **sends nothing**. It needs no privileges: run as a normal user, it lists every socket, but for a socket that belongs to another user's process it cannot say which process holds it. Such a socket shows `owner=hidden`, and a `WARN` line counts them. Run it as root to see every process.
+It reads the operating system's socket tables and **sends nothing**. It needs no privileges: run as a normal user, it lists every socket, but for a socket that belongs to another user's process it cannot say which process holds it. Such a socket shows `owner=hidden`, and a `WARN` line counts them. Run it as root to see every process. That is Linux: Windows and the BSDs show every socket's process to any user.
 
-It works on **Linux** and **Windows**. Other systems are covered under [Platforms](#platforms): most say `ss` is not supported yet, and the AIX binary does not have it at all.
+It works on **Linux**, **Windows**, **FreeBSD**, **NetBSD** and **OpenBSD**. Other systems are covered under [Platforms](#platforms): macOS, Solaris and illumos say `ss` is not supported yet, and the AIX binary does not have it at all.
 
 ## Syntax
 
@@ -177,7 +177,10 @@ One object per socket, holding everything about it. A field a platform does not 
 |---|---|
 | Linux | Supported: it reads `/proc`. Android too, although apps built for Android 10 and later may not read the socket tables. |
 | Windows | Supported. Any user may see which process holds every socket, so nothing is hidden. |
-| macOS, FreeBSD, NetBSD, OpenBSD, Solaris, illumos | Not supported yet: `ss` says so and exits `1`. Planned: the BSDs ([#105](https://github.com/dmartsapp/shint/issues/105)), Solaris 11 ([#113](https://github.com/dmartsapp/shint/issues/113)) and illumos ([#114](https://github.com/dmartsapp/shint/issues/114)). |
+| FreeBSD | Supported (since v4.6.0): it reads `net.inet.tcp.pcblist`, `net.inet.udp.pcblist` and `kern.file`, as `sockstat` does. A normal user sees every socket and its process, unless `security.bsd.see_other_uids` is `0`: then other users' sockets are not listed at all, and a `WARN` line says so. `uid` is the socket's own user, kept through `TIME-WAIT`. |
+| NetBSD | Supported (since v4.6.0): it reads `net.inet.tcp.pcblist`, `net.inet6.tcp6.pcblist`, the UDP ones and `kern.file2`, as `sockstat` does. A normal user sees every socket and its process. `uid` is the user of the descriptor holding the socket, so a socket no process holds (`TIME-WAIT`) has none. |
+| OpenBSD | Supported (since v4.6.0): it reads `kern.file` twice, as `netstat` and `fstat` do - by file for every socket, and by process for who holds them. A normal user sees every socket and its process. `uid` is the holding process's user, so a socket no process holds (`TIME-WAIT`) has none. |
+| macOS, Solaris, illumos | Not supported yet: `ss` says so and exits `1`. Planned: Solaris 11 ([#113](https://github.com/dmartsapp/shint/issues/113)) and illumos ([#114](https://github.com/dmartsapp/shint/issues/114)). |
 | AIX | **Not in the AIX binary.** AIX has no documented way to list its sockets, with the process holding each, without root. Its own tools (`netstat -A` with `rmsock`, and `lsof`) read kernel memory as root. Its `/proc/<pid>/fd` cannot open a socket, nor say that an entry is one. shint never asks for root, so `ss` is left out of the AIX binary rather than shipped as a command that can never work: `shint ss` there is an unknown command (exit `2`). |
 
 ## Exit status
@@ -195,3 +198,4 @@ One object per socket, holding everything about it. A field a platform does not 
 - **Only TCP and UDP.** Unix domain sockets, raw sockets (`ping`'s) and other kinds of file are not listed: this is a network tool, not `lsof`.
 - **`owner=hidden` is not an error.** It is the honest answer for a normal user. On Linux, root (or a process with the right capability) sees every owner.
 - **It does not change anything.** There is no way to close a socket or stop a process with shint.
+- **On the BSDs, an unknown kernel is refused, not guessed at.** Their socket tables are binary kernel structures, and a layout misread would show wrong ports or processes without any error. Every offset shint reads was measured on a running FreeBSD 14.4, NetBSD 11.1 and OpenBSD 8.0, and each run's output checked against the system's own `sockstat`, `fstat` and `netstat`. FreeBSD stamps every record with its size, and a size other than the one measured makes `ss` fail saying so; NetBSD and OpenBSD write their tables in the record size shint asks for, which those systems keep the same from release to release.
