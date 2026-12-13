@@ -94,7 +94,8 @@ ROADMAP = """| Release | Sprint | What it brings |
 
 
 def fixture_readme():
-    lines = open(os.path.join(TOP, "readme.md")).read().split("\n")
+    with open(os.path.join(TOP, "readme.md")) as f:
+        lines = f.read().split("\n")
     h = lines.index("## Roadmap")
     start = next(i for i in range(h, len(lines)) if lines[i].startswith("|"))
     end = next(i for i in range(start, len(lines)) if not lines[i].startswith("|"))
@@ -302,7 +303,8 @@ class Release(Fixture):
         self.assertNotRegex(msg, r"(?i)co-authored-by|generated with")
         # release.py never tags: it starts the run on main, and the run (here the fake) makes the tag
         # after the approval - its message is release-tag.sh's (test-release-tag.sh)
-        calls = open(self.state + ".log").read()
+        with open(self.state + ".log") as f:
+            calls = f.read()
         self.assertIn("workflow run release.yaml --repo dmartsapp/shint --ref main", calls)
         self.assertNotRegex(calls, r"(?m)^push|tag -a")
         self.assertEqual(self.git(self.work, "tag", "-l", "--format=%(contents:subject)", "v4.3.0"), "v4.3.0: made by the run")

@@ -360,7 +360,11 @@ def roadmap(text, milestones):
         cwd = os.getcwd()
         os.chdir(TOP)
         try:
-            new, changes, warnings = rr.reconcile(text, rr.read_git_tags(), rr.read_changelog("CHANGELOG.md"),
+            tags = rr.read_git_tags()
+            releasing = os.environ.get("SHINT_RELEASING", "").split()  # "vX.Y.Z YYYY-MM-DD" from make release
+            if len(releasing) == 2 and rr.TAG.match(releasing[0]):
+                tags.setdefault(releasing[0], rr.parse_day(releasing[1]))
+            new, changes, warnings = rr.reconcile(text, tags, rr.read_changelog("CHANGELOG.md"),
                                                   rr.read_milestones_data(milestones), None, None, None, (), rr.read_plans(f.name))
         finally:
             os.chdir(cwd)

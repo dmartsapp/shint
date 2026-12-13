@@ -162,6 +162,7 @@ class VulncheckDaily(unittest.TestCase):
         e = dict(os.environ, PATH=self.bin + os.pathsep + os.environ["PATH"], FIXTURES=paths["fixtures"], GH_STATE=paths["state"],
                  GH_LOG=log, GITHUB_STEP_SUMMARY=summary, GH_REPO="dmartsapp/shint", RUN_URL="https://example.invalid/run/9",
                  SLACK_WEBHOOK_URL="http://127.0.0.1:%d/hook" % self.server.server_port)
+        e.pop("DRY_RUN", None)  # make release DRY_RUN=1 passes it down to make check: only a test may set it
         e.update(env)
         p = subprocess.run([sys.executable, "-B", os.path.join(self.repo, ".github", "scripts", "vulncheck-daily.py")],
                            env=e, capture_output=True, text=True)

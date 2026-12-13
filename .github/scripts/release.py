@@ -437,7 +437,14 @@ def prepare(version, summary, includes, page, day):
     # the README's and the Limitations page's generated parts (#134): the platform grid and
     # "Last run" from the committed platform results, the open bugs, the planned rows
     generate = os.environ.get("RELEASE_README_CMD", "python3 .github/scripts/readme-generate.py")
-    if not shell(generate):
+    # The tag is made by the release run after the approval: tell the Roadmap this one is coming,
+    # or it warns that a row marked Released has no tag.
+    os.environ["SHINT_RELEASING"] = "%s %s" % (tag, day)
+    try:
+        generated = shell(generate)
+    finally:
+        os.environ.pop("SHINT_RELEASING", None)
+    if not generated:
         raise Stop("writing the README's and the Limitations page's generated parts failed (%s) - it says why above; "
                    "make readme runs it on its own. Fix it, then run make release again." % generate)
 
