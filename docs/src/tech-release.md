@@ -79,7 +79,7 @@ From any branch of a clean checkout: it switches to `release/v4.4.0` (made from 
 
 What you will see, in order:
 
-1. **`==> main`, `==> stamp`, `==> profile`, `==> the release commit`** - `main` merged in if it moved; the version, today's date and the README row stamped; the stamped tree [profiled](tech-testing.md#profiling) into `.profiling/v4.4.0/`; the release commit made, with the profile in it. About five minutes, nearly all of it the profile.
+1. **`==> main`, `==> stamp`, `==> profile`, `==> the release commit`** - `main` merged in if it moved; the version, today's date and the README row stamped; the stamped tree [profiled](tech-testing.md#profiling) into `.profiling/v4.4.0/`; its [test coverage](tech-coverage.md) measured (`make coverage`), for the site's page and the README's badge; the release commit made, with the profile and the coverage in it. About five minutes, nearly all of it the profile.
 2. **`==> checks on the release commit`** - `make attest` (the whole `make check`, signed), `make test-live` and `make release-check`. A few minutes; this is where it may ask for your SSH key's passphrase.
 3. **`==> ready to publish v4.4.0`** - the commit, the date, the summary, the README row, the changelog's entries, and any issues still open on the milestone. Then the question:
 
