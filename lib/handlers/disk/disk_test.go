@@ -353,7 +353,8 @@ func TestAFilesystemInMemoryIsNamed(t *testing.T) {
 	o := quick(dir)
 	o.Read = true
 	doc, _, ok := runJSON(t, context.Background(), o)
-	if !ok || len(doc.Warnings) != 1 || !strings.Contains(doc.Warnings[0], "is on tmpfs, a filesystem in memory") {
+	// OpenBSD adds its own "no direct I/O" warning: look for this one among them
+	if !ok || !strings.Contains(strings.Join(doc.Warnings, "\n"), "is on tmpfs, a filesystem in memory") {
 		t.Errorf("ok %v warnings %q", ok, doc.Warnings)
 	}
 }
@@ -373,7 +374,8 @@ func TestANetworkFilesystemIsSaid(t *testing.T) {
 	o := quick(t.TempDir())
 	o.Write = true
 	doc, stats, ok := runJSON(t, context.Background(), o)
-	if !ok || len(stats) != 1 || stats[0].Filesystem != "nfs4" || !stats[0].NetworkFilesystem || len(doc.Warnings) != 0 {
+	// a network filesystem is said, not warned about (OpenBSD warns that it has no direct I/O)
+	if !ok || len(stats) != 1 || stats[0].Filesystem != "nfs4" || !stats[0].NetworkFilesystem || strings.Contains(strings.Join(doc.Warnings, "\n"), "nfs4") {
 		t.Fatalf("ok %v stats %+v warnings %q", ok, stats, doc.Warnings)
 	}
 	yes := false
