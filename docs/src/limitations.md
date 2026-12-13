@@ -57,6 +57,7 @@ If you have Go and Python, `make check` runs the whole test suite, which tells u
 - **`ss` works on Linux and Windows only.** On macOS, the BSDs, Solaris and illumos it says it is not supported yet and exits `1`; the BSDs ([#105](https://github.com/dmartsapp/shint/issues/105)), Solaris 11 ([#113](https://github.com/dmartsapp/shint/issues/113)) and illumos ([#114](https://github.com/dmartsapp/shint/issues/114)) are planned. **The AIX binary has no `ss` at all.** AIX has no way to list its sockets, with the process holding each, without root. Its own tools read kernel memory as root, and shint never asks for root. So the command is left out of that binary rather than shipped as one that can never work. See [ss](ss.md#platforms).
 - **`ip route` and `ip arp` work on Linux, macOS, the BSDs and Windows.** On Solaris, illumos and AIX they say they are not supported yet and exit `1`; `ip` itself works everywhere. On Windows they, and `ss`, first ran for v4.4.0 (Windows 10, as a normal user).
 - **`ping` needs an unprivileged ICMP socket, which few systems have.** macOS and Windows have one (on Windows a raw ICMP socket, which a normal user may open there). Linux allows it only to the groups in `net.ipv4.ping_group_range`: most desktop distributions allow everyone, a hardened server may not (see [troubleshooting](troubleshooting.md)). **FreeBSD, NetBSD, OpenBSD, DragonFly, Solaris, illumos and AIX have none, so there only root can `ping`**, through a raw socket as their own `ping` does ([#112](https://github.com/dmartsapp/shint/issues/112)); a normal user gets `protocol not supported` and exit `1`.
+- **`disk` uses direct I/O everywhere but OpenBSD**, which has none: there runs are buffered, with an `fsync` after every write and a `WARN` saying reads may come from memory. Reading a raw device takes whatever the system asks of any program - usually root - and shint never asks for it. See [disk](disk.md#direct-i-o-per-system).
 - **`listen --bind ::` accepting IPv4 too** has been verified on macOS and Linux only.
 - **Some systems get no binary at all**, because Go, which shint is written in, does not build for them: HP-UX, Solaris on SPARC, and AIX on anything but IBM POWER.
 
@@ -69,7 +70,7 @@ These are choices, not gaps waiting to be filled. Each one keeps shint simple, s
 - **`nmap` is a TCP connect scan.** Each open port's `service=` is the service usually found on that port number. It is a guess: nothing is read from the port.
 - **TCP and UDP cannot tell "nothing there" from "a firewall dropped it".** A port that does not answer, and a UDP probe with no reply (`open|filtered`), mean exactly that and no more.
 - **`web` never uses a proxy.** `HTTP_PROXY` and friends are ignored, on purpose: it measures the path from this machine to the server, not to a proxy.
-- **It changes nothing.** No command adds an address, closes a socket, stops a process or alters a setting.
+- **It changes nothing.** No command adds an address, closes a socket, stops a process or alters a setting. `disk` writes only its own files, in a directory of its own inside the one you name, and removes them; it only reads a raw device.
 - **No banner grabbing, no iSCSI checks.** Both were planned and dropped; the reasons are on the [design page](tech-design.md#what-shint-does-not-do-and-why).
 
 ## Bugs still open

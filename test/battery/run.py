@@ -20,7 +20,7 @@ import known_issues  # noqa: E402
 import runner  # noqa: E402
 import servers  # noqa: E402
 
-MODULES = ["cases_cli", "cases_web", "cases_tls", "cases_net", "cases_dns", "cases_listen", "cases_misc"]
+MODULES = ["cases_cli", "cases_web", "cases_tls", "cases_net", "cases_dns", "cases_listen", "cases_misc", "cases_disk"]
 
 
 def version_of(repo):
@@ -94,7 +94,8 @@ def main():
         feats = servers.start(certdir if gen.returncode == 0 else None)
         env.VARS.update(good_pem=certdir + "/good.pem", good_key=certdir + "/good.key",
                         bad_pem=certdir + "/bad.pem", bad_key=certdir + "/bad.key",
-                        not_pem=os.path.join(HERE, "run.py"), version=version_of(repo))
+                        not_pem=os.path.join(HERE, "run.py"), version=version_of(repo),
+                        disk_dir=certdir)
         env.FEATURES.update(feats)
         env.FEATURES["unix"] = os.name == "posix"
         env.FEATURES["icmp"] = False if a.list else icmp_works()

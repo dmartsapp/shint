@@ -258,7 +258,7 @@ func finish(ok bool) {
 var rootCmd = &cobra.Command{
 	Use:     filepath.Base(os.Args[0]),
 	Short:   "shint - Simple Host INspection Toolkit",
-	Long:    `A simple network utility tool that provides telnet, ping, nmap, udp, web client, tls, ntp, wol, rdns, dns, cidr, ip, ss and listener functionalities.`,
+	Long:    `A simple network utility tool that provides telnet, ping, nmap, udp, web client, tls, ntp, wol, rdns, dns, cidr, ip, ss, disk and listener functionalities.`,
 	Version: Version,
 }
 
@@ -952,7 +952,7 @@ var stopProfiling = func() {}
 // variables above are fully initialised first), runs cobra, and exits with the
 // status the chosen command recorded - see the exit-status notes above.
 func main() {
-	rootCmd.AddCommand(telnetCmd, pingCmd, webCmd, tlsCmd, nmapCmd, udpCmd, ntpCmd, wolCmd, rdnsCmd, dnsCmd, cidrCmd, ipCmd, listenCmd)
+	rootCmd.AddCommand(telnetCmd, pingCmd, webCmd, tlsCmd, nmapCmd, udpCmd, ntpCmd, wolCmd, rdnsCmd, dnsCmd, cidrCmd, ipCmd, diskCmd, listenCmd)
 	rootCmd.AddCommand(platformCommands...)
 	// cobra adds its completion command only when it executes. Adding it here - after
 	// the commands above, since cobra skips it while the root has none - lets it treat

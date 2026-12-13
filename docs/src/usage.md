@@ -16,7 +16,7 @@ shint <command> <target> [flags]
 The target comes first (a host and port, a URL, a port to listen on); flags change how the check runs. Flags can go before or after the target.
 
 ```text
-A simple network utility tool that provides telnet, ping, nmap, udp, web client, tls, ntp, wol, rdns, dns, cidr, ip, ss and listener functionalities.
+A simple network utility tool that provides telnet, ping, nmap, udp, web client, tls, ntp, wol, rdns, dns, cidr, ip, ss, disk and listener functionalities.
 
 Usage:
   shint [command]
@@ -24,6 +24,7 @@ Usage:
 Available Commands:
   cidr        Work out a subnet: network, mask, range and size
   completion  Generate the autocompletion script for the specified shell
+  disk        Measure a disk's IOPS, throughput and latency, through a directory or from a raw device
   dns         Look up DNS records (A, AAAA, MX, TXT, NS, ...) like dig
   help        Help about any command
   ip          List this machine's interfaces and addresses - and with ip route and ip arp, its routes and neighbours
@@ -190,6 +191,7 @@ shint nmap 10.0.0.0/24 -p 22 --interface 10.0.0.5          # an address of this 
 | `cidr` | *(not used: it never waits)* |
 | `ip` | *(not used: it never waits)* |
 | `ss` | *(not used: it never waits)* |
+| `disk` | *(not used: `--duration` sets how long each phase runs)* |
 
 ## Reading the output
 
@@ -208,7 +210,7 @@ Requests sent: 1, Response received: 1, Success: 100%
 Latency: minimum: 267.125µs, average: 267.125µs, maximum: 267.125µs
 Fri Dec 11 08:59:54 CST 2026: [telnet] OK done total_time=474.583µs
 ```
-- The **module** in brackets says which command spoke (`telnet`, `icmp`, `web`, `tls`, `nmap`, `udp`, `ntp`, `wol`, `rdns`, `dns`, `cidr`, `ip`, `ip-route`, `ip-arp`, `ss`, `listen-tcp`, `listen-udp`, `listen-http`).
+- The **module** in brackets says which command spoke (`telnet`, `icmp`, `web`, `tls`, `nmap`, `udp`, `ntp`, `wol`, `rdns`, `dns`, `cidr`, `ip`, `ip-route`, `ip-arp`, `ss`, `disk`, `listen-tcp`, `listen-udp`, `listen-http`).
 - **OK, ERROR or WARN** is the level of that one line. `ERROR` means a check failed, and the run exits 1; `WARN` is advisory and does not fail it (`web -k`, a certificate expiring within `tls --warn-days`); `web` marks a line that shows a response `Response Received`.
 - The `key=value` pairs are easy to `grep` and `awk`; values with spaces are quoted.
 - Commands that repeat a check finish with a **statistics** block: requests sent, responses received, and minimum, average and maximum latency.
@@ -280,6 +282,7 @@ What counts as a failure, per command:
 | `ip route` | there is no route to the address asked about, the routing table could not be read, or the system is not supported yet |
 | `ip arp` | the named interface does not exist, no neighbour is known, the table could not be read, or the system is not supported yet |
 | `ss` | no socket matches the filters (so `ss -l --ports 5432` fails when nothing listens there), the socket tables could not be read, or the system is not supported yet (only Linux and Windows are, so far; the AIX binary has no `ss` - see [ss](ss.md#platforms)) |
+| `disk` | a target could not be used or was refused (too little free space, a write to a device), an I/O failed, or the run was stopped with `Ctrl+C` |
 | `listen` | the port could not be bound |
 
 Results, including `ERROR` lines about failed checks, go to **stdout**; usage errors go to **stderr**. So `shint ... --json | jq` only ever sees JSON.
@@ -314,6 +317,8 @@ The run ended after five of the hundred requests. What you get on `Ctrl+C`:
 - **An attempt that was still in flight is dropped, not counted as a failure**: it never finished, so it neither passed nor failed. The `--delay` pause you may have been in is cut short too.
 - **Exit status `1`**: the run was cut short, exactly as for an interrupted `nmap` scan. (`0` means every requested check passed.)
 - **A second `Ctrl+C` ends the process at once**, for the case where something is stuck.
+
+`disk` stops the phase it is in, prints that phase's result so far with `interrupted` (in `--json`, `"interrupted": true`), removes its files and exits `1`.
 
 The listen commands stop and print their summary, as before.
 

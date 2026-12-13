@@ -55,6 +55,8 @@ type InputParams struct {
 	// TLS is how web treats certificates (#100) - what its text mode notes in
 	// a line each; nil for every other command.
 	TLS *TLSSettings `json:"tls,omitempty"`
+	// Disk is what disk was asked to do (#85); nil for every other command.
+	Disk *DiskSettings `json:"disk,omitempty"`
 	// Targets is what nmap was given when it was more than one target (host
 	// names, addresses, prefixes); Host is empty then. Ports is the port list
 	// nmap was given with --ports, written back sorted with runs as ranges
@@ -574,8 +576,8 @@ type NmapJSONOutput struct {
 }
 
 // LocalJSONOutput is the JSON document of a command that never looks up a
-// name ("cidr", "wol"): JSONOutput without dns_lookup, which would only ever
-// read as a failed lookup. Everything else is the same shape.
+// name ("cidr", "wol", "disk"): JSONOutput without dns_lookup, which would only
+// ever read as a failed lookup. Everything else is the same shape.
 type LocalJSONOutput struct {
 	InputParams    InputParams `json:"input_params"`
 	ModuleName     string      `json:"module_name"`
@@ -584,6 +586,56 @@ type LocalJSONOutput struct {
 	StartTime      int64       `json:"start_time_unixtime_µs"`
 	TotalTimeTaken int64       `json:"total_time_taken_µs"`
 	Error          string      `json:"error"`
+	// Warnings are the run's WARN lines: disk's buffered I/O, for one.
+	Warnings []string `json:"warnings,omitempty"`
+}
+
+// DiskSettings is what "disk" was asked to do (#85): the run's knobs, as they
+// were applied - BlockSizeBytes is the default when --bs was not given.
+type DiskSettings struct {
+	Pattern         string `json:"pattern"`                // "random" or "sequential"
+	Phases          string `json:"phases"`                 // "write,read", "read", "write" or "mixed"
+	ReadPercent     *int   `json:"read_percent,omitempty"` // of a mixed phase (--mix)
+	BlockSizeBytes  int64  `json:"block_size_bytes"`       // one I/O
+	Jobs            int    `json:"jobs"`                   // I/Os in flight
+	WorkingSetBytes int64  `json:"working_set_bytes"`      // 0: the whole device
+	DurationMs      int64  `json:"duration_ms"`            // of each phase
+	Keep            bool   `json:"keep"`                   // files left in place
+}
+
+// DiskStats is one direction of one phase of "disk" on one target: what shint
+// measured itself, each of its own reads or writes timed from the call to its
+// return - never the operating system's disk counters (see docs/src/disk.md).
+type DiskStats struct {
+	Target          string      `json:"target"`            // the directory or device given
+	Kind            string      `json:"kind"`              // "directory" or "device"
+	IO              string      `json:"io"`                // "direct" or "buffered"
+	IONote          string      `json:"io_note,omitempty"` // why buffered
+	Phase           string      `json:"phase"`             // "write", "read" or "mixed"
+	Direction       string      `json:"direction"`         // "read" or "write"
+	Pattern         string      `json:"pattern"`           // "random" or "sequential"
+	BlockSizeBytes  int64       `json:"block_size_bytes"`
+	Jobs            int         `json:"jobs"`
+	WorkingSetBytes int64       `json:"working_set_bytes"`
+	Ops             int64       `json:"ops"`
+	Bytes           int64       `json:"bytes"`
+	Duration        int64       `json:"duration_µs"` // the phase's wall time
+	IOPS            float64     `json:"iops"`
+	BytesPerSecond  float64     `json:"throughput_bytes_per_s"`
+	Latency         DiskLatency `json:"latency_µs"`
+	Interrupted     bool        `json:"interrupted,omitempty"`
+}
+
+// DiskLatency is the spread of one direction's I/O times, in microseconds:
+// min, avg and max exact, the percentiles from a histogram within about 1%.
+type DiskLatency struct {
+	Min  float64 `json:"min"`
+	Avg  float64 `json:"avg"`
+	P50  float64 `json:"p50"`
+	P90  float64 `json:"p90"`
+	P99  float64 `json:"p99"`
+	P999 float64 `json:"p99_9"`
+	Max  float64 `json:"max"`
 }
 
 // LogWithTimestamp formats a single human-readable log line uniformly across
