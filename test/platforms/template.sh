@@ -3,9 +3,9 @@
 #
 # What it does: starts shint's own TCP, UDP and HTTP listeners on 127.0.0.1, checks
 # them with telnet, nmap, udp, wol and web, runs the commands that read this machine
-# (ip, ip route, ip arp, ss, dns and rdns from the hosts file, cidr, ping 127.0.0.1),
-# and - when example.com answers - a few checks over the internet (dns, web, tls,
-# ntp). About a minute. It changes nothing on the machine and needs no root; run it
+# (ip, ip route, ip arp, ss, dns and rdns from the hosts file, cidr, ping 127.0.0.1,
+# disk in a scratch directory), and - when example.com answers - a few checks over
+# the internet (dns, web, tls, ntp). About a minute. It changes nothing on the machine and needs no root; run it
 # as a normal user. Run as root it writes results/<os>-<arch>.root.txt instead, so a
 # privileged run (ping on the BSDs and Solaris needs one) never replaces the normal one.
 #
@@ -218,6 +218,9 @@ check "ip: lists the interfaces, loopback included" 0 "127\.0\.0\.1" ip
 check "cidr: a /24 has 254 hosts" 0 "hosts=254" cidr 192.168.1.0/24
 check "dns: localhost from the hosts file" 0 "data=127\.0\.0\.1" dns localhost A
 check "rdns: 127.0.0.1 has a name" 0 "names=\[" rdns 127.0.0.1
+# disk works in a directory of its own inside the scratch directory, and removes it
+check "disk: writes, then reads, a scratch directory" 0 "OK read .*iops=" disk "$work" --size 8M --duration 1
+check "disk --json: a write phase and a read phase" 0 '"phase": "read"' disk "$work" --size 8M --duration 1 --json
 
 if [ "$EXPECT_ROUTE" = yes ]; then
   check "ip route: lists the routing table" 0 "OK route destination=" ip route

@@ -2,10 +2,10 @@
 #
 # What it does: starts shint's own TCP, UDP and HTTP listeners on 127.0.0.1, checks
 # them with telnet, nmap, udp, wol and web, runs the commands that read this machine
-# (ip, ip route, ip arp, ss, dns and rdns, cidr, ping 127.0.0.1), and - when
-# example.com answers - a few checks over the internet (dns, web, tls, ntp). About a
-# minute. It changes nothing on the machine and needs no administrator rights; run it
-# as a normal user. Run as an administrator it writes results\<os>-<arch>.root.txt
+# (ip, ip route, ip arp, ss, dns and rdns, cidr, ping 127.0.0.1, disk in a scratch
+# directory), and - when example.com answers - a few checks over the internet (dns,
+# web, tls, ntp). About a minute. It changes nothing on the machine and needs no
+# administrator rights; run it as a normal user. Run as an administrator it writes results\<os>-<arch>.root.txt
 # instead, so a privileged run never replaces the normal one.
 #
 # The results file holds which release was tested (its version and the binary's
@@ -195,6 +195,9 @@ try {
     # so these two depend on the machine's setup.
     Soft 'dns: localhost from the hosts file' 'localhost is not in this machine''s hosts file' 0 'data=127\.0\.0\.1' @('dns', 'localhost', 'A')
     Soft 'rdns: 127.0.0.1 has a name' '127.0.0.1 has no name in the hosts file or DNS here' 0 'names=\[' @('rdns', '127.0.0.1')
+    # disk works in a directory of its own inside the scratch directory, and removes it
+    Check 'disk: writes, then reads, a scratch directory' 0 'OK read .*iops=' @('disk', $work, '--size', '8M', '--duration', '1')
+    Check 'disk --json: a write phase and a read phase' 0 '"phase": "read"' @('disk', $work, '--size', '8M', '--duration', '1', '--json')
 
     if ($ExpectRoute -eq 'yes') {
         Check 'ip route: lists the routing table' 0 'OK route destination=' @('ip', 'route')
