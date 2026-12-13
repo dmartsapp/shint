@@ -282,7 +282,7 @@ What counts as a failure, per command:
 | `ip route` | there is no route to the address asked about, the routing table could not be read, or the system is not supported yet |
 | `ip arp` | the named interface does not exist, no neighbour is known, the table could not be read, or the system is not supported yet |
 | `ss` | no socket matches the filters (so `ss -l --ports 5432` fails when nothing listens there), the socket tables could not be read, or the system is not supported yet (only Linux and Windows are, so far; the AIX binary has no `ss` - see [ss](ss.md#platforms)) |
-| `disk` | a target could not be used or was refused (too little free space, a write to a device), an I/O failed, or the run was stopped with `Ctrl+C` |
+| `disk` | a target could not be used or was refused (too little free space, a write to a device) - the others still run - an I/O failed, or the run was stopped with `Ctrl+C` |
 | `listen` | the port could not be bound |
 
 Results, including `ERROR` lines about failed checks, go to **stdout**; usage errors go to **stderr**. So `shint ... --json | jq` only ever sees JSON.
