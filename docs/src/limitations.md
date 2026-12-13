@@ -11,17 +11,19 @@ nav: Limitations
 
 shint is built for 18 platforms. Every release ships all of them. But only two are tested regularly, and that is the biggest limitation there is.
 
-| Platform | Binaries | How it is tested |
-|---|---|---|
-| macOS on Apple silicon | `shint.darwin.arm64` | **Every change.** The whole test suite runs on the maintainer's Mac: the unit and command-line tests, a battery of more than 500 black-box cases, lint and the vulnerability check. A live smoke test against real hosts runs before each release. |
-| Linux on amd64 | `shint.linux.amd64` | **Every merge.** The same test suite runs on GitHub's Ubuntu runners after each merge to `main`. `ss` was also checked against a real Linux host when it was written. |
-| Linux on arm64, 32-bit arm and ppc64le; macOS on Intel | `shint.linux.arm64`, `shint.linux.arm`, `shint.linux.ppc64le`, `shint.darwin.amd64` | **Built, never run by the project.** The code is the same as on their tested siblings, so problems are unlikely, but nobody checks. |
-| Windows 10 on amd64 | `shint.windows.amd64.exe` | **Run for v4.4.0 and v4.5.0**, on Windows 10 (22H2), as a normal user and as an administrator: all 34 checks of its [platform test](#testers-wanted) passed every time. Stopping a run with `Ctrl+C` has not been tried. |
-| FreeBSD on amd64 | `shint.freebsd.amd64` | **Run for v4.4.0 and v4.5.0**, on FreeBSD 14.4, with its [platform test](#testers-wanted). For v4.5.0, 31 checks passed and one was skipped (`ntp`: pool.ntp.org did not answer from that machine), and root can `ping` ([#112](https://github.com/dmartsapp/shint/issues/112)). For v4.4.0, `ip arp` saw no neighbours, fixed before the release. |
-| NetBSD on amd64 | `shint.netbsd.amd64` | **Run for v4.4.0 and v4.5.0**, on NetBSD 11.1: all 32 checks of its platform test passed both times, and for v4.5.0 root can `ping` ([#112](https://github.com/dmartsapp/shint/issues/112)). `ip route` and `ip arp` (IPv4 and IPv6 neighbours) matched `netstat -rn`, `arp -an` and `ndp -an`. |
-| OpenBSD on amd64 | `shint.openbsd.amd64` | **Run for v4.4.0 and v4.5.0**, on OpenBSD 8.0: all 32 checks of its platform test passed both times, and for v4.5.0 root can `ping` ([#112](https://github.com/dmartsapp/shint/issues/112)). For v4.4.0 the platform test itself had to be fixed first (OpenBSD's shell could not parse it), and `ip route` had to leave out the subnet's broadcast entry (fixed); `ip arp` matched `arp -an`. |
-| Solaris 11.4 on amd64 | `shint.solaris.amd64` | **Run for v4.4.0 and v4.5.0**, on Solaris 11.4: all 31 checks of its platform test passed both times, and for v4.5.0 root can `ping` ([#112](https://github.com/dmartsapp/shint/issues/112)). The platform test uses the POSIX tools in `/usr/xpg4/bin` (Solaris's own `grep` has no `-E`); `--interface net0` includes the addresses on `net0:1` and its other logical interfaces (fixed for v4.4.0); `ip route` and `ip arp` say they are not supported yet. |
-| FreeBSD, NetBSD, OpenBSD and Windows on arm64, illumos, Android, AIX | the rest | **Built, never run by the project.** |
+<!-- generated: tested - make readme writes the "Last run" column from test/platforms/results/; the rest is written by hand -->
+| Platform | Binaries | Last run | Notes |
+|---|---|---|---|
+| macOS on Apple silicon | `shint.darwin.arm64` | **Every change**: `make check` on the maintainer's Mac | The unit and command-line tests, a battery of more than 500 black-box cases, lint and the vulnerability check. A live smoke test against real hosts runs before each release. |
+| Linux on amd64 | `shint.linux.amd64` | **Every merge**: `make check` on GitHub's Ubuntu runners | The same test suite. `ss` was also checked against a real Linux host when it was written. |
+| Linux on arm64, 32-bit arm and ppc64le; macOS on Intel | `shint.linux.arm64`, `shint.linux.arm`, `shint.linux.ppc64le`, `shint.darwin.amd64` | **No run committed.** | The code is the same as on their tested siblings, so problems are unlikely, but nobody checks. |
+| Windows on amd64 | `shint.windows.amd64.exe` | ✅ [a dev build of 2026-11-19](https://github.com/dmartsapp/shint/blob/main/test/platforms/results/windows-amd64.txt), Microsoft Windows 10 Pro Education 10.0.19045, as a normal user: 34 passed | Run for v4.4.0 and v4.5.0, before results were committed, on Windows 10 (22H2), as a normal user and as an administrator: all 34 checks of its [platform test](#testers-wanted) passed every time. Stopping a run with `Ctrl+C` has not been tried. |
+| FreeBSD on amd64 | `shint.freebsd.amd64` | **No run committed.** | Run for v4.4.0 and v4.5.0, before results were committed, on FreeBSD 14.4. For v4.5.0, 31 checks passed and one was skipped (`ntp`: pool.ntp.org did not answer from that machine), and root can `ping` ([#112](https://github.com/dmartsapp/shint/issues/112)). For v4.4.0, `ip arp` saw no neighbours, fixed before the release. |
+| NetBSD on amd64 | `shint.netbsd.amd64` | **No run committed.** | Run for v4.4.0 and v4.5.0, before results were committed, on NetBSD 11.1: all 32 checks passed both times, and for v4.5.0 root can `ping` ([#112](https://github.com/dmartsapp/shint/issues/112)). `ip route` and `ip arp` (IPv4 and IPv6 neighbours) matched `netstat -rn`, `arp -an` and `ndp -an`. |
+| OpenBSD on amd64 | `shint.openbsd.amd64` | **No run committed.** | Run for v4.4.0 and v4.5.0, before results were committed, on OpenBSD 8.0: all 32 checks passed both times, and for v4.5.0 root can `ping` ([#112](https://github.com/dmartsapp/shint/issues/112)). For v4.4.0 the platform test itself had to be fixed first (OpenBSD's shell could not parse it), and `ip route` had to leave out the subnet's broadcast entry (fixed); `ip arp` matched `arp -an`. |
+| Solaris 11.4 on amd64 | `shint.solaris.amd64` | **No run committed.** | Run for v4.4.0 and v4.5.0, before results were committed, on Solaris 11.4: all 31 checks passed both times, and for v4.5.0 root can `ping` ([#112](https://github.com/dmartsapp/shint/issues/112)). The platform test uses the POSIX tools in `/usr/xpg4/bin` (Solaris's own `grep` has no `-E`); `--interface net0` includes the addresses on `net0:1` and its other logical interfaces (fixed for v4.4.0); `ip route` and `ip arp` say they are not supported yet. |
+| FreeBSD, NetBSD, OpenBSD and Windows on arm64, illumos, Android, AIX | `shint.freebsd.arm64`, `shint.netbsd.arm64`, `shint.openbsd.arm64`, `shint.windows.arm64.exe`, `shint.illumos.amd64`, `shint.android.arm64`, `shint.aix.ppc64` | **No run committed.** | Never run by the project. |
+<!-- end generated: tested -->
 
 So on everything below the first two rows, **you are the testing**. If shint misbehaves there, an issue with what you ran and what it printed is the only way anyone finds out.
 
@@ -46,7 +48,7 @@ Invoke-WebRequest -OutFile windows-amd64.ps1 https://raw.githubusercontent.com/d
 powershell -ExecutionPolicy Bypass -File .\windows-amd64.ps1 .\shint.windows.amd64.exe
 ```
 
-The script writes `results/freebsd-amd64.txt` (`results\windows-amd64.txt`): which release you tested and the binary's SHA-256, the system and its version, how many checks passed, and the error lines of any that failed - never the machine's name or its addresses. [Open an issue](https://github.com/dmartsapp/shint/issues/new) and attach it: a check that fails on your system is exactly what we need to know. Results that come in are kept in [`test/platforms/results/`](https://github.com/dmartsapp/shint/tree/main/test/platforms/results), one file per platform, and each one is checked against the SHA-256 published with its release.
+The script writes `results/freebsd-amd64.txt` (`results\windows-amd64.txt`), or `freebsd-amd64.root.txt` when you run it as root (an administrator on Windows) - worth a second run on the BSDs and Solaris, where only root can `ping`: which release you tested and the binary's SHA-256, the system and its version, how many checks passed, and the error lines of any that failed - never the machine's name or its addresses. [Open an issue](https://github.com/dmartsapp/shint/issues/new) and attach it: a check that fails on your system is exactly what we need to know. Results that come in are kept in [`test/platforms/results/`](https://github.com/dmartsapp/shint/tree/main/test/platforms/results), one file per platform, and each one is checked against the SHA-256 published with its release.
 
 If you have Go and Python, `make check` runs the whole test suite, which tells us far more.
 
@@ -72,9 +74,11 @@ These are choices, not gaps waiting to be filled. Each one keeps shint simple, s
 
 ## Bugs still open
 
-At the time of writing. The [issue tracker](https://github.com/dmartsapp/shint/issues?q=is%3Aissue+is%3Aopen+label%3Abug) always has the current list.
+The open issues labelled `bug` when this page was last written - each release writes it again. The [issue tracker](https://github.com/dmartsapp/shint/issues?q=is%3Aissue+is%3Aopen+label%3Abug) always has the current list.
 
-None known. v4.5.0 fixed the three that were listed here, all in `ping`'s old library: `--timeout` now limits the name lookup ([#14](https://github.com/dmartsapp/shint/issues/14)), `Ctrl+C` prints the statistics ([#25](https://github.com/dmartsapp/shint/issues/25)), and root can `ping` on the BSDs and Solaris ([#112](https://github.com/dmartsapp/shint/issues/112)).
+<!-- generated: bugs - make readme writes this from the open issues labelled bug -->
+None known.
+<!-- end generated: bugs -->
 
 ## Quirks kept on purpose
 

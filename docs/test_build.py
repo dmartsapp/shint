@@ -154,6 +154,12 @@ class Markdown(unittest.TestCase):
     def render(self, md):
         return build.render_blocks(md.splitlines(), [], set())
 
+    def test_a_comment_line_is_left_out(self):
+        html = self.render("<!-- generated: bugs - make readme writes this -->\nNone known.\n<!-- end generated: bugs -->")
+        self.assertNotIn("<!--", html)
+        self.assertNotIn("generated", html)
+        self.assertIn("None known.", html)
+
     def test_md_links_become_html(self):
         self.assertIn('href="install.html#docker"', self.render("[x](install.md#docker)"))
 

@@ -229,6 +229,10 @@ def render_blocks(lines, headings, used_ids):
             i += 1
             continue
 
+        if re.match(r"^\s*<!--.*-->\s*$", line):   # a comment line: make readme's region markers
+            i += 1
+            continue
+
         fence = re.match(r"^```(\w*)\s*$", line)
         if fence:
             i += 1
@@ -313,7 +317,7 @@ def render_blocks(lines, headings, used_ids):
 
         para = [line.strip()]
         i += 1
-        while (i < len(lines) and lines[i].strip() and not lines[i].startswith(("```", ":::", ">", "#", "|"))
+        while (i < len(lines) and lines[i].strip() and not lines[i].startswith(("```", ":::", ">", "#", "|", "<!--"))
                and not LIST_RE.match(lines[i])):
             para.append(lines[i].strip())
             i += 1
