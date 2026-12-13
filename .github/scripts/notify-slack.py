@@ -427,6 +427,20 @@ def release_summary(text):
     return None
 
 
+def patch_of(tag):
+    """For a patch release (v4.5.2), its minor version and that version's first
+    release: ("v4.5", "v4.5.0"); None for vX.Y.0. A patch carries everything new in
+    its minor version, and its announcement says so (owner's rule, 2026-12-13)."""
+    m = re.match(r"^(v\d+\.\d+)\.(\d+)$", tag)
+    if not m or m.group(2) == "0":
+        return None
+    return m.group(1), m.group(1) + ".0"
+
+
+def release_page(tag):
+    return "https://github.com/dmartsapp/shint/releases/tag/%s" % tag
+
+
 def build_announcement(tag, summary, entries, release_url):
     """The release announcement, posted after the result when everything passed, or
     None when the changelog has nothing for this version. Pure: no network."""
@@ -455,6 +469,12 @@ def build_announcement(tag, summary, entries, release_url):
     blocks = [
         {"type": "section", "text": {"type": "mrkdwn", "text": intro}},
         {"type": "section", "text": {"type": "mrkdwn", "text": "*What's new*\n" + "\n".join(bullets)}},
+    ]
+    patch = patch_of(tag)
+    if patch:
+        blocks.append({"type": "section", "text": {"type": "mrkdwn", "text":
+                       "A patch of %s, so it also has everything new in %s: <%s|%s release notes>" % (patch[0], patch[0], release_page(patch[1]), patch[1])}})
+    blocks += [
         {"type": "context", "elements": [{"type": "mrkdwn", "text": "  ·  ".join(get)}]},
         {"type": "actions", "elements": buttons},
     ]
@@ -475,6 +495,10 @@ def build_discussion(tag, summary, entries, release_url):
     release_url = release_url or "https://github.com/dmartsapp/shint/releases/tag/%s" % tag
     lines = ["**shint %s is out.**%s" % (tag, " " + summary if summary else ""), "", "## What's new", ""]
     lines += ["- " + headline(e) for e in items]
+    patch = patch_of(tag)
+    if patch:
+        lines += ["", "This is a patch of %s, so it also has everything new in %s: see the [%s release notes](%s) and the [changelog](%s)." % (
+            patch[0], patch[0], patch[1], release_page(patch[1]), CHANGELOG_URL)]
     lines += ["", "Every change, with the details, is in the [release notes](%s) and the [changelog](%s)." % (release_url, CHANGELOG_URL),
               "", "## Get it", "",
               "- [Download from the release](%s): a binary for each platform, with checksums, signed attestations and SBOMs" % release_url,

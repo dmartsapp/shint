@@ -341,6 +341,19 @@ jobs:
             echo "### What's new" >> release_notes.md
             echo "" >> release_notes.md
             printf '%s\n' "$SECTION" >> release_notes.md
+            # A patch carries everything new in its minor version (owner's rule,
+            # 2026-12-13): v4.5.2, a fix for v4.5.1's pipeline, must not read as if
+            # it were only that fix.
+            EARLIER="$(bash .github/scripts/changelog-minor.sh "$TAG" || true)"
+            if [ -n "$EARLIER" ]; then
+              MINOR="${TAG%.*}"
+              echo "" >> release_notes.md
+              echo "### Also in this release: what's new in $MINOR" >> release_notes.md
+              echo "" >> release_notes.md
+              echo "$TAG is a patch of $MINOR, so it has everything the releases before it in $MINOR brought:" >> release_notes.md
+              echo "" >> release_notes.md
+              printf '%s\n' "$EARLIER" >> release_notes.md
+            fi
           else
             echo "### Commit Message" >> release_notes.md
             echo "" >> release_notes.md

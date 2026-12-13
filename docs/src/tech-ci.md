@@ -306,7 +306,7 @@ Every binary has a `<binary>.sha256` next to it (a line in the format `sha256sum
 
 The notes are assembled by `github-release`, for the draft, and contain, in order:
 
-1. **What's new**: the changelog's section for the tag (`.github/scripts/changelog-section.sh`); the tagged commit's message only when the changelog has no section for it. See [Releases and tagging](tech-release.md).
+1. **What's new**: the changelog's section for the tag (`.github/scripts/changelog-section.sh`); the tagged commit's message only when the changelog has no section for it. For a patch (vX.Y.Z with Z above 0), an **Also in this release: what's new in vX.Y** section follows, with the changelog's sections of the earlier vX.Y releases, newest first (`.github/scripts/changelog-minor.sh`). See [Releases and tagging](tech-release.md).
 2. A **Verify your download** paragraph with the checksum and `gh attestation verify` commands, and the SBOMs.
 3. A **compare link** from the previous tag, and a `git diff --stat` summary (limited to 60,000 characters, to stay under GitHub's release-body size limit).
 

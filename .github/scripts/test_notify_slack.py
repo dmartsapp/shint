@@ -449,7 +449,7 @@ class AnnouncementTests(unittest.TestCase):
         self.assertIn("go install github.com/dmartsapp/shint/v4@v4.0.6", t)
         self.assertNotIn("battery runs", t)            # release-process entries are for builders, not users
         self.assertNotIn("Not this one", t)
-        self.assertEqual([b["text"]["text"] for b in a["attachments"][0]["blocks"][3]["elements"]], ["Release notes", "Changelog", "Documentation"])
+        self.assertEqual([b["text"]["text"] for b in [b for b in a["attachments"][0]["blocks"] if b["type"] == "actions"][0]["elements"]], ["Release notes", "Changelog", "Documentation"])
         self.assertIsNone(ns.build_announcement("v4.0.9", None, [], None))
 
     def test_announcement_counts_what_it_leaves_out(self):
@@ -458,7 +458,19 @@ class AnnouncementTests(unittest.TestCase):
         text = a["attachments"][0]["blocks"][1]["text"]["text"]
         self.assertIn("...and 4 more in the release notes", text)
         self.assertLess(len(text), 3000)               # Slack's limit for a section
-        self.assertNotIn("Release notes", json.dumps(a["attachments"][0]["blocks"][3]))   # no release URL, no button
+        self.assertNotIn("Release notes", json.dumps([b for b in a["attachments"][0]["blocks"] if b["type"] == "actions"]))   # no release URL, no button
+
+    def test_a_patch_points_to_its_minor_version(self):
+        self.assertEqual(ns.patch_of("v4.5.2"), ("v4.5", "v4.5.0"))
+        self.assertIsNone(ns.patch_of("v4.6.0"))
+        self.assertIsNone(ns.patch_of("v4.6"))
+        entries = ["**Fills the repository.**"]
+        a = json.dumps(ns.build_announcement("v4.5.2", None, entries, None))
+        self.assertIn("A patch of v4.5, so it also has everything new in v4.5: <https://github.com/dmartsapp/shint/releases/tag/v4.5.0|v4.5.0 release notes>", a)
+        body = ns.build_discussion("v4.5.2", None, entries, None)
+        self.assertIn("This is a patch of v4.5, so it also has everything new in v4.5: see the [v4.5.0 release notes](https://github.com/dmartsapp/shint/releases/tag/v4.5.0)", body)
+        self.assertNotIn("patch of", json.dumps(ns.build_announcement("v4.6.0", None, entries, None)))
+        self.assertNotIn("patch of", ns.build_discussion("v4.6.0", None, entries, None))
 
     def test_discussion(self):
         body = ns.build_discussion("v4.0.6", "Two wrong answers fixed", ns.changelog_entries(CHANGELOG, "v4.0.6"), None)

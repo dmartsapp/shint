@@ -309,6 +309,7 @@ workflows:
 	python3 .github/scripts/test_check_report.py
 	bash .github/scripts/test-attest.sh
 	bash .github/scripts/test-changelog-section.sh
+	bash .github/scripts/test-changelog-minor.sh
 	python3 test/profile/test_profile.py
 	python3 test/platforms/test_platforms.py
 	python3 test/platforms/platforms.py check
