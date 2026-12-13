@@ -71,6 +71,52 @@ def keep_leaves_files():
 
 add_func("U.keep-leaves-files", keep_leaves_files, group="U disk")
 
+
+def targets(*want):
+    def check(r):
+        got = [(s["phase"], s["kind"]) for s in doc(r)["stats"]]
+        return None if got == list(want) else "stats %s, want %s" % (got, list(want))
+    return check
+
+
+def totals_add_up(r):
+    st = doc(r)["stats"]
+    if len(st) != 3:
+        return "%d stats, want two folders and a total" % len(st)
+    a, b, t = st
+    if t["target"] != "total" or t["targets"] != 2 or t["ops"] != a["ops"] + b["ops"] or t["jobs"] != a["jobs"] + b["jobs"]:
+        return "total %s does not add up %s and %s" % (t, a["ops"], b["ops"])
+    return None
+
+
+def stat_check(test, why):
+    return lambda r: None if all(test(s) for s in doc(r)["stats"]) else why
+
+
+# several folders at once; --rate; --randombs; --smallfiles
+disk("two-folders-at-once", ["{disk_dir}"] + QUICK + ["--write", "--json"], rc=0, check=totals_add_up)
+disk("two-folders-both-phases", ["{disk_dir}"] + QUICK + ["--json"], rc=0, max=12,
+     check=targets(("write", "directory"), ("write", "directory"), ("write", "total"),
+                   ("read", "directory"), ("read", "directory"), ("read", "total")))
+disk("rate-50", QUICK + ["--rate", "50", "--jobs", "2", "--write", "--json"], rc=0,
+     check=stat_check(lambda s: 50 <= s["ops"] <= 102 and s["rate_per_job"] == 50, "--rate 50 for 2 jobs and 1s should make about 100 writes"))
+disk("randombs", QUICK + ["--randombs", "4K-64K", "--json"], rc=0, max=12,
+     check=stat_check(lambda s: s["block_size_bytes"] == 0 and s["block_size_min_bytes"] == 4096 and s["block_size_max_bytes"] == 65536
+                      and 4096 < s["bytes"] // s["ops"] < 65536 and s["bytes"] % 4096 == 0, "I/O sizes not spread across 4K-64K"))
+disk("randombs-seq", QUICK + ["--randombs", "8K-1M", "--seq", "--read"], rc=0)
+disk("randombs-one-size", QUICK + ["--randombs", "16K-16K", "--write", "--json"], rc=0,
+     check=stat_check(lambda s: s["bytes"] == s["ops"] * 16384, "--randombs 16K-16K is always 16K"))
+disk("smallfiles", ["--smallfiles", "--duration", "1", "--json"], rc=0, max=12,
+     check=phases(("create", "write"), ("read", "read"), ("delete", "delete")))
+disk("smallfiles-cleans-up", ["--smallfiles", "--duration", "1"], rc=0, max=12, check=left_nothing, serial=True)
+disk("smallfiles-sizes", ["--smallfiles", "--size", "1500", "--jobs", "3", "--duration", "1", "--json"], rc=0, max=12,
+     check=stat_check(lambda s: s["io"] == "buffered" and s["file_size_bytes"] == 1500 and (s["phase"] == "delete" or s["bytes"] == s["ops"] * 1500),
+                      "1500-byte files are written whole, buffered"))
+disk("smallfiles-rate", ["--smallfiles", "--rate", "20", "--duration", "1", "--json"], rc=0, max=12,
+     check=lambda r: None if 10 <= doc(r)["stats"][0]["ops"] <= 21 else "--rate 20 should create about 20 files")
+disk("smallfiles-two-folders", ["{disk_dir}", "--smallfiles", "--duration", "1"], rc=0, max=12,
+     contains=["create target=total targets=2", "read target=total targets=2", "delete target=total targets=2", "files_per_s="])
+
 # usage errors (2)
 disk("seq-and-rand", ["--seq", "--rand"], rc=2)
 disk("mix-and-read", ["--mix", "50", "--read"], rc=2)
@@ -85,9 +131,21 @@ disk("jobs-too-many", ["--jobs", "100000"], rc=2)
 disk("duration-0", ["--duration", "0"], rc=2)
 disk("duration-too-long", ["--duration", "100000"], rc=2)
 disk("size-0", ["--size", "0"], rc=2)
+disk("rate-negative", ["--rate", "-1"], rc=2)
+disk("rate-too-high", ["--rate", "2000000"], rc=2)
+disk("randombs-no-range", ["--randombs", "64K"], rc=2)
+disk("randombs-upside-down", ["--randombs", "64K-4K"], rc=2)
+disk("randombs-not-4k-multiple", ["--randombs", "4K-5000"], rc=2)
+disk("randombs-and-bs", ["--randombs", "4K-64K", "--bs", "8K"], rc=2)
+disk("smallfiles-and-read", ["--smallfiles", "--read"], rc=2)
+disk("smallfiles-and-mix", ["--smallfiles", "--mix", "50"], rc=2)
+disk("smallfiles-and-bs", ["--smallfiles", "--bs", "8K"], rc=2)
+disk("smallfiles-too-big", ["--smallfiles", "--size", "2M"], rc=2)
 add("U.no-arg", ["disk"], rc=2, group="U disk", max=5)
 
 # refusals (1)
 disk("size-under-one-block-per-job", ["--size", "8K", "--jobs", "4", "--duration", "1"], rc=1, contains=["refused"])
 add("U.missing-target", ["disk", "{disk_dir}/no-such-dir", "--duration", "1"], rc=1, group="U disk", max=5, contains=["cannot use"])
+add("U.one-good-one-missing", ["disk", "{disk_dir}", "{disk_dir}/no-such-dir", "--write"] + QUICK, rc=1, group="U disk", max=10,
+    contains=["cannot use", "write target="], absent=["target=total"])
 add("U.regular-file", ["disk", "{not_pem}", "--duration", "1"], rc=1, group="U disk", max=5, contains=["not a directory or a device"])

@@ -109,14 +109,24 @@ func TestCheck(t *testing.T) {
 		change func(*Options)
 		want   string
 	}{
-		"mix with read":  {func(o *Options) { o.Mix, o.Read = 50, true }, "--mix sets both directions"},
-		"mix over 100":   {func(o *Options) { o.Mix = 101 }, "0 to 100"},
-		"no jobs":        {func(o *Options) { o.Jobs = 0 }, "--jobs must be between 1 and 256"},
-		"too many jobs":  {func(o *Options) { o.Jobs = 257 }, "--jobs must be between 1 and 256"},
-		"odd block":      {func(o *Options) { o.BlockSize = 5000 }, "--bs must be a multiple of 4K"},
-		"huge block":     {func(o *Options) { o.BlockSize = 128 << 20 }, "--bs must be a multiple of 4K"},
-		"short duration": {func(o *Options) { o.Duration = 0 }, "--duration must be between 1 and 3600"},
-		"long duration":  {func(o *Options) { o.Duration = 2 * time.Hour }, "--duration must be between 1 and 3600"},
+		"mix with read":        {func(o *Options) { o.Mix, o.Read = 50, true }, "--mix sets both directions"},
+		"mix over 100":         {func(o *Options) { o.Mix = 101 }, "0 to 100"},
+		"no jobs":              {func(o *Options) { o.Jobs = 0 }, "--jobs must be between 1 and 256"},
+		"too many jobs":        {func(o *Options) { o.Jobs = 257 }, "--jobs must be between 1 and 256"},
+		"odd block":            {func(o *Options) { o.BlockSize = 5000 }, "--bs must be a multiple of 4K"},
+		"huge block":           {func(o *Options) { o.BlockSize = 128 << 20 }, "--bs must be a multiple of 4K"},
+		"short duration":       {func(o *Options) { o.Duration = 0 }, "--duration must be between 1 and 3600"},
+		"long duration":        {func(o *Options) { o.Duration = 2 * time.Hour }, "--duration must be between 1 and 3600"},
+		"bs and randombs":      {func(o *Options) { o.BlockSize, o.MinBlock, o.MaxBlock = 8192, 4096, 8192 }, "--bs and --randombs cannot be used together"},
+		"randombs upside down": {func(o *Options) { o.MinBlock, o.MaxBlock = 8192, 4096 }, "MIN no more than MAX"},
+		"randombs odd":         {func(o *Options) { o.MinBlock, o.MaxBlock = 4096, 5000 }, "both multiples of 4K"},
+		"randombs huge":        {func(o *Options) { o.MinBlock, o.MaxBlock = 4096, 128<<20 }, "between 4K and 64M"},
+		"negative rate":        {func(o *Options) { o.Rate = -1 }, "--rate is I/Os a second"},
+		"huge rate":            {func(o *Options) { o.Rate = MaxRate + 1 }, "--rate is I/Os a second"},
+		"small and read":       {func(o *Options) { o.SmallFiles, o.Read = true, true }, "--smallfiles has its own phases"},
+		"small and mix":        {func(o *Options) { o.SmallFiles, o.Mix = true, 50 }, "--smallfiles has its own phases"},
+		"small and bs":         {func(o *Options) { o.SmallFiles, o.BlockSize = true, 8192 }, "give a file's size with --size"},
+		"small too big":        {func(o *Options) { o.SmallFiles, o.Size = true, 2<<20 }, "up to 1M"},
 	} {
 		o := good
 		c.change(&o)
@@ -138,6 +148,8 @@ func TestPhases(t *testing.T) {
 		{Options{Mix: -1, Write: true}, false, "write"},
 		{Options{Mix: 70}, false, "mixed"},
 		{Options{Mix: -1}, true, "read"},
+		{Options{Mix: -1, SmallFiles: true}, false, "create,read,delete"},
+		{Options{Mix: -1, SmallFiles: true, Keep: true}, false, "create,read"},
 	} {
 		if got := phaseNames(c.o.phases(c.device)); got != c.want {
 			t.Errorf("%+v device=%v: %s, want %s", c.o, c.device, got, c.want)
@@ -145,6 +157,9 @@ func TestPhases(t *testing.T) {
 	}
 	if (Options{}).blockSize() != 4096 || (Options{Sequential: true}).blockSize() != 1<<20 || (Options{BlockSize: 8192}).blockSize() != 8192 {
 		t.Error("default block sizes: 4K random, 1M sequential")
+	}
+	if o := (Options{MinBlock: 4096, MaxBlock: 65536}); o.blockSize() != 65536 || o.bsText() != "4KiB-64KiB" {
+		t.Error("--randombs: buffers are sized to the largest")
 	}
 }
 
@@ -338,7 +353,7 @@ func TestTextMode(t *testing.T) {
 	if !ok {
 		t.Fatal(out)
 	}
-	for _, want := range []string{"[disk] OK start target=", "kind=directory", "phases=write,read", "[disk] OK filled files=2 size=1MiB",
+	for _, want := range []string{"[disk] OK start target=", "kind=directory", "phases=write,read", "[disk] OK filled target=", "files=2 size=1MiB",
 		"[disk] OK write target=", "[disk] OK read target=", " p99.9=", "[disk] OK removed files=", "[disk] OK done targets=1"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in\n%s", want, out)

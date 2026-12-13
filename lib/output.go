@@ -596,19 +596,28 @@ type DiskSettings struct {
 	Pattern         string `json:"pattern"`                // "random" or "sequential"
 	Phases          string `json:"phases"`                 // "write,read", "read", "write" or "mixed"
 	ReadPercent     *int   `json:"read_percent,omitempty"` // of a mixed phase (--mix)
-	BlockSizeBytes  int64  `json:"block_size_bytes"`       // one I/O
-	Jobs            int    `json:"jobs"`                   // I/Os in flight
-	WorkingSetBytes int64  `json:"working_set_bytes"`      // 0: the whole device
+	BlockSizeBytes  int64  `json:"block_size_bytes"`       // one I/O; 0 with --randombs or --smallfiles
+	Jobs            int    `json:"jobs"`                   // I/Os in flight in each target
+	WorkingSetBytes int64  `json:"working_set_bytes"`      // of each target; 0: the whole device, or --smallfiles
 	DurationMs      int64  `json:"duration_ms"`            // of each phase
 	Keep            bool   `json:"keep"`                   // files left in place
+	// BlockSizeMinBytes and BlockSizeMaxBytes are --randombs: each I/O's size was
+	// picked at random between them, in 4K steps.
+	BlockSizeMinBytes int64 `json:"block_size_min_bytes,omitempty"`
+	BlockSizeMaxBytes int64 `json:"block_size_max_bytes,omitempty"`
+	RatePerJob        int   `json:"rate_per_job,omitempty"` // --rate: I/Os (files) a second for each job; 0: no limit
+	SmallFiles        bool  `json:"small_files,omitempty"`  // --smallfiles: phases create, read and delete whole files
+	FileSizeBytes     int64 `json:"file_size_bytes,omitempty"`
 }
 
 // DiskStats is one direction of one phase of "disk" on one target: what shint
 // measured itself, each of its own reads or writes timed from the call to its
 // return - never the operating system's disk counters (see docs/src/disk.md).
 type DiskStats struct {
-	Target string `json:"target"` // the directory or device given
-	Kind   string `json:"kind"`   // "directory" or "device"
+	Target string `json:"target"` // the directory or device given; "total" for all of them together
+	Kind   string `json:"kind"`   // "directory", "device", or "total"
+	// Targets is how many directories and devices a "total" adds up, measured at the same time.
+	Targets int `json:"targets,omitempty"`
 	// Filesystem is the directory's filesystem as the system names it (ext4, apfs, zfs, nfs4,
 	// cifs, NTFS ...), when it can be read; NetworkFilesystem says its files are on another
 	// machine (NFS, SMB, sshfs, a Windows network drive), so the run measured that too.
@@ -616,10 +625,14 @@ type DiskStats struct {
 	NetworkFilesystem bool        `json:"network_filesystem,omitempty"`
 	IO                string      `json:"io"`                // "direct" or "buffered"
 	IONote            string      `json:"io_note,omitempty"` // why buffered
-	Phase             string      `json:"phase"`             // "write", "read" or "mixed"
-	Direction         string      `json:"direction"`         // "read" or "write"
+	Phase             string      `json:"phase"`             // "write", "read" or "mixed"; "create", "read" or "delete" with --smallfiles
+	Direction         string      `json:"direction"`         // "read", "write"; "delete" with --smallfiles
 	Pattern           string      `json:"pattern"`           // "random" or "sequential"
-	BlockSizeBytes    int64       `json:"block_size_bytes"`
+	BlockSizeBytes    int64       `json:"block_size_bytes"`  // 0 with --randombs (see min and max) or --smallfiles
+	BlockSizeMinBytes int64       `json:"block_size_min_bytes,omitempty"`
+	BlockSizeMaxBytes int64       `json:"block_size_max_bytes,omitempty"`
+	FileSizeBytes     int64       `json:"file_size_bytes,omitempty"` // --smallfiles: ops are files, iops files a second
+	RatePerJob        int         `json:"rate_per_job,omitempty"`
 	Jobs              int         `json:"jobs"`
 	WorkingSetBytes   int64       `json:"working_set_bytes"`
 	Ops               int64       `json:"ops"`

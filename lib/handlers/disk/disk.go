@@ -1,7 +1,8 @@
 // Package disk is "shint disk" (#85): how a disk performs under sequential and
 // random I/O - IOPS, throughput and latency percentiles - through a directory
 // (shint's own files, written, read back and removed) or straight from a raw
-// device (read only: writing to a device is #133).
+// device (read only: writing to a device is #133). Several directories and
+// devices are measured at the same time, each with its own --jobs.
 //
 // The numbers are shint's own: each of its reads and writes timed from the call
 // to its return, and the bytes it moved. It never reads the operating system's
@@ -13,17 +14,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math/rand/v2"
-	"os"
-	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
-	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 )
 
 const diskModule = "disk"
@@ -42,14 +38,20 @@ const (
 	// direct I/O needs the device's logical block size, and 4096 covers both
 	// 512-byte and 4K-sector disks. A device reporting a larger one uses that.
 	Alignment = 4096
-	// DefaultSize is a directory run's working set: the total of its files.
+	// DefaultSize is a directory's working set: the total of its files.
 	DefaultSize = 1 << 30
+	// DefaultSmallFile is a file's size with --smallfiles when --size is not given.
+	DefaultSmallFile = 4 << 10
+	// MaxSmallFile bounds --size with --smallfiles: past it a file is not small.
+	MaxSmallFile = 1 << 20
 	// DefaultDuration is how long each phase runs.
 	DefaultDuration = 10 * time.Second
-	// MaxBlockSize bounds --bs: one I/O.
+	// MaxBlockSize bounds --bs and --randombs: one I/O.
 	MaxBlockSize = 64 << 20
-	// MaxJobs bounds --jobs: I/Os in flight.
+	// MaxJobs bounds --jobs: I/Os in flight in each directory or device.
 	MaxJobs = 256
+	// MaxRate bounds --rate: I/Os a second for each job.
+	MaxRate = 1_000_000
 	// MaxDuration bounds --duration: an hour a phase.
 	MaxDuration = time.Hour
 	// minFreePercent is how much of a filesystem a run must leave free.
@@ -67,8 +69,12 @@ type Options struct {
 	Write      bool          // --write
 	Mix        int           // --mix: the percentage of reads; -1 when not given
 	BlockSize  int64         // --bs; 0: 4 KiB random, 1 MiB sequential
-	Jobs       int           // --jobs
-	Size       int64         // --size: the working set; 0: DefaultSize, or a whole device
+	MinBlock   int64         // --randombs MIN-MAX: each I/O's size picked at random between
+	MaxBlock   int64         // the two, in 4K steps; both 0 without it
+	Jobs       int           // --jobs, in each target
+	Rate       int           // --rate: I/Os (files with --smallfiles) a second for each job; 0: as fast as it goes
+	SmallFiles bool          // --smallfiles: create, read and delete small files
+	Size       int64         // --size: each target's working set (0: DefaultSize, or a whole device); a file's size with --smallfiles
 	Duration   time.Duration // --duration, of each phase
 	Keep       bool          // --keep the directory run's files
 }
@@ -84,6 +90,19 @@ func (o Options) Check() error {
 		return fmt.Errorf("--jobs must be between 1 and %d, got %d", MaxJobs, o.Jobs)
 	case o.BlockSize != 0 && (o.BlockSize < Alignment || o.BlockSize > MaxBlockSize || o.BlockSize%Alignment != 0):
 		return fmt.Errorf("--bs must be a multiple of 4K between 4K and 64M (direct I/O needs whole blocks), got %d", o.BlockSize)
+	case o.MaxBlock > 0 && o.BlockSize != 0:
+		return errors.New("--bs and --randombs cannot be used together: --bs is one size for every I/O, --randombs a range to pick from")
+	case (o.MinBlock != 0 || o.MaxBlock != 0) && (o.MinBlock < Alignment || o.MaxBlock > MaxBlockSize || o.MinBlock > o.MaxBlock ||
+		o.MinBlock%Alignment != 0 || o.MaxBlock%Alignment != 0):
+		return fmt.Errorf("--randombs is MIN-MAX, such as 4K-64K: both multiples of 4K between 4K and 64M, MIN no more than MAX, got %d-%d", o.MinBlock, o.MaxBlock)
+	case o.Rate < 0 || o.Rate > MaxRate:
+		return fmt.Errorf("--rate is I/Os a second for each job, 1 to %d (0: as fast as it goes), got %d", MaxRate, o.Rate)
+	case o.SmallFiles && (o.Read || o.Write || o.Mix >= 0):
+		return errors.New("--smallfiles has its own phases (create, read, delete): use it without --read, --write and --mix")
+	case o.SmallFiles && (o.BlockSize != 0 || o.MaxBlock != 0):
+		return errors.New("--smallfiles writes and reads each file whole: give a file's size with --size, not --bs or --randombs")
+	case o.SmallFiles && o.Size > MaxSmallFile:
+		return fmt.Errorf("--smallfiles makes small files: --size is a file's size, up to 1M, got %s", bytesText(o.Size))
 	case o.Duration < time.Second || o.Duration > MaxDuration:
 		return fmt.Errorf("--duration must be between 1 and %d seconds, got %v", int(MaxDuration/time.Second), o.Duration)
 	case o.Size < 0:
@@ -92,14 +111,34 @@ func (o Options) Check() error {
 	return nil
 }
 
+// blockSize is one I/O's size, or with --randombs the largest: what buffers and
+// each job's share are sized by.
 func (o Options) blockSize() int64 {
-	if o.BlockSize > 0 {
+	switch {
+	case o.MaxBlock > 0:
+		return o.MaxBlock
+	case o.BlockSize > 0:
 		return o.BlockSize
-	}
-	if o.Sequential {
+	case o.Sequential:
 		return 1 << 20
 	}
 	return 4 << 10
+}
+
+// bsText is the block size as a line says it: 4KiB, or 4KiB-64KiB with --randombs.
+func (o Options) bsText() string {
+	if o.MaxBlock > 0 {
+		return bytesText(o.MinBlock) + "-" + bytesText(o.MaxBlock)
+	}
+	return bytesText(o.blockSize())
+}
+
+// fileSize is a file's size with --smallfiles.
+func (o Options) fileSize() int64 {
+	if o.Size > 0 {
+		return o.Size
+	}
+	return DefaultSmallFile
 }
 
 func (o Options) pattern() string {
@@ -110,25 +149,32 @@ func (o Options) pattern() string {
 }
 
 // phase is one measured stretch of a run: readPercent of its I/Os are reads.
+// A small-file phase (create, read or delete) works on whole files instead.
 type phase struct {
-	name        string // "write", "read" or "mixed"
+	name        string // "write", "read", "mixed"; "create", "read", "delete" with --smallfiles
 	readPercent int
+	small       bool
 }
 
 // phases: a device is read; a directory is written and then read back, unless
-// --read, --write or --mix says otherwise.
+// --read, --write or --mix says otherwise; --smallfiles creates, reads and
+// deletes files (--keep leaves them, so it does not delete).
 func (o Options) phases(device bool) []phase {
 	switch {
 	case device:
-		return []phase{{"read", 100}}
+		return []phase{{name: "read", readPercent: 100}}
+	case o.SmallFiles && o.Keep:
+		return []phase{{"create", 0, true}, {"read", 100, true}}
+	case o.SmallFiles:
+		return []phase{{"create", 0, true}, {"read", 100, true}, {"delete", 0, true}}
 	case o.Mix >= 0:
-		return []phase{{"mixed", o.Mix}}
+		return []phase{{name: "mixed", readPercent: o.Mix}}
 	case o.Read && !o.Write:
-		return []phase{{"read", 100}}
+		return []phase{{name: "read", readPercent: 100}}
 	case o.Write && !o.Read:
-		return []phase{{"write", 0}}
+		return []phase{{name: "write"}}
 	}
-	return []phase{{"write", 0}, {"read", 100}}
+	return []phase{{name: "write"}, {name: "read", readPercent: 100}}
 }
 
 func phaseNames(ps []phase) string {
@@ -139,15 +185,16 @@ func phaseNames(ps []phase) string {
 	return strings.Join(names, ",")
 }
 
-// run is one Run's state: what it prints and collects.
+// run is one Run's state: what it prints and collects. Its methods may be
+// called from the goroutines that fill several targets at once.
 type run struct {
 	o        Options
 	json     bool
+	mu       sync.Mutex
 	stats    []lib.DiskStats
 	warnings []string
 	err      string // the first error, the JSON document's
 	pool     pool
-	fs       fsInfo // the filesystem of the directory being measured; zero for a device
 }
 
 func (r *run) line(level, msg string) {
@@ -157,6 +204,8 @@ func (r *run) line(level, msg string) {
 }
 
 func (r *run) fail(msg string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	if r.err == "" {
 		r.err = msg
 	}
@@ -164,452 +213,88 @@ func (r *run) fail(msg string) {
 }
 
 func (r *run) warn(msg string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.warnings = append(r.warnings, msg)
 	r.line(lib.LevelWarn, msg)
 }
 
-// Run measures each target in turn and reports true when every phase of every
-// target ran to the end without an error. Ctrl+C ends the phase running, reports
-// what it measured, removes the run's files, and reports false.
+// Run measures every target at the same time - each phase starts on all of
+// them together and runs for --duration - and reports true when every phase of
+// every target ran to the end without an error. A target that cannot be used is
+// reported and the others still run. Ctrl+C ends the phase running, reports what
+// it measured, removes the run's files, and reports false.
 func Run(ctx context.Context, o Options, jsonoutput *bool) (ok bool) {
 	start := time.Now()
 	r := &run{o: o, json: *jsonoutput, pool: newPool()}
 	ok = true
-	for _, target := range o.Targets {
-		if !r.target(ctx, target) {
-			ok = false
-		}
+	var ts []*target
+	for _, path := range o.Targets {
 		if ctx.Err() != nil {
 			break
 		}
+		t := r.prepare(path)
+		if t == nil {
+			ok = false
+			continue
+		}
+		ts = append(ts, t)
+	}
+	if ctx.Err() == nil && len(ts) > 0 && !r.measure(ctx, ts) {
+		ok = false
+	}
+	if ctx.Err() != nil {
+		ok = false
 	}
 	if r.json {
-		end := time.Now()
-		devices := devicesOnly(r.stats)
-		size := o.Size
-		if size == 0 && !devices {
-			size = DefaultSize
-		}
-		settings := &lib.DiskSettings{Pattern: o.pattern(), Phases: phaseNames(o.phases(devices)),
-			BlockSizeBytes: o.blockSize(), Jobs: o.Jobs, WorkingSetBytes: size, DurationMs: o.Duration.Milliseconds(), Keep: o.Keep}
-		if o.Mix >= 0 && !devices {
-			mix := o.Mix
-			settings.ReadPercent = &mix
-		}
-		out := lib.LocalJSONOutput{
-			InputParams:    lib.InputParams{Mode: diskModule, Data: strings.Join(o.Targets, ","), Sequential: o.Sequential, Disk: settings},
-			ModuleName:     diskModule,
-			Stats:          r.stats,
-			StartTime:      start.UnixMicro(),
-			EndTime:        end.UnixMicro(),
-			TotalTimeTaken: end.Sub(start).Microseconds(),
-			Error:          r.err,
-			Warnings:       r.warnings,
-		}
-		if out.Stats == nil {
-			out.Stats = []lib.DiskStats{}
-		}
-		js, _ := json.MarshalIndent(out, "", "  ")
-		fmt.Println(string(js))
+		r.printJSON(start, ts)
 		return ok
 	}
 	r.line(lib.LevelOK, "done "+lib.Fields("targets", len(o.Targets), "total_time", time.Since(start).Round(time.Millisecond)))
 	return ok
 }
 
-// devicesOnly: every target measured was a device, so the run's phases were "read".
-func devicesOnly(stats []lib.DiskStats) bool {
-	for _, s := range stats {
-		if s.Kind != "device" {
-			return false
+func (r *run) printJSON(start time.Time, ts []*target) {
+	o := r.o
+	end := time.Now()
+	devices := len(ts) > 0
+	for _, t := range ts {
+		if t.kind != "device" {
+			devices = false
 		}
 	}
-	return len(stats) > 0
-}
-
-// target measures one directory or device.
-func (r *run) target(ctx context.Context, path string) bool {
-	if isDevicePath(path) {
-		return r.device(ctx, path)
-	}
-	info, err := os.Stat(path)
-	switch {
-	case err != nil:
-		r.fail("cannot use " + lib.Fields("target", path, "error", term.Reason(err)))
-		return false
-	case info.IsDir():
-		return r.directory(ctx, path)
-	case info.Mode()&os.ModeDevice != 0:
-		return r.device(ctx, path)
-	}
-	r.fail("refused " + lib.Fields("target", path, "reason", "not a directory or a device: give a directory to write shint's own files in, or a raw device to read"))
-	return false
-}
-
-// job is one worker's share of a target: its file and the part of it it works on.
-type job struct {
-	f            *os.File
-	base, length int64
-}
-
-// directory measures through the filesystem, in shint's own files.
-func (r *run) directory(ctx context.Context, dir string) bool {
-	o := r.o
-	bs := o.blockSize()
 	size := o.Size
-	if size == 0 {
+	if size == 0 && !devices {
 		size = DefaultSize
 	}
-	perJob := size / int64(o.Jobs) / bs * bs
-	if perJob < bs {
-		r.fail("refused " + lib.Fields("target", dir, "reason", fmt.Sprintf("--size %s is less than one %s block for each of %d jobs", bytesText(size), bytesText(bs), o.Jobs)))
-		return false
+	settings := &lib.DiskSettings{Pattern: o.pattern(), Phases: phaseNames(o.phases(devices)),
+		BlockSizeBytes: o.blockSize(), Jobs: o.Jobs, WorkingSetBytes: size, DurationMs: o.Duration.Milliseconds(), Keep: o.Keep,
+		BlockSizeMinBytes: o.MinBlock, BlockSizeMaxBytes: o.MaxBlock, RatePerJob: o.Rate, SmallFiles: o.SmallFiles}
+	if o.MaxBlock > 0 {
+		settings.BlockSizeBytes = 0
 	}
-	working := perJob * int64(o.Jobs)
-
-	free, total, err := spaceOf(dir)
-	if err != nil {
-		r.fail("refused " + lib.Fields("target", dir, "reason", "cannot tell how much space is free: "+term.Reason(err)))
-		return false
+	if o.SmallFiles {
+		settings.BlockSizeBytes, settings.WorkingSetBytes, settings.FileSizeBytes = 0, 0, o.fileSize()
 	}
-	if int64(free)-working < int64(total)/100*minFreePercent {
-		r.fail("refused " + lib.Fields("target", dir, "reason", fmt.Sprintf("%s of files would leave less than %d%% of the filesystem free (%s free of %s)",
-			bytesText(working), minFreePercent, bytesText(int64(free)), bytesText(int64(total)))))
-		return false
+	if o.Mix >= 0 && !devices {
+		mix := o.Mix
+		settings.ReadPercent = &mix
 	}
-
-	r.fs = fsTypeOf(dir)
-	if w := fsWarning(dir, r.fs.name); w != "" {
-		r.warn(w)
+	out := lib.LocalJSONOutput{
+		InputParams:    lib.InputParams{Mode: diskModule, Data: strings.Join(o.Targets, ","), Sequential: o.Sequential, Disk: settings},
+		ModuleName:     diskModule,
+		Stats:          r.stats,
+		StartTime:      start.UnixMicro(),
+		EndTime:        end.UnixMicro(),
+		TotalTimeTaken: end.Sub(start).Microseconds(),
+		Error:          r.err,
+		Warnings:       r.warnings,
 	}
-	if r.fs.network {
-		r.line(lib.LevelOK, "network filesystem "+lib.Fields("target", dir, "filesystem", r.fs.name,
-			"note", "this run measures the network filesystem as this machine sees it - the server's storage, its cache and the network between - not a local disk"))
+	if out.Stats == nil {
+		out.Stats = []lib.DiskStats{}
 	}
-
-	sub, err := os.MkdirTemp(dir, "shint-disk-")
-	if err != nil {
-		r.fail("cannot write " + lib.Fields("target", dir, "error", term.Reason(err)))
-		return false
-	}
-	var jobs []job
-	defer func() {
-		for _, j := range jobs {
-			_ = j.f.Close()
-		}
-		if o.Keep {
-			r.line(lib.LevelOK, "kept "+lib.Fields("files", sub))
-			return
-		}
-		if err := os.RemoveAll(sub); err != nil {
-			r.fail("cannot remove " + lib.Fields("files", sub, "error", term.Reason(err)))
-			return
-		}
-		r.line(lib.LevelOK, "removed "+lib.Fields("files", sub))
-	}()
-
-	direct, note := true, ""
-	for i := 0; i < o.Jobs; i++ {
-		f, d, n, err := openFile(filepath.Join(sub, fmt.Sprintf("job%d.dat", i)), true)
-		if err != nil {
-			r.fail("cannot write " + lib.Fields("target", dir, "error", term.Reason(err)))
-			return false
-		}
-		jobs = append(jobs, job{f: f, length: perJob})
-		if !d {
-			direct, note = false, n
-		}
-	}
-	ps := o.phases(false)
-	r.start(dir, "directory", direct, note, working, bs, ps)
-
-	// Fill the files before measuring: a read of a hole never reaches the disk,
-	// and a write that grows a file measures the filesystem's allocation too.
-	fillStart := time.Now()
-	if !r.fill(ctx, jobs, direct) {
-		return false
-	}
-	r.line(lib.LevelOK, "filled "+lib.Fields("files", len(jobs), "size", bytesText(working), "time", time.Since(fillStart).Round(time.Millisecond)))
-
-	ok := true
-	for _, p := range ps {
-		if !r.phase(ctx, dir, "directory", direct, note, p, jobs, working) {
-			ok = false
-		}
-		if ctx.Err() != nil {
-			return false
-		}
-	}
-	return ok
-}
-
-// device reads a raw device, as the user running shint: it never asks for privileges.
-func (r *run) device(ctx context.Context, path string) bool {
-	o := r.o
-	if o.Write || o.Mix >= 0 {
-		r.fail("refused " + lib.Fields("target", path, "reason", "writing to a raw device is not in this release (#133): shint disk only reads a device - give a directory to measure writes"))
-		return false
-	}
-	f, direct, note, err := openFile(path, false)
-	if err != nil {
-		reason := term.Reason(err)
-		if errors.Is(err, os.ErrPermission) {
-			reason += " - reading a raw device needs " + devicePrivileges() + "; shint never asks for privileges"
-		}
-		r.fail("cannot read " + lib.Fields("target", path, "error", reason))
-		return false
-	}
-	defer func() { _ = f.Close() }() // only read: nothing to flush
-	size, logical, err := deviceInfo(f)
-	if err != nil || size <= 0 {
-		why := "the system does not say"
-		if err != nil {
-			why = term.Reason(err)
-		}
-		r.fail("cannot read " + lib.Fields("target", path, "error", "cannot tell the device's size: "+why))
-		return false
-	}
-	bs := o.blockSize()
-	if logical > Alignment && bs%int64(logical) != 0 {
-		r.fail("refused " + lib.Fields("target", path, "reason", fmt.Sprintf("the device's blocks are %d bytes: --bs must be a multiple of that", logical)))
-		return false
-	}
-	region := size
-	if o.Size > 0 && o.Size < region {
-		region = o.Size
-	}
-	perJob := region / int64(o.Jobs) / bs * bs
-	if perJob < bs {
-		r.fail("refused " + lib.Fields("target", path, "reason", fmt.Sprintf("%s is less than one %s block for each of %d jobs", bytesText(region), bytesText(bs), o.Jobs)))
-		return false
-	}
-	jobs := make([]job, o.Jobs)
-	for i := range jobs {
-		jobs[i] = job{f: f, base: int64(i) * perJob, length: perJob}
-	}
-	working := perJob * int64(o.Jobs)
-	ps := o.phases(true)
-	r.fs = fsInfo{}
-	r.start(path, "device", direct, note, working, bs, ps)
-	return r.phase(ctx, path, "device", direct, note, ps[0], jobs, working)
-}
-
-func (r *run) start(target, kind string, direct bool, note string, working, bs int64, ps []phase) {
-	io := "direct"
-	if !direct {
-		io = "buffered"
-		r.warn(fmt.Sprintf("buffered I/O on %s: %s - every write is followed by fsync, but reads may be answered from memory", target, note))
-	}
-	fields := []any{"target", target, "kind", kind}
-	if r.fs.name != "" {
-		fields = append(fields, "filesystem", r.fs.name)
-	}
-	fields = append(fields, "io", io, "working_set", bytesText(working),
-		"pattern", r.o.pattern(), "bs", bytesText(bs), "jobs", r.o.Jobs, "phases", phaseNames(ps), "duration", r.o.Duration)
-	r.line(lib.LevelOK, "start "+lib.Fields(fields...))
-}
-
-// fill writes every job's file from start to end, unmeasured.
-func (r *run) fill(ctx context.Context, jobs []job, direct bool) bool {
-	buf := alignedBuffer(fillChunk, Alignment)
-	var counter uint64
-	for _, j := range jobs {
-		for off := int64(0); off < j.length; off += fillChunk {
-			if ctx.Err() != nil {
-				r.fail("interrupted " + lib.Fields("while", "filling the files"))
-				return false
-			}
-			n := int64(fillChunk)
-			if j.length-off < n {
-				n = j.length - off
-			}
-			counter++
-			r.pool.fill(buf[:n], off, counter)
-			if _, err := j.f.WriteAt(buf[:n], off); err != nil {
-				r.fail("write failed " + lib.Fields("while", "filling the files", "offset", off, "error", term.Reason(err)))
-				return false
-			}
-		}
-		if !direct {
-			if err := j.f.Sync(); err != nil {
-				r.fail("write failed " + lib.Fields("while", "filling the files", "error", term.Reason(err)))
-				return false
-			}
-		}
-	}
-	return true
-}
-
-// worker's results: a histogram per direction, and the first error.
-type workerResult struct {
-	read, write histogram
-	err         error
-	errOp       string
-	errOffset   int64
-}
-
-// phase runs one measured phase on every job at once, for --duration or until
-// Ctrl+C, and reports its result lines.
-func (r *run) phase(ctx context.Context, target, kind string, direct bool, note string, p phase, jobs []job, working int64) bool {
-	bs := r.o.blockSize()
-	results := make([]workerResult, len(jobs))
-	var ops, moved atomic.Int64
-	var stop atomic.Bool
-	start := time.Now()
-	deadline := start.Add(r.o.Duration)
-
-	var wg sync.WaitGroup
-	for i := range jobs {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			r.work(ctx, &results[i], jobs[i], i, p, bs, direct, deadline, &stop, &ops, &moved)
-		}(i)
-	}
-
-	done := make(chan struct{})
-	var progressWG sync.WaitGroup
-	if !r.json {
-		progressWG.Add(1)
-		go func() {
-			defer progressWG.Done()
-			ticker := time.NewTicker(progressInterval)
-			defer ticker.Stop()
-			for {
-				select {
-				case <-done:
-					return
-				case <-ticker.C:
-					if time.Until(deadline) < progressInterval/3 {
-						continue // the result line is about to say it
-					}
-					el := time.Since(start)
-					n, b := ops.Load(), moved.Load()
-					r.line(lib.LevelOK, "progress "+lib.Fields("phase", p.name, "ops", n, "iops", fmt.Sprintf("%.0f", float64(n)/el.Seconds()),
-						"throughput", bytesText(int64(float64(b)/el.Seconds()))+"/s", "elapsed", el.Round(time.Second)))
-				}
-			}
-		}()
-	}
-	wg.Wait()
-	close(done)
-	progressWG.Wait()
-	elapsed := time.Since(start)
-
-	var read, write histogram
-	ok := true
-	for _, res := range results {
-		read.merge(&res.read)
-		write.merge(&res.write)
-		if res.err != nil && ok {
-			ok = false
-			r.fail(res.errOp + " failed " + lib.Fields("target", target, "phase", p.name, "offset", res.errOffset, "error", term.Reason(res.err)))
-		}
-	}
-	interrupted := ctx.Err() != nil
-	for _, d := range []struct {
-		name string
-		h    *histogram
-	}{{"read", &read}, {"write", &write}} {
-		only := (p.readPercent == 100 && d.name == "read") || (p.readPercent == 0 && d.name == "write")
-		if d.h.n == 0 && !only {
-			continue // a mixed phase that made none of this direction
-		}
-		st := r.result(target, kind, direct, note, p, d.name, d.h, bs, working, elapsed, interrupted)
-		r.stats = append(r.stats, st)
-	}
-	if interrupted {
-		r.fail("interrupted " + lib.Fields("target", target, "phase", p.name, "time", elapsed.Round(time.Millisecond)))
-		return false
-	}
-	return ok
-}
-
-// work is one worker: I/O after I/O on its job until the deadline, Ctrl+C, or an error.
-func (r *run) work(ctx context.Context, res *workerResult, j job, id int, p phase, bs int64, direct bool, deadline time.Time,
-	stop *atomic.Bool, ops, moved *atomic.Int64) {
-	buf := alignedBuffer(int(bs), Alignment)
-	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), uint64(id)))
-	blocks := j.length / bs
-	cursor := int64(0)
-	var counter uint64
-	for ctx.Err() == nil && !stop.Load() && time.Now().Before(deadline) {
-		var off int64
-		if r.o.Sequential {
-			off = j.base + cursor*bs
-			cursor = (cursor + 1) % blocks
-		} else {
-			off = j.base + rng.Int64N(blocks)*bs
-		}
-		reading := p.readPercent >= 100 || (p.readPercent > 0 && rng.IntN(100) < p.readPercent)
-		var n int
-		var err error
-		t0 := time.Now()
-		if reading {
-			n, err = j.f.ReadAt(buf, off)
-		} else {
-			counter++
-			r.pool.fill(buf, off, counter)
-			n, err = j.f.WriteAt(buf, off)
-			if err == nil && !direct {
-				err = j.f.Sync()
-			}
-		}
-		took := time.Since(t0)
-		if err == nil && n != len(buf) {
-			err = fmt.Errorf("moved %d of %d bytes", n, len(buf))
-		}
-		if err != nil {
-			if ctx.Err() != nil {
-				return // cut short by Ctrl+C: not an error of the disk's
-			}
-			res.err, res.errOffset = err, off
-			res.errOp = map[bool]string{true: "read", false: "write"}[reading]
-			stop.Store(true)
-			return
-		}
-		if reading {
-			res.read.add(took, n)
-		} else {
-			res.write.add(took, n)
-		}
-		ops.Add(1)
-		moved.Add(int64(n))
-	}
-}
-
-func micros(d time.Duration) float64 {
-	return float64(d.Nanoseconds()/100) / 10 // µs, to one decimal
-}
-
-// result is one direction of a phase: its stats, and its line in text mode.
-func (r *run) result(target, kind string, direct bool, note string, p phase, dir string, h *histogram, bs, working int64,
-	elapsed time.Duration, interrupted bool) lib.DiskStats {
-	io := "direct"
-	if !direct {
-		io = "buffered"
-	}
-	secs := elapsed.Seconds()
-	st := lib.DiskStats{
-		Target: target, Kind: kind, Filesystem: r.fs.name, NetworkFilesystem: r.fs.network, IO: io, IONote: note, Phase: p.name, Direction: dir, Pattern: r.o.pattern(),
-		BlockSizeBytes: bs, Jobs: r.o.Jobs, WorkingSetBytes: working, Ops: h.n, Bytes: h.bytes,
-		Duration: elapsed.Microseconds(), Interrupted: interrupted,
-		Latency: lib.DiskLatency{Min: micros(h.min), Avg: micros(h.avg()), P50: micros(h.percentile(0.50)), P90: micros(h.percentile(0.90)),
-			P99: micros(h.percentile(0.99)), P999: micros(h.percentile(0.999)), Max: micros(h.max)},
-	}
-	if secs > 0 {
-		st.IOPS = float64(int64(float64(h.n)/secs*10)) / 10
-		st.BytesPerSecond = float64(int64(float64(h.bytes) / secs))
-	}
-	what := dir
-	if p.name == "mixed" {
-		what = fmt.Sprintf("%s (mixed, %d%% reads)", dir, p.readPercent)
-	}
-	r.line(lib.LevelOK, what+" "+lib.Fields("target", target, "io", io, "pattern", r.o.pattern(), "bs", bytesText(bs), "jobs", r.o.Jobs,
-		"ops", h.n, "iops", fmt.Sprintf("%.1f", st.IOPS), "throughput", bytesText(int64(st.BytesPerSecond))+"/s",
-		"p50", durText(h.percentile(0.50)), "p90", durText(h.percentile(0.90)), "p99", durText(h.percentile(0.99)),
-		"p99.9", durText(h.percentile(0.999)), "max", durText(h.max), "time", elapsed.Round(time.Millisecond)))
-	return st
+	js, _ := json.MarshalIndent(out, "", "  ")
+	fmt.Println(string(js))
 }
 
 // durText rounds a latency to three significant figures or so: 72.3µs, 1.21ms.
