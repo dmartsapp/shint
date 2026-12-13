@@ -11,13 +11,14 @@ nav: listen
 
 `shint listen` opens a port and reports everything that arrives. It is the counterpart of the other commands: point [`telnet`](telnet.md), [`nmap`](nmap.md), [`udp`](udp.md) or [`web`](web.md) at it (from the same machine or another one) and you get a known, controllable target to check your network, firewall rules, proxies and health checks against.
 
-There are three modes:
+There are four modes:
 
 | Command | Behaviour |
 |---|---|
 | `shint listen tcp <port>` | Accepts TCP connections, reports each chunk received, optionally echoes it back. |
 | `shint listen udp <port>` | Receives UDP datagrams, reports each one, optionally echoes it back. |
 | `shint listen http <port>` | A minimal HTTP server: any method on `/` answers `{"status":"ok"}`; any other path answers 404 `{"status":"not found"}`. |
+| `shint listen speed [port]` | Answers [`shint speed`](speed.md) throughput tests from another machine, on port 5201 unless another is given. See [Speed](#speed). |
 
 ## Syntax
 
@@ -136,6 +137,22 @@ It is deliberately dumb, so it behaves the same every time:
 - It uses only the request line (method and path) to decide between `200` and `404`. **It never parses or acts on headers or bodies** - conditional headers such as `If-None-Match`, `Range` or `Accept-Encoding` change nothing, and the response carries no `ETag` or `Last-Modified`. The request body is read and discarded unseen, so a large upload finishes before the answer and the byte count is complete.
 - Every response closes the connection (`Connection: close`), so each connection carries exactly one request.
 - There is no request echo: the answer is always the small fixed status document.
+
+## Speed
+
+`shint listen speed` is the far end of [`shint speed`](speed.md): it answers throughput tests, one at a time, TCP and - while a UDP test runs - UDP on the same port number. Its own flags set the limits a test must stay within; a test over them is refused before any data moves, and the client is told why:
+
+```bash
+shint listen speed [port] [--bind ADDR] [--count N] [--max-duration S] [--max-streams N] [--max-bitrate RATE] [--json]
+```
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--max-duration S` | `60` | The longest test allowed, in seconds. |
+| `--max-streams N` | `16` | The most streams allowed in each direction, 1 to 128. |
+| `--max-bitrate RATE` | `1G` | The highest rate allowed for UDP and paced TCP, in bits a second in each direction (`100M`, `1G` ...). |
+
+`--count` counts tests (a refused one does not count); `--echo` and `--timeout` do not apply. It prints one `test` line per test, a `WARN refused` line per refusal and a `done` line at the end; [speed](speed.md#what-the-listener-shows) has an example and [Who can reach it](speed.md#who-can-reach-it) what it does and does not send.
 
 ## Who can reach it
 
