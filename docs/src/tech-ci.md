@@ -1,7 +1,7 @@
 ---
 title: CI/CD workflows
-lead: The three GitHub Actions workflows - Release, which a vX.Y.Z tag starts, Check, which a merge to main starts, and the daily vulnerability check - what triggers them, what each job does, what it hands on to the next, and how to watch them.
-description: Documentation of shint's GitHub Actions - the Release workflow (lint, vulnerability check, binaries and the GitHub release, Docker Hub and GHCR images, the README proposal, the Slack and Discussions announcement), Check and the daily vulnerability check - plus the GitHub-managed automation around them.
+lead: The three GitHub Actions workflows - Release, which a release-candidate tag vX.Y.Z-rc.N starts, Check, which a merge to main starts, and the daily vulnerability check - what triggers them, what each job does, what it hands on to the next, and how to watch them.
+description: Documentation of shint's GitHub Actions - the Release workflow (lint, vulnerability check, binaries and the GitHub release, Docker Hub and GHCR images, the two approval gates, the Slack and Discussions announcement), Check and the daily vulnerability check - plus the GitHub-managed automation around them.
 section: Technical
 order: 5
 nav: CI/CD workflows
@@ -9,13 +9,14 @@ nav: CI/CD workflows
 
 ## Overview
 
-**[Release](#the-release-workflow)** (`.github/workflows/release.yaml`) is **started by hand, on `main`** - `make release` starts it, once Check has passed on the release commit - and by nothing else: not a tag, not a push to any branch, not a pull request. It runs in **two phases with a gate between them**, so that a release is never half-published ([#128](https://github.com/dmartsapp/shint/issues/128)):
+**[Release](#the-release-workflow)** (`.github/workflows/release.yaml`) is started by **pushing a release candidate tag**, `vX.Y.Z-rc.N` - `make release` makes and pushes it on the release commit - and by nothing else: not the final tag, not a push to any branch, not a pull request. It runs in **phases with two gates**, so that a release is never half-published ([#128](https://github.com/dmartsapp/shint/issues/128)):
 
-1. **Build** - nothing anyone else can see changes. The checks, the 18 binaries, the deb and rpm packages and the two images are built, checked and attested; the GitHub release is created as a **draft**, which only the repository's maintainers see, with every file on it; the images are pushed **by digest, with no tag**, so no `docker pull` finds them.
-2. **The gate** - the run stops and waits for the maintainer to look at the draft and **approve** it (GitHub's environment `release`, with a required reviewer). Reject it, or leave it, and nothing is published.
-3. **Publish** - small steps, each re-runnable on its own, and nothing is built again: the annotated tag `vX.Y.Z` is made on the commit the run built, the draft is published on it, the images get their tags (the same digest the build attested), and the Homebrew tap, the apt and dnf repository and winget are updated.
+1. **Build** - nothing anyone else can see changes. The guard checks the commit (stamped, attested, on top of `main`, the version not yet released); the checks, the 18 binaries, the deb and rpm packages and the two images are built, checked and attested; the rc's GitHub release is created as a **draft**, which only the repository's maintainers see, with every file on it; the images are pushed **by digest, with no tag**, so no `docker pull` finds them.
+2. **Gate 1 (rc)** - the run stops and waits for the maintainer to look at the draft (GitHub's environment `rc`, with a required reviewer). **Approve** it, and the rc is published as a GitHub **pre-release** - `vX.Y.Z-rc.N`, for anyone who wants to try it. Reject it, or leave it, and nothing more is published.
+3. **Gate 2 (final)** - the run waits again (environment `release`). **Approve** it, and the release is published.
+4. **Publish** - small steps, each re-runnable on its own, and nothing is built again: the annotated tag `vX.Y.Z` is made on the commit the rc built, the release `vX.Y.Z` is created from the rc's files, the images get their tags (the same digest the build attested), and the Homebrew tap, the apt and dnf repository and winget are updated. Then `make release` moves `main` to the release commit (a fast-forward).
 
-**A tag only ever exists for a release that built whole and was approved.** A build that fails leaves a draft nobody else sees and images no tag points at: fix it and run again - the new run replaces the draft. Before v4.6.0 a pushed tag started the release, and a step that failed after the GitHub release went out left a release half-published (v4.5.1's apt and dnf step, [#126](https://github.com/dmartsapp/shint/issues/126)) and used up the version.
+**The tag `vX.Y.Z` only ever exists for a release that built whole and passed both gates.** A build that fails, or a rejection, leaves an rc tag and a draft (or a pre-release) and images no tag points at: fix it and run again - `make release` pushes the next rc, `vX.Y.Z-rc.N+1`. Every gate's name says which tag it is for (*Gate 1 (rc): publish v{{version}}-rc.2 as a pre-release*, *Gate 2 (final): release v{{version}} from v{{version}}-rc.2*), and so does the run's (*Release candidate v{{version}}-rc.2*), so two rcs waiting side by side cannot be mixed up; Gate 2 of an older rc refuses to publish once a newer rc exists. Before v4.6.0 a pushed `vX.Y.Z` tag started the release, and a step that failed after the GitHub release went out left a release half-published (v4.5.1's apt and dnf step, [#126](https://github.com/dmartsapp/shint/issues/126)) and used up the version.
 
 Everything a release does is a job in that one workflow, so the run's graph on GitHub shows what waits for what, and the last two jobs get every job's result - one opens an issue when something failed, the other posts the outcome to Slack and announces a published release. The run has **one result**: green only when every part passed. Which part failed, where, and what it held up is in the run's graph, its summary, the Slack message and the failure issue.
 
@@ -23,16 +24,16 @@ Everything a release does is a job in that one workflow, so the run's graph on G
 
 :::html
 <div class="diagram">
-<svg viewBox="0 0 800 400" role="img" aria-label="The Release workflow's jobs in three phases. Build: make release starts the run on main; verify-tag, then lint, vulncheck and hadolint side by side, then the binaries, then the two images from the binaries and the GitHub release as a draft; the deb and rpm packages and the images' reports go on the draft. The gate: approve, in the environment release. Publish: the release published on its new tag, then the image tags, the Homebrew tap, the package repository, winget and the README proposal. Last, the failure issue and the announcement.">
+<svg viewBox="0 0 800 400" role="img" aria-label="The Release workflow's jobs. Build: make release pushes the rc tag, which starts the run; verify-tag, then lint, vulncheck and hadolint side by side, then the binaries, then the two images from the binaries and the rc's GitHub release as a draft; the deb and rpm packages and the images' reports go on the draft. The gates: rc-gate in the environment rc publishes the rc as a pre-release; approve, in the environment release. Publish: the final tag and release from the rc's files, then the image tags, the Homebrew tap, the package repository and winget. Last, the failure issue and the announcement.">
   <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
   <text class="sub" x="10" y="20">BUILD - nothing anyone else sees changes</text>
   <rect class="box accent" x="6" y="118" width="104" height="52" rx="10"/>
   <text class="h" x="58" y="140" text-anchor="middle">make release</text>
-  <text class="sub" x="58" y="158" text-anchor="middle">run on main</text>
+  <text class="sub" x="58" y="158" text-anchor="middle">pushes vX.Y.Z-rc.N</text>
   <path class="arrow" d="M110 144H130"/>
   <rect class="box" x="130" y="118" width="110" height="52" rx="10"/>
   <text class="h" x="185" y="140" text-anchor="middle">verify-tag</text>
-  <text class="sub" x="185" y="158" text-anchor="middle">stamped, tag free</text>
+  <text class="sub" x="185" y="158" text-anchor="middle">stamped, attested</text>
   <path class="arrow" d="M240 144C252 144 252 52 266 52"/>
   <path class="arrow" d="M240 144H266"/>
   <path class="arrow" d="M240 144C252 144 252 236 266 236"/>
@@ -48,20 +49,20 @@ Everything a release does is a job in that one workflow, so the run's graph on G
   <rect class="box" x="410" y="124" width="128" height="40" rx="9"/><text class="h" x="474" y="141" text-anchor="middle">docker-hub</text><text class="sub" x="474" y="157" text-anchor="middle">by digest, no tag</text>
   <rect class="box" x="410" y="216" width="128" height="40" rx="9"/><text class="h" x="474" y="233" text-anchor="middle">ghcr</text><text class="sub" x="474" y="249" text-anchor="middle">by digest, no tag</text>
   <path class="arrow" d="M538 52H580"/>
-  <rect class="box" x="580" y="32" width="206" height="40" rx="9"/><text class="h" x="683" y="57" text-anchor="middle">github-release (draft)</text>
+  <rect class="box" x="580" y="32" width="206" height="40" rx="9"/><text class="h" x="683" y="57" text-anchor="middle">github-release (rc draft)</text>
   <path class="arrow" d="M629 72V98"/>
   <path class="arrow" d="M737 72V98"/>
   <rect class="box" x="580" y="98" width="98" height="36" rx="9"/><text class="h" x="629" y="120" text-anchor="middle" style="font-size:11px">deb, rpm</text>
   <rect class="box" x="688" y="98" width="98" height="36" rx="9"/><text class="h" x="737" y="120" text-anchor="middle" style="font-size:11px">image reports</text>
   <path class="arrow" d="M538 144C560 144 570 150 600 150H760V134"/>
   <path class="arrow" style="marker-end:none" d="M538 236C566 236 570 150 600 150"/>
-  <text class="sub" x="584" y="166">GATE</text>
+  <text class="sub" x="584" y="166">GATES</text>
   <path class="arrow" d="M629 134V176"/>
   <path class="arrow" d="M737 150V176"/>
-  <rect class="box accent" x="580" y="176" width="206" height="40" rx="9"/><text class="h" x="683" y="193" text-anchor="middle">approve</text><text class="sub" x="683" y="209" text-anchor="middle">environment: release</text>
+  <rect class="box accent" x="580" y="176" width="206" height="40" rx="9"/><text class="h" x="683" y="193" text-anchor="middle">rc-gate, then approve</text><text class="sub" x="683" y="209" text-anchor="middle">environments: rc, release</text>
   <text class="sub" x="584" y="234">PUBLISH - small steps, nothing rebuilt</text>
   <path class="arrow" d="M683 216V244"/>
-  <rect class="box" x="580" y="244" width="206" height="40" rx="9"/><text class="h" x="683" y="261" text-anchor="middle">publish</text><text class="sub" x="683" y="277" text-anchor="middle">annotated tag, then the release</text>
+  <rect class="box" x="580" y="244" width="206" height="40" rx="9"/><text class="h" x="683" y="261" text-anchor="middle">publish</text><text class="sub" x="683" y="277" text-anchor="middle">vX.Y.Z tag, release from the rc</text>
   <path class="arrow" d="M603 284V306"/>
   <path class="arrow" d="M655 284V306"/>
   <path class="arrow" d="M711 284V306"/>
@@ -70,7 +71,7 @@ Everything a release does is a job in that one workflow, so the run's graph on G
   <rect class="box" x="630" y="306" width="50" height="36" rx="9"/><text class="h" x="655" y="328" text-anchor="middle" style="font-size:11px">brew</text>
   <rect class="box" x="684" y="306" width="54" height="36" rx="9"/><text class="h" x="711" y="328" text-anchor="middle" style="font-size:11px">apt, dnf</text>
   <rect class="box" x="742" y="306" width="44" height="36" rx="9"/><text class="h" x="764" y="328" text-anchor="middle" style="font-size:11px">winget</text>
-  <text class="sub" x="584" y="362">and the README proposal</text>
+  <text class="sub" x="584" y="362">then make release moves main</text>
   <rect class="box" x="266" y="340" width="160" height="38" rx="9"/><text class="h" x="346" y="364" text-anchor="middle">report-failure</text>
   <path class="arrow" d="M426 359H460"/>
   <rect class="box accent" x="460" y="340" width="100" height="38" rx="9"/><text class="h" x="510" y="364" text-anchor="middle">announce</text>
@@ -82,54 +83,68 @@ Everything a release does is a job in that one workflow, so the run's graph on G
 
 ## Common ground
 
-- **Trigger:** Release has `on: workflow_dispatch:` with no inputs, and nothing else - `make release` starts it on `main`; Check has `on: push: branches: [main]`. There is no `pull_request` trigger anywhere, and `schedule` only in the [daily vulnerability check](#the-daily-vulnerability-check).
+- **Trigger:** Release has `on: push: tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']`, and nothing else - `make release` pushes the rc tag; Check has `on: push: branches: [main]`. There is no `pull_request` trigger anywhere, and `schedule` only in the [daily vulnerability check](#the-daily-vulnerability-check).
 - **The guard:** Release's first job is `verify-tag`; every other job waits for it. See [The release guard](#the-release-guard).
-- **The gate:** no job that publishes runs before `approve`, which waits for the maintainer's approval in the environment `release`. See [The approval gate](#the-approval-gate).
+- **The gates:** the rc is published (as a pre-release) only by `rc-gate`, in the environment `rc`; nothing else that publishes runs before `approve`, in the environment `release`, which waits for `rc-gate`. Each needs the maintainer's approval. See [The approval gates](#the-approval-gates).
 - **Go toolchain:** `actions/setup-go@v5` with `go-version-file: go.mod` and `check-latest: true`, so CI builds with the version the module declares (or the newest patch of it).
 - **Checkout:** `actions/checkout@v5`.
 - **Linter:** `golangci-lint` **pinned to `v2.15.0`** through `golangci/golangci-lint-action@v7` (Check installs the same version with `go install`). It is pinned because `latest` once resolved to a build made with an older Go than the module targets and failed for that reason alone; and action v6 does not support golangci-lint v2. **A new Go can need a newer golangci-lint**: golangci-lint reads the compiled packages the module's Go writes with its own copy of `golang.org/x/tools`, so when a Go release changes that format, an older golangci-lint fails on every package it type-checks - Go 1.27.3 introduced format version 5, which golangci-lint v2.13.2 (x/tools v0.49.0) cannot read (`export data version 5 is greater than maximum supported version 4`) and v2.14.0 and later (x/tools v0.50.0 and later) can. It is the x/tools inside golangci-lint that matters, not the Go it was built with.
 - **Vulnerabilities:** `golang/govulncheck-action@v1`.
 - **Third-party code is pinned**: every action by commit SHA (see [Pinned actions and images](#pinned-actions-and-images)); the four tools downloaded directly - Syft, Grype, Dockle, Hadolint - by version and SHA-256 (`.github/scripts/install-tools.sh`).
-- **Least privilege:** Release grants nothing at the workflow level (`permissions: {}`), and each job asks for what it needs: `contents: read` by default; `contents: write` only to draft the release or add files to the draft (`github-release`, `image-reports`, `linux-packages`), to make the tag and publish it (`publish`) and to push the README proposal's branch (`readme`); `packages: write` only to push to GHCR and to tag there (`ghcr`, `ghcr-tags`); `id-token: write` and `attestations: write` only where attestations are signed (`binaries`, the image jobs, `linux-packages`); `issues: write` only to open the failure issue; `actions: read` only to read the run's jobs (`report-failure`, `announce`); `discussions: write` only to announce (`announce`). Each secret is read only by the jobs that use it: Docker Hub's by `docker-hub` and `docker-hub-tags`, the package signing key by `linux-packages` (the .rpm files) and `package-repo` (the repository), the Homebrew tap's deploy key by `homebrew`, the package repository's deploy key by `package-repo`, the winget token by `winget`, the Slack webhook by `announce`. **The keys that publish - the tap's, the package repository's and the winget token - appear only in jobs after the gate**, and `make check` refuses a workflow where they do not ([The workflow trigger rule](#the-workflow-trigger-rule)).
+- **Least privilege:** Release grants nothing at the workflow level (`permissions: {}`), and each job asks for what it needs: `contents: read` by default; `contents: write` only to draft the rc's release or add files to the draft (`github-release`, `image-reports`, `linux-packages`), to publish the rc as a pre-release (`rc-gate`) and to make the tag and the release (`publish`); `packages: write` only to push to GHCR and to tag there (`ghcr`, `ghcr-tags`); `id-token: write` and `attestations: write` only where attestations are signed (`binaries`, the image jobs, `linux-packages`); `issues: write` only to open the failure issue; `actions: read` only to read the run's jobs (`report-failure`, `announce`); `discussions: write` only to announce (`announce`). Each secret is read only by the jobs that use it: Docker Hub's by `docker-hub` and `docker-hub-tags`, the package signing key by `linux-packages` (the .rpm files) and `package-repo` (the repository), the Homebrew tap's deploy key by `homebrew`, the package repository's deploy key by `package-repo`, the winget token by `winget`, the Slack webhook by `announce`. **The keys that publish - the tap's, the package repository's and the winget token - appear only in jobs after the final gate**, and `make check` refuses a workflow where they do not ([The workflow trigger rule](#the-workflow-trigger-rule)).
 
 ## The release guard
 
-The `verify-tag` job of `.github/workflows/release.yaml`, running `.github/scripts/verify-release.sh`. (The job keeps the id it had when a pushed tag started a release.)
+The `verify-tag` job of `.github/workflows/release.yaml`, running `.github/scripts/verify-release.sh` and then `.github/scripts/verify-local-check.sh`. (The job keeps the id it had when a pushed `vX.Y.Z` tag started a release.) Its name says which rc it checks: *Verify v{{version}}-rc.1 (stamped, attested, on top of main, tag free)*.
 
-A run can be started by anyone with write access, on any branch, so the first job decides whether this run may build a release, and which. A refusal skips every job but the announcement. It hands on the release (`tag`, `version`, `minor` and `major`: `v{{version}}`, `{{version}}`, `{{minor}}`, `{{major}}`) as outputs, for every job that names it:
+Anyone with write access can push a tag, so the first job decides whether this run may build a release, and which. A refusal skips every job but the announcement. It hands on the rc and the release (`rc`, `tag`, `version`, `minor` and `major`: `v{{version}}-rc.1`, `v{{version}}`, `{{version}}`, `{{minor}}`, `{{major}}`) as outputs, for every job that names them:
 
 | Check | How | Refused when |
 |---|---|---|
-| Started on `main` | `github.ref` is `refs/heads/main` | Started on any other branch or a tag. GitHub is not asked anything. |
-| The version is stamped | `main.go`'s `Version` is `X.Y.Z`, digits only - so the tag is `vX.Y.Z` | `4.6.0-rc1`, `dev`, `v4.6.0`, `4.6` and so on: `make release` stamps it |
+| Started by an rc tag | `github.ref` is `refs/tags/vX.Y.Z-rc.N` | Started by anything else. GitHub is not asked anything. |
+| The version is stamped | `main.go`'s `Version` is `X.Y.Z`, the rc's version | `4.6.0-rc1`, `dev`, another version: `make release` stamps it |
 | The changelog is stamped | `CHANGELOG.md`'s newest section is `## vX.Y.Z - YYYY-MM-DD` | `## vX.Y.Z - unreleased`, or another version on top |
-| The commit is on `main` | `gh api repos/<repo>/compare/main...<sha>` and its `status` | `ahead` or `diverged`. `identical` and `behind` pass. |
+| The commit is on top of `main` | `gh api repos/<repo>/compare/main...<sha>` and its `status` | `behind` or `diverged`: `main` could not be fast-forwarded to it. `ahead` and `identical` pass. |
 | Not released yet | `gh api repos/<repo>/git/ref/tags/vX.Y.Z` answers 404 | The tag exists: that version was published, and a release is never built twice - stamp the next one. |
+| The checks passed on it | the signed check report in `refs/notes/checks` (`make attest`), checked against the allowed signers on `main`'s tip, with `main` as the commit before | No report, a bad signature, or a report for another commit. |
 
-- **It fails closed.** If GitHub cannot answer either question, the release is refused rather than assumed fine.
+- **It fails closed.** If GitHub cannot answer a question, the release is refused rather than assumed fine.
 - **A refused release builds and publishes nothing** and opens no "CI Failure" issue: `report-failure` runs only when `verify-tag` passed and another job failed (`always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure')`). The refusal is one red `verify-tag` job with a plain-English annotation on the run, and the Slack message says the release was refused.
-- **What it is not.** It protects against mistakes, not against someone who can edit workflow files - they could change the guard too. What it cannot be talked out of is the gate: approving needs the environment's reviewer.
-- **Testing it.** The script has its own offline test, with a fake `gh`: `bash .github/scripts/test-verify-release.sh` - each refusal (another branch must not reach GitHub at all), both compare outcomes, the tag existing or unknowable, and missing inputs.
+- **What it is not.** It protects against mistakes, not against someone who can edit workflow files - they could change the guard too. What it cannot be talked out of is the gates: approving needs the environments' reviewer.
+- **Testing it.** The script has its own offline test, with a fake `gh`: `bash .github/scripts/test-verify-release.sh` - each refusal (a ref that is not an rc tag must not reach GitHub at all), both compare outcomes, the tag existing or unknowable, and missing inputs.
 
-## The approval gate
+## The approval gates
 
-Everything a release publishes waits for one job, `approve`, which runs in the GitHub **environment `release`**. An environment with a **required reviewer** holds any job that names it until that person approves it, so the run stops there, shows **Review deployments**, and waits - up to 30 days - for the maintainer.
+Two jobs wait for the maintainer, each in a GitHub **environment** with a **required reviewer**. An environment like that holds any job that names it until that person approves it, so the run stops, shows **Review deployments**, and waits - up to 30 days.
 
-What is ready when it stops: the draft release with all its files (the binaries, their checksums, SBOMs and attestations, the packages, the images' SBOMs and reports, the govulncheck report), and the two images pushed by digest and attested. The approval page links to the draft (the environment's `url`); the run's summary lists the images' digests. **Approve**, and the publish phase runs. **Reject**, or cancel the run, and nothing is published: the draft and the untagged images are left unseen, Slack says the release was built but not published, and the next run replaces the draft.
-
-| | Build (before the gate) | Publish (after) |
+| | Gate 1: `rc-gate` | Gate 2: `approve` |
 |---|---|---|
-| Jobs | `verify-tag`, `lint`, `vulncheck`, `hadolint`, `binaries`, `github-release`, `docker-hub`, `ghcr`, `image-reports`, `linux-packages` | `publish`, `docker-hub-tags`, `ghcr-tags`, `homebrew`, `package-repo`, `winget`, `readme` |
-| Visible to users | nothing: a draft, and images by digest only | the release, its tag, the image tags, the tap, the package repository, winget |
-| A failure | Fix it and run again - `make release` starts a new run, which deletes the old draft and builds again | Re-run the failed job (**Re-run failed jobs**); it reads what the build made, and nothing is built again |
+| Environment | `rc` | `release` |
+| Its name in the run | *Gate 1 (rc): publish v{{version}}-rc.N as a pre-release* | *Gate 2 (final): release v{{version}} from v{{version}}-rc.N* |
+| Waits for | every build job | `rc-gate` |
+| Links to (the environment's `url`) | the rc's draft | the rc's pre-release |
+| Approve | the draft is published as the pre-release `vX.Y.Z-rc.N` (not marked latest) | `publish` and everything after it run |
+| Reject, or leave it | nothing is published: the draft and the untagged images stay unseen | the rc stays a pre-release; `vX.Y.Z` is not made |
 
-**Why the gate is in GitHub, not in `make release`.** The approval is recorded where the release is: the environment's page lists every release it let through, who approved it and when, next to the run that built it. And it holds whoever starts a run, by hand or by mistake: a run can build, but cannot publish on its own.
+What is ready at Gate 1: the draft with all its files (the binaries, their checksums, SBOMs and attestations, the packages, the images' SBOMs and reports, the govulncheck report), and the two images pushed by digest and attested; the run's summary lists the images' digests. A rejection at either gate is not a failure: no failure issue is opened, and Slack says the rc was built but not published, or published as a pre-release but not released. `make release` takes the release commit off, and the next run pushes the next rc.
 
-**The environment** (once, by the maintainer): Settings > Environments > **New environment** `release` > **Required reviewers**: the maintainer; **Deployment branches**: `main` only. Without it, `approve` would run straight through - so a rehearsal repository has its own ([Rehearsing a change to the release flow](tech-release.md#rehearsing-a-change-to-the-release-flow)).
+**Which rc a gate is for** is in its name, the run's name (*Release candidate v{{version}}-rc.N*) and the draft's title (*v{{version}}-rc.N - release candidate for v{{version}}*), because two rcs of one version can wait side by side - each has its own run, draft and pre-release. And `publish` refuses an rc once a newer rc of the same version exists, so approving an old run's Gate 2 by mistake publishes nothing.
 
-**Held by `make check`.** The [trigger rule](#the-workflow-trigger-rule) refuses a `release.yaml` that has no `approve` job in that environment, a publishing job that does not wait for it, a publishing job without its own `if:`, or a publishing secret used before it - so the gate cannot be dropped from the workflow by accident.
+| | Build (before the gates) | Publish (after) |
+|---|---|---|
+| Jobs | `verify-tag`, `lint`, `vulncheck`, `hadolint`, `binaries`, `github-release`, `docker-hub`, `ghcr`, `image-reports`, `linux-packages` | `rc-gate` (the pre-release); after Gate 2: `publish`, `docker-hub-tags`, `ghcr-tags`, `homebrew`, `package-repo`, `winget` |
+| Visible to users | nothing: a draft, and images by digest only | the rc's pre-release; then the release, its tag, the image tags, the tap, the package repository, winget |
+| A failure | Fix it and run again - `make release` pushes the next rc, which builds again | Re-run the failed job (**Re-run failed jobs**); it reads what the build made, and nothing is built again |
 
-**Every publishing job states its own `if:`** - `!cancelled()` and the success of the job it waits for (`needs.approve.result == 'success'` for `publish`, `needs.publish.result == 'success'` after it). Without one, GitHub's implied `success()` looks at every job further up the chain, not just the ones named in `needs:`, so a job skipped on purpose - Docker Hub outside dmartsapp/shint - quietly skips the publish after an approval that passed, and the run still ends green. The second rehearsal found exactly that; `make release` now also refuses to call a release out unless the run made its tag and the release is no longer a draft.
+**The release is the rc's files.** `publish` makes `vX.Y.Z` on the commit the rc built and creates the release from the rc's own assets, downloaded and uploaded unchanged - what was tested as the rc is what is released, byte for byte.
+
+**Why the gates are in GitHub, not in `make release`.** The approval is recorded where the release is: each environment's page lists every rc or release it let through, who approved it and when, next to the run that built it. And it holds whoever pushes a tag, by hand or by mistake: a run can build, but cannot publish on its own.
+
+**The environments** (once, by the maintainer): Settings > Environments > **New environment** `rc` and `release` > **Required reviewers**: the maintainer; **Deployment branches and tags**: *Selected*, with the tag rule `v*-rc.*` (a tag-triggered job deploys from the tag). Without them, the gates would run straight through - so a rehearsal repository has its own ([Rehearsing a change to the release flow](tech-release.md#rehearsing-a-change-to-the-release-flow)).
+
+**Held by `make check`.** The [trigger rule](#the-workflow-trigger-rule) refuses a `release.yaml` without `rc-gate` in the environment `rc` and `approve` in `release` waiting for it, a publishing job that does not wait for `approve`, a publishing job without its own `if:`, or a publishing secret used before it - so a gate cannot be dropped from the workflow by accident.
+
+**Every publishing job states its own `if:`** - `!cancelled()` and the success of the job it waits for (`needs.approve.result == 'success'` for `publish`, `needs.publish.result == 'success'` after it). Without one, GitHub's implied `success()` looks at every job further up the chain, not just the ones named in `needs:`, so a job skipped on purpose - Docker Hub outside dmartsapp/shint - quietly skips the publish after an approval that passed, and the run still ends green. The second rehearsal found exactly that; `make release` now also refuses to call a release out unless the run made its tag and the release is published.
 
 ## The workflow trigger rule
 
@@ -137,7 +152,7 @@ What is ready when it stops: the draft release with all its files (the binaries,
 
 | A workflow may be started by | Only in this shape |
 |---|---|
-| A person (**`release.yaml` only**: the release) | `workflow_dispatch:` with no inputs, and nothing else; the file must have an `approve` job with `environment:` `name: release`, every publishing job (`publish`, `docker-hub-tags`, `ghcr-tags`, `homebrew`, `package-repo`, `winget`, `readme`) must wait for it and have its own `if:` with `!cancelled()` and its predecessor's success, and the publishing secrets (`HOMEBREW_TAP_DEPLOY_KEY`, `PACKAGES_DEPLOY_KEY`, `WINGET_TOKEN`) may appear only in jobs that wait for it |
+| A release-candidate tag (**`release.yaml` only**: the release) | `push: tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']`, and nothing else; the file must have an `rc-gate` job with `environment:` `name: rc` and an `approve` job with `name: release` that waits for it, every publishing job (`publish`, `docker-hub-tags`, `ghcr-tags`, `homebrew`, `package-repo`, `winget`) must wait for `approve` and have its own `if:` with `!cancelled()` and its predecessor's success, and the publishing secrets (`HOMEBREW_TAP_DEPLOY_KEY`, `PACKAGES_DEPLOY_KEY`, `WINGET_TOKEN`) may appear only in jobs that wait for it |
 | A release tag | `push: tags: ['v[0-9]+.[0-9]+.[0-9]+']`, and no other filter (none uses it since v4.6.0) |
 | A merge to `main` | `push: branches: [main]` **with** `paths-ignore: ['.github/**']`, so a merge that only changes workflow files runs nothing |
 | Another workflow | `workflow_call` alone (a reusable workflow; none is used today) |
@@ -145,7 +160,7 @@ What is ready when it stops: the draft release with all its files (the binaries,
 
 Everything else - `pull_request`, `schedule` or `workflow_dispatch` in any other file, `workflow_run`, other branches, a bare `push:` - is refused, and so is any form the checker cannot read (it fails closed: the `on:` block must be written in block style). The check has its own tests (`python3 .github/scripts/test_check_workflow_triggers.py`), including one that runs it over the real workflow files. Today [Release](#the-release-workflow) uses the first shape, [Check](#check-after-a-merge-to-main) the third and the [daily vulnerability check](#the-daily-vulnerability-check) the last.
 
-**Why a release is started by hand.** A pushed tag started the release until v4.6.0, which made the tag the first thing to exist and the last thing anyone could take back: a failure after it left the version used up and the release half-published. Started by hand, the tag is made last, by the run, only after the build passed and the maintainer approved ([The approval gate](#the-approval-gate)). `make release` is what starts it, after Check passed on the release commit, so in practice nothing changes for whoever releases.
+**Why a release is started by an rc tag.** A pushed `vX.Y.Z` tag started the release until v4.6.0, which made the final tag the first thing to exist and the last thing anyone could take back: a failure after it left the version used up and the release half-published. An rc tag costs nothing to use up - a failed or rejected rc is followed by the next - and the final tag is made last, by the run, only after the build passed and both gates were approved ([The approval gates](#the-approval-gates)). For v4.6.0 the release was briefly started by hand (`workflow_dispatch` on `main`); the rc tag replaced that before it was released, so the run builds the release branch's commit before `main` moves, and `main` only moves to a commit that was released.
 
 **Why the one exception.** A vulnerability published between two releases would otherwise wait for the next `make check` or release to be found - the Go 1.27.4 advisories ([#119](https://github.com/dmartsapp/shint/issues/119)) were found a month late that way. The exception keeps the rule's point: a schedule always runs `main`'s own copy of the file, so no branch can change what it does, and the checker holds that file to permissions and secrets that let it open issues and comment, and nothing else - it builds and publishes nothing.
 
@@ -191,9 +206,9 @@ git push origin main
 |---|---|
 | Touches only `.github/**` | Nothing (see [the trigger rule](#the-workflow-trigger-rule)) |
 | Touches anything else | `Check` - `make check-quick` (about a minute) if the pushed commit carries a valid signed report, otherwise the whole `make check` (about three and a half minutes) |
-| ...plus, separately, `make release` starting the Release workflow on `main` | The release - a different event; see [Releases and tagging](tech-release.md) |
+| ...plus, separately, `make release` pushing an rc tag | The release - a different event; see [Releases and tagging](tech-release.md) |
 
-A plain push to `main` never builds a binary, never publishes an image or a release, and never touches the README by itself - all of that waits for the release run, and its publishing for the approval.
+A plain push to `main` never builds a binary, never publishes an image or a release, and never touches the README by itself - all of that waits for the release run, and its publishing for the approvals.
 
 **Watching it:**
 
@@ -211,7 +226,7 @@ The whole of `make check` takes about three and a half minutes on a runner (roug
 3. `check` (`.github/scripts/verify-local-check.sh`) fetches the note and `check-report.py verify` accepts it only if **all** of these hold: the signing key is in `.github/allowed_signers` - **as it was on the commit before this push**, so a push cannot approve itself by adding its own key (a push that introduces the file gets the whole suite); the signature matches the report byte for byte and was made for this purpose (the namespace); the report is for **the tree that was checked out**; it lists **every stage** of `make check`, all ok, result `pass`; and it is **recent** (14 days) and not from the future. Anything else - no note, another tree, a forged, edited or stale one, a key that is not allowed, an API error - means *no report*, and the whole suite runs. A missing report costs time, never coverage.
 4. With a valid report, `make check-quick` runs what is cheap, what can differ on Linux, and what goes stale: `gofmt`, `go vet` for the runner, `go test` for the CLI tests and `lib`, the black-box battery's command-line groups (A to D), the documentation checks, and **`govulncheck` fresh** (the vulnerability database changes daily, so a report is no substitute; the CI run always asks it again). Left to the report: the race detector, the `lib/handlers` tests, the rest of the battery, `golangci-lint` (the Release workflow's `lint` job runs it again), the other operating systems' `go vet`, and the workflow tests. The job summary says which path ran and why.
 
-**Setting it up.** Your public key goes in `.github/allowed_signers` (one line, namespace `shint-check`); the key that signs is `$SHINT_SIGNING_KEY`, else git's `user.signingkey`, else `~/.ssh/id_ed25519`, used through `ssh-keygen`, so a passphrase is asked for or taken from `ssh-agent`. A key used only for this is better than a login key. `make hooks` installs a `pre-push` hook that runs `make attest` when you push `main` or a release tag without a valid report; it is a convenience (a hook lives on one machine and `--no-verify` skips it), and `SHINT_SKIP_ATTEST=1` skips it on purpose. The gate is CI, not the hook.
+**Setting it up.** Your public key goes in `.github/allowed_signers` (one line, namespace `shint-check`); the key that signs is `$SHINT_SIGNING_KEY`, else git's `user.signingkey`, else `~/.ssh/id_ed25519`, used through `ssh-keygen`, so a passphrase is asked for or taken from `ssh-agent`. A key used only for this is better than a login key. `make hooks` installs a `pre-push` hook that runs `make attest` when you push `main` or a release tag without a valid report; it is a convenience (a hook lives on one machine and `--no-verify` skips it), and `SHINT_SKIP_ATTEST=1` skips it on purpose. The gate is CI, not the hook: the Release workflow's guard checks the same report on the rc's commit, so a release cannot be built from a commit without one.
 
 **What a signature proves, honestly.** That the holder of the key stands behind this report for this tree - not that the tests were run honestly: `make attest` is what runs them, and anyone holding the key could sign a report they made up. It is the maintainer's word, made checkable and unforgeable by anyone else, not a proof. And Linux is then covered only by the short subset. That matters: the first runs of `make check` on a runner found two problems a Mac never shows (a battery case whose 500 KB argument Linux refuses, and shellcheck findings). So a direct push to `main`, or any commit without a valid report, still gets the full run.
 
@@ -256,26 +271,26 @@ Pins do not move by themselves: there is no Dependabot. **To move one** - a newe
 
 ## The release workflow
 
-`.github/workflows/release.yaml` - everything a release does, as jobs of one workflow in two phases (the graph is at the top of this page):
+`.github/workflows/release.yaml` - everything a release does, as jobs of one workflow, built and then published through two gates (the graph is at the top of this page):
 
 | Job | Needs | What it does | Hands on |
 |---|---|---|---|
-| `verify-tag` | - | The [guard](#the-release-guard). | `tag`, `version`, `minor`, `major` |
+| `verify-tag` | - | The [guard](#the-release-guard). | `rc`, `tag`, `version`, `minor`, `major` |
 | `lint` | `verify-tag` | `golangci-lint` with the default linter set. | - |
 | `vulncheck` | `verify-tag` | `govulncheck`, its report in the run's summary (status, count, checked modules, details) - after a failure too, since the report is what says why. | `vulnerabilities`; the report, as the artifact `govulncheck-report` |
 | `hadolint` | `verify-tag` | Hadolint on the `Dockerfile` (`--failure-threshold error`: an error-level finding fails, warnings are printed). | - |
 | `binaries` | the checks | One job per platform, 18 in all: build, attest, checksum, SBOMs, attest those ([below](#the-binaries-and-the-github-release)). | each platform's files, as the artifact `binary-for-<os>-<arch>` |
-| `github-release` | `vulncheck`, `binaries` | Writes the release notes and creates the GitHub release **as a draft** with every binary's files and the govulncheck report, deleting an earlier run's draft of the same version first. Runs only when **every** binary built. | `url` (the draft's), `assets` |
+| `github-release` | `vulncheck`, `binaries` | Writes the release notes and creates the rc's GitHub release (`vX.Y.Z-rc.N`, titled *vX.Y.Z-rc.N - release candidate for vX.Y.Z*) **as a draft** with every binary's files and the govulncheck report, deleting an earlier run's draft of the same rc first. Runs only when **every** binary built. | `url` (the draft's), `assets`; the notes, as the artifact `release-notes` |
 | `docker-hub`, `ghcr` | `verify-tag`, `binaries` | The multi-arch image for each registry - the release's own Linux binaries, copied in - **pushed by digest, with no tag**; its SBOMs, reports and attestations ([below](#the-container-images)). Docker Hub runs only in `dmartsapp/shint` (or where the variable `DOCKER_HUB` is `on`). | `image`, `digest`; the SBOMs and reports, as the artifacts `image-sboms-<registry>` |
 | `image-reports` | `github-release`, `docker-hub`, `ghcr` | Attaches each pushed image's SBOMs and reports to the draft. | - |
 | `linux-packages` | `github-release` | Builds the [deb and rpm packages](#the-deb-and-rpm-packages) from the Linux binaries and attaches them to the draft. | the packages, as the artifact `linux-packages` |
-| `approve` | every build job | **[The gate](#the-approval-gate)**: waits for the maintainer's approval in the environment `release`. Only when every build part passed. | - |
-| `publish` | `approve` | Makes the annotated tag on the commit the run built (`.github/scripts/release-tag.sh`), then publishes the draft on it. | `url` |
+| `rc-gate` | every build job | **[Gate 1](#the-approval-gates)**: waits for the maintainer's approval in the environment `rc`, then publishes the draft as a pre-release. Only when every build part passed. | `url` (the pre-release's) |
+| `approve` | `rc-gate` | **[Gate 2](#the-approval-gates)**: waits for the maintainer's approval in the environment `release`. | - |
+| `publish` | `approve` | Refuses if a newer rc of the version exists; makes the annotated tag `vX.Y.Z` on the commit the run built (`.github/scripts/release-tag.sh`), then creates the release on it from the rc's files and notes. | `url` |
 | `docker-hub-tags`, `ghcr-tags` | `publish` and the image | Tags each image - `v{{version}}`, `{{version}}`, `{{minor}}`, `{{major}}`, `latest` - on the digest the build pushed, and checks each tag resolves to it (`.github/scripts/image-tags.sh`). | - |
 | `homebrew` | `publish` | Writes the [Homebrew formula](#the-homebrew-tap) for the release and pushes it to the tap. | `formula` |
 | `package-repo` | `publish`, `linux-packages` | Puts the packages in the [apt and dnf repository](#the-deb-and-rpm-packages). | `repo` |
 | `winget` | `publish` | Submits the release to [winget](#winget): a pull request to `microsoft/winget-pkgs`. | `state`, `pr` |
-| `readme` | `publish` | [README Reconcile](#readme-reconcile): proposes `main`'s README for the release. | - |
 | `report-failure` | every job above | Only when one of them failed: the [failure issue](#failure-issues). | `issue` |
 | `announce` | every job above, and `report-failure` | Always: the [Slack notification](#slack-notification) and, for a published release, the announcement. | - |
 
@@ -296,7 +311,7 @@ Re-running: **Re-run failed jobs** on the run (or `gh run rerun <id> --failed`) 
 
 `binaries` is a matrix of 8 operating systems x 2 architectures, minus two exclusions (Solaris has no arm64 port; Android/amd64 needs cgo), plus four additions (AIX and illumos, `ppc64`/amd64 only and not part of the 8; `linux/arm` at `GOARM=6` and `linux/ppc64le`, a third and fourth Linux architecture), giving **18 binaries**. Each builds with `CGO_ENABLED=0 -buildvcs=true -trimpath -ldflags "-s -w -X main.Version=<tag>/<sha>/<time>"`, then **attests** the binary (`actions/attest@v4`: a signed SLSA build-provenance statement, keyless through Sigstore), then writes its **`.sha256` file** (`.github/scripts/write-checksums.sh`, which verifies it straight away), then its **SBOMs**, `<binary>.cdx.json` (CycloneDX 1.6) and `<binary>.spdx.json` (SPDX 2.3) (`.github/scripts/sbom.py`, which reads the build information with `go version -m -json` - no third-party SBOM tool), **attests each** (`actions/attest@v4` with `sbom-path`), and hands all four on as a `binary-for-<os>-<arch>` artifact. `fail-fast` is off so one bad platform does not hide the others - the failure issue names each one that failed.
 
-`github-release` downloads the binaries' artifacts and the govulncheck report, writes the release notes, and creates the GitHub release **as a draft** (`gh release create --draft --target <commit>`) with all of them attached: a draft names its tag without making it, and only maintainers see it. A draft of the same version left by an earlier run is deleted first - drafts only; a published release is never touched. It needs `contents: write`. The draft becomes the release in `publish`, after the gate.
+`github-release` downloads the binaries' artifacts and the govulncheck report, writes the release notes, and creates the rc's GitHub release **as a draft** (`gh release create vX.Y.Z-rc.N --draft --prerelease --verify-tag`) with all of them attached: only maintainers see a draft. A draft of the same rc left by an earlier run is deleted first - drafts only; a published release is never touched. It needs `contents: write`. Gate 1 publishes the draft as a pre-release; after Gate 2, `publish` makes the release `vX.Y.Z` from the same files.
 
 #### Verifying a release
 
@@ -326,18 +341,18 @@ The commit message is free text written by a person, so it is passed to the shel
 | Buildx | `docker/setup-buildx-action@v3`. No QEMU: the release stage runs nothing, it only copies a file, so the arm64 image needs no emulation. |
 | Login | Docker Hub uses the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. GHCR uses the workflow's own `GITHUB_TOKEN` (needs `packages: write`). |
 | The image's name | `docker.io/<DOCKERHUB_USERNAME>/shint` or `ghcr.io/dmartsapp/shint`. |
-| Build and push, by digest | `docker/build-push-action@v6` with `outputs: type=image,push-by-digest=true,...` and no tags - the image is in the registry, but no name points at it until after the gate - context `image-context/`, the `Dockerfile`'s `release` stage (`target: release`: `COPY shint.linux.${TARGETARCH} /shint` onto the same distroless base), platforms `linux/amd64,linux/arm64`, and OCI labels for version, revision and source; `sbom: true` and `provenance: mode=max` put Docker's own attestations in the image index beside each platform's image - an SBOM made by BuildKit's scanner, and the build's full provenance - which Docker Scout (on Docker Hub) and `docker buildx imagetools inspect` read. Its digest - the index's - is the job's `digest` output. |
+| Build and push, by digest | `docker/build-push-action@v6` with `outputs: type=image,push-by-digest=true,...` and no tags - the image is in the registry, but no name points at it until after the final gate - context `image-context/`, the `Dockerfile`'s `release` stage (`target: release`: `COPY shint.linux.${TARGETARCH} /shint` onto the same distroless base), platforms `linux/amd64,linux/arm64`, and OCI labels for version, revision and source; `sbom: true` and `provenance: mode=max` put Docker's own attestations in the image index beside each platform's image - an SBOM made by BuildKit's scanner, and the build's full provenance - which Docker Scout (on Docker Hub) and `docker buildx imagetools inspect` read. Its digest - the index's - is the job's `digest` output. |
 | Check the images | `image-binaries.sh check`: for each platform, `/shint` is copied out of the pushed image (by the index digest, with `docker create --platform` and `docker cp`, nothing run) and must match the published `shint.linux.<arch>.sha256`. So the image holds the bytes that were built, attested and published, and the job fails if not. |
 | Syft, Grype and Dockle | `.github/scripts/install-tools.sh` downloads them at the versions pinned in it, and checks each download against the SHA-256 pinned beside the version before anything in it runs. |
 | SBOMs and vulnerability reports | `.github/scripts/image-sboms.py`: for each platform in the pushed image index (the build's attestation manifests skipped), by that platform's own digest, Syft writes the image's SBOM - `image.<registry>.linux.<arch>.cdx.json` and `.spdx.json` - Grype scans it into `image.<registry>.linux.<arch>.grype.json`, and Dockle checks the image (pulled by its digest and saved as an archive, whatever the runner's own platform) against the CIS Docker Benchmark into `image.<registry>.linux.<arch>.dockle.json`; the step summary gets a table of Grype's matches by severity and Dockle's findings by level. Grype and Dockle **report and do not gate**: govulncheck gates the release. |
 | Attest | Each SBOM, with `actions/attest@v4` (`subject-name` the image, `subject-digest` its platform's digest, `sbom-path`). GHCR's attestations are also pushed to the registry, as referrers of the image (`push-to-registry: true`); Docker Hub's stay on GitHub, where `gh attestation verify` finds them by digest. |
 | Hand on | The eight files, as the artifact `image-sboms-<registry>`; `image-reports` attaches them to the release (`.github/scripts/upload-release-assets.sh`). |
 
-**The tags come after the gate.** `docker-hub-tags` and `ghcr-tags` point `v{{version}}`, `{{version}}`, `{{minor}}`, `{{major}}` and `latest` at the digest the build pushed (`docker buildx imagetools create`, through `.github/scripts/image-tags.sh`), and check that each tag resolves to that digest. Nothing is rebuilt or copied, so the digest - and every attestation made for it - is the same: what was checked before the approval is what the tags name. A failed tag job is re-run on its own.
+**The tags come after the final gate.** `docker-hub-tags` and `ghcr-tags` point `v{{version}}`, `{{version}}`, `{{minor}}`, `{{major}}` and `latest` at the digest the build pushed (`docker buildx imagetools create`, through `.github/scripts/image-tags.sh`), and check that each tag resolves to that digest. Nothing is rebuilt or copied, so the digest - and every attestation made for it - is the same: what was checked before the approval is what the tags name. A failed tag job is re-run on its own.
 
 Images get Syft rather than `sbom.py` because an image holds more than shint's binary: the distroless base's Debian packages (CA certificates, time zones, the user and group files), which Syft reads from the image's package database. The shint binary in the image is the one on the release page (checked, above), so Syft's view of it matches the binary's own SBOMs; the base's packages are what the image's SBOMs add.
 
-The images build after the binaries, not beside them, so a failed binary build - any of the 18 - stops them too. Until the gate they are pushed by digest only, so a run that fails anywhere publishes no image anyone can pull by name. The Slack message and the failure issue say what was published.
+The images build after the binaries, not beside them, so a failed binary build - any of the 18 - stops them too. Until the final gate they are pushed by digest only, so a run that fails anywhere publishes no image anyone can pull by name. The Slack message and the failure issue say what was published.
 
 `docker build .` (no `--target`) still builds from source - the `Dockerfile`'s last stage compiles shint in `golang:{{go}}-alpine` - for anyone building an image from a clone.
 
@@ -345,18 +360,9 @@ The images build after the binaries, not beside them, so a failed binary build -
 
 Image names: `docker.io/<DOCKERHUB_USERNAME>/shint` and `ghcr.io/dmartsapp/shint`. The Dockerfile is described in the [Source reference](tech-source.md#build-and-packaging).
 
-### README Reconcile
+### The README
 
-The `readme` job is the safety net for `main`'s README after a release. A release made with `make release` already wrote its roadmap row in the release commit ([README after a release](tech-release.md#readme-after-a-release)), so the job usually finds nothing to do; it proposes a change only when the README is still behind the tags. It runs once the GitHub release exists (it needs `github-release`), so it never proposes a README for a release that did not go out, and runs `.github/scripts/readme-release.sh`: it branches `readme/main-vX.Y.Z` off `main`, runs `readme-reconcile.py` there, commits the result with the changes and warnings as the message, pushes the branch and opens a pull request. What the reconciliation does is in [README after a release](tech-release.md#readme-after-a-release).
-
-| | |
-|---|---|
-| Permissions | `contents: write` (to push the branch, never `main`), `pull-requests: write` and `issues: write` |
-| If Actions may not open pull requests | Opening one fails with "GitHub Actions is not permitted to create pull requests" while the repository setting *Allow GitHub Actions to create and approve pull requests* is off. The script then opens an **issue** that links the branch (a compare link), so the proposal is not lost. Turn the setting on (Settings, Actions, General) to get the pull request instead |
-| After the release | It publishes nothing. A failure here is reported like any other - the run is red, the failure issue names it - but the release was already published, so it is announced all the same (the Slack message is amber and says the proposal did not go through) |
-| By hand | `make readme-reconcile TAG=vX.Y.Z` |
-
-Everything reaches the script through environment variables, never interpolated into the shell. The script can commit a *clean* reconcile straight to `main` when asked (`AUTO_COMMIT=1`, see [README after a release](tech-release.md#readme-after-a-release)); this job does not ask, so it only ever proposes. Like the rest of the workflow it can only be exercised for real by a tag, so what stands in for that is the tests: `test_readme_reconcile.py` (the reconciliation, on README fixtures) and `test-readme-release.sh` (the branch, the commit, the push, the pull request and the issue fallback, in throw-away repositories with a fake `gh`), both part of `make workflows`.
+No job touches the README. The release commit carries `main`'s README as the release branch left it - the branch updates it as it goes ([README after a release](tech-release.md#readme-after-a-release)) - and `make release` moves `main` to that commit once the release is out. Until v4.6.0 a `readme` job proposed a README change after every release; it is gone, and `make readme-reconcile TAG=vX.Y.Z` still brings a README in line with the tags, the changelog and the milestones by hand, on a branch of its own.
 
 ### The Homebrew tap
 
@@ -431,10 +437,10 @@ A new signing key means everyone who added the repository fetches the key again 
 
 | Part | What it shows |
 |---|---|
-| Headline and colour | `shint v{{version}} is released` on green when every part passed; on amber when the release was published but the README proposal failed; `the release failed` on red, with what was published anyway (`published: Docker Hub image, GHCR image`); `the tag was refused` on red when `verify-tag` failed |
-| One line per part | The tag, golangci-lint, govulncheck, Hadolint, the binaries, the GitHub release, each image, the images' reports and the README proposal - each with its result, what it handed on (the version, the vulnerability count, the number of files, the image digest), its duration, and a link to its job |
+| Headline and colour | Each names the rc it is about. `shint v{{version}} is released from v{{version}}-rc.N` on green when every part passed; on amber `shint v{{version}}-rc.N was built but not published` (Gate 1 rejected) or `shint v{{version}} was not released - v{{version}}-rc.N is a pre-release` (Gate 2 rejected); `the release failed` on red, with what was published anyway (`published: Docker Hub image, GHCR image`); `the release was refused` on red when `verify-tag` failed |
+| One line per part | The guard, golangci-lint, govulncheck, Hadolint, the binaries, the rc's draft, each image, the images' reports, the packages, both gates, the release and each channel - each with its result, what it handed on (the version, the vulnerability count, the number of files, the image digest), its duration, and a link to its job |
 | What failed | For a failed part, each failed job and the step it failed in (`Build linux/arm64 › Build the binary`); for a skipped part, the part it needed that did not pass |
-| Footer | The tag, the commit (linked) and its subject, and who pushed the tag |
+| Footer | The rc tag, the commit (linked) and its subject, and who pushed the tag |
 | Buttons | The release notes (when published), the run, and the failure issue (when one was opened) |
 
 It writes the same table, a row per part, to the run's summary.
@@ -484,19 +490,20 @@ A few more things run that are **not defined by files in this repository**; they
 
 ## Watching a release
 
-`make release` starts the run and follows it: it says when the build is done and the run is waiting at the gate - with the draft's link and where to approve - and prints every job's result at the end. The result arrives in Slack when the run's last job finishes (see [Slack notification](#slack-notification)). To follow it from the terminal yourself, use the GitHub CLI:
+`make release` pushes the rc tag, which starts the run, and follows it: it says when the build is done and the run is waiting at Gate 1 - with the draft's link and where to approve - then when the rc is a pre-release and the run is waiting at Gate 2, and prints every job's result at the end. The result arrives in Slack when the run's last job finishes (see [Slack notification](#slack-notification)). To follow it from the terminal yourself, use the GitHub CLI:
 
 ```bash
-gh workflow run release.yaml --ref main          # start a release run (make release does this)
-gh run list --workflow release.yaml --limit 3    # the Release runs; "waiting" is the gate
+git push origin v{{version}}-rc.1                     # start a release run (make release does this)
+gh run list --workflow release.yaml --limit 3    # the Release runs, named after their rc; "waiting" is a gate
 gh run watch <run-id> --exit-status              # every job, live, until the run finishes
 gh run view <run-id>                             # the jobs and their results
 gh run view <run-id> --log-failed                # only the failing steps' logs
 gh run rerun <run-id> --failed                   # the failed jobs again, and the ones they held up
+gh release view v{{version}}-rc.1                      # the rc's draft or pre-release
 gh release view v{{version}}                           # the release and its assets
 ```
 
-Typical durations (from v4.4.0's runs): the guard a few seconds, the three checks under a minute each, the 18 binaries about a minute side by side, the release half a minute, the two image builds six to seven minutes - about eight minutes from the tag to the announcement. From v4.6.0 the images copy the release's binaries instead of compiling (#131): about a minute each, after the binaries; the build reaches the gate about five minutes after the run starts, and the publish phase takes about two minutes after the approval (the 2026-12-12 rehearsal).
+Typical durations (from v4.4.0's runs): the guard a few seconds, the three checks under a minute each, the 18 binaries about a minute side by side, the release half a minute, the two image builds six to seven minutes - about eight minutes from the tag to the announcement. From v4.6.0 the images copy the release's binaries instead of compiling (#131): about a minute each, after the binaries; the build reaches Gate 1 about five minutes after the run starts, and the publish phase takes about two minutes after the approval (the 2026-12-12 rehearsal).
 
 ## Reproducing the checks locally
 
@@ -510,9 +517,9 @@ The Makefile is the single place these are defined; see [Testing](tech-testing.m
 ## What CI does not do
 
 - **It does not run the tests before a merge.** The Release workflow lints, checks vulnerabilities and builds; it does not run `go test`. [Check](#check-after-a-merge-to-main) runs the whole suite, but only after a push to `main`; nothing runs on a branch or a pull request. Run `make check` locally first ([Testing](tech-testing.md#running-the-tests)).
-- **It does not run on branches or pull requests**, so problems surface after a merge or at tag time. (`main` does not pick up workflow runs from other branches either: a workflow file on a branch does nothing until it is merged, and even then only a run started on `main` by a maintainer can start a release - or, for the daily vulnerability check alone, its schedule.)
-- **It does not release just any run.** A run started on another branch, on a version not stamped, or on one already released is refused by the [guard](#the-release-guard) before anything is built.
-- **It does not publish on its own.** Nothing is published until the maintainer approves the draft ([The approval gate](#the-approval-gate)); a build that fails publishes nothing.
+- **It does not run on branches or pull requests**, so problems surface after a merge or at tag time. (`main` does not pick up workflow runs from other branches either: a workflow file on a branch does nothing until it is merged, and only an rc tag starts a release - or, for the daily vulnerability check alone, its schedule.)
+- **It does not release just any run.** A run started by anything but an rc tag, on a commit not stamped, not attested or not on top of `main`, or on a version already released is refused by the [guard](#the-release-guard) before anything is built.
+- **It does not publish on its own.** Nothing is published until the maintainer approves the draft, and nothing but the rc's pre-release until the second approval ([The approval gates](#the-approval-gates)); a build that fails publishes nothing.
 - **It cannot un-publish.** A publish step that fails after the approval leaves the rest of the publish phase to re-run (the release itself is already out); see [Releases and tagging](tech-release.md#when-a-release-goes-wrong).
 
 ## Backup mirror
