@@ -56,32 +56,30 @@ from datetime import datetime
 # the job's `name:` - a matrix job's names share it -, the label shown). Tests keep
 # this list, and NEEDS_OF, in step with release.yaml.
 PARTS = [
-    ("verify-tag", "Verify the release", "Release checks"),
+    ("verify-tag", "Verify ", "Release checks"),
     ("lint", "golangci-lint", "golangci-lint"),
     ("vulncheck", "govulncheck", "govulncheck"),
     ("hadolint", "hadolint", "Dockerfile (hadolint)"),
     ("binaries", "Build ", "Binaries"),
-    ("github-release", "Draft the GitHub release", "GitHub release (draft)"),
+    ("github-release", "Draft ", "The rc's draft"),
     ("docker-hub", "Docker Hub image", "Docker Hub image"),
     ("ghcr", "GHCR image", "GHCR image"),
     ("image-reports", "Attach the images", "Images' SBOMs and reports on the draft"),
     ("linux-packages", "deb and rpm packages", "deb and rpm packages"),
-    ("approve", "Approve publishing", "Approval"),
-    ("publish", "Publish the release", "GitHub release published"),
+    ("rc-gate", "Gate 1 (rc)", "Gate 1: the rc pre-release"),
+    ("approve", "Gate 2 (final)", "Gate 2: the final approval"),
+    ("publish", "Publish ", "GitHub release published"),
     ("docker-hub-tags", "Docker Hub tags", "Docker Hub tags"),
     ("ghcr-tags", "GHCR tags", "GHCR tags"),
     ("homebrew", "Homebrew tap", "Homebrew tap"),
     ("package-repo", "Package repository", "apt and dnf repository"),
     ("winget", "winget pull request", "winget pull request"),
-    ("readme", "Propose main's README", "README proposal for main"),
 ]
 # The build: everything before the gate. All of it passed (Docker Hub may be
 # skipped where it does not run) means the release was ready to approve.
 BUILD = ["verify-tag", "lint", "vulncheck", "hadolint", "binaries", "github-release", "docker-hub", "ghcr", "image-reports", "linux-packages"]
-# What a release is: these all passed means it was published, whole. The README
-# proposal comes after and publishes nothing, so its failure is reported, not a
-# reason to withhold the announcement.
-PUBLISHING = [p[0] for p in PARTS if p[0] != "readme"]
+# What a release is: these all passed means it was published, whole.
+PUBLISHING = [p[0] for p in PARTS]
 # Docker Hub runs only in dmartsapp/shint (or where the variable DOCKER_HUB is
 # "on"): skipped there - a fork or a rehearsal repository - it is not a gap.
 MAY_SKIP = {"docker-hub", "docker-hub-tags"}
@@ -97,14 +95,14 @@ NEEDS_OF = {
     "ghcr": ["verify-tag", "binaries"],
     "image-reports": ["verify-tag", "github-release", "docker-hub", "ghcr"],
     "linux-packages": ["verify-tag", "github-release"],
-    "approve": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "image-reports"],
-    "publish": ["verify-tag", "github-release", "approve"],
+    "rc-gate": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "image-reports"],
+    "approve": ["verify-tag", "rc-gate"],
+    "publish": ["verify-tag", "approve"],
     "docker-hub-tags": ["verify-tag", "docker-hub", "publish"],
     "ghcr-tags": ["verify-tag", "ghcr", "publish"],
     "homebrew": ["verify-tag", "publish"],
     "package-repo": ["verify-tag", "linux-packages", "publish"],
     "winget": ["verify-tag", "publish"],
-    "readme": ["verify-tag", "publish"],
 }
 LABEL = {p[0]: p[2] for p in PARTS}
 # What the winget job's `state` output means, in a part's line.
@@ -214,8 +212,9 @@ def passed_part(part, needs):
 
 def classify(needs):
     """('refused' | 'published' | 'unapproved' | 'failed', parts that passed).
-    'unapproved': everything built, and the approval did not pass - rejected, or
-    the run cancelled at the gate - so nothing was published."""
+    'unapproved': everything built, and a gate did not pass - rejected, or the run
+    cancelled at a gate - so the release was not published (the rc pre-release is,
+    when only the final gate did not pass)."""
     passed = sum(1 for p, _, _ in PARTS if passed_part(p, needs))
     if result_of("verify-tag", needs) != "success":
         return "refused", passed
@@ -292,32 +291,35 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
     gives it the coloured bar). Pure: no network, no environment."""
     state, passed = classify(needs)
     total = len(PARTS)
-    readme_ok = result_of("readme", needs) == "success"
+    # The rc this run built (v4.6.0-rc.2): two rcs of one version can be in flight,
+    # so every message names the one it is about.
+    rc = needs.get("verify-tag", {}).get("outputs", {}).get("rc") or ""
+    of = " (%s)" % rc if rc else ""
     starts = [parse_time(j.get("started_at")) for j in jobs if j.get("started_at")]
     ends = [parse_time(j.get("completed_at")) for j in jobs if j.get("completed_at")]
     elapsed = human((max(ends) - min(starts)).total_seconds()) if starts and ends and max(ends) >= min(starts) else None
 
-    if state == "published" and readme_ok:
-        color, headline = GREEN, ":rocket:  *shint %s is released*" % tag
+    if state == "published":
+        color, headline = GREEN, ":rocket:  *shint %s is released*%s" % (tag, " from " + rc if rc else "")
         summary = "All %d parts passed" % total
-    elif state == "published":
-        color, headline = AMBER, ":rocket:  *shint %s is released* - the README proposal did not go through" % tag
-        summary = "%d of %d parts passed" % (passed, total)
     elif state == "refused":
         color, headline = RED, ":no_entry:  *shint %s - the release was refused; nothing was built or published*" % tag
-        summary = "A release is started on main, stamped (main.go and CHANGELOG.md), with its tag not made yet"
+        summary = "A release is started by a tag vX.Y.Z-rc.N on a commit that is stamped, attested and on top of main, with vX.Y.Z not made yet"
+    elif state == "unapproved" and result_of("rc-gate", needs) != "success":
+        color, headline = AMBER, ":hand:  *shint %s was built but not published* - Gate 1 (rc) did not pass (%s)" % (rc or tag, result_of("rc-gate", needs))
+        summary = "%d of %d parts passed  ·  published: nothing - the rc's draft and the untagged images stay unseen" % (passed, total)
     elif state == "unapproved":
-        color, headline = AMBER, ":hand:  *shint %s was built but not published* - the approval did not pass (%s)" % (tag, result_of("approve", needs))
-        summary = "%d of %d parts passed  ·  published: nothing - the draft and the untagged images stay unseen" % (passed, total)
+        color, headline = AMBER, ":hand:  *shint %s was not released* - %s is a pre-release, and Gate 2 (final) did not pass (%s)" % (tag, rc or "its rc", result_of("approve", needs))
+        summary = "%d of %d parts passed  ·  published: the rc pre-release only - no tag %s, the images untagged" % (passed, total, tag)
     else:
-        color, headline = RED, ":rotating_light:  *shint %s - the release failed*" % tag
+        color, headline = RED, ":rotating_light:  *shint %s%s - the release failed*" % (tag, of)
         out = published(needs)
         summary = "%d of %d parts passed  ·  published: %s" % (passed, total, ", ".join(out) if out else "nothing")
     if elapsed:
         summary += "  ·  finished in %s" % elapsed
 
     short = sha[:7]
-    context = ["Tag *%s*" % tag, "Commit <%s/%s/commit/%s|`%s`>" % (server, repo, sha, short)]
+    context = ["Tag *%s*" % (rc or tag), "Commit <%s/%s/commit/%s|`%s`>" % (server, repo, sha, short)]
     if subject:
         context.append(subject if len(subject) <= 80 else subject[:77] + "...")
     if actor:
@@ -341,7 +343,7 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
     ]
     fallback = {"published": "shint %s released: %d of %d parts passed" % (tag, passed, total),
                 "refused": "shint %s: the release was refused, nothing was built" % tag,
-                "unapproved": "shint %s: built, not published - the approval did not pass" % tag,
+                "unapproved": "shint %s: not released - a gate did not pass" % (rc or tag),
                 "failed": "shint %s: the release failed (%d of %d parts passed)" % (tag, passed, total)}[state]
     return {"text": fallback, "attachments": [{"color": color, "blocks": blocks}]}
 

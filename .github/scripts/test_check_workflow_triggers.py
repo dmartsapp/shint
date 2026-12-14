@@ -150,7 +150,8 @@ class DailyCheckException(unittest.TestCase):
 
 GATED = """name: Release
 on:
-  workflow_dispatch:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']
 permissions: {}
 jobs:
   verify-tag:
@@ -158,8 +159,14 @@ jobs:
   binaries:
     needs: verify-tag
     runs-on: x
-  approve:
+  rc-gate:
     needs: [verify-tag, binaries]
+    environment:
+      name: rc
+      url: x
+    runs-on: x
+  approve:
+    needs: [verify-tag, rc-gate]
     environment:
       name: release
       url: x
@@ -192,15 +199,11 @@ jobs:
     needs: publish
     if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: x
-  readme:
-    needs: [verify-tag, publish]
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
-    runs-on: x
 """
 
 
 class ReleaseGate(unittest.TestCase):
-    """release.yaml is started by hand, and nothing in it publishes before `approve`."""
+    """release.yaml is started by an rc tag, and nothing in it publishes before both gates."""
 
     check = DailyCheckException.check
     assert_refused = DailyCheckException.assert_refused
@@ -211,19 +214,28 @@ class ReleaseGate(unittest.TestCase):
     def test_the_gated_release_is_accepted(self):
         self.assertEqual(self.check(GATED, name="release.yaml"), [])
 
-    def test_only_a_manual_start(self):
-        self.refused(GATED.replace("  workflow_dispatch:\n", "  push:\n    tags:\n      - 'v[0-9]+.[0-9]+.[0-9]+'\n"), "only be started by `workflow_dispatch`")
-        self.refused(GATED.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n  push:\n    branches: [main]\n"), "only be started by `workflow_dispatch`")
-        self.refused(GATED.replace("  workflow_dispatch:\n", "  workflow_dispatch:\n    inputs:\n      version:\n        required: true\n"), "takes no inputs")
+    def test_only_an_rc_tag_starts_it(self):
+        start = "  push:\n    tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']\n"
+        self.refused(GATED.replace(start, "  push:\n    tags: ['v[0-9]+.[0-9]+.[0-9]+']\n"), "only be started by `push: tags:")
+        self.refused(GATED.replace(start, "  workflow_dispatch:\n"), "only be started by `push: tags:")
+        self.refused(GATED.replace(start, start + "  workflow_dispatch:\n"), "only be started by `push: tags:")
+        self.refused(GATED.replace(start, "  push:\n    tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']\n    branches: [main]\n"), "only be started by `push: tags:")
 
-    def test_a_manual_start_elsewhere_is_still_refused(self):
-        self.assert_refused(GATED, "`workflow_dispatch` is not allowed", name="other.yaml")
+    def test_an_rc_tag_start_elsewhere_is_refused(self):
+        self.assert_refused(GATED, "must be exactly", name="other.yaml")
 
     def test_the_gate_must_exist_in_its_environment(self):
         self.refused(GATED.replace("    environment:\n      name: release\n      url: x\n", ""), "must have `environment:` with `name: release`")
         self.refused(GATED.replace("      name: release\n", "      name: production\n"), "must have `environment:` with `name: release`")
-        no_gate = GATED.replace("  approve:\n    needs: [verify-tag, binaries]\n    environment:\n      name: release\n      url: x\n    runs-on: x\n", "")
+        no_gate = GATED.replace("  approve:\n    needs: [verify-tag, rc-gate]\n    environment:\n      name: release\n      url: x\n    runs-on: x\n", "")
         self.refused(no_gate, "no `approve` job")
+        self.refused(GATED.replace("      name: rc\n", "      name: release\n"), "must have `environment:` with `name: rc`")
+        no_rc = GATED.replace("  rc-gate:\n    needs: [verify-tag, binaries]\n    environment:\n      name: rc\n      url: x\n    runs-on: x\n", "")
+        self.refused(no_rc, "no `rc-gate` job")
+
+    def test_the_final_gate_waits_for_the_rc_gate(self):
+        self.refused(GATED.replace("  approve:\n    needs: [verify-tag, rc-gate]", "  approve:\n    needs: [verify-tag, binaries]"),
+                     "must wait for the rc gate")
 
     def test_every_publishing_job_states_its_own_condition(self):
         # the 2026-12-12 rehearsal: an approval that passed, a publish skipped because Docker Hub was
@@ -232,9 +244,6 @@ class ReleaseGate(unittest.TestCase):
         self.refused(GATED.replace("  winget:\n    needs: publish\n    if: ${{ !cancelled() && needs.publish.result == 'success' }}",
                                    "  winget:\n    needs: publish\n    if: needs.publish.result == 'success'"),
                      "`winget` needs its own `if:` with `!cancelled()`")
-        self.refused(GATED.replace("  readme:\n    needs: [verify-tag, publish]\n    if: ${{ !cancelled() && needs.publish.result == 'success' }}",
-                                   "  readme:\n    needs: [verify-tag, publish]\n    if: ${{ !cancelled() }}"),
-                     "`readme` needs its own `if:`")
 
     def test_every_publishing_job_waits_for_the_gate(self):
         self.refused(GATED.replace("  ghcr-tags:\n    needs: [verify-tag, publish]", "  ghcr-tags:\n    needs: [verify-tag, binaries]"), "`ghcr-tags` does not wait for `approve`")
@@ -251,7 +260,7 @@ class RealWorkflows(unittest.TestCase):
     def test_every_workflow_in_the_repository_follows_the_rule(self):
         root = os.path.normpath(os.path.join(here, "..", "workflows"))
         names = sorted(n for n in os.listdir(root) if n.endswith((".yaml", ".yml")))
-        # the Release workflow (started by hand, gated), Check (pushes to main) and
+        # the Release workflow (started by an rc tag, two gates), Check (pushes to main) and
         # the daily vulnerability check (the scheduled exception)
         self.assertEqual(sorted(os.path.basename(n) for n in names), ["check.yaml", "release.yaml", "vulncheck-daily.yaml"])
         for name in names:

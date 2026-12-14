@@ -18,12 +18,15 @@ The rule (only main runs actions):
   * A reusable workflow (`workflow_call`) has no other trigger, so it cannot be
     started directly.
 
-The release (RELEASE, release.yaml) is started by hand - `workflow_dispatch`,
-with no inputs, and nothing else; make release starts it on main, and its first
-job refuses any other branch. Since anyone with write access could start it, the
-file is held to more, so that a run can build but never publish on its own:
-  * a job `approve` with `environment:` `name: release` - the environment's
-    required reviewer is the gate;
+The release (RELEASE, release.yaml) is started by a release-candidate tag -
+`push: tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']` (RC_TAG_PATTERN), and nothing
+else; make release pushes it, and the first job refuses a commit that is not
+stamped, attested and on top of main. Since anyone with write access could push
+such a tag, the file is held to more, so that a run can build but never publish
+on its own:
+  * a job `rc-gate` with `environment:` `name: rc`, and a job `approve` with
+    `environment:` `name: release` that waits for it - the environments' required
+    reviewer is each gate;
   * every job in PUBLISH_JOBS exists and waits for `approve` (through `needs:`,
     directly or not);
   * the secrets that publish (PUBLISH_SECRETS: the tap's and the package
@@ -55,8 +58,10 @@ SCHEDULED = {"vulncheck-daily.yaml"}
 SCHEDULED_WRITES = {"issues", "discussions"}
 SCHEDULED_SECRETS = {"GITHUB_TOKEN", "SLACK_WEBHOOK_URL"}
 RELEASE = {"release.yaml"}
+RC_TAG_PATTERN = "v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+"
+RC_GATE_JOB, RC_GATE_ENVIRONMENT = "rc-gate", "rc"
 GATE_JOB, GATE_ENVIRONMENT = "approve", "release"
-PUBLISH_JOBS = {"publish", "docker-hub-tags", "ghcr-tags", "homebrew", "package-repo", "winget", "readme"}
+PUBLISH_JOBS = {"publish", "docker-hub-tags", "ghcr-tags", "homebrew", "package-repo", "winget"}
 PUBLISH_SECRETS = {"HOMEBREW_TAP_DEPLOY_KEY", "PACKAGES_DEPLOY_KEY", "WINGET_TOKEN"}
 
 
@@ -307,21 +312,24 @@ def own_condition_problems(job, jobs):
 def release_problems(tree, source):
     """The release's own rules, for a file in RELEASE."""
     found = []
-    if set(tree) != {"workflow_dispatch"}:
-        found.append("the release may only be started by `workflow_dispatch`, found: %s" % ", ".join("`%s`" % e for e in sorted(tree)))
-    elif tree["workflow_dispatch"] not in (None, {}):
-        found.append("`workflow_dispatch:` takes no inputs here: the release is read from main.go and CHANGELOG.md")
+    push = tree.get("push")
+    if set(tree) != {"push"} or not isinstance(push, dict) or push != {"tags": [RC_TAG_PATTERN]}:
+        found.append("the release may only be started by `push: tags: ['%s']` (a release-candidate tag), found: %r"
+                     % (RC_TAG_PATTERN, tree))
     try:
         jobs = jobs_of(source)
     except ValueError as err:
         return found + [str(err)]
-    gate = jobs.get(GATE_JOB)
-    if gate is None:
-        found.append("no `%s` job: nothing gates publishing" % GATE_JOB)
-    else:
+    for job, environment in ((RC_GATE_JOB, RC_GATE_ENVIRONMENT), (GATE_JOB, GATE_ENVIRONMENT)):
+        gate = jobs.get(job)
+        if gate is None:
+            found.append("no `%s` job: nothing gates publishing" % job)
+            continue
         body = [l.strip() for l in gate[1]]
-        if "environment:" not in body or "name: %s" % GATE_ENVIRONMENT not in body:
-            found.append("the `%s` job must have `environment:` with `name: %s` (the required reviewer is the gate)" % (GATE_JOB, GATE_ENVIRONMENT))
+        if "environment:" not in body or "name: %s" % environment not in body:
+            found.append("the `%s` job must have `environment:` with `name: %s` (the required reviewer is the gate)" % (job, environment))
+    if GATE_JOB in jobs and not waits_for(GATE_JOB, RC_GATE_JOB, jobs):
+        found.append("the final gate `%s` must wait for the rc gate `%s`" % (GATE_JOB, RC_GATE_JOB))
     for job in sorted(PUBLISH_JOBS):
         if job not in jobs:
             found.append("the publishing job `%s` is missing" % job)

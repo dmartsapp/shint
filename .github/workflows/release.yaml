@@ -1,64 +1,80 @@
 name: Release
+run-name: "Release candidate ${{ github.ref_name }}"
 
 # Everything a release does, in one workflow, so the run's graph shows what waits
-# for what (docs: Technical > CI/CD, "The release workflow"). It runs in two
-# phases with a gate between them, so a release is never half-published:
+# for what (docs: Technical > CI/CD, "The release workflow"). Pushing a
+# release-candidate tag vX.Y.Z-rc.N starts it (make release does), and nothing
+# else does. It runs in three phases with two gates, so a release is never
+# half-published:
 #
 #   BUILD - nothing anyone else can see changes:
 #   verify-tag ─┬─ lint ──────┐
-#               ├─ vulncheck ─┼── binaries (x18) ─┬─ github-release (a DRAFT) ─┬─ linux-packages (on the draft)
-#               └─ hadolint ──┘                   ├─ docker-hub ─┐             │
+#               ├─ vulncheck ─┼── binaries (x18) ─┬─ github-release (the rc's DRAFT) ─┬─ linux-packages (on the draft)
+#               └─ hadolint ──┘                   ├─ docker-hub ─┐                    │
 #                                                 └─ ghcr ───────┴─ image-reports (on the draft)
-#   GATE:     approve (environment "release": the maintainer approves the draft)
+#   GATE 1:   rc-gate (environment "rc"): the maintainer approves, and the draft is
+#             published as the pre-release vX.Y.Z-rc.N - the binaries to test with
+#   GATE 2:   approve (environment "release"): the maintainer approves the final release
 #   PUBLISH - small steps, each re-runnable on its own, nothing rebuilt:
-#   publish (the draft becomes the release; GitHub makes the tag) ─┬─ docker-hub-tags, ghcr-tags
-#                                                                   ├─ homebrew, package-repo, winget
-#                                                                   └─ readme
+#   publish (the tag vX.Y.Z on this commit, the release from the rc's files) ─┬─ docker-hub-tags, ghcr-tags
+#                                                                             └─ homebrew, package-repo, winget
 #   then:  report-failure (only when a job failed) ── announce (always)
 #
-# A run is started by hand on main - make release does it, after Check passed on
-# the release commit - never by a tag. The tag vX.Y.Z is made by GitHub when the
-# draft is published, on the commit this run built, so a tag only ever exists
-# for a release that built whole and was approved. A build that fails leaves a
-# draft only the maintainers see and images no tag points at: fix it, and run
-# again. The images are pushed by digest in the build and only tagged after the
-# gate, which keeps their digest - and so their attestations - unchanged.
+# verify-tag refuses a commit main cannot be fast-forwarded to, a version not
+# stamped, a released version, and a commit without a valid signed check report
+# (make attest). The tag vX.Y.Z is made only after the second approval, on the
+# commit this run built, so it only ever exists for a release that built whole and
+# was approved twice; the release has the rc's own files, byte for byte - what was
+# tested is what is released. A build that fails, or a gate rejected, publishes
+# nothing more: fix it and push the next rc. Each rc has its own run, its own draft
+# and its own pre-release, so two can wait at a gate side by side; the run's name
+# and each gate's name say which rc it is, and the final gate refuses an rc when a
+# newer one of the same version exists. main is fast-forwarded by make release
+# once the release is out. The images are pushed by digest in the build and only
+# tagged after the final gate, which keeps their digest - and so their
+# attestations - unchanged.
 #
 # Every job hands on what the ones after it need as outputs (the tag, the
 # draft's URL, each image's digest, the vulnerability count), and the last jobs
 # get every job's result through `needs`: report-failure opens one issue naming
-# each failed job and step, and announce posts the outcome of every part to
-# Slack - and, when the release is published, announces it (Slack, Discussions).
+# each failed job and step (a rejection at a gate is not a failure), and announce
+# posts the outcome of every part to Slack - and, when the release is published,
+# announces it (Slack, Discussions).
 #
-# The trigger rule (.github/scripts/check-workflow-triggers.py): workflow_dispatch
-# with no inputs, nothing else; every publishing job waits for approve.
+# The trigger rule (.github/scripts/check-workflow-triggers.py): a push of a tag
+# vX.Y.Z-rc.N, nothing else; every publishing job waits for both gates.
 
 on:
-  workflow_dispatch:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']
 
 # Nothing by default: each job asks for what it needs, and no more.
 permissions: {}
 
 # One release run at a time.
+# One run per rc tag (a re-run waits for the first); different rcs run side by side.
 concurrency:
-  group: release
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   # ---- the build: nothing anyone else can see changes ------------------------------
 
   # Which release this run builds, and whether it may (.github/scripts/verify-release.sh):
-  # started on main, main.go's Version X.Y.Z, CHANGELOG.md's newest section that
-  # version and dated, the commit on main, and the tag vX.Y.Z not made yet. Every
-  # other job waits for it. (Its id is kept from when a pushed tag started a run.)
+  # started by a tag vX.Y.Z-rc.N, main.go's Version X.Y.Z, CHANGELOG.md's newest
+  # section that version and dated, the commit on top of main, the tag vX.Y.Z not
+  # made yet - and a valid signed check report for the commit (make attest), checked
+  # against the allowed signers on main. Every other job waits for it. (Its id is
+  # kept from when a pushed vX.Y.Z tag started a run.)
   verify-tag:
-    name: Verify the release (stamped, on main, tag free)
+    name: "Verify ${{ github.ref_name }} (stamped, attested, on top of main, tag free)"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     outputs:
       tag: ${{ steps.verify.outputs.tag }}           # v4.6.0
+      rc: ${{ steps.verify.outputs.rc }}             # v4.6.0-rc.1
       version: ${{ steps.verify.outputs.version }}   # 4.6.0
       minor: ${{ steps.verify.outputs.minor }}       # 4.6
       major: ${{ steps.verify.outputs.major }}       # 4
@@ -78,9 +94,26 @@ jobs:
           REF: ${{ github.ref }}
           SHA: ${{ github.sha }}
           REPO: ${{ github.repository }}
+        run: bash .github/scripts/verify-release.sh
+
+      # The signed report make attest attached to the commit, checked with the
+      # allowed signers on main's tip - a commit cannot approve its own key.
+      - name: Check the signed check report (make attest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+          RC: ${{ steps.verify.outputs.rc }}
+          TAG: ${{ steps.verify.outputs.tag }}
         run: |
-          bash .github/scripts/verify-release.sh
-          echo "Building **$(grep '^tag=' "$GITHUB_OUTPUT" | cut -d= -f2)** from \`$GITHUB_SHA\` (main). Nothing is published before the approval." >> "$GITHUB_STEP_SUMMARY"
+          BEFORE="$(gh api "repos/$REPO/commits/main" --jq .sha)"
+          OUT="$RUNNER_TEMP/attest.out"
+          SHA="$SHA" BEFORE="$BEFORE" GITHUB_OUTPUT="$OUT" bash .github/scripts/verify-local-check.sh
+          if ! grep -qx 'fast=true' "$OUT"; then
+            echo "::error title=Not attested::$RC has no valid signed check report: run make attest on the release commit (make release does) and push the rc again. Nothing was built."
+            exit 1
+          fi
+          echo "Building **$RC**, a candidate for **$TAG**, from \`$SHA\`: stamped, attested, on top of main. Nothing is published before the first approval." >> "$GITHUB_STEP_SUMMARY"
 
   # ---- the checks, once, side by side -----------------------------------------------
 
@@ -299,7 +332,7 @@ jobs:
   # run of the same version is deleted first (drafts only - a published release
   # is never touched: verify-tag refuses a version whose tag exists).
   github-release:
-    name: Draft the GitHub release
+    name: "Draft ${{ needs.verify-tag.outputs.rc }}"
     needs: [verify-tag, vulncheck, binaries]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -391,58 +424,34 @@ jobs:
           echo "\`\`\`" >> release_notes.md
         shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
 
+      # The final release's notes, for the publish job after the second gate.
+      - name: Hand the notes on, for the final release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-notes
+          path: release_notes.md
+          if-no-files-found: error
+
+      # The draft is the rc's own - its tag is the rc tag that started this run - so
+      # another rc's run never touches it. It becomes the pre-release at the first
+      # gate; the final release is made from its files at the second.
       - name: Create the draft
         id: release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.verify-tag.outputs.tag }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
         run: |
-          # An earlier run's draft of this version, if any: deleted, drafts only.
-          gh api "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" |
-            while read -r id; do gh api -X DELETE "repos/$GH_REPO/releases/$id"; echo "deleted an earlier draft of $TAG ($id)"; done
+          # A re-run's earlier draft of this rc, if any: deleted, drafts only.
+          gh api "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.draft and .tag_name == \"$RC\") | .id" |
+            while read -r id; do gh api -X DELETE "repos/$GH_REPO/releases/$id"; echo "deleted an earlier draft of $RC ($id)"; done
+          { echo "**$RC is a release candidate for $TAG.** These are the files $TAG will be released with, byte for byte, if it is approved - test them. \`--version\` already says $TAG."; echo; cat release_notes.md; } > rc_notes.md
           shopt -s nullglob
           files=(release-artifacts/*/*)
-          URL="$(gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file release_notes.md "${files[@]}")"
+          URL="$(gh release create "$RC" --draft --prerelease --verify-tag --title "$RC - release candidate for $TAG" --notes-file rc_notes.md "${files[@]}")"
           { echo "url=$URL"; echo "assets=${#files[@]}"; } >> "$GITHUB_OUTPUT"
-          echo "Drafted [the release]($URL) of $TAG with ${#files[@]} files: every binary, its checksum and SBOMs, and the govulncheck report. Only maintainers see it until it is approved and published." >> "$GITHUB_STEP_SUMMARY"
-
-  # Proposes main's README for the release (a branch readme/main-vX.Y.Z and a pull
-  # request, or an issue linking the branch where Actions may not open pull
-  # requests). It never commits to main. The same thing by hand:
-  # make readme-reconcile TAG=vX.Y.Z
-  readme:
-    name: Propose main's README
-    needs: [verify-tag, publish]
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write        # push readme/main-vX.Y.Z (never main)
-      pull-requests: write   # open the pull request, where the repository allows it
-      issues: write          # ... or the issue that links the branch, where it does not
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          fetch-depth: 0     # every tag and origin/main
-
-      - name: Set up Go
-        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
-        with:
-          go-version-file: go.mod
-          check-latest: true
-
-      - name: Propose the README
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.verify-tag.outputs.tag }}
-          REPO: ${{ github.repository }}
-          PUSH: '1'
-          NO_FETCH: '1'      # checkout fetched everything
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          bash .github/scripts/readme-release.sh
+          echo "Drafted [$RC]($URL) with ${#files[@]} files: every binary, its checksum and SBOMs, and the govulncheck report. Only maintainers see it until the first gate." >> "$GITHUB_STEP_SUMMARY"
 
   # Writes the Homebrew formula for the release, from its .sha256 files, and pushes
   # it to the tap, github.com/dmartsapp/homebrew-tap: `brew install
@@ -530,8 +539,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.verify-tag.outputs.tag }}
-        run: bash .github/scripts/upload-release-assets.sh "$TAG" dist/*
+          RC: ${{ needs.verify-tag.outputs.rc }}
+        run: bash .github/scripts/upload-release-assets.sh "$RC" dist/*
 
       - name: Hand the packages on, for the repository
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -896,14 +905,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.verify-tag.outputs.tag }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
           DOCKER_HUB: ${{ needs.docker-hub.result }}
           GHCR: ${{ needs.ghcr.result }}
         run: |
           shopt -s nullglob
           files=(image-sboms/*)
           if [ "${#files[@]}" -gt 0 ]; then
-            bash .github/scripts/upload-release-assets.sh "$TAG" "${files[@]}"
+            bash .github/scripts/upload-release-assets.sh "$RC" "${files[@]}"
           fi
           {
             echo "Attached ${#files[@]} image SBOMs and reports to the draft."
@@ -918,16 +927,17 @@ jobs:
             exit 1
           fi
 
-  # ---- the gate -----------------------------------------------------------------------
+  # ---- the gates ----------------------------------------------------------------------
 
-  # Everything is built, checked, attested and on the draft. This job waits for
-  # the maintainer's approval in the environment "release" (Settings >
-  # Environments: required reviewer, main only); the run shows "Review
-  # deployments", and the environment's page keeps who approved which release,
-  # and when. It runs only when every build part passed (Docker Hub may be
-  # skipped where it does not run); nothing after it starts without it.
-  approve:
-    name: Approve publishing
+  # Gate 1: everything is built, checked, attested and on the rc's draft. This job
+  # waits for the maintainer's approval in the environment "rc" (Settings >
+  # Environments: required reviewer, rc tags only); its name, the run's name and
+  # the environment's link all name the rc. Approved, the draft is published as the
+  # pre-release vX.Y.Z-rc.N - the files to test with; nothing goes outside GitHub.
+  # It runs only when every build part passed (Docker Hub may be skipped where it
+  # does not run).
+  rc-gate:
+    name: "Gate 1 (rc): publish ${{ needs.verify-tag.outputs.rc }} as a pre-release"
     needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, image-reports]
     if: >-
       !cancelled() &&
@@ -937,39 +947,64 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:
-      name: release
+      name: rc
       url: ${{ needs.github-release.outputs.url }}
+    permissions:
+      contents: write    # the draft becomes the pre-release
+    outputs:
+      url: ${{ steps.prerelease.outputs.url }}
+    steps:
+      - name: Publish the pre-release
+        id: prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+        run: |
+          URL="$(gh release edit "$RC" --draft=false --prerelease --latest=false)"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Published the pre-release [$RC]($URL), a candidate for $TAG. Test it; then approve Gate 2 to release $TAG from these files, or reject it." >> "$GITHUB_STEP_SUMMARY"
+
+  # Gate 2: the maintainer's approval in the environment "release" (required
+  # reviewer, rc tags only); the environment's page keeps who approved which
+  # release, and when. Nothing after it starts without it. A run can wait here
+  # for up to 30 days, GitHub's limit, while the pre-release is tested.
+  approve:
+    name: "Gate 2 (final): release ${{ needs.verify-tag.outputs.tag }} from ${{ needs.verify-tag.outputs.rc }}"
+    needs: [verify-tag, rc-gate]
+    if: ${{ !cancelled() && needs.rc-gate.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: release
+      url: ${{ needs.rc-gate.outputs.url }}
     permissions: {}
     steps:
       - name: Approved
         env:
           TAG: ${{ needs.verify-tag.outputs.tag }}
-          DRAFT: ${{ needs.github-release.outputs.url }}
-          GHCR: ${{ needs.ghcr.outputs.image }}@${{ needs.ghcr.outputs.digest }}
-          DOCKER_HUB: ${{ needs.docker-hub.outputs.image }}@${{ needs.docker-hub.outputs.digest }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
         run: |
-          {
-            echo "Approved: $TAG is published from what was built - nothing is built again."
-            echo "- the draft: $DRAFT"
-            echo "- GHCR: \`$GHCR\`"
-            echo "- Docker Hub: \`$DOCKER_HUB\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Approved: $TAG is released from $RC's files - nothing is built again." >> "$GITHUB_STEP_SUMMARY"
 
   # ---- the publish: small steps, each re-runnable on its own ---------------------------
 
-  # The draft becomes the release. First the tag: annotated, as every release tag
-  # is - `vX.Y.Z: <summary>` and the changelog's section - on the commit this run
-  # built, made through the API (.github/scripts/release-tag.sh); then the draft is
-  # published on it. Re-running this job finds the tag already there and carries on.
+  # The release. First a check that no newer rc of this version exists (approving an
+  # older rc's Gate 2 by mistake is refused); then the tag: annotated, as every
+  # release tag is - `vX.Y.Z: <summary>` and the changelog's section - on the commit
+  # this run built, made through the API (.github/scripts/release-tag.sh); then the
+  # release, on it, with the rc's files and the notes. Re-running this job finds the
+  # tag and the release already there and carries on.
   publish:
-    name: Publish the release
-    needs: [verify-tag, github-release, approve]
+    name: "Publish ${{ needs.verify-tag.outputs.tag }}"
+    needs: [verify-tag, approve]
     # explicit: a skipped job further up (Docker Hub outside dmartsapp/shint) would skip this one
     if: ${{ !cancelled() && needs.approve.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
-      contents: write    # the tag, and publishing the draft
+      contents: write    # the tag, and the release
     outputs:
       url: ${{ steps.publish.outputs.url }}
     steps:
@@ -980,17 +1015,38 @@ jobs:
             CHANGELOG.md
           sparse-checkout-cone-mode: false
 
+      - name: Download the notes
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-notes
+
       - name: The tag, then the release
         id: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.verify-tag.outputs.tag }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
         run: |
+          # The newest rc of this version, by its number: only it may be released.
+          NEWEST="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG-rc." --jq '.[].ref' | sed 's#^refs/tags/##' | sort -t. -k4,4n | tail -n 1)"
+          if [ "$NEWEST" != "$RC" ]; then
+            echo "::error title=A newer rc exists::$NEWEST is newer than $RC: release $TAG from $NEWEST's run (its Gate 2), not this one. Nothing was published."
+            exit 1
+          fi
           bash .github/scripts/release-tag.sh
-          URL="$(gh release edit "$TAG" --draft=false)"
+          if gh release view "$TAG" --json tagName >/dev/null 2>&1; then
+            echo "the release $TAG exists already (a re-run)"
+          else
+            mkdir -p files
+            gh release download "$RC" --dir files
+            shopt -s nullglob
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file release_notes.md --latest files/*
+          fi
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]; then gh release edit "$TAG" --draft=false; fi
+          URL="$(gh release view "$TAG" --json url --jq .url)"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
-          echo "Published [$TAG]($URL), on its annotated tag $TAG of \`$GITHUB_SHA\`, the commit this run built." >> "$GITHUB_STEP_SUMMARY"
+          echo "Published [$TAG]($URL) on its annotated tag $TAG of \`$GITHUB_SHA\`, the commit this run built, with $RC's files." >> "$GITHUB_STEP_SUMMARY"
 
   # The images get their names: the full tag, the 4.6.0 / 4.6 / 4 roll-ups and
   # latest, on the digest the build pushed - nothing is rebuilt, and the digest,
@@ -1106,11 +1162,14 @@ jobs:
 
   # One issue for a failed release, naming each failed job and the step it failed
   # in (from every job's result in `needs`, and the run's jobs). Not for a refused
-  # release: nothing ran, and verify-tag's error says why.
+  # release - nothing ran, and verify-tag's error says why - and not for a gate
+  # rejected: a rejection is a decision, and the gate jobs fail only that way.
   report-failure:
     name: Open an issue for the failure
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, readme]
-    if: always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure')
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget]
+    if: >-
+      always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure') &&
+      needs.rc-gate.result != 'failure' && needs.approve.result != 'failure'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -1152,7 +1211,7 @@ jobs:
   # says so and succeeds.
   announce:
     name: Announce the result
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, readme, report-failure]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, report-failure]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -1174,7 +1233,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           REPO: ${{ github.repository }}
-          TAG: ${{ needs.verify-tag.outputs.tag || '(not verified)' }}
+          TAG: ${{ needs.verify-tag.outputs.tag || github.ref_name }}
           SHA: ${{ github.sha }}
           ACTOR: ${{ github.actor }}
           RUN_ID: ${{ github.run_id }}

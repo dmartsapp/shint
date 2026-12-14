@@ -35,7 +35,7 @@ def needs(**results):
     out = {}
     # In the workflow's order: a part not given is skipped when a part it needs did
     # not pass, as GitHub does - except where release.yaml's `if:` lets it run
-    # (image-reports and approve go on without a Docker Hub image that was skipped).
+    # (image-reports and rc-gate go on without a Docker Hub image that was skipped).
     for part, _, _ in ns.PARTS:
         key = part.replace("-", "_")
         if key in results:
@@ -43,7 +43,7 @@ def needs(**results):
         else:
             def ok(dep):
                 d = out[dep]["result"]
-                return d == "success" or (dep == "docker-hub" and d == "skipped" and part in ("image-reports", "approve"))
+                return d == "success" or (dep == "docker-hub" and d == "skipped" and part in ("image-reports", "rc-gate"))
             r = "success" if all(ok(d) for d in ns.NEEDS_OF[part]) else "skipped"
         out[part] = {"result": r, "outputs": {}}
     out["verify-tag"]["outputs"] = {"tag": "v4.5.0", "version": "4.5.0", "minor": "4.5", "major": "4"}
@@ -82,7 +82,6 @@ def body_of(p):
 class ResultTests(unittest.TestCase):
     def test_classify(self):
         self.assertEqual(ns.classify(needs()), ("published", len(ns.PARTS)))
-        self.assertEqual(ns.classify(needs(readme="failure"))[0], "published")      # after the release: reported, not a reason
         self.assertEqual(ns.classify(needs(lint="failure"))[0], "failed")
         self.assertEqual(ns.classify(needs(ghcr="cancelled"))[0], "failed")
         self.assertEqual(ns.classify(needs(verify_tag="failure"))[0], "refused")
@@ -96,7 +95,7 @@ class ResultTests(unittest.TestCase):
     def test_a_skipped_part_says_which_part_it_needed(self):
         n = needs(binaries="failure")
         self.assertEqual(ns.why_skipped("github-release", n), "Binaries did not pass (failure)")
-        self.assertEqual(ns.why_skipped("readme", n), "GitHub release published was skipped")
+        self.assertEqual(ns.why_skipped("homebrew", n), "GitHub release published was skipped")
         # a skipped job's start and end are the same moment: no "0s" next to it (seen in the rehearsal)
         jobs = [job("Attach the images' SBOMs and reports", "skipped", start="2026-11-30T10:05:00Z", end="2026-11-30T10:05:00Z")]
         line = [l for l in ns.part_lines(n, jobs, slack=False) if l.startswith("| [Images'")][0]
@@ -178,12 +177,6 @@ class MessageTests(unittest.TestCase):
         names = [b["text"]["text"] for b in att["blocks"][-1]["elements"]]
         self.assertEqual(names, ["The run", "Failure issue #120"])                  # no release, so no release button
 
-    def test_published_with_a_failed_readme_proposal(self):
-        p = payload(needs(readme="failure"))
-        self.assertEqual(p["attachments"][0]["color"], ns.AMBER)
-        self.assertIn("is released", p["attachments"][0]["blocks"][0]["text"]["text"])
-        self.assertIn("README proposal did not go through", p["attachments"][0]["blocks"][0]["text"]["text"])
-
     def test_a_refused_tag(self):
         # GitHub reports every job after a failed one as skipped
         n = {part: {"result": "skipped", "outputs": {}} for part, _, _ in ns.PARTS}
@@ -194,19 +187,42 @@ class MessageTests(unittest.TestCase):
         self.assertEqual(ns.classify({})[0], "refused")   # and with nothing known, nothing is claimed
 
     def test_built_but_not_approved(self):
-        # The gate rejected (or the run cancelled there): everything built, nothing published.
-        p = payload(needs(approve="failure"), release_url=None)
+        # Gate 1 rejected (or the run cancelled there): everything built, nothing published.
+        p = payload(needs(rc_gate="failure"), release_url=None)
         att = p["attachments"][0]
         self.assertEqual(att["color"], ns.AMBER)
         head = att["blocks"][0]["text"]["text"]
         self.assertIn("was built but not published", head)
+        self.assertIn("Gate 1 (rc) did not pass", head)
         self.assertIn("published: nothing", head)
-        self.assertIn("skipped: Approval did not pass (failure)", body_of(p))
+        self.assertIn("skipped: Gate 1: the rc pre-release did not pass (failure)", body_of(p))
+        self.assertEqual(ns.classify(needs(rc_gate="cancelled"))[0], "unapproved")
+
+    def test_rc_published_but_not_released(self):
+        # Gate 2 rejected: the rc is a pre-release, the release is not out.
+        p = payload(needs(approve="failure"), release_url=None)
+        head = p["attachments"][0]["blocks"][0]["text"]["text"]
+        self.assertEqual(p["attachments"][0]["color"], ns.AMBER)
+        self.assertIn("was not released", head)
+        self.assertIn("Gate 2 (final) did not pass", head)
+        self.assertIn("published: the rc pre-release only", head)
         self.assertEqual(ns.classify(needs(approve="cancelled"))[0], "unapproved")
+
+    def test_the_message_names_the_rc(self):
+        # Two rcs of one version can be in flight: each message says which one it is.
+        def with_rc(n):
+            n["verify-tag"]["outputs"]["rc"] = "v4.5.0-rc.2"
+            return n
+        head = lambda p: p["attachments"][0]["blocks"][0]["text"]["text"]
+        self.assertIn("*shint v4.5.0-rc.2 was built but not published*", head(payload(with_rc(needs(rc_gate="failure")), release_url=None)))
+        self.assertIn("v4.5.0-rc.2 is a pre-release", head(payload(with_rc(needs(approve="failure")), release_url=None)))
+        self.assertIn("*shint v4.5.0 (v4.5.0-rc.2) - the release failed*", head(payload(with_rc(needs(winget="failure")), release_url=None)))
+        self.assertIn("*shint v4.5.0 is released* from v4.5.0-rc.2", head(payload(with_rc(needs()))))
 
     def test_a_skipped_docker_hub_is_not_a_gap(self):
         # A rehearsal repository or a fork has no Docker Hub: the release is still whole there.
         n = needs(docker_hub="skipped")
+        self.assertEqual(n["rc-gate"]["result"], "success")
         self.assertEqual(n["approve"]["result"], "success")
         self.assertEqual(n["docker-hub-tags"]["result"], "skipped")
         self.assertEqual(ns.classify(n)[0], "published")
@@ -237,7 +253,7 @@ class IssueTests(unittest.TestCase):
         self.assertIn("%s/%s/actions/runs/9" % (SERVER, REPO), body)
         self.assertIn("**Published:** nothing.", body)
         self.assertIn("| Binaries | ❌ failure · 2m 30s - failed in `Build aix/ppc64 › Build the binary` |", body)
-        self.assertIn("| GitHub release (draft) | ⏭️ skipped: Binaries did not pass (failure) |", body)
+        self.assertIn("| The rc's draft | ⏭️ skipped: Binaries did not pass (failure) |", body)
         self.assertEqual(body.count("\n| "), len(ns.PARTS) + 1)                      # the header and a row per part
 
     def test_main_writes_the_issue_body_and_posts_nothing(self):
@@ -536,7 +552,7 @@ class RepositoryTests(unittest.TestCase):
                 continue
             m = re.match(r"^    name:\s*(.+)$", line)
             if m:
-                found[current][0] = m.group(1).strip()
+                found[current][0] = m.group(1).strip().strip('"')
             m = re.match(r"^    needs:\s*(.+)$", line)
             if m:
                 value = m.group(1).strip()

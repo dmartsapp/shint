@@ -18,10 +18,10 @@ TOP = os.path.dirname(os.path.dirname(HERE))
 SCRIPT = os.path.join(HERE, "release.py")
 
 FAKE_GH = r'''#!/usr/bin/env python3
-# The fake GitHub. `workflow run release.yaml` starts a run (id 8, 9, ...); the run
-# polls as "waiting" (at the gate) state["gate"] times, then completes with
-# state["release"] (default success) - and a successful run makes the annotated tag
-# on origin's main, as the gated workflow's publish job does.
+# The fake GitHub. A pushed tag vX.Y.Z-rc.N on origin is a Release run (headBranch the rc);
+# each `run list` polls it once: "waiting" (at Gate 1, then Gate 2) state["gate"] times, then
+# completed with state["release"] (default success) - and a successful run makes the
+# annotated tag vX.Y.Z on the rc's commit, as the workflow's publish job does.
 import json, os, subprocess, sys
 path = os.environ["FAKE_GH_STATE"]
 state = json.load(open(path))
@@ -32,37 +32,59 @@ def save():
     json.dump(state, open(path, "w"))
 def out(x):
     print(json.dumps(x)); sys.exit(0)
+origin = os.environ["FAKE_ORIGIN"]
+def rcs():
+    refs = subprocess.run(["git", "--git-dir", origin, "for-each-ref", "refs/tags", "--format", "%(refname:short) %(*objectname) %(objectname)"],
+                          capture_output=True, text=True).stdout.split("\n")
+    found = []
+    for line in refs:
+        parts = line.split()
+        if parts and "-rc." in parts[0]:
+            found.append((int(parts[0].rsplit(".", 1)[1]), parts[0], parts[1] if len(parts) > 2 else parts[-1]))
+    return sorted(found)
+def gate_of(rc):
+    return "Gate 1 (rc): publish %s as a pre-release" % rc if state["polls"][rc] <= (state.get("gate", 0) + 1) // 2 \
+        else "Gate 2 (final): release %s from %s" % (rc.split("-rc.")[0], rc)
 if a[:2] == ["auth", "status"]: sys.exit(0)
 if a[:1] == ["api"]:
     if "-X" in a: sys.exit(0)
     out(state.get("milestones", []))
 if a[:2] == ["issue", "list"]: out(state.get("issues", []))
-if a[:3] == ["workflow", "run", "release.yaml"]:
-    state["run"] = state.get("run", 7) + 1
-    state["polls"] = 0
-    save()
-    if state.get("release", "success") == "success" and state.get("publishes", True):
-        origin = os.environ["FAKE_ORIGIN"]
-        subprocess.run(["git", "--git-dir", origin, "tag", "-a", state.get("tag", "v4.3.0"), "-m",
-                        state.get("tag", "v4.3.0") + ": made by the run", "refs/heads/main"], check=True)
-    sys.exit(0)
-if a[:2] == ["run", "list"]:
-    if "release.yaml" in a:
-        if "run" not in state:
-            out([])
-        state["polls"] = state.get("polls", 0) + 1
+if a[:2] == ["run", "list"] and "release.yaml" in a:
+    if state.get("interrupt"):                 # Ctrl+C in make release while it waits
+        state["interrupt"] = False
         save()
-        waiting = state["polls"] <= state.get("gate", 0)
-        out([{"databaseId": state["run"], "status": "waiting" if waiting else "completed",
-              "conclusion": "" if waiting else state.get("release", "success"), "url": "https://example/release-run"}])
-    out([{"databaseId": 7, "status": "completed", "conclusion": state.get("check", "success"), "url": "https://example/check"}])
-if a[:2] == ["release", "list"]:
-    out([{"tagName": state.get("tag", "v4.3.0"), "isDraft": True, "url": "https://example/draft"}])
+        import signal
+        os.kill(os.getppid(), signal.SIGINT)
+        sys.exit(1)
+    commit = a[a.index("--commit") + 1]
+    mine = [(n, rc, c) for n, rc, c in rcs() if c == commit]
+    if not mine:
+        out([])
+    _, rc, c = mine[-1]
+    state.setdefault("polls", {})
+    state.setdefault("runs", {})
+    if rc not in state["runs"]:
+        state["runs"][rc] = 8 + len(state["runs"])
+    state["polls"][rc] = state["polls"].get(rc, 0) + 1
+    waiting = state["polls"][rc] <= state.get("gate", 0)
+    tag = rc.split("-rc.")[0]
+    if not waiting and state.get("release", "success") == "success" and state.get("publishes", True):
+        if not subprocess.run(["git", "--git-dir", origin, "rev-parse", "-q", "--verify", "refs/tags/" + tag], capture_output=True).stdout:
+            subprocess.run(["git", "--git-dir", origin, "tag", "-a", tag, "-m", tag + ": made by the run", c], check=True)
+    save()
+    out([{"databaseId": state["runs"][rc], "status": "waiting" if waiting else "completed", "headBranch": rc,
+          "conclusion": "" if waiting else state.get("release", "success"), "url": "https://example/release-run"}])
 if a[:2] == ["run", "view"]:
-    out({"jobs": [{"name": n, "conclusion": "success"} for n in ["Verify the release (stamped, on main, tag free)", "golangci-lint",
-                  "govulncheck", "Build linux/amd64", "Draft the GitHub release", "Docker Hub image", "GHCR image",
-                  "Approve publishing", "Publish the release", "Announce the result"]]})
+    rc = next((r for r, i in state.get("runs", {}).items() if str(i) == a[2]), "v4.3.0-rc.1")
+    if state["polls"][rc] <= state.get("gate", 0):
+        out({"jobs": [{"name": gate_of(rc), "status": "waiting", "conclusion": ""}]})
+    out({"jobs": [{"name": n, "status": "completed", "conclusion": "success"} for n in ["Verify %s (stamped, attested, on top of main, tag free)" % rc,
+                  "golangci-lint", "govulncheck", "Build linux/amd64", "Draft %s" % rc, "Docker Hub image", "GHCR image",
+                  "Gate 1 (rc): publish %s as a pre-release" % rc, "Gate 2 (final)", "Publish", "Announce the result"]]})
 if a[:2] == ["release", "view"]:
+    if "-rc." in a[2]:
+        out({"url": "https://example/rc", "isDraft": False, "assets": []})
     names = state.get("assets", ["shint.linux.amd64", "shint.linux.amd64.sha256", "shint.linux.amd64.cdx.json", "shint.linux.amd64.spdx.json",
                                  "govulncheck.txt"] + ["image.%s.linux.%s.%s" % (r, a, k) for r in ("dockerhub", "ghcr")
                                                        for a in ("amd64", "arm64") for k in ("cdx.json", "spdx.json", "grype.json", "dockle.json")])
@@ -177,6 +199,7 @@ class Fixture(unittest.TestCase):
         cl = self.read("CHANGELOG.md").replace("## v4.3.0 - unreleased\n\n", "## v4.3.0 - unreleased\n\n- **`tls` is new.** It checks certificates.\n\n")
         self.put(self.work, "CHANGELOG.md", cl)
         self.git(self.work, "commit", "-q", "-am", "feat: tls")
+        self.main_before = self.origin_ref("refs/heads/main")
         return self.git(self.work, "rev-parse", "HEAD")
 
 
@@ -301,11 +324,13 @@ class Release(Fixture):
         self.assertIn("Full changelog for v4.3.0", msg)
         self.assertIn("**`tls` is new.**", msg)
         self.assertNotRegex(msg, r"(?i)co-authored-by|generated with")
-        # release.py never tags: it starts the run on main, and the run (here the fake) makes the tag
-        # after the approval - its message is release-tag.sh's (test-release-tag.sh)
+        # release.py never makes vX.Y.Z: it pushes the rc tag, which starts the run, and the run (here
+        # the fake) makes the tag after the approvals - its message is release-tag.sh's (test-release-tag.sh)
+        self.assertEqual(self.origin_ref("refs/tags/v4.3.0-rc.1^{commit}"), head)
+        self.assertEqual(self.git(self.work, "tag", "-l", "--format=%(contents:subject)", "v4.3.0-rc.1"), "v4.3.0-rc.1: a release candidate for v4.3.0")
         with open(self.state + ".log") as f:
             calls = f.read()
-        self.assertIn("workflow run release.yaml --repo dmartsapp/shint --ref main", calls)
+        self.assertNotIn("workflow run", calls)
         self.assertNotRegex(calls, r"(?m)^push|tag -a")
         self.assertEqual(self.git(self.work, "tag", "-l", "--format=%(contents:subject)", "v4.3.0"), "v4.3.0: made by the run")
         self.assertIn("v4.3.0 is released", out)
@@ -329,36 +354,45 @@ class Release(Fixture):
         self.set_gh(release="failure")
         rc, out = self.release()
         self.assertNotEqual(rc, 0, out)
-        self.assertIn("the Release workflow ended 'failure' and v4.3.0 was not tagged: https://example/release-run", out)
-        self.assertIn("nothing was published", out)
-        self.assertIn("Draft the GitHub release", out)                      # each job's result is shown
+        self.assertIn("the Release run ended 'failure' and v4.3.0 was not released: https://example/release-run", out)
+        self.assertIn("taken back off", out)
+        self.assertIn("Draft v4.3.0-rc.1", out)                             # each job's result is shown
         self.assertNotIn("v4.3.0 is released", out)
         self.assertIsNone(self.origin_ref("refs/tags/v4.3.0"))              # a failed build makes no tag
-        # fixed: the same command starts a new run, which builds again and publishes
-        self.set_gh(release="success", run=8)
+        self.assertEqual(self.origin_ref("refs/heads/main"), self.main_before)   # and main does not move
+        self.assertIn("## v4.3.0 - unreleased", self.read("CHANGELOG.md"))  # the release commit came off
+        # fixed: the same command stamps again and pushes the next rc
+        self.set_gh(release="success")
         rc, out = self.release()
         self.assertEqual(rc, 0, out)
-        self.assertIn("started the Release workflow on main", out)
-        self.assertEqual(self.origin_ref("refs/tags/v4.3.0^{commit}"), self.git(self.work, "rev-parse", "HEAD"))
+        self.assertIn("pushed v4.3.0-rc.2", out)
+        head = self.git(self.work, "rev-parse", "HEAD")
+        self.assertEqual(self.origin_ref("refs/tags/v4.3.0^{commit}"), head)
+        self.assertEqual(self.origin_ref("refs/tags/v4.3.0-rc.2^{commit}"), head)
+        self.assertEqual(self.origin_ref("refs/heads/main"), head)
 
     def test_the_run_waits_at_the_gate_and_says_where_to_approve(self):
         self.ready()
-        self.set_gh(gate=3)          # polls: the start, then twice at the gate, then done
+        self.set_gh(gate=4)          # polls: twice at Gate 1, twice at Gate 2, then done
         rc, out = self.release()
         self.assertEqual(rc, 0, out)
-        self.assertIn("built - waiting for your approval", out)
-        self.assertIn("the draft:   https://example/draft", out)
-        self.assertIn("approve it:  https://example/release-run  >  Review deployments  >  release  >  Approve and deploy", out)
+        self.assertIn("built - waiting at Gate 1 (rc): publish v4.3.0-rc.1 as a pre-release", out)
+        self.assertIn("the draft:   https://example/rc", out)
+        self.assertIn("approve it:  https://example/release-run  >  Review deployments  >  rc  >  Approve and deploy", out)
+        self.assertIn("v4.3.0-rc.1 is a pre-release - waiting at Gate 2 (final): release v4.3.0 from v4.3.0-rc.1", out)
+        self.assertIn("approve it:      https://example/release-run  >  Review deployments  >  release  >  Approve and deploy", out)
+        self.assertEqual(out.count("waiting at Gate"), 2)                   # each gate said once
         self.assertIn("v4.3.0 is released", out)
 
     def test_an_unapproved_run_publishes_nothing(self):
         self.ready()
-        self.set_gh(gate=3, release="failure")                              # rejected at the gate
+        self.set_gh(gate=3, release="failure")                              # rejected at a gate
         rc, out = self.release()
         self.assertEqual(rc, 1, out)
-        self.assertIn("built - waiting for your approval", out)
-        self.assertIn("nothing was published", out)
+        self.assertIn("built - waiting at Gate 1", out)
+        self.assertIn("was not released", out)
         self.assertIsNone(self.origin_ref("refs/tags/v4.3.0"))
+        self.assertEqual(self.origin_ref("refs/heads/main"), self.main_before)
 
     def test_a_green_run_that_made_no_tag_published_nothing(self):
         # the 2026-12-12 rehearsal: approved, the run green, the publish job skipped - no tag
@@ -366,8 +400,7 @@ class Release(Fixture):
         self.set_gh(gate=3, publishes=False)
         rc, out = self.release()
         self.assertEqual(rc, 1, out)
-        self.assertIn("ended 'success' and v4.3.0 was not tagged", out)
-        self.assertIn("nothing was published", out)
+        self.assertIn("ended 'success' and v4.3.0 was not released", out)
         self.assertNotIn("v4.3.0 is released", out)
 
     def test_a_release_left_as_a_draft_is_not_released(self):
@@ -437,21 +470,20 @@ class Release(Fixture):
         rc, out = self.release()               # fixed: the same command goes all the way
         self.assertEqual(rc, 0, out)
 
-    def test_a_red_check_on_main_stops_before_the_tag_and_a_rerun_carries_on(self):
+    def test_a_rerun_follows_the_pushed_rc_instead_of_pushing_another(self):
         self.ready()
-        self.set_gh(check="failure")
+        self.set_gh(interrupt=True)               # Ctrl+C while it waits for the run
         rc, out = self.release()
-        self.assertEqual(rc, 1)
-        self.assertIn("Nothing was started", out)
+        self.assertNotEqual(rc, 0, out)
         head = self.git(self.work, "rev-parse", "HEAD")
-        self.assertEqual(self.origin_ref("refs/heads/main"), head)
-        self.assertIsNone(self.origin_ref("refs/tags/v4.3.0"))
-        self.set_gh(check="success")
+        self.assertEqual(self.origin_ref("refs/tags/v4.3.0-rc.1^{commit}"), head)
+        self.set_gh(gate=0)
         rc, out = self.release()
         self.assertEqual(rc, 0, out)
         self.assertIn("carrying on", out)
-        self.assertEqual(self.origin_ref("refs/heads/main"), head)       # no second release commit
+        self.assertNotIn("rc.2", out)
         self.assertEqual(self.origin_ref("refs/tags/v4.3.0^{commit}"), head)
+        self.assertEqual(self.origin_ref("refs/heads/main"), head)
 
     def test_without_a_terminal_or_a_yes_nothing_is_pushed(self):
         self.ready()

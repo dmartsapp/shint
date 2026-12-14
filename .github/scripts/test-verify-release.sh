@@ -46,23 +46,27 @@ tree() {
 run() {
   local name="$1" want="$2"; shift 2
   : > "$tmp/calls"; : > "$tmp/out"
-  out="$(cd "$tmp/w" && env PATH="$tmp:$PATH" FAKE_GH_LOG="$tmp/calls" FAKE_COMPARE=identical FAKE_TAG=absent \
-        REF=refs/heads/main SHA=0123456789abcdef REPO=owner/repo GITHUB_OUTPUT="$tmp/out" "$@" bash "$script" 2>&1)"
+  out="$(cd "$tmp/w" && env PATH="$tmp:$PATH" FAKE_GH_LOG="$tmp/calls" FAKE_COMPARE=ahead FAKE_TAG=absent \
+        REF=refs/tags/v4.6.0-rc.1 SHA=0123456789abcdef REPO=owner/repo GITHUB_OUTPUT="$tmp/out" "$@" bash "$script" 2>&1)"
   got=$?
   if [ "$got" = "$want" ]; then ok "$name"; else bad "$name (exit $got, want $want)"; fi
 }
 
 tree 4.6.0 "## v4.6.0 - 2026-12-13"
-run "a stamped release on main's tip"            0
-if grep -qx "tag=v4.6.0" "$tmp/out" && grep -qx "version=4.6.0" "$tmp/out" && grep -qx "minor=4.6" "$tmp/out" && grep -qx "major=4" "$tmp/out"; then
-  ok "...writes tag, version, minor and major"; else bad "...writes tag, version, minor and major"; fi
-run "an older commit of main"                    0 FAKE_COMPARE=behind
+run "a stamped release on top of main"           0
+if grep -qx "tag=v4.6.0" "$tmp/out" && grep -qx "rc=v4.6.0-rc.1" "$tmp/out" && grep -qx "version=4.6.0" "$tmp/out" && grep -qx "minor=4.6" "$tmp/out" && grep -qx "major=4" "$tmp/out"; then
+  ok "...writes tag, rc, version, minor and major"; else bad "...writes tag, rc, version, minor and major"; fi
+run "main's tip itself"                          0 FAKE_COMPARE=identical
+run "rc.12"                                      0 REF=refs/tags/v4.6.0-rc.12
 
-run "started on another branch"                  1 REF=refs/heads/release/v4.6.0
+run "started on a branch"                        1 REF=refs/heads/main
 expect "...refused before asking GitHub anything" [ "$(wc -l < "$tmp/calls" | tr -d ' ')" = 0 ]
-run "started on a tag"                           1 REF=refs/tags/v4.6.0
-run "a commit not on main (ahead)"               1 FAKE_COMPARE=ahead
-run "a commit not on main (diverged)"            1 FAKE_COMPARE=diverged
+run "started by the final tag"                   1 REF=refs/tags/v4.6.0
+run "an rc tag of another version"               1 REF=refs/tags/v4.6.1-rc.1
+expect "...says the Version differs" grep -q "Version is '4.6.0'" <<<"$out"
+run "a malformed rc tag"                         1 REF=refs/tags/v4.6.0-rc1
+run "an older commit of main"                    1 FAKE_COMPARE=behind
+run "a commit main has moved past (diverged)"    1 FAKE_COMPARE=diverged
 run "the tag exists: released already"           1 FAKE_TAG=present
 expect "...says it was released" grep -q "already exists" <<<"$out"
 run "cannot tell whether the tag exists"         1 FAKE_TAG=error
