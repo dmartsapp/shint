@@ -92,6 +92,14 @@ if a[:2] == ["release", "view"]:
 sys.exit(1)
 '''
 
+def outside_env():
+    """This shell's environment without the settings that steer make release (RELEASE_*,
+    NO_ATTEST, SKIP_LIVE, DRY_RUN): make release runs these tests under make attest, and
+    RELEASE_ALLOW_OPEN_TODOS=1 from a rehearsal once made the open-to-do tests fail."""
+    return {k: v for k, v in os.environ.items()
+            if not k.startswith("RELEASE_") and k not in ("NO_ATTEST", "SKIP_LIVE", "DRY_RUN")}
+
+
 ENV = {
     "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
     "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
@@ -137,7 +145,7 @@ class Fixture(unittest.TestCase):
             f.write(FAKE_GH)
         os.chmod(self.gh, 0o755)
         self.set_gh()
-        self.env = dict(os.environ, **ENV, GH=self.gh, FAKE_GH_STATE=self.state)
+        self.env = dict(outside_env(), **ENV, GH=self.gh, FAKE_GH_STATE=self.state)
 
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", self.origin], check=True)
         self.env["FAKE_ORIGIN"] = self.origin
@@ -174,7 +182,7 @@ class Fixture(unittest.TestCase):
             return f.read()
 
     def git(self, where, *args):
-        r = subprocess.run(["git"] + list(args), cwd=where, capture_output=True, text=True, env=dict(os.environ, **ENV))
+        r = subprocess.run(["git"] + list(args), cwd=where, capture_output=True, text=True, env=dict(outside_env(), **ENV))
         if r.returncode != 0:
             raise AssertionError("git %s: %s" % (" ".join(args), r.stderr))
         return r.stdout.strip()
