@@ -35,26 +35,30 @@ one, on release/vX.Y.Z. Then:
     5. the release commit, its message generated from the changelog, the profile in it
     6. make attest (make check, signed, on this exact commit), make test-live, and
        release-check; a failure undoes the release commit and stops
-  "Publish vX.Y.Z? [y/N]"
+  "Release vX.Y.Z? [y/N]"
   publish
-    7. main fast-forwarded to the release commit and pushed; then the wait for Check on
-       that commit - a red Check stops here, and nothing is started
-    8. the Release workflow started on main (gh workflow run release.yaml --ref main): it
-       builds everything - binaries, packages, images pushed by digest - and drafts the
-       release, publishing nothing; then it waits at the gate, and this prints the draft
-       and where to approve it. Nothing is published until the maintainer approves on
-       GitHub; then the run makes the annotated tag (its message from the changelog) on the
-       commit it built, publishes the draft and names the images
-    9. the run watched to the end (every job's result shown), the binaries counted - each with its checksum and SBOMs - this machine's binary downloaded
+    7. the release candidate: the annotated tag vX.Y.Z-rc.N (the next N) made on the
+       release commit and pushed - it starts the Release workflow, whose guard checks the
+       commit is stamped, attested and on top of main. The run builds everything -
+       binaries, packages, images pushed by digest - and drafts the rc's release,
+       publishing nothing; it waits at Gate 1 (environment rc), and this prints the draft
+       and where to approve it; approved, the draft becomes the pre-release vX.Y.Z-rc.N.
+       Then it waits at Gate 2 (environment release); approved, the run makes the
+       annotated tag vX.Y.Z (its message from the changelog) on the rc's commit, creates
+       the release from the rc's files and names the images. A rejected gate or a failed
+       build takes the release commit off: the next make release pushes the next rc
+    8. once vX.Y.Z exists: release/vX.Y.Z and main pushed to the release commit (main
+       fast-forwarded)
+    9. every job's result shown, the binaries counted - each with its checksum and SBOMs - this machine's binary downloaded
        and its checksum, attestation and --version checked, the milestone closed
 
 Every step recognises work already done, so after a failure (or a "no" at the prompt) the
 same command continues where it stopped. --dry-run runs the prepare stage in a throw-away
 clone with pushing disabled, and leaves the clone for you to look at.
 
-Environment, all optional: NO_ATTEST=1 (make check instead of make attest: Check on main
-then runs the whole suite), SKIP_LIVE=1 (no make test-live), RELEASE_YES=1 (answer the
-prompt yes). For the tests only: RELEASE_TODAY, RELEASE_CHECK_CMD, RELEASE_LIVE_CMD,
+Environment, all optional: NO_ATTEST=1 (make check instead of make attest: the run's guard
+then refuses the rc - for a rehearsal), SKIP_LIVE=1 (no make test-live), RELEASE_YES=1 (answer
+the prompt yes), RELEASE_ALLOW_OPEN_TODOS=1 (open to-dos allowed: a rehearsal, rejected at Gate 1). For the tests only: RELEASE_TODAY, RELEASE_CHECK_CMD, RELEASE_LIVE_CMD,
 RELEASE_DOCS_CMD, RELEASE_README_CMD, RELEASE_PROFILE_CMD ({tag} is replaced), RELEASE_POLL, RELEASE_VERIFY_BINARY=0, GH.
 
 Standard library only, like docs/build.py.
@@ -551,7 +555,7 @@ def ask(tag):
                   % (tag, tag, tag), end="", flush=True)
             return tty.readline().strip().lower() in ("y", "yes")
     except OSError:
-        raise Stop("no terminal to ask 'Publish %s?' on - run make release in a terminal (or RELEASE_YES=1)" % tag)
+        raise Stop("no terminal to ask 'Release %s?' on - run make release in a terminal (or RELEASE_YES=1)" % tag)
 
 
 def summary_card(version, summary, includes, issues):
