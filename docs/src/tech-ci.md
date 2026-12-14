@@ -123,7 +123,7 @@ Two jobs wait for the maintainer, each in a GitHub **environment** with a **requ
 | Its name in the run | *Gate 1 (rc): publish v{{version}}-rc.N as a pre-release* | *Gate 2 (final): release v{{version}} from v{{version}}-rc.N* |
 | Waits for | every build job | `rc-gate` |
 | Links to (the environment's `url`) | the rc's draft | the rc's pre-release |
-| Approve | the draft is published as the pre-release `vX.Y.Z-rc.N` (not marked latest) | `publish` and everything after it run |
+| Approve | the draft is published as the pre-release `vX.Y.Z-rc.N` (not marked latest) | `publish` and everything after it run; once the release is out, the rc's pre-release is deleted (its tag stays) |
 | Reject, or leave it | nothing is published: the draft and the untagged images stay unseen | the rc stays a pre-release; `vX.Y.Z` is not made |
 
 What is ready at Gate 1: the draft with all its files (the binaries, their checksums, SBOMs and attestations, the packages, the images' SBOMs and reports, the govulncheck report), and the two images pushed by digest and attested; the run's summary lists the images' digests. A rejection at either gate is not a failure: no failure issue is opened, and Slack says the rc was built but not published, or published as a pre-release but not released. `make release` takes the release commit off, and the next run pushes the next rc.
@@ -136,7 +136,7 @@ What is ready at Gate 1: the draft with all its files (the binaries, their check
 | Visible to users | nothing: a draft, and images by digest only | the rc's pre-release; then the release, its tag, the image tags, the tap, the package repository, winget |
 | A failure | Fix it and run again - `make release` pushes the next rc, which builds again | Re-run the failed job (**Re-run failed jobs**); it reads what the build made, and nothing is built again |
 
-**The release is the rc's files.** `publish` makes `vX.Y.Z` on the commit the rc built and creates the release from the rc's own assets, downloaded and uploaded unchanged - what was tested as the rc is what is released, byte for byte.
+**The release is the rc's files.** `publish` makes `vX.Y.Z` on the commit the rc built and creates the release from the rc's own assets, downloaded and uploaded unchanged - what was tested as the rc is what is released, byte for byte. Then the rc's pre-release is deleted, so the releases page shows the release and not a copy of it; the rc's tag stays, the record of what Gate 1 approved. An rc that was not released - rejected at Gate 2, or replaced by a newer rc - stays a pre-release.
 
 **Why the gates are in GitHub, not in `make release`.** The approval is recorded where the release is: each environment's page lists every rc or release it let through, who approved it and when, next to the run that built it. And it holds whoever pushes a tag, by hand or by mistake: a run can build, but cannot publish on its own.
 
@@ -286,7 +286,7 @@ Pins do not move by themselves: there is no Dependabot. **To move one** - a newe
 | `linux-packages` | `github-release` | Builds the [deb and rpm packages](#the-deb-and-rpm-packages) from the Linux binaries and attaches them to the draft. | the packages, as the artifact `linux-packages` |
 | `rc-gate` | every build job | **[Gate 1](#the-approval-gates)**: waits for the maintainer's approval in the environment `rc`, then publishes the draft as a pre-release. Only when every build part passed. | `url` (the pre-release's) |
 | `approve` | `rc-gate` | **[Gate 2](#the-approval-gates)**: waits for the maintainer's approval in the environment `release`. | - |
-| `publish` | `approve` | Refuses if a newer rc of the version exists; makes the annotated tag `vX.Y.Z` on the commit the run built (`.github/scripts/release-tag.sh`), then creates the release on it from the rc's files and notes. | `url` |
+| `publish` | `approve` | Refuses if a newer rc of the version exists; makes the annotated tag `vX.Y.Z` on the commit the run built (`.github/scripts/release-tag.sh`), then creates the release on it from the rc's files and notes, and deletes the rc's pre-release (its tag stays). | `url` |
 | `docker-hub-tags`, `ghcr-tags` | `publish` and the image | Tags each image - `v{{version}}`, `{{version}}`, `{{minor}}`, `{{major}}`, `latest` - on the digest the build pushed, and checks each tag resolves to it (`.github/scripts/image-tags.sh`). | - |
 | `homebrew` | `publish` | Writes the [Homebrew formula](#the-homebrew-tap) for the release and pushes it to the tap. | `formula` |
 | `package-repo` | `publish`, `linux-packages` | Puts the packages in the [apt and dnf repository](#the-deb-and-rpm-packages). | `repo` |

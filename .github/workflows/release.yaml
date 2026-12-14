@@ -25,7 +25,8 @@ run-name: "Release candidate ${{ github.ref_name }}"
 # (make attest). The tag vX.Y.Z is made only after the second approval, on the
 # commit this run built, so it only ever exists for a release that built whole and
 # was approved twice; the release has the rc's own files, byte for byte - what was
-# tested is what is released. A build that fails, or a gate rejected, publishes
+# tested is what is released, and the rc's pre-release is then deleted (its tag
+# stays; an rc that was not released stays a pre-release). A build that fails, or a gate rejected, publishes
 # nothing more: fix it and push the next rc. Each rc has its own run, its own draft
 # and its own pre-release, so two can wait at a gate side by side; the run's name
 # and each gate's name say which rc it is, and the final gate refuses an rc when a
@@ -1047,6 +1048,13 @@ jobs:
           URL="$(gh release view "$TAG" --json url --jq .url)"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "Published [$TAG]($URL) on its annotated tag $TAG of \`$GITHUB_SHA\`, the commit this run built, with $RC's files." >> "$GITHUB_STEP_SUMMARY"
+          # The rc that became the release goes: its files are the release's now. Its tag
+          # stays, the record of what Gate 1 approved; an rc that was not released stays a
+          # pre-release. Only once the release is out - a re-run finds it gone.
+          if gh release view "$RC" --json tagName >/dev/null 2>&1; then
+            gh release delete "$RC" --yes
+            echo "Deleted the pre-release $RC, released as $TAG (its tag $RC stays)." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # The images get their names: the full tag, the 4.6.0 / 4.6 / 4 roll-ups and
   # latest, on the digest the build pushed - nothing is rebuilt, and the digest,
