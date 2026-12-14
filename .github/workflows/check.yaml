@@ -45,7 +45,7 @@ jobs:
         run: bash .github/scripts/verify-local-check.sh
 
       - name: Set up Go
-        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           check-latest: true
@@ -119,7 +119,7 @@ jobs:
         run: bash .github/scripts/write-ci-failure-issue.sh "$RUNNER_TEMP/issue.md"
 
       - name: Create issue on make check failure
-        uses: peter-evans/create-issue-from-file@e8ef132d6df98ed982188e460ebb3b5d4ef3a9cd # v5.0.1
+        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710 # v6.0.0
         with:
           title: "CI Failure: make check"
           content-filepath: ${{ runner.temp }}/issue.md

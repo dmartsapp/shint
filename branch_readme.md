@@ -22,7 +22,7 @@ Includes:
 - [x] `disk` tried on real disks on Linux, macOS and Windows, and on a Linux loop device for raw-device reads (the loop device made by the maintainer as root) - raw reads on an unused LVM volume and its PV on the old jump host instead, as the owner offered; Windows on a second virtual disk, and `\\.\PhysicalDrive0`/`1` as administrator
 - [ ] every platform test run for this release has its results file committed in `test/platforms/results/` (`.root.txt` for a run as root), and `make readme` has written the README and the Limitations page from them
 - [ ] the test binaries tried on FreeBSD, NetBSD, OpenBSD, Solaris and Windows, and profiled on each of them, with the runs filed under `.profiling/v4.6.0/` ([#132](https://github.com/dmartsapp/shint/issues/132))
-- [ ] the actions that still target Node.js 20 moved to releases for Node.js 24 (`actions/setup-go`, `actions/upload-artifact`; GitHub forces them onto Node.js 24 and warns, seen on rc.1's run 2026-12-14), pins and `check-pins.py` updated
+- [x] the actions that still target Node.js 20 moved to releases for Node.js 24 (`actions/setup-go`, `actions/upload-artifact`; GitHub forces them onto Node.js 24 and warns, seen on rc.1's run 2026-12-14), pins and `check-pins.py` updated
 
 ## Targets
 
@@ -50,6 +50,7 @@ Order of work (owner's decision, 2026-12-12: `disk` before `speed`): the release
 
 ## Other changes
 
+- Every action off Node.js 20 (GitHub's deprecation warning on rc.1): `setup-go` v7.1.0, `upload-artifact` v7.0.2, `download-artifact` v8.0.2, `build-push-action` v7.4.0, `login-action` v4.8.0, `setup-buildx-action` v4.4.1, `golangci-lint-action` v9.3.0, `create-issue-from-file` v6.0.0 (v6.1.0 is under two weeks old); each major's notes read - nothing shint uses was removed
 - Logs kept with every release (owner's request, 2026-12-14): `make attest` stores `make check`'s whole output as `refs/notes/check-logs`, signed by hash in the report; the release run verifies it and attaches it to the rc as `make-check.log.gz`, with every build job's log as `build-logs.tar.gz` (new `build-logs` job before Gate 1); a failed attest keeps its log in `.git/check-logs/`. Also: the Release question flushes typed-ahead input (`26074f7`), the tests drop make release's own settings (`941cc0d`), `docs/coverage.json` committed (`d9b0544`)
 - Coverage of the Go tests measured at every release: `make coverage`, the [Test coverage](https://shint.dmarts.app/docs/tech-coverage.html) page, a coverage badge and a pkg.go.dev badge on the README (`1213d3d`)
 - A patch release's notes and announcements carry what's new in its minor version (`changelog-minor.sh`, `721d438`), after v4.5.2's page read as an apt and dnf fix only
