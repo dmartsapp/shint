@@ -1,0 +1,38 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-13 23:33:36 CST
+Duration: 21.43s, Total samples = 3.02s (14.09%)
+Showing nodes accounting for 3s, 99.34% of 3.02s total
+Dropped 30 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 32
+      flat  flat%   sum%        cum   cum%
+     2.85s 94.37% 94.37%      2.85s 94.37%  syscall.rawsyscalln
+     0.15s  4.97% 99.34%      0.15s  4.97%  runtime.pthread_cond_signal
+         0     0% 99.34%      0.09s  2.98%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fill
+         0     0% 99.34%      0.09s  2.98%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fillAll.func1
+         0     0% 99.34%      2.75s 91.06%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).phase.func1
+         0     0% 99.34%      2.75s 91.06%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*worker).io
+         0     0% 99.34%      0.02s  0.66%  github.com/dmartsapp/shint/v4/lib/handlers/disk.Run
+         0     0% 99.34%      0.02s  0.66%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0% 99.34%      0.02s  0.66%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0% 99.34%      0.02s  0.66%  github.com/spf13/cobra.(*Command).execute
+         0     0% 99.34%      1.19s 39.40%  internal/poll.(*FD).Pread
+         0     0% 99.34%      1.19s 39.40%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 99.34%      1.65s 54.64%  internal/poll.(*FD).Pwrite
+         0     0% 99.34%      1.19s 39.40%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 99.34%      0.02s  0.66%  main.init.func19
+         0     0% 99.34%      0.02s  0.66%  main.main
+         0     0% 99.34%      1.19s 39.40%  os.(*File).ReadAt
+         0     0% 99.34%      1.65s 54.64%  os.(*File).WriteAt
+         0     0% 99.34%      1.19s 39.40%  os.(*File).pread (inline)
+         0     0% 99.34%      1.65s 54.64%  os.(*File).pwrite (inline)
+         0     0% 99.34%      0.14s  4.64%  runtime.exitsyscall.func3
+         0     0% 99.34%      0.14s  4.64%  runtime.exitsyscallTryGetP
+         0     0% 99.34%      0.02s  0.66%  runtime.main
+         0     0% 99.34%      0.15s  4.97%  runtime.notewakeup
+         0     0% 99.34%      0.15s  4.97%  runtime.semawakeup
+         0     0% 99.34%      0.14s  4.64%  runtime.systemstack
+         0     0% 99.34%      1.19s 39.40%  syscall.Pread (inline)
+         0     0% 99.34%      1.65s 54.64%  syscall.Pwrite (inline)
+         0     0% 99.34%      1.19s 39.40%  syscall.pread
+         0     0% 99.34%      1.65s 54.64%  syscall.pwrite

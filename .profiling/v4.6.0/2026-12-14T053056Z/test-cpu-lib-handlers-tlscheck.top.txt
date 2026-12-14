@@ -1,0 +1,37 @@
+File: lib-handlers-tlscheck.test
+Type: cpu
+Time: 2026-12-13 23:32:33 CST
+Duration: 202.56ms, Total samples = 40ms (19.75%)
+Showing nodes accounting for 40ms, 100% of 40ms total
+Showing top 30 nodes out of 49
+      flat  flat%   sum%        cum   cum%
+      20ms 50.00% 50.00%       20ms 50.00%  syscall.rawsyscalln
+      10ms 25.00% 75.00%       10ms 25.00%  runtime.(*unwinder).resolveInternal
+      10ms 25.00%   100%       10ms 25.00%  runtime.madvise
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).HandshakeContext (inline)
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).clientHandshake
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).handshakeContext
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).write
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).writeHandshakeRecord
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).writeRecordLocked
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.Run
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.TestTLSOfferedAndChosenVersions
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.TestTLSUntrustedNameMismatchExpiredAndPlainTextFail.func1
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.runTLS
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.runTLS.func1
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.tlsHandshake
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.IssueCert
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.NewCA
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WritePEM
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WritePEM.func1
+         0     0%   100%       10ms 25.00%  internal/poll.(*FD).Close
+         0     0%   100%       10ms 25.00%  internal/poll.(*FD).Write
+         0     0%   100%       10ms 25.00%  internal/poll.(*FD).decref
+         0     0%   100%       10ms 25.00%  internal/poll.(*FD).destroy
+         0     0%   100%       10ms 25.00%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       10ms 25.00%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms 25.00%  net.(*conn).Write
+         0     0%   100%       10ms 25.00%  net.(*netFD).Write
+         0     0%   100%       10ms 25.00%  os.(*File).Close (inline)
+         0     0%   100%       10ms 25.00%  os.(*file).close

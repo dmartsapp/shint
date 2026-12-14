@@ -1,0 +1,12 @@
+File: lib.test
+Type: cpu
+Time: 2026-12-13 23:33:08 CST
+Duration: 202.39ms, Total samples = 20ms ( 9.88%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      20ms   100%   100%       20ms   100%  runtime.madvise
+         0     0%   100%       20ms   100%  runtime.(*mheap).alloc.func1
+         0     0%   100%       20ms   100%  runtime.(*mheap).allocSpan
+         0     0%   100%       20ms   100%  runtime.sysUsed (inline)
+         0     0%   100%       20ms   100%  runtime.sysUsedOS (inline)
+         0     0%   100%       20ms   100%  runtime.systemstack

@@ -1,0 +1,36 @@
+File: lib-handlers-ss.test
+Type: alloc_space
+Time: 2026-12-13 23:32:57 CST
+Showing nodes accounting for 6116.11kB, 100% of 6116.11kB total
+Showing top 30 nodes out of 76
+      flat  flat%   sum%        cum   cum%
+ 1537.28kB 25.13% 25.13%  1537.28kB 25.13%  runtime.mallocgc
+ 1184.27kB 19.36% 44.50%  1184.27kB 19.36%  runtime/pprof.StartCPUProfile
+  688.56kB 11.26% 55.76%   688.56kB 11.26%  compress/flate.(*fastGen).addBlock
+  655.29kB 10.71% 66.47%   655.29kB 10.71%  compress/flate.NewWriter (inline)
+  513.50kB  8.40% 74.87%   513.50kB  8.40%  encoding/json/jsontext.(*encoderState).reformatValue
+     513kB  8.39% 83.25%      513kB  8.39%  bytes.growSlice
+  512.14kB  8.37% 91.63%   512.14kB  8.37%  internal/bytealg.MakeNoZero
+  512.06kB  8.37%   100%   512.06kB  8.37%  syscall.ByteSliceFromString
+         0     0%   100%      513kB  8.39%  bytes.(*Buffer).ReadFrom
+         0     0%   100%      513kB  8.39%  bytes.(*Buffer).grow
+         0     0%   100%   688.56kB 11.26%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 11.26%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 11.26%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 11.26%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 11.26%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB 10.71%  compress/gzip.(*Writer).Write
+         0     0%   100%   513.50kB  8.40%  encoding/json.MarshalIndent
+         0     0%   100%   513.50kB  8.40%  encoding/json.appendIndent
+         0     0%   100%   513.50kB  8.40%  encoding/json/jsontext.(*encoderState).WriteValue
+         0     0%   100%   513.50kB  8.40%  encoding/json/jsontext.(*encoderState).reformatArray
+         0     0%   100%   513.50kB  8.40%  encoding/json/jsontext.(*encoderState).reformatObject
+         0     0%   100%   513.50kB  8.40%  encoding/json/jsontext.AppendFormat[go.shape.[]uint8]
+         0     0%   100%   513.50kB  8.40%  github.com/dmartsapp/shint/v4/lib/handlers/ss.Run
+         0     0%   100%   512.14kB  8.37%  github.com/dmartsapp/shint/v4/lib/handlers/ss.TestNetBSDTables
+         0     0%   100%   513.50kB  8.40%  github.com/dmartsapp/shint/v4/lib/handlers/ss.TestSSPlatformWarnings
+         0     0%   100%   512.14kB  8.37%  github.com/dmartsapp/shint/v4/lib/handlers/ss.lines
+         0     0%   100%   513.50kB  8.40%  github.com/dmartsapp/shint/v4/lib/handlers/ss.ssRun
+         0     0%   100%   513.50kB  8.40%  github.com/dmartsapp/shint/v4/lib/handlers/ss.ssRun.func1
+         0     0%   100%   513.50kB  8.40%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%      513kB  8.39%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1

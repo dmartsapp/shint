@@ -1,0 +1,31 @@
+File: lib-handlers-ntp.test
+Type: cpu
+Time: 2026-12-13 23:32:43 CST
+Duration: 2.32s, Total samples = 20ms ( 0.86%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      10ms 50.00% 50.00%       10ms 50.00%  runtime.kevent
+      10ms 50.00%   100%       10ms 50.00%  syscall.rawsyscalln
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.Run
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot.func1
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.queryNTP
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%       10ms 50.00%  net.(*Dialer).DialContext
+         0     0%   100%       10ms 50.00%  net.(*netFD).dial
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialParallel
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialSerial
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialSingle
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialUDP
+         0     0%   100%       10ms 50.00%  net.internetSocket
+         0     0%   100%       10ms 50.00%  net.socket
+         0     0%   100%       10ms 50.00%  runtime.findRunnable
+         0     0%   100%       10ms 50.00%  runtime.goexit0
+         0     0%   100%       10ms 50.00%  runtime.mcall
+         0     0%   100%       10ms 50.00%  runtime.netpoll
+         0     0%   100%       10ms 50.00%  runtime.schedule
+         0     0%   100%       10ms 50.00%  syscall.Getsockname
+         0     0%   100%       10ms 50.00%  syscall.getsockname
+         0     0%   100%       10ms 50.00%  syscall.rawSyscall
+         0     0%   100%       10ms 50.00%  testing.tRunner

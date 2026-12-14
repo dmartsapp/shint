@@ -1,0 +1,37 @@
+File: lib-handlers-udp.test
+Type: cpu
+Time: 2026-12-13 23:32:39 CST
+Duration: 3.03s, Total samples = 30ms ( 0.99%)
+Showing nodes accounting for 30ms, 100% of 30ms total
+Showing top 30 nodes out of 31
+      flat  flat%   sum%        cum   cum%
+      20ms 66.67% 66.67%       20ms 66.67%  syscall.rawsyscalln
+      10ms 33.33%   100%       10ms 33.33%  runtime.pthread_cond_signal
+         0     0%   100%       10ms 33.33%  bytes.(*Buffer).ReadFrom
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib.InFlightLimit
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib.descriptorLimit
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/internal/pace.MaxInFlight (inline)
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerJSONOpen
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerJSONOpen.func1
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/udp.newProber
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%       10ms 33.33%  internal/poll.(*FD).Read
+         0     0%   100%       10ms 33.33%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms 33.33%  io.Copy (inline)
+         0     0%   100%       10ms 33.33%  io.copyBuffer
+         0     0%   100%       10ms 33.33%  os.(*File).Read
+         0     0%   100%       10ms 33.33%  os.(*File).WriteTo
+         0     0%   100%       10ms 33.33%  os.(*File).read (inline)
+         0     0%   100%       10ms 33.33%  os.genericWriteTo
+         0     0%   100%       10ms 33.33%  runtime.entersyscallWakeSysmon
+         0     0%   100%       10ms 33.33%  runtime.notewakeup
+         0     0%   100%       10ms 33.33%  runtime.semawakeup
+         0     0%   100%       10ms 33.33%  runtime.systemstack
+         0     0%   100%       10ms 33.33%  syscall.Getrlimit
+         0     0%   100%       10ms 33.33%  syscall.Read (inline)
+         0     0%   100%       10ms 33.33%  syscall.rawSyscall
+         0     0%   100%       10ms 33.33%  syscall.read
+         0     0%   100%       10ms 33.33%  syscall.syscall
+         0     0%   100%       10ms 33.33%  syscall.syscalln

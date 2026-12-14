@@ -1,0 +1,34 @@
+File: lib-handlers-wol.test
+Type: cpu
+Time: 2026-12-13 23:32:46 CST
+Duration: 1.92s, Total samples = 20ms ( 1.04%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      10ms 50.00% 50.00%       10ms 50.00%  runtime.madvise
+      10ms 50.00%   100%       10ms 50.00%  syscall.rawsyscalln
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/wol.Run
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON.func1
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/wol.sendUDP
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%       10ms 50.00%  net.(*Dialer).Dial (inline)
+         0     0%   100%       10ms 50.00%  net.(*Dialer).DialContext
+         0     0%   100%       10ms 50.00%  net.(*netFD).connect
+         0     0%   100%       10ms 50.00%  net.(*netFD).dial
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialParallel
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialSerial
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialSingle
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialUDP
+         0     0%   100%       10ms 50.00%  net.internetSocket
+         0     0%   100%       10ms 50.00%  net.socket
+         0     0%   100%       10ms 50.00%  runtime.(*mheap).alloc.func1
+         0     0%   100%       10ms 50.00%  runtime.(*mheap).allocSpan
+         0     0%   100%       10ms 50.00%  runtime.sysUsed (inline)
+         0     0%   100%       10ms 50.00%  runtime.sysUsedOS (inline)
+         0     0%   100%       10ms 50.00%  runtime.systemstack
+         0     0%   100%       10ms 50.00%  syscall.Connect
+         0     0%   100%       10ms 50.00%  syscall.connect
+         0     0%   100%       10ms 50.00%  syscall.syscall
+         0     0%   100%       10ms 50.00%  syscall.syscalln
+         0     0%   100%       10ms 50.00%  testing.tRunner

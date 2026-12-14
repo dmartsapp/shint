@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 23:33:31 CST
+Showing nodes accounting for 73.21MB, 96.06% of 76.21MB total
+Showing top 30 nodes out of 131
+      flat  flat%   sum%        cum   cum%
+   16.02MB 21.03% 21.03%    16.02MB 21.03%  runtime.mallocgc
+   14.39MB 18.88% 39.91%    14.39MB 18.88%  runtime/pprof.StartCPUProfile
+    6.50MB  8.53% 48.44%     6.50MB  8.53%  net/textproto.(*Reader).ReadLine (inline)
+       6MB  7.87% 56.31%        6MB  7.87%  syscall.anyToSockaddr
+       6MB  7.87% 64.19%        6MB  7.87%  net.IP.String
+    3.20MB  4.20% 68.38%     3.77MB  4.95%  compress/flate.NewWriter
+    2.02MB  2.65% 71.03%     2.02MB  2.65%  compress/flate.(*fastGen).addBlock
+       2MB  2.63% 73.66%        2MB  2.63%  net/textproto.readMIMEHeader
+    1.50MB  1.97% 75.63%    10.50MB 13.78%  net/http.readRequestLimit
+    1.50MB  1.97% 77.59%        3MB  3.94%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func3
+    1.50MB  1.97% 79.56%        2MB  2.62%  context.(*cancelCtx).propagateCancel
+    1.50MB  1.97% 81.53%     1.50MB  1.97%  net.(*conn).Read
+       1MB  1.31% 82.84%        1MB  1.31%  compress/gzip.NewWriterLevel
+       1MB  1.31% 84.16%     2.50MB  3.28%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func2
+       1MB  1.31% 85.47%        1MB  1.31%  net.newFD (inline)
+       1MB  1.31% 86.78%        3MB  3.94%  context.withCancel
+    0.57MB  0.75% 87.53%     0.57MB  0.75%  compress/flate.newFastEnc (inline)
+    0.50MB  0.66% 88.19%     0.50MB  0.66%  bufio.NewReaderSize
+    0.50MB  0.66% 88.84%     0.50MB  0.66%  bufio.NewWriterSize
+    0.50MB  0.66% 89.50%     0.50MB  0.66%  sync.(*Pool).pinSlow
+    0.50MB  0.66% 90.16%        1MB  1.31%  github.com/spf13/cobra.(*Command).InitDefaultCompletionCmd
+    0.50MB  0.66% 90.81%     0.50MB  0.66%  fmt.(*buffer).writeString (inline)
+    0.50MB  0.66% 91.47%        1MB  1.31%  runtime/pprof.(*profileBuilder).appendLocsForStack
+    0.50MB  0.66% 92.13%     0.50MB  0.66%  fmt.init.func1
+    0.50MB  0.66% 92.78%     0.50MB  0.66%  net/http.(*Server).newConn
+    0.50MB  0.66% 93.44%     0.50MB  0.66%  net/url.parse
+    0.50MB  0.66% 94.09%     0.50MB  0.66%  context.(*cancelCtx).Done
+    0.50MB  0.66% 94.75%        8MB 10.50%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.Listener.Accept
+    0.50MB  0.66% 95.41%     0.50MB  0.66%  runtime/pprof.allFrames
+    0.50MB  0.66% 96.06%     0.50MB  0.66%  syscall.ByteSliceFromString

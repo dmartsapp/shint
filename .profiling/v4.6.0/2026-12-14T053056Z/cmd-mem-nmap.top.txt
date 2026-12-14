@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 23:33:23 CST
+Showing nodes accounting for 106.70MB, 97.26% of 109.71MB total
+Dropped 28 nodes (cum <= 0.55MB)
+Showing top 30 nodes out of 83
+      flat  flat%   sum%        cum   cum%
+   34.55MB 31.50% 31.50%    34.55MB 31.50%  runtime.mallocgc
+   10.88MB  9.92% 41.42%    10.88MB  9.92%  runtime/pprof.StartCPUProfile
+    8.53MB  7.77% 49.19%     8.53MB  7.77%  context.(*cancelCtx).propagateCancel
+       6MB  5.47% 54.66%        6MB  5.47%  os.NewSyscallError (inline)
+    5.50MB  5.01% 59.67%    41.53MB 37.86%  net.(*Dialer).DialContext
+    5.50MB  5.01% 64.69%     5.50MB  5.01%  net/netip.AddrPort.String
+    4.48MB  4.08% 68.77%     6.72MB  6.12%  compress/flate.NewWriter
+    3.50MB  3.19% 71.96%     3.50MB  3.19%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+       3MB  2.73% 74.69%     6.53MB  5.95%  context.WithDeadlineCause
+    2.50MB  2.28% 76.97%     2.50MB  2.28%  context.(*cancelCtx).Done
+    2.50MB  2.28% 79.25%     2.50MB  2.28%  time.newTimer
+    2.02MB  1.84% 81.09%     2.02MB  1.84%  compress/flate.(*fastGen).addBlock
+       2MB  1.82% 82.91%        2MB  1.82%  net.newFD (inline)
+       2MB  1.82% 84.74%       22MB 20.06%  net.(*sysDialer).dialSingle
+       2MB  1.82% 86.56%        2MB  1.82%  net.(*Resolver).internetAddrList.func1
+    1.71MB  1.56% 88.12%     1.71MB  1.56%  compress/flate.newFastEnc (inline)
+    1.50MB  1.37% 89.49%        9MB  8.21%  context.AfterFunc
+    1.50MB  1.37% 90.85%     1.50MB  1.37%  net.(*Resolver).lookupIPAddr
+    1.50MB  1.37% 92.22%     1.50MB  1.37%  internal/poll.runtime_pollSetDeadline
+       1MB  0.91% 93.13%        1MB  0.91%  compress/gzip.NewWriterLevel
+       1MB  0.91% 94.04%        1MB  0.91%  os/signal.NotifyContext.func1
+       1MB  0.91% 94.95%        1MB  0.91%  net.ipToSockaddr
+       1MB  0.91% 95.87%        3MB  2.73%  net.filterAddrList
+    0.53MB  0.48% 96.35%     2.24MB  2.04%  compress/flate.(*compressor).init
+    0.50MB  0.46% 96.81%     7.03MB  6.41%  net.(*Dialer).dialCtx
+    0.50MB  0.46% 97.26%       17MB 15.50%  net.(*netFD).connect
+         0     0% 97.26%     2.02MB  1.84%  compress/flate.(*Writer).Close
+         0     0% 97.26%     2.02MB  1.84%  compress/flate.(*compressor).close
+         0     0% 97.26%     2.02MB  1.84%  compress/flate.(*compressor).deflateFast
+         0     0% 97.26%     2.02MB  1.84%  compress/flate.(*fastEncL1).encode

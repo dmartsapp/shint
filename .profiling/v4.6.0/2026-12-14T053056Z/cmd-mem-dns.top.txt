@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 23:33:29 CST
+Showing nodes accounting for 53.14MB, 100% of 53.14MB total
+Showing top 30 nodes out of 78
+      flat  flat%   sum%        cum   cum%
+   16.02MB 30.15% 30.15%    16.02MB 30.15%  runtime.mallocgc
+   12.23MB 23.02% 53.17%    12.73MB 23.96%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+   11.54MB 21.71% 74.88%    11.54MB 21.71%  runtime/pprof.StartCPUProfile
+    3.36MB  6.33% 81.20%     3.36MB  6.33%  compress/flate.(*fastGen).addBlock
+    3.20MB  6.02% 87.23%     6.47MB 12.18%  compress/flate.NewWriter (inline)
+    1.71MB  3.21% 90.44%     1.71MB  3.21%  compress/flate.newFastEnc (inline)
+    1.06MB  2.00% 92.44%     3.27MB  6.16%  compress/flate.(*compressor).init
+    0.52MB  0.97% 93.41%     0.52MB  0.97%  regexp.(*bitState).reset
+    0.50MB  0.94% 94.35%     0.50MB  0.94%  compress/flate.newHuffmanEncoder (inline)
+    0.50MB  0.94% 95.29%     0.50MB  0.94%  regexp/syntax.(*compiler).inst
+    0.50MB  0.94% 96.24%     0.50MB  0.94%  golang.org/x/net/dns/dnsmessage.(*Parser).AllAnswers
+    0.50MB  0.94% 97.18%        1MB  1.88%  github.com/dmartsapp/shint/v4/lib/handlers/dns.printDNSStat
+    0.50MB  0.94% 98.12%     0.50MB  0.94%  compress/gzip.NewWriterLevel
+    0.50MB  0.94% 99.06%     0.50MB  0.94%  context.(*cancelCtx).Done
+    0.50MB  0.94%   100%     0.50MB  0.94%  github.com/dmartsapp/shint/v4/lib.Fields
+         0     0%   100%     3.36MB  6.33%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%     3.36MB  6.33%  compress/flate.(*compressor).close
+         0     0%   100%     3.36MB  6.33%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     3.36MB  6.33%  compress/flate.(*fastEncL1).encode
+         0     0%   100%     0.50MB  0.94%  compress/flate.newHuffmanBitWriter
+         0     0%   100%     3.36MB  6.33%  compress/gzip.(*Writer).Close
+         0     0%   100%     6.47MB 12.18%  compress/gzip.(*Writer).Write
+         0     0%   100%    12.73MB 23.96%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%    12.73MB 23.96%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%    13.73MB 25.84%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%    12.73MB 23.96%  github.com/dmartsapp/shint/v4/lib/handlers/dns.queryServers
+         0     0%   100%    14.25MB 26.81%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%    14.25MB 26.81%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%    14.25MB 26.81%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%     0.50MB  0.94%  golang.org/x/net/dns/dnsmessage.(*Message).Unpack

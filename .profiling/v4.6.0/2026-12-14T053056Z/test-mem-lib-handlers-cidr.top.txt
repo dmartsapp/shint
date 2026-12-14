@@ -1,0 +1,29 @@
+File: lib-handlers-cidr.test
+Type: alloc_space
+Time: 2026-12-13 23:32:55 CST
+Showing nodes accounting for 3812.09kB, 100% of 3812.09kB total
+      flat  flat%   sum%        cum   cum%
+ 2049.16kB 53.75% 53.75%  2049.16kB 53.75%  runtime.mallocgc
+ 1762.94kB 46.25%   100%  1762.94kB 46.25%  runtime/pprof.StartCPUProfile
+         0     0%   100%  1762.94kB 46.25%  main.main
+         0     0%   100%   512.05kB 13.43%  runtime.(*scavengerState).init
+         0     0%   100%  1024.11kB 26.86%  runtime.acquireSudog
+         0     0%   100%      513kB 13.46%  runtime.allocm
+         0     0%   100%   512.05kB 13.43%  runtime.bgscavenge
+         0     0%   100%  1024.11kB 26.86%  runtime.gcBgMarkWorker
+         0     0%   100%  1024.11kB 26.86%  runtime.gcMarkDone
+         0     0%   100%  1762.94kB 46.25%  runtime.main
+         0     0%   100%      513kB 13.46%  runtime.mstart
+         0     0%   100%      513kB 13.46%  runtime.mstart0
+         0     0%   100%      513kB 13.46%  runtime.mstart1
+         0     0%   100%      513kB 13.46%  runtime.newm
+         0     0%   100%  2049.16kB 53.75%  runtime.newobject
+         0     0%   100%      513kB 13.46%  runtime.resetspinning
+         0     0%   100%      513kB 13.46%  runtime.schedule
+         0     0%   100%  1024.11kB 26.86%  runtime.semacquire (inline)
+         0     0%   100%  1024.11kB 26.86%  runtime.semacquire1
+         0     0%   100%      513kB 13.46%  runtime.startm
+         0     0%   100%      513kB 13.46%  runtime.wakep
+         0     0%   100%  1762.94kB 46.25%  testing.(*M).Run
+         0     0%   100%  1762.94kB 46.25%  testing.(*M).before
+         0     0%   100%  1762.94kB 46.25%  testing/internal/testdeps.TestDeps.StartCPUProfile

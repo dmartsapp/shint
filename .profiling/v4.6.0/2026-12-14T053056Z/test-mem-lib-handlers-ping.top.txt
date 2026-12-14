@@ -1,0 +1,36 @@
+File: lib-handlers-ping.test
+Type: alloc_space
+Time: 2026-12-13 23:32:24 CST
+Showing nodes accounting for 6794.20kB, 100% of 6794.20kB total
+Showing top 30 nodes out of 48
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 17.43% 17.43%  1184.27kB 17.43%  runtime/pprof.StartCPUProfile
+ 1089.33kB 16.03% 33.46%  1089.33kB 16.03%  github.com/dmartsapp/go-net/ping.(*run).read
+ 1025.05kB 15.09% 48.55%  1025.05kB 15.09%  runtime.mallocgc
+  688.56kB 10.13% 58.69%   688.56kB 10.13%  compress/flate.(*fastGen).addBlock
+  655.29kB  9.64% 68.33%  1238.30kB 18.23%  compress/flate.NewWriter (inline)
+  583.01kB  8.58% 76.91%   583.01kB  8.58%  compress/flate.newFastEnc (inline)
+  544.67kB  8.02% 84.93%   544.67kB  8.02%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+  512.02kB  7.54% 92.46%   512.02kB  7.54%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+     512kB  7.54%   100%      512kB  7.54%  os.newFile
+         0     0%   100%   688.56kB 10.13%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 10.13%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 10.13%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB  8.58%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB 10.13%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 10.13%  compress/gzip.(*Writer).Close
+         0     0%   100%  1238.30kB 18.23%  compress/gzip.(*Writer).Write
+         0     0%   100%   544.67kB  8.02%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%   544.67kB  8.02%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPTextMode
+         0     0%   100%   544.67kB  8.02%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPTextMode.func1
+         0     0%   100%   544.67kB  8.02%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1696.28kB 24.97%  main.main
+         0     0%   100%      512kB  7.54%  os.Create (inline)
+         0     0%   100%      512kB  7.54%  os.OpenFile
+         0     0%   100%      512kB  7.54%  os.openFileNolog
+         0     0%   100%   512.05kB  7.54%  runtime.(*scavengerState).init
+         0     0%   100%      513kB  7.55%  runtime.allocm
+         0     0%   100%   512.05kB  7.54%  runtime.bgscavenge
+         0     0%   100%  1696.28kB 24.97%  runtime.main
+         0     0%   100%      513kB  7.55%  runtime.mstart
+         0     0%   100%      513kB  7.55%  runtime.mstart0

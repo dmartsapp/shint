@@ -1,0 +1,37 @@
+File: lib-handlers-web.test
+Type: cpu
+Time: 2026-12-13 23:32:25 CST
+Duration: 7.18s, Total samples = 870ms (12.12%)
+Showing nodes accounting for 870ms, 100% of 870ms total
+Showing top 30 nodes out of 235
+      flat  flat%   sum%        cum   cum%
+     160ms 18.39% 18.39%      160ms 18.39%  syscall.rawsyscalln
+     150ms 17.24% 35.63%      210ms 24.14%  encoding/json/internal/jsonwire.ConsumeStringResumable
+     100ms 11.49% 47.13%      100ms 11.49%  runtime.memmove
+      70ms  8.05% 55.17%       70ms  8.05%  runtime.madvise
+      60ms  6.90% 62.07%       60ms  6.90%  runtime.usleep
+      40ms  4.60% 66.67%       70ms  8.05%  encoding/json/internal/jsonwire.appendEscapedUTF16 (inline)
+      40ms  4.60% 71.26%       40ms  4.60%  encoding/json/internal/jsonwire.parseHexUint16 (inline)
+      40ms  4.60% 75.86%       40ms  4.60%  runtime.kevent
+      40ms  4.60% 80.46%       40ms  4.60%  runtime.pthread_cond_signal
+      30ms  3.45% 83.91%       30ms  3.45%  runtime.pthread_cond_wait
+      20ms  2.30% 86.21%      110ms 12.64%  encoding/json/internal/jsonwire.AppendQuote
+      20ms  2.30% 88.51%       20ms  2.30%  encoding/json/internal/jsonwire.ConsumeSimpleString
+      20ms  2.30% 90.80%       90ms 10.34%  encoding/json/internal/jsonwire.appendEscapedASCII
+      10ms  1.15% 91.95%       10ms  1.15%  crypto/tls.(*serverHandshakeStateTLS13).sendServerParameters
+      10ms  1.15% 93.10%       10ms  1.15%  crypto/x509.ParseCertificate
+      10ms  1.15% 94.25%       10ms  1.15%  encoding/json/internal/jsonwire.(*ValueFlags).Join (inline)
+      10ms  1.15% 95.40%       10ms  1.15%  encoding/json/internal/jsonwire.ConsumeStringResumable.func1 (inline)
+      10ms  1.15% 96.55%       10ms  1.15%  internal/runtime/atomic.(*UnsafePointer).Load
+      10ms  1.15% 97.70%       10ms  1.15%  runtime.memclrNoHeapPointers
+      10ms  1.15% 98.85%       10ms  1.15%  runtime.mmap
+      10ms  1.15%   100%       10ms  1.15%  runtime.sigprocmask
+         0     0%   100%       10ms  1.15%  _.goready.func1
+         0     0%   100%       10ms  1.15%  bufio.(*Reader).Read
+         0     0%   100%       10ms  1.15%  bufio.(*Writer).Flush
+         0     0%   100%       20ms  2.30%  bufio.(*Writer).Write
+         0     0%   100%       20ms  2.30%  bytes.(*Buffer).ReadFrom
+         0     0%   100%       10ms  1.15%  bytes.(*Buffer).String
+         0     0%   100%       10ms  1.15%  bytes.(*Buffer).grow
+         0     0%   100%       10ms  1.15%  bytes.Clone
+         0     0%   100%       10ms  1.15%  bytes.growSlice

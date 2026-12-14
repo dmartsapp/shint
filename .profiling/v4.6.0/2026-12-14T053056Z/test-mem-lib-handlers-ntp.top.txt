@@ -1,0 +1,36 @@
+File: lib-handlers-ntp.test
+Type: alloc_space
+Time: 2026-12-13 23:32:45 CST
+Showing nodes accounting for 3922kB, 100% of 3922kB total
+Showing top 30 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 30.20% 30.20%  1184.27kB 30.20%  runtime/pprof.StartCPUProfile
+ 1025.05kB 26.14% 56.33%  1025.05kB 26.14%  runtime.mallocgc
+  688.56kB 17.56% 73.89%   688.56kB 17.56%  compress/flate.(*fastGen).addBlock
+  512.06kB 13.06% 86.94%   512.06kB 13.06%  syscall.ByteSliceFromString
+  512.05kB 13.06%   100%   512.05kB 13.06%  github.com/dmartsapp/shint/v4/lib/handlers/internal/pace.WatchCancel.func1
+         0     0%   100%   688.56kB 17.56%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 17.56%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 17.56%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 17.56%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 17.56%  compress/gzip.(*Writer).Close
+         0     0%   100%  1696.34kB 43.25%  main.main
+         0     0%   100%   512.06kB 13.06%  os.Create (inline)
+         0     0%   100%   512.06kB 13.06%  os.OpenFile
+         0     0%   100%   512.06kB 13.06%  os.ignoringEINTR (inline)
+         0     0%   100%   512.06kB 13.06%  os.open (inline)
+         0     0%   100%   512.06kB 13.06%  os.openFileNolog
+         0     0%   100%   512.06kB 13.06%  os.openFileNolog.func1 (inline)
+         0     0%   100%   512.05kB 13.06%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 13.08%  runtime.allocm
+         0     0%   100%   512.05kB 13.06%  runtime.bgscavenge
+         0     0%   100%  1696.34kB 43.25%  runtime.main
+         0     0%   100%      513kB 13.08%  runtime.mstart
+         0     0%   100%      513kB 13.08%  runtime.mstart0
+         0     0%   100%      513kB 13.08%  runtime.mstart1
+         0     0%   100%      513kB 13.08%  runtime.newm
+         0     0%   100%  1025.05kB 26.14%  runtime.newobject
+         0     0%   100%      513kB 13.08%  runtime.resetspinning
+         0     0%   100%      513kB 13.08%  runtime.schedule
+         0     0%   100%      513kB 13.08%  runtime.startm
+         0     0%   100%      513kB 13.08%  runtime.wakep

@@ -1,0 +1,36 @@
+File: lib-handlers-telnet.test
+Type: alloc_space
+Time: 2026-12-13 23:32:23 CST
+Showing nodes accounting for 5457.58kB, 100% of 5457.58kB total
+Showing top 30 nodes out of 55
+      flat  flat%   sum%        cum   cum%
+ 1536.05kB 28.15% 28.15%  1536.05kB 28.15%  syscall.anyToSockaddr
+ 1184.27kB 21.70% 49.84%  1184.27kB 21.70%  runtime/pprof.StartCPUProfile
+ 1025.05kB 18.78% 68.63%  1025.05kB 18.78%  runtime.mallocgc
+  655.29kB 12.01% 80.63%  1199.96kB 21.99%  compress/flate.NewWriter (inline)
+  544.67kB  9.98% 90.61%   544.67kB  9.98%  compress/flate.(*compressor).init
+  512.25kB  9.39%   100%   512.25kB  9.39%  reflect.growslice
+         0     0%   100%  1199.96kB 21.99%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.25kB  9.39%  encoding/json.Unmarshal (inline)
+         0     0%   100%   512.25kB  9.39%  encoding/json/v2.Unmarshal
+         0     0%   100%   512.25kB  9.39%  encoding/json/v2.makeSliceArshaler.func3
+         0     0%   100%   512.25kB  9.39%  encoding/json/v2.unmarshalDecode
+         0     0%   100%  1024.03kB 18.76%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%  1024.03kB 18.76%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%   512.25kB  9.39%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerMultipleIterationsNoRace
+         0     0%   100%   512.02kB  9.38%  github.com/dmartsapp/shint/v4/lib/internal/testutil.EchoListener.func1
+         0     0%   100%   512.02kB  9.38%  internal/poll.(*FD).Accept
+         0     0%   100%   512.02kB  9.38%  internal/poll.accept
+         0     0%   100%  1184.27kB 21.70%  main.main
+         0     0%   100%  1024.03kB 18.76%  net.(*Dialer).DialContext
+         0     0%   100%   512.02kB  9.38%  net.(*TCPListener).Accept
+         0     0%   100%   512.02kB  9.38%  net.(*TCPListener).accept
+         0     0%   100%   512.02kB  9.38%  net.(*netFD).accept
+         0     0%   100%  1024.03kB 18.76%  net.(*netFD).connect
+         0     0%   100%  1024.03kB 18.76%  net.(*netFD).dial
+         0     0%   100%  1024.03kB 18.76%  net.(*sysDialer).dialParallel
+         0     0%   100%  1024.03kB 18.76%  net.(*sysDialer).dialSerial
+         0     0%   100%  1024.03kB 18.76%  net.(*sysDialer).dialSingle
+         0     0%   100%  1024.03kB 18.76%  net.(*sysDialer).dialTCP
+         0     0%   100%  1024.03kB 18.76%  net.(*sysDialer).doDialTCP (inline)
+         0     0%   100%  1024.03kB 18.76%  net.(*sysDialer).doDialTCPProto

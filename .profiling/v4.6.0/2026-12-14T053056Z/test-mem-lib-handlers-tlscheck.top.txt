@@ -1,0 +1,36 @@
+File: lib-handlers-tlscheck.test
+Type: alloc_space
+Time: 2026-12-13 23:32:33 CST
+Showing nodes accounting for 9896.30kB, 100% of 9896.30kB total
+Showing top 30 nodes out of 109
+      flat  flat%   sum%        cum   cum%
+ 2048.25kB 20.70% 20.70%  2048.25kB 20.70%  crypto/internal/fips140/sha256.New (inline)
+ 1536.07kB 15.52% 36.22%  1536.07kB 15.52%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+ 1184.27kB 11.97% 48.19%  1184.27kB 11.97%  runtime/pprof.StartCPUProfile
+ 1025.05kB 10.36% 58.54%  1025.05kB 10.36%  runtime.mallocgc
+  516.01kB  5.21% 63.76%   516.01kB  5.21%  crypto/internal/fips140/mlkem.GenerateKey768
+  513.50kB  5.19% 68.95%   513.50kB  5.19%  encoding/json/internal/jsonwire.ReformatString
+  512.69kB  5.18% 74.13%   512.69kB  5.18%  compress/flate.newHuffmanBitWriter
+  512.28kB  5.18% 79.30%   512.28kB  5.18%  crypto/x509.buildCertExtensions
+  512.10kB  5.17% 84.48%   512.10kB  5.17%  crypto/internal/fips140/sha512.(*Digest).MarshalBinary
+  512.05kB  5.17% 89.65%   512.05kB  5.17%  crypto/internal/fips140/nistec.(*P384Point).Bytes
+  512.02kB  5.17% 94.83%   512.02kB  5.17%  syscall.anyToSockaddr
+  512.01kB  5.17%   100%   512.01kB  5.17%  crypto/tls.(*clientHandshakeState).sendFinished
+         0     0%   100%   512.69kB  5.18%  compress/flate.(*compressor).init
+         0     0%   100%   512.69kB  5.18%  compress/flate.NewWriter (inline)
+         0     0%   100%   512.69kB  5.18%  compress/gzip.(*Writer).Write
+         0     0%   100%  2048.25kB 20.70%  crypto.Hash.New
+         0     0%   100%   512.10kB  5.17%  crypto.SignMessage
+         0     0%   100%   512.05kB  5.17%  crypto/ecdh.(*nistCurve).GenerateKey
+         0     0%   100%   512.05kB  5.17%  crypto/ecdh.init.func5
+         0     0%   100%   512.10kB  5.17%  crypto/ecdsa.(*PrivateKey).Sign
+         0     0%   100%   512.10kB  5.17%  crypto/ecdsa.SignASN1
+         0     0%   100%   512.10kB  5.17%  crypto/ecdsa.signFIPS[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.05kB  5.17%  crypto/internal/fips140/ecdh.GenerateKey[go.shape.*crypto/internal/fips140/nistec.P384Point]
+         0     0%   100%   512.05kB  5.17%  crypto/internal/fips140/ecdh.NewPrivateKey[go.shape.*crypto/internal/fips140/nistec.P384Point]
+         0     0%   100%   512.10kB  5.17%  crypto/internal/fips140/ecdsa.Sign[go.shape.*crypto/internal/fips140/nistec.P256Point,go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+         0     0%   100%   512.10kB  5.17%  crypto/internal/fips140/ecdsa.newDRBG[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+         0     0%   100%  1536.19kB 15.52%  crypto/internal/fips140/hkdf.Expand[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+         0     0%   100%   512.06kB  5.17%  crypto/internal/fips140/hkdf.Extract[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+         0     0%   100%   512.10kB  5.17%  crypto/internal/fips140/hmac.(*HMAC).Reset
+         0     0%   100%  2048.25kB 20.70%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]

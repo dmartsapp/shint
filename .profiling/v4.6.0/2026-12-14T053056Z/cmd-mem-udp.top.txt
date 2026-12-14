@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 23:33:21 CST
+Showing nodes accounting for 134.28MB, 98.17% of 136.79MB total
+Dropped 20 nodes (cum <= 0.68MB)
+Showing top 30 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+   70.15MB 51.28% 51.28%    82.65MB 60.42%  github.com/dmartsapp/go-net/udp.(*Prober).probe
+   32.05MB 23.43% 74.71%    32.05MB 23.43%  runtime.mallocgc
+   12.70MB  9.28% 84.00%    12.70MB  9.28%  runtime/pprof.StartCPUProfile
+       9MB  6.58% 90.57%        9MB  6.58%  net/netip.AddrPort.String
+    2.69MB  1.97% 92.54%     2.69MB  1.97%  compress/flate.(*fastGen).addBlock
+    2.56MB  1.87% 94.41%     3.70MB  2.70%  compress/flate.NewWriter (inline)
+    1.50MB  1.10% 95.51%     1.50MB  1.10%  syscall.anyToSockaddr
+    1.14MB  0.83% 96.34%     1.14MB  0.83%  compress/flate.newFastEnc (inline)
+       1MB  0.73% 97.07%        1MB  0.73%  compress/gzip.NewWriterLevel
+       1MB  0.73% 97.80%        1MB  0.73%  net.newFD (inline)
+    0.50MB  0.37% 98.17%        3MB  2.19%  net.(*Dialer).DialContext
+         0     0% 98.17%     2.69MB  1.97%  compress/flate.(*Writer).Close (inline)
+         0     0% 98.17%     2.69MB  1.97%  compress/flate.(*compressor).close
+         0     0% 98.17%     2.69MB  1.97%  compress/flate.(*compressor).deflateFast
+         0     0% 98.17%     1.14MB  0.83%  compress/flate.(*compressor).init
+         0     0% 98.17%     2.69MB  1.97%  compress/flate.(*fastEncL1).encode
+         0     0% 98.17%     2.69MB  1.97%  compress/gzip.(*Writer).Close
+         0     0% 98.17%     3.70MB  2.70%  compress/gzip.(*Writer).Write
+         0     0% 98.17%    82.65MB 60.42%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func3
+         0     0% 98.17%    12.70MB  9.28%  main.init.4
+         0     0% 98.17%     1.50MB  1.10%  net.(*netFD).dial
+         0     0% 98.17%     2.50MB  1.83%  net.(*sysDialer).dialParallel
+         0     0% 98.17%     2.50MB  1.83%  net.(*sysDialer).dialSerial
+         0     0% 98.17%     2.50MB  1.83%  net.(*sysDialer).dialSingle
+         0     0% 98.17%     2.50MB  1.83%  net.(*sysDialer).dialUDP
+         0     0% 98.17%     2.50MB  1.83%  net.internetSocket
+         0     0% 98.17%     2.50MB  1.83%  net.socket
+         0     0% 98.17%        2MB  1.46%  runtime.(*scavengerState).init
+         0     0% 98.17%    26.55MB 19.41%  runtime.allocm
+         0     0% 98.17%        2MB  1.46%  runtime.bgscavenge

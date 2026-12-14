@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 23:33:15 CST
+Showing nodes accounting for 77.68MB, 100% of 77.68MB total
+Showing top 30 nodes out of 112
+      flat  flat%   sum%        cum   cum%
+   34.06MB 43.85% 43.85%    34.06MB 43.85%  runtime.mallocgc
+   12.13MB 15.62% 59.47%    12.13MB 15.62%  runtime/pprof.StartCPUProfile
+       6MB  7.72% 67.19%        6MB  7.72%  internal/bytealg.MakeNoZero
+    3.61MB  4.65% 71.84%     3.61MB  4.65%  net/http.init.func2
+    3.50MB  4.51% 76.34%     3.50MB  4.51%  compress/gzip.NewWriterLevel
+    2.56MB  3.30% 79.64%     3.13MB  4.03%  compress/flate.NewWriter
+    2.01MB  2.58% 82.22%     2.01MB  2.58%  bufio.NewReaderSize (inline)
+       2MB  2.57% 84.80%        3MB  3.86%  net.(*netFD).connect
+    1.50MB  1.93% 86.73%     8.01MB 10.31%  net/http.(*Transport).dialConn
+       1MB  1.29% 88.02%        1MB  1.29%  bufio.NewWriterSize (inline)
+       1MB  1.29% 89.31%        1MB  1.29%  net/textproto.MIMEHeader.Set
+    0.67MB  0.87% 90.18%     0.67MB  0.87%  compress/flate.(*fastGen).addBlock
+    0.57MB  0.73% 90.91%     0.57MB  0.73%  compress/flate.newFastEnc (inline)
+    0.56MB  0.72% 91.63%     1.56MB  2.01%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    0.50MB  0.65% 92.27%        1MB  1.29%  github.com/dmartsapp/go-net/web.(*Checker).Run.func1 (inline)
+    0.50MB  0.64% 92.92%     0.50MB  0.64%  github.com/spf13/cobra.(*Command).InitDefaultCompletionCmd
+    0.50MB  0.64% 93.56%     0.50MB  0.64%  net/http.NewRequestWithContext
+    0.50MB  0.64% 94.21%     0.50MB  0.64%  context.(*cancelCtx).propagateCancel
+    0.50MB  0.64% 94.85%     3.50MB  4.51%  net.(*Dialer).DialContext
+    0.50MB  0.64% 95.49%     0.50MB  0.64%  main.interruptContext.func1
+    0.50MB  0.64% 96.14%     0.50MB  0.64%  syscall.anyToSockaddr
+    0.50MB  0.64% 96.78%     0.50MB  0.64%  time.map.init.0
+    0.50MB  0.64% 97.43%     0.50MB  0.64%  net/http.(*Client).makeHeadersCopier
+    0.50MB  0.64% 98.07%     0.50MB  0.64%  net/http.(*persistConn).readLoop
+    0.50MB  0.64% 98.71%     0.50MB  0.64%  net/http.setRequestCancel
+    0.50MB  0.64% 99.36%     0.50MB  0.64%  net/http.(*Transport).startDialConnForLocked
+    0.50MB  0.64%   100%     0.50MB  0.64%  os/signal.NotifyContext
+         0     0%   100%     0.67MB  0.87%  compress/flate.(*Writer).Close
+         0     0%   100%     0.67MB  0.87%  compress/flate.(*compressor).close
+         0     0%   100%     0.67MB  0.87%  compress/flate.(*compressor).deflateFast

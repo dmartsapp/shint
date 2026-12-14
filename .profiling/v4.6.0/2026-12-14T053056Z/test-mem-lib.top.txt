@@ -1,0 +1,36 @@
+File: lib.test
+Type: alloc_space
+Time: 2026-12-13 23:33:08 CST
+Showing nodes accounting for 11278.19kB, 100% of 11278.19kB total
+Showing top 30 nodes out of 59
+      flat  flat%   sum%        cum   cum%
+ 4448.30kB 39.44% 39.44%  4448.30kB 39.44%  github.com/dmartsapp/shint/v4/lib.ParsePorts
+ 1537.10kB 13.63% 53.07%  1537.10kB 13.63%  runtime.mallocgc
+ 1184.27kB 10.50% 63.57%  1184.27kB 10.50%  runtime/pprof.StartCPUProfile
+ 1000.34kB  8.87% 72.44%  1000.34kB  8.87%  internal/bytealg.MakeNoZero
+  809.97kB  7.18% 79.62%   809.97kB  7.18%  github.com/dmartsapp/shint/v4/lib.PortRange (inline)
+  688.56kB  6.11% 85.73%   688.56kB  6.11%  compress/flate.(*fastGen).addBlock
+  583.01kB  5.17% 90.90%   583.01kB  5.17%  compress/flate.newFastEnc (inline)
+  514.63kB  4.56% 95.46%   514.63kB  4.56%  syscall.RouteRIB
+  512.01kB  4.54%   100%   512.01kB  4.54%  runtime/pprof.(*protobuf).varint
+         0     0%   100%   688.56kB  6.11%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  6.11%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  6.11%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB  5.17%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB  6.11%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   583.01kB  5.17%  compress/flate.NewWriter (inline)
+         0     0%   100%   688.56kB  6.11%  compress/gzip.(*Writer).Close
+         0     0%   100%   583.01kB  5.17%  compress/gzip.(*Writer).Write
+         0     0%   100%   514.63kB  4.56%  github.com/dmartsapp/go-net/iface.Find
+         0     0%   100%   514.63kB  4.56%  github.com/dmartsapp/shint/v4/lib.SetSourceInterface
+         0     0%   100%  4448.30kB 39.44%  github.com/dmartsapp/shint/v4/lib.TestParsePorts
+         0     0%   100%  1000.34kB  8.87%  github.com/dmartsapp/shint/v4/lib.TestParsePortsRefuses
+         0     0%   100%   809.97kB  7.18%  github.com/dmartsapp/shint/v4/lib.TestPortsText
+         0     0%   100%   514.63kB  4.56%  github.com/dmartsapp/shint/v4/lib.TestSetSourceInterface
+         0     0%   100%   514.63kB  4.56%  internal/routebsd.FetchRIBMessages
+         0     0%   100%   514.63kB  4.56%  internal/routebsd.fetchRIB
+         0     0%   100%  1184.27kB 10.50%  main.main
+         0     0%   100%   514.63kB  4.56%  net.Interfaces
+         0     0%   100%   514.63kB  4.56%  net.interfaceMessages (inline)
+         0     0%   100%   514.63kB  4.56%  net.interfaceTable
+         0     0%   100%   512.05kB  4.54%  runtime.(*scavengerState).init

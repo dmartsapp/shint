@@ -1,0 +1,26 @@
+File: lib-handlers-ip.test
+Type: alloc_space
+Time: 2026-12-13 23:32:56 CST
+Showing nodes accounting for 3235.32kB, 100% of 3235.32kB total
+      flat  flat%   sum%        cum   cum%
+ 2051.05kB 63.40% 63.40%  2051.05kB 63.40%  runtime.mallocgc
+ 1184.27kB 36.60%   100%  1184.27kB 36.60%  runtime/pprof.StartCPUProfile
+         0     0%   100%  1184.27kB 36.60%  main.main
+         0     0%   100%   512.05kB 15.83%  runtime.(*scavengerState).init
+         0     0%   100%     1539kB 47.57%  runtime.allocm
+         0     0%   100%   512.05kB 15.83%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 36.60%  runtime.main
+         0     0%   100%     1026kB 31.71%  runtime.mcall
+         0     0%   100%      513kB 15.86%  runtime.mstart
+         0     0%   100%      513kB 15.86%  runtime.mstart0
+         0     0%   100%      513kB 15.86%  runtime.mstart1
+         0     0%   100%     1539kB 47.57%  runtime.newm
+         0     0%   100%  2051.05kB 63.40%  runtime.newobject
+         0     0%   100%     1026kB 31.71%  runtime.park_m
+         0     0%   100%     1539kB 47.57%  runtime.resetspinning
+         0     0%   100%     1539kB 47.57%  runtime.schedule
+         0     0%   100%     1539kB 47.57%  runtime.startm
+         0     0%   100%     1539kB 47.57%  runtime.wakep
+         0     0%   100%  1184.27kB 36.60%  testing.(*M).Run
+         0     0%   100%  1184.27kB 36.60%  testing.(*M).before
+         0     0%   100%  1184.27kB 36.60%  testing/internal/testdeps.TestDeps.StartCPUProfile
