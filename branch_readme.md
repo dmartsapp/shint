@@ -14,8 +14,8 @@ Includes:
 ## To do
 
 - [ ] every target and bug below is done, or moved to a later milestone
-- [ ] the changelog has an entry for every change a user would notice
-- [ ] `Summary:` above says what this release is, in plain language
+- [x] the changelog has an entry for every change a user would notice
+- [x] `Summary:` above says what this release is, in plain language
 - [x] go-net's new `speed` module tagged, its docs and an Example for every exported name on go-net.dmarts.app, and `go.mod` on the tag
 - [x] `speed` run between two real machines (Linux and macOS at least), its numbers compared with `iperf3` on the same path
 - [x] `ss` tried on FreeBSD, NetBSD and OpenBSD, as a normal user and as root, each kernel layout checked against the system's own `sockstat`/`fstat`
