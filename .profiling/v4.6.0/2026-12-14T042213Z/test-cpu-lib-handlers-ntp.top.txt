@@ -1,0 +1,37 @@
+File: lib-handlers-ntp.test
+Type: cpu
+Time: 2026-12-13 22:23:53 CST
+Duration: 2.32s, Total samples = 30ms ( 1.29%)
+Showing nodes accounting for 30ms, 100% of 30ms total
+Showing top 30 nodes out of 36
+      flat  flat%   sum%        cum   cum%
+      20ms 66.67% 66.67%       20ms 66.67%  syscall.rawsyscalln
+      10ms 33.33%   100%       10ms 33.33%  runtime.funcMaxSPDelta
+         0     0%   100%       10ms 33.33%  fmt.(*pp).argNumber
+         0     0%   100%       10ms 33.33%  fmt.(*pp).doPrintf
+         0     0%   100%       10ms 33.33%  fmt.Sprintf
+         0     0%   100%       20ms 66.67%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.Run
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot.func1
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerMaxOffset
+         0     0%   100%       20ms 66.67%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.queryNTP
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.run
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.run.func1
+         0     0%   100%       20ms 66.67%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 33.33%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%       20ms 66.67%  net.(*Dialer).DialContext
+         0     0%   100%       10ms 33.33%  net.(*netFD).connect
+         0     0%   100%       10ms 33.33%  net.(*netFD).dial
+         0     0%   100%       20ms 66.67%  net.(*sysDialer).dialParallel
+         0     0%   100%       20ms 66.67%  net.(*sysDialer).dialSerial
+         0     0%   100%       20ms 66.67%  net.(*sysDialer).dialSingle
+         0     0%   100%       20ms 66.67%  net.(*sysDialer).dialUDP
+         0     0%   100%       20ms 66.67%  net.internetSocket
+         0     0%   100%       20ms 66.67%  net.socket
+         0     0%   100%       10ms 33.33%  net.sysSocket
+         0     0%   100%       10ms 33.33%  runtime.newstack
+         0     0%   100%       10ms 33.33%  syscall.Connect
+         0     0%   100%       10ms 33.33%  syscall.Socket
+         0     0%   100%       10ms 33.33%  syscall.connect
+         0     0%   100%       10ms 33.33%  syscall.rawSyscall
+         0     0%   100%       10ms 33.33%  syscall.socket

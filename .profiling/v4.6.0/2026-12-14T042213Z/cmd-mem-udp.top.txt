@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 22:24:30 CST
+Showing nodes accounting for 133.48MB, 98.16% of 135.99MB total
+Dropped 43 nodes (cum <= 0.68MB)
+Showing top 30 nodes out of 74
+      flat  flat%   sum%        cum   cum%
+   62.23MB 45.76% 45.76%    77.23MB 56.80%  github.com/dmartsapp/go-net/udp.(*Prober).probe
+   29.55MB 21.73% 67.49%    29.55MB 21.73%  runtime.mallocgc
+   11.51MB  8.47% 75.96%    11.51MB  8.47%  runtime/pprof.StartCPUProfile
+    9.50MB  6.99% 82.95%     9.50MB  6.99%  net/netip.AddrPort.String
+    3.20MB  2.35% 85.30%     6.40MB  4.71%  compress/flate.NewWriter (inline)
+    2.69MB  1.98% 87.28%     2.69MB  1.98%  compress/flate.(*fastGen).addBlock
+    2.50MB  1.84% 89.11%     2.50MB  1.84%  net.newFD (inline)
+    1.50MB  1.10% 90.22%     1.50MB  1.10%  compress/gzip.NewWriterLevel
+    1.50MB  1.10% 91.32%     1.50MB  1.10%  net.(*Dialer).dialCtx
+    1.14MB  0.84% 92.16%     1.14MB  0.84%  compress/flate.newFastEnc (inline)
+    1.06MB  0.78% 92.94%     3.20MB  2.36%  compress/flate.(*compressor).init
+    1.03MB  0.76% 93.70%     1.03MB  0.76%  regexp.(*bitState).reset
+    1.02MB  0.75% 94.45%     3.02MB  2.22%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func1 (inline)
+       1MB  0.74% 95.19%        1MB  0.74%  compress/flate.newHuffmanEncoder (inline)
+       1MB  0.74% 95.92%        1MB  0.74%  os/signal.NotifyContext.func1
+       1MB  0.74% 96.66%        1MB  0.74%  syscall.anyToSockaddr
+       1MB  0.74% 97.39%        1MB  0.74%  net/netip.Addr.String
+    0.54MB   0.4% 97.79%     3.57MB  2.62%  github.com/dmartsapp/go-net/udp.(*Prober).Run
+    0.50MB  0.37% 98.16%        1MB  0.74%  github.com/dmartsapp/shint/v4/lib.Fields
+         0     0% 98.16%     2.69MB  1.98%  compress/flate.(*Writer).Close (inline)
+         0     0% 98.16%     2.69MB  1.98%  compress/flate.(*compressor).close
+         0     0% 98.16%     2.69MB  1.98%  compress/flate.(*compressor).deflateFast
+         0     0% 98.16%     2.69MB  1.98%  compress/flate.(*fastEncL1).encode
+         0     0% 98.16%        1MB  0.74%  compress/flate.newHuffmanBitWriter
+         0     0% 98.16%     2.69MB  1.98%  compress/gzip.(*Writer).Close
+         0     0% 98.16%     6.40MB  4.71%  compress/gzip.(*Writer).Write
+         0     0% 98.16%    77.23MB 56.80%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func3
+         0     0% 98.16%     4.07MB  2.99%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run
+         0     0% 98.16%        2MB  1.47%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run.func1
+         0     0% 98.16%     5.60MB  4.12%  github.com/spf13/cobra.(*Command).Execute

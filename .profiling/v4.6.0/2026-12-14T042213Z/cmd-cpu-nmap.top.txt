@@ -1,0 +1,38 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-13 22:24:33 CST
+Duration: 2.02s, Total samples = 2.08s (102.86%)
+Showing nodes accounting for 2.01s, 96.63% of 2.08s total
+Dropped 45 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 78
+      flat  flat%   sum%        cum   cum%
+     1.36s 65.38% 65.38%      1.36s 65.38%  syscall.rawsyscalln
+     0.49s 23.56% 88.94%      0.49s 23.56%  runtime.kevent
+     0.07s  3.37% 92.31%      0.07s  3.37%  runtime.usleep
+     0.06s  2.88% 95.19%      0.06s  2.88%  runtime.pthread_cond_wait
+     0.02s  0.96% 96.15%      0.02s  0.96%  runtime.pthread_cond_signal
+     0.01s  0.48% 96.63%      0.05s  2.40%  runtime.stealWork
+         0     0% 96.63%      1.80s 86.54%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0% 96.63%      1.80s 86.54%  github.com/dmartsapp/shint/v4/lib.IsPortUp
+         0     0% 96.63%      1.80s 86.54%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+         0     0% 96.63%      0.31s 14.90%  internal/poll.(*FD).Close
+         0     0% 96.63%      0.41s 19.71%  internal/poll.(*FD).Init
+         0     0% 96.63%      0.31s 14.90%  internal/poll.(*FD).decref
+         0     0% 96.63%      0.31s 14.90%  internal/poll.(*FD).destroy
+         0     0% 96.63%      0.31s 14.90%  internal/poll.(*SysFile).destroy (inline)
+         0     0% 96.63%      0.41s 19.71%  internal/poll.(*pollDesc).init
+         0     0% 96.63%      0.41s 19.71%  internal/poll.runtime_pollOpen
+         0     0% 96.63%      1.78s 85.58%  net.(*Dialer).DialContext
+         0     0% 96.63%      0.31s 14.90%  net.(*netFD).Close
+         0     0% 96.63%      1.03s 49.52%  net.(*netFD).connect
+         0     0% 96.63%      1.03s 49.52%  net.(*netFD).dial
+         0     0% 96.63%      1.78s 85.58%  net.(*sysDialer).dialParallel
+         0     0% 96.63%      1.78s 85.58%  net.(*sysDialer).dialSerial
+         0     0% 96.63%      1.78s 85.58%  net.(*sysDialer).dialSingle
+         0     0% 96.63%      1.77s 85.10%  net.(*sysDialer).dialTCP
+         0     0% 96.63%      1.77s 85.10%  net.(*sysDialer).doDialTCP (inline)
+         0     0% 96.63%      1.77s 85.10%  net.(*sysDialer).doDialTCPProto
+         0     0% 96.63%      1.77s 85.10%  net.internetSocket
+         0     0% 96.63%      1.77s 85.10%  net.socket
+         0     0% 96.63%      0.43s 20.67%  net.sysSocket
+         0     0% 96.63%      0.02s  0.96%  net/netip.AddrPort.String

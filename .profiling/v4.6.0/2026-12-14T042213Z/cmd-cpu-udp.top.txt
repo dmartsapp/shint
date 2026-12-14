@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-13 22:24:30 CST
+Duration: 2.02s, Total samples = 250ms (12.36%)
+Showing nodes accounting for 250ms, 100% of 250ms total
+Showing top 30 nodes out of 104
+      flat  flat%   sum%        cum   cum%
+     160ms 64.00% 64.00%      160ms 64.00%  syscall.rawsyscalln
+      20ms  8.00% 72.00%       20ms  8.00%  runtime.kevent
+      20ms  8.00% 80.00%       20ms  8.00%  runtime.madvise
+      10ms  4.00% 84.00%       10ms  4.00%  runtime.mmap
+      10ms  4.00% 88.00%       10ms  4.00%  runtime.pidleget
+      10ms  4.00% 92.00%       10ms  4.00%  runtime.pthread_cond_signal
+      10ms  4.00% 96.00%       10ms  4.00%  runtime.tryDeferToSpanScan
+      10ms  4.00%   100%       10ms  4.00%  runtime.usleep
+         0     0%   100%       10ms  4.00%  fmt.Fprintln
+         0     0%   100%       10ms  4.00%  fmt.Println (inline)
+         0     0%   100%       10ms  4.00%  github.com/dmartsapp/go-net/udp.(*Prober).Run
+         0     0%   100%       10ms  4.00%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func1 (inline)
+         0     0%   100%      170ms 68.00%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func3
+         0     0%   100%      170ms 68.00%  github.com/dmartsapp/go-net/udp.(*Prober).probe
+         0     0%   100%       20ms  8.00%  github.com/dmartsapp/go-net/udp.(*Prober).probe.func2
+         0     0%   100%       10ms  4.00%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run
+         0     0%   100%       10ms  4.00%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run.func1
+         0     0%   100%       10ms  4.00%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%       10ms  4.00%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%       10ms  4.00%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%       20ms  8.00%  internal/poll.(*FD).Close
+         0     0%   100%       20ms  8.00%  internal/poll.(*FD).Init
+         0     0%   100%       30ms 12.00%  internal/poll.(*FD).Read
+         0     0%   100%       30ms 12.00%  internal/poll.(*FD).Write
+         0     0%   100%       20ms  8.00%  internal/poll.(*FD).decref
+         0     0%   100%       20ms  8.00%  internal/poll.(*FD).destroy
+         0     0%   100%       20ms  8.00%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       20ms  8.00%  internal/poll.(*pollDesc).init
+         0     0%   100%       60ms 24.00%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       20ms  8.00%  internal/poll.runtime_pollOpen

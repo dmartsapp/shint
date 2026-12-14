@@ -1,0 +1,36 @@
+File: lib-handlers-ping.test
+Type: alloc_space
+Time: 2026-12-13 22:23:34 CST
+Showing nodes accounting for 6789.94kB, 100% of 6789.94kB total
+Showing top 30 nodes out of 43
+      flat  flat%   sum%        cum   cum%
+ 2049.16kB 30.18% 30.18%  2049.16kB 30.18%  runtime.mallocgc
+ 1762.94kB 25.96% 56.14%  1762.94kB 25.96%  runtime/pprof.StartCPUProfile
+ 1089.33kB 16.04% 72.19%  1089.33kB 16.04%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+  688.56kB 10.14% 82.33%   688.56kB 10.14%  compress/flate.(*fastGen).addBlock
+  655.29kB  9.65% 91.98%   655.29kB  9.65%  compress/flate.NewWriter (inline)
+  544.67kB  8.02%   100%   544.67kB  8.02%  github.com/dmartsapp/go-net/ping.(*run).read
+         0     0%   100%   688.56kB 10.14%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 10.14%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 10.14%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 10.14%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 10.14%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB  9.65%  compress/gzip.(*Writer).Write
+         0     0%   100%  1089.33kB 16.04%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%   544.67kB  8.02%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPInterruptedPrintsStats
+         0     0%   100%   544.67kB  8.02%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPInterruptedPrintsStats.func1
+         0     0%   100%   544.67kB  8.02%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPShowsPayloadSize
+         0     0%   100%   544.67kB  8.02%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPShowsPayloadSize.func1
+         0     0%   100%  1089.33kB 16.04%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1762.94kB 25.96%  main.main
+         0     0%   100%   512.05kB  7.54%  runtime.(*scavengerState).init
+         0     0%   100%  1024.11kB 15.08%  runtime.acquireSudog
+         0     0%   100%      513kB  7.56%  runtime.allocm
+         0     0%   100%   512.05kB  7.54%  runtime.bgscavenge
+         0     0%   100%  1024.11kB 15.08%  runtime.gcBgMarkWorker
+         0     0%   100%  1024.11kB 15.08%  runtime.gcMarkDone
+         0     0%   100%  1762.94kB 25.96%  runtime.main
+         0     0%   100%      513kB  7.56%  runtime.mstart
+         0     0%   100%      513kB  7.56%  runtime.mstart0
+         0     0%   100%      513kB  7.56%  runtime.mstart1
+         0     0%   100%      513kB  7.56%  runtime.newm

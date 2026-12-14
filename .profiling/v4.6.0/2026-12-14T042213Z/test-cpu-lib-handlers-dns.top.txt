@@ -1,0 +1,37 @@
+File: lib-handlers-dns.test
+Type: cpu
+Time: 2026-12-13 22:24:01 CST
+Duration: 3.13s, Total samples = 50ms ( 1.60%)
+Showing nodes accounting for 50ms, 100% of 50ms total
+Showing top 30 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+      20ms 40.00% 40.00%       20ms 40.00%  runtime.pthread_cond_signal
+      10ms 20.00% 60.00%       10ms 20.00%  runtime.(*mheap).allocSpan
+      10ms 20.00% 80.00%       10ms 20.00%  runtime.usleep
+      10ms 20.00%   100%       10ms 20.00%  syscall.rawsyscalln
+         0     0%   100%       10ms 20.00%  _.goready.func1
+         0     0%   100%       10ms 20.00%  fmt.Sprintf
+         0     0%   100%       10ms 20.00%  fmt.init.func1
+         0     0%   100%       10ms 20.00%  fmt.newPrinter
+         0     0%   100%       10ms 20.00%  internal/syscall/unix.Getaddrinfo
+         0     0%   100%       10ms 20.00%  net._C_getaddrinfo (inline)
+         0     0%   100%       10ms 20.00%  net.cgoLookupHostIP
+         0     0%   100%       10ms 20.00%  net.cgoLookupIP.func1
+         0     0%   100%       10ms 20.00%  net.doBlockingWithCtx[go.shape.[]net.IPAddr].func1
+         0     0%   100%       10ms 20.00%  runtime.(*mcache).nextFree
+         0     0%   100%       10ms 20.00%  runtime.(*mcache).prepareForSweep
+         0     0%   100%       10ms 20.00%  runtime.(*mcache).refill
+         0     0%   100%       10ms 20.00%  runtime.(*mcache).releaseAll
+         0     0%   100%       10ms 20.00%  runtime.(*mcentral).cacheSpan
+         0     0%   100%       10ms 20.00%  runtime.(*mcentral).grow
+         0     0%   100%       10ms 20.00%  runtime.(*mcentral).uncacheSpan
+         0     0%   100%       10ms 20.00%  runtime.(*mheap).alloc
+         0     0%   100%       10ms 20.00%  runtime.(*mheap).alloc.func1
+         0     0%   100%       10ms 20.00%  runtime.(*mheap).freeSpan (inline)
+         0     0%   100%       10ms 20.00%  runtime.(*mheap).freeSpan.func1
+         0     0%   100%       10ms 20.00%  runtime.(*sweepLocked).sweep
+         0     0%   100%       10ms 20.00%  runtime.forEachP.func1
+         0     0%   100%       10ms 20.00%  runtime.forEachPInternal
+         0     0%   100%       10ms 20.00%  runtime.gcMarkTermination.func4
+         0     0%   100%       10ms 20.00%  runtime.lock
+         0     0%   100%       10ms 20.00%  runtime.lock2

@@ -1,0 +1,36 @@
+File: lib-handlers-nmap.test
+Type: alloc_space
+Time: 2026-12-13 22:23:48 CST
+Showing nodes accounting for 32281.11kB, 100% of 32281.11kB total
+Showing top 30 nodes out of 133
+      flat  flat%   sum%        cum   cum%
+ 3706.80kB 11.48% 11.48% 10875.51kB 33.69%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+ 2563.28kB  7.94% 19.42%  2563.28kB  7.94%  runtime.mallocgc
+ 2368.55kB  7.34% 26.76%  3392.56kB 10.51%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.sweepAddresses
+ 2368.55kB  7.34% 34.10%  2368.55kB  7.34%  slices.Clone[go.shape.[]string,go.shape.string]
+ 1759.91kB  5.45% 39.55%  1759.91kB  5.45%  fmt.(*buffer).writeString (inline)
+ 1598.43kB  4.95% 44.50%  7431.37kB 23.02%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+ 1536.28kB  4.76% 49.26%  5632.61kB 17.45%  net.(*Dialer).DialContext
+ 1536.08kB  4.76% 54.02%  1536.08kB  4.76%  context.WithDeadlineCause
+ 1287.56kB  3.99% 58.01%  1287.56kB  3.99%  encoding/json/jsontext.(*encoderState).reformatObject
+ 1184.27kB  3.67% 61.68%  1184.27kB  3.67%  runtime/pprof.StartCPUProfile
+ 1066.64kB  3.30% 64.98%  2206.80kB  6.84%  encoding/json/v2.makeStructArshaler.func2
+ 1036.44kB  3.21% 68.19%  1036.44kB  3.21%  reflect.growslice
+ 1024.28kB  3.17% 71.36%  1024.28kB  3.17%  reflect.mapassign_faststr0
+ 1024.20kB  3.17% 74.54%  1024.20kB  3.17%  context.(*cancelCtx).propagateCancel
+ 1024.09kB  3.17% 77.71%  1024.09kB  3.17%  time.Sleep
+ 1024.02kB  3.17% 80.88%  1024.02kB  3.17%  net/netip.Addr.String
+  688.56kB  2.13% 83.01%   688.56kB  2.13%  compress/flate.(*fastGen).addBlock
+  650.62kB  2.02% 85.03%   650.62kB  2.02%  bytes.growSlice
+  578.66kB  1.79% 86.82%  1866.22kB  5.78%  encoding/json/jsontext.AppendFormat[go.shape.[]uint8]
+  578.66kB  1.79% 88.61%   578.66kB  1.79%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+  561.50kB  1.74% 90.35%   561.50kB  1.74%  internal/strconv.AppendBool (inline)
+  553.04kB  1.71% 92.07%   553.04kB  1.71%  bytes.Clone
+  512.62kB  1.59% 93.66%   512.62kB  1.59%  runtime/pprof.(*profileBuilder).emitLocation
+  512.02kB  1.59% 95.24%   512.02kB  1.59%  net.(*Resolver).internetAddrList.func1
+  512.01kB  1.59% 96.83%  2048.09kB  6.34%  net.(*Dialer).dialCtx
+  512.01kB  1.59% 98.41%   512.01kB  1.59%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+  512.01kB  1.59%   100%   512.01kB  1.59%  net.IPv4 (inline)
+         0     0%   100%   650.62kB  2.02%  bytes.(*Buffer).ReadFrom
+         0     0%   100%   650.62kB  2.02%  bytes.(*Buffer).grow
+         0     0%   100%   688.56kB  2.13%  compress/flate.(*Writer).Close

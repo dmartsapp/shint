@@ -1,0 +1,25 @@
+File: lib-handlers-internal-term.test
+Type: alloc_space
+Time: 2026-12-13 22:24:17 CST
+Showing nodes accounting for 2788.01kB, 100% of 2788.01kB total
+      flat  flat%   sum%        cum   cum%
+ 1762.94kB 63.23% 63.23%  1762.94kB 63.23%  runtime/pprof.StartCPUProfile
+     513kB 18.40% 81.63%      513kB 18.40%  runtime.mallocgc
+  512.08kB 18.37%   100%   512.08kB 18.37%  compress/gzip.NewWriterLevel
+         0     0%   100%  1762.94kB 63.23%  main.main
+         0     0%   100%      513kB 18.40%  runtime.allocm
+         0     0%   100%  1762.94kB 63.23%  runtime.main
+         0     0%   100%      513kB 18.40%  runtime.mstart
+         0     0%   100%      513kB 18.40%  runtime.mstart0
+         0     0%   100%      513kB 18.40%  runtime.mstart1
+         0     0%   100%      513kB 18.40%  runtime.newm
+         0     0%   100%      513kB 18.40%  runtime.newobject
+         0     0%   100%      513kB 18.40%  runtime.resetspinning
+         0     0%   100%      513kB 18.40%  runtime.schedule
+         0     0%   100%      513kB 18.40%  runtime.startm
+         0     0%   100%      513kB 18.40%  runtime.wakep
+         0     0%   100%   512.08kB 18.37%  runtime/pprof.newProfileBuilder
+         0     0%   100%   512.08kB 18.37%  runtime/pprof.profileWriter
+         0     0%   100%  1762.94kB 63.23%  testing.(*M).Run
+         0     0%   100%  1762.94kB 63.23%  testing.(*M).before
+         0     0%   100%  1762.94kB 63.23%  testing/internal/testdeps.TestDeps.StartCPUProfile

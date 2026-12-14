@@ -1,0 +1,36 @@
+File: lib-handlers-udp.test
+Type: alloc_space
+Time: 2026-12-13 22:23:52 CST
+Showing nodes accounting for 7576.30kB, 100% of 7576.30kB total
+Showing top 30 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+ 1538.05kB 20.30% 20.30%  1538.05kB 20.30%  runtime.mallocgc
+ 1184.27kB 15.63% 35.93%  1184.27kB 15.63%  runtime/pprof.StartCPUProfile
+ 1157.33kB 15.28% 51.21%  1157.33kB 15.28%  internal/bytealg.MakeNoZero
+ 1089.33kB 14.38% 65.59%  1601.34kB 21.14%  github.com/dmartsapp/go-net/udp.(*Prober).probe
+  557.26kB  7.36% 72.94%   557.26kB  7.36%  github.com/dmartsapp/go-net/udp.(*Prober).Run
+     514kB  6.78% 79.73%      514kB  6.78%  regexp.(*bitState).reset
+  512.02kB  6.76% 86.48%   512.02kB  6.76%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  512.02kB  6.76% 93.24%   512.02kB  6.76%  net.(*UDPConn).ReadFromUDP (inline)
+  512.01kB  6.76%   100%   512.01kB  6.76%  net/netip.AddrPort.String
+         0     0%   100%  1601.34kB 21.14%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func3
+         0     0%   100%   557.26kB  7.36%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run
+         0     0%   100%  1157.33kB 15.28%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestParseHexPayload
+         0     0%   100%      514kB  6.78%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerInterruptAbandonsAProbeWaitingForAReply
+         0     0%   100%   557.26kB  7.36%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerUsesGeneratedPayloadWhenDataEmpty
+         0     0%   100%   557.26kB  7.36%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerUsesGeneratedPayloadWhenDataEmpty.func1
+         0     0%   100%   512.02kB  6.76%  github.com/dmartsapp/shint/v4/lib/handlers/udp.startEchoUDPServer.func1
+         0     0%   100%   557.26kB  7.36%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%      514kB  6.78%  github.com/dmartsapp/shint/v4/lib/internal/testutil.InterruptedCounts
+         0     0%   100%  1184.27kB 15.63%  main.main
+         0     0%   100%      514kB  6.78%  regexp.(*Regexp).FindStringSubmatch
+         0     0%   100%      514kB  6.78%  regexp.(*Regexp).backtrack
+         0     0%   100%      514kB  6.78%  regexp.(*Regexp).find
+         0     0%   100%   512.05kB  6.76%  runtime.(*scavengerState).init
+         0     0%   100%     1026kB 13.54%  runtime.allocm
+         0     0%   100%   512.05kB  6.76%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 15.63%  runtime.main
+         0     0%   100%     1026kB 13.54%  runtime.mstart
+         0     0%   100%     1026kB 13.54%  runtime.mstart0
+         0     0%   100%     1026kB 13.54%  runtime.mstart1
+         0     0%   100%     1026kB 13.54%  runtime.newm

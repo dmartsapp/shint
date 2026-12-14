@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 22:24:48 CST
+Showing nodes accounting for 130.02MB, 98.86% of 131.53MB total
+Dropped 17 nodes (cum <= 0.66MB)
+Showing top 30 nodes out of 53
+      flat  flat%   sum%        cum   cum%
+      80MB 60.82% 60.82%       81MB 61.58%  github.com/dmartsapp/shint/v4/lib/handlers/disk.newPool
+   13.52MB 10.28% 71.11%    13.52MB 10.28%  runtime.mallocgc
+   12.13MB  9.22% 80.33%    12.13MB  9.22%  runtime/pprof.StartCPUProfile
+   10.31MB  7.84% 88.17%    10.31MB  7.84%  github.com/dmartsapp/shint/v4/lib/handlers/disk.alignedBuffer (inline)
+    3.50MB  2.66% 90.83%     3.50MB  2.66%  compress/gzip.NewWriterLevel
+    2.02MB  1.53% 92.36%     2.02MB  1.53%  compress/flate.(*fastGen).addBlock
+       2MB  1.52% 93.88%    84.54MB 64.28%  github.com/dmartsapp/shint/v4/lib/handlers/disk.Run
+    1.92MB  1.46% 95.34%     2.98MB  2.27%  compress/flate.NewWriter (inline)
+    1.54MB  1.17% 96.51%     1.54MB  1.17%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).phase
+    1.06MB  0.81% 97.32%     1.06MB  0.81%  compress/flate.(*compressor).init
+    1.02MB  0.77% 98.10%     1.02MB  0.77%  regexp.(*bitState).reset
+       1MB  0.76% 98.86%        1MB  0.76%  math/rand/v2.NewChaCha8 (inline)
+         0     0% 98.86%     2.02MB  1.53%  compress/flate.(*Writer).Close (inline)
+         0     0% 98.86%     2.02MB  1.53%  compress/flate.(*compressor).close
+         0     0% 98.86%     2.02MB  1.53%  compress/flate.(*compressor).deflateFast
+         0     0% 98.86%     2.02MB  1.53%  compress/flate.(*fastEncL1).encode
+         0     0% 98.86%     2.02MB  1.53%  compress/gzip.(*Writer).Close
+         0     0% 98.86%     2.98MB  2.27%  compress/gzip.(*Writer).Write
+         0     0% 98.86%     9.30MB  7.07%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fill
+         0     0% 98.86%     9.30MB  7.07%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fillAll.func1
+         0     0% 98.86%     1.54MB  1.17%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).measure
+         0     0% 98.86%     1.01MB  0.77%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).phase.func1
+         0     0% 98.86%     1.01MB  0.77%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*worker).io
+         0     0% 98.86%    85.56MB 65.05%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0% 98.86%    85.56MB 65.05%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0% 98.86%    85.56MB 65.05%  github.com/spf13/cobra.(*Command).execute
+         0     0% 98.86%     1.02MB  0.77%  main.init.0.func1
+         0     0% 98.86%    12.13MB  9.22%  main.init.4
+         0     0% 98.86%    84.54MB 64.28%  main.init.func19
+         0     0% 98.86%    85.56MB 65.05%  main.main

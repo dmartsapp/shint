@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 22:24:25 CST
+Showing nodes accounting for 84.97MB, 98.27% of 86.47MB total
+Showing top 30 nodes out of 126
+      flat  flat%   sum%        cum   cum%
+   31.56MB 36.50% 36.50%    31.56MB 36.50%  runtime.mallocgc
+   11.54MB 13.34% 49.84%    11.54MB 13.34%  runtime/pprof.StartCPUProfile
+    5.67MB  6.56% 56.40%     5.67MB  6.56%  net/http.init.func2
+    5.50MB  6.36% 62.76%     5.50MB  6.36%  internal/bytealg.MakeNoZero
+    4.50MB  5.20% 67.97%     4.50MB  5.20%  compress/gzip.NewWriterLevel
+    3.20MB  3.70% 71.67%     5.90MB  6.83%  compress/flate.NewWriter
+    2.69MB  3.11% 74.78%     2.69MB  3.11%  compress/flate.(*fastGen).addBlock
+    2.51MB  2.90% 77.68%     2.51MB  2.90%  bufio.NewWriterSize (inline)
+    1.50MB  1.74% 79.42%     1.50MB  1.74%  context.(*cancelCtx).propagateCancel
+    1.50MB  1.73% 81.15%     6.01MB  6.95%  net/http.(*Transport).dialConn
+    1.14MB  1.32% 82.47%     1.14MB  1.32%  compress/flate.newFastEnc (inline)
+    1.06MB  1.23% 83.70%     2.70MB  3.13%  compress/flate.(*compressor).init
+    1.01MB  1.17% 84.86%     1.01MB  1.17%  runtime/pprof.(*profMap).lookup
+       1MB  1.16% 86.02%        1MB  1.16%  context.(*cancelCtx).Done
+       1MB  1.16% 87.18%        1MB  1.16%  net/http.(*persistConn).roundTrip
+       1MB  1.16% 88.33%     1.50MB  1.73%  context.withCancel
+       1MB  1.16% 89.49%     1.50MB  1.73%  github.com/dmartsapp/shint/v4/lib.Fields
+       1MB  1.16% 90.65%        1MB  1.16%  net.(*netFD).connect
+       1MB  1.16% 91.80%        1MB  1.16%  os/signal.NotifyContext
+    0.56MB  0.64% 92.45%     2.56MB  2.97%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    0.52MB   0.6% 93.04%     0.52MB   0.6%  regexp.(*bitState).reset
+    0.51MB  0.59% 93.63%     2.01MB  2.32%  github.com/dmartsapp/go-net/web.(*Checker).Run.func1 (inline)
+    0.50MB  0.58% 94.21%     0.50MB  0.58%  io.init.func1
+    0.50MB  0.58% 94.79%     0.50MB  0.58%  bufio.NewReaderSize (inline)
+    0.50MB  0.58% 95.37%     0.50MB  0.58%  compress/flate.newHuffmanBitWriter
+    0.50MB  0.58% 95.95%     0.50MB  0.58%  net/http.Header.Clone
+    0.50MB  0.58% 96.53%     0.50MB  0.58%  net/http.(*Request).WithContext
+    0.50MB  0.58% 97.11%     0.50MB  0.58%  net/http.send.func1
+    0.50MB  0.58% 97.69%     0.50MB  0.58%  net/textproto.initCommonHeader
+    0.50MB  0.58% 98.27%     0.50MB  0.58%  net.newFD (inline)

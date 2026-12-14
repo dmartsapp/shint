@@ -1,0 +1,32 @@
+File: lib.test
+Type: alloc_space
+Time: 2026-12-13 22:24:18 CST
+Showing nodes accounting for 7137.89kB, 100% of 7137.89kB total
+      flat  flat%   sum%        cum   cum%
+ 3415.23kB 47.85% 47.85%  3415.23kB 47.85%  github.com/dmartsapp/shint/v4/lib.ParsePorts
+ 1538.05kB 21.55% 69.39%  1538.05kB 21.55%  runtime.mallocgc
+ 1184.27kB 16.59% 85.99%  1184.27kB 16.59%  runtime/pprof.StartCPUProfile
+ 1000.34kB 14.01%   100%  1000.34kB 14.01%  internal/bytealg.MakeNoZero
+         0     0%   100%  3415.23kB 47.85%  github.com/dmartsapp/shint/v4/lib.TestParsePorts
+         0     0%   100%  1000.34kB 14.01%  github.com/dmartsapp/shint/v4/lib.TestParsePortsRefuses
+         0     0%   100%  1184.27kB 16.59%  main.main
+         0     0%   100%   512.05kB  7.17%  runtime.(*scavengerState).init
+         0     0%   100%     1026kB 14.37%  runtime.allocm
+         0     0%   100%   512.05kB  7.17%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 16.59%  runtime.main
+         0     0%   100%     1026kB 14.37%  runtime.mstart
+         0     0%   100%     1026kB 14.37%  runtime.mstart0
+         0     0%   100%     1026kB 14.37%  runtime.mstart1
+         0     0%   100%     1026kB 14.37%  runtime.newm
+         0     0%   100%  1538.05kB 21.55%  runtime.newobject
+         0     0%   100%     1026kB 14.37%  runtime.resetspinning
+         0     0%   100%     1026kB 14.37%  runtime.schedule
+         0     0%   100%     1026kB 14.37%  runtime.startm
+         0     0%   100%     1026kB 14.37%  runtime.wakep
+         0     0%   100%  1000.34kB 14.01%  strings.(*Builder).Grow
+         0     0%   100%  1000.34kB 14.01%  strings.(*Builder).grow
+         0     0%   100%  1000.34kB 14.01%  strings.Repeat
+         0     0%   100%  1184.27kB 16.59%  testing.(*M).Run
+         0     0%   100%  1184.27kB 16.59%  testing.(*M).before
+         0     0%   100%  4415.57kB 61.86%  testing.tRunner
+         0     0%   100%  1184.27kB 16.59%  testing/internal/testdeps.TestDeps.StartCPUProfile

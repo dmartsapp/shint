@@ -1,0 +1,29 @@
+File: lib-handlers-ss.test
+Type: cpu
+Time: 2026-12-13 22:24:06 CST
+Duration: 201.89ms, Total samples = 20ms ( 9.91%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      20ms   100%   100%       20ms   100%  syscall.rawsyscalln
+         0     0%   100%       10ms 50.00%  internal/syscall/unix.Openat (inline)
+         0     0%   100%       10ms 50.00%  internal/syscall/unix.Unlinkat (inline)
+         0     0%   100%       20ms   100%  os.RemoveAll (inline)
+         0     0%   100%       20ms   100%  os.ignoringEINTR (inline)
+         0     0%   100%       10ms 50.00%  os.openDirAt
+         0     0%   100%       20ms   100%  os.removeAll
+         0     0%   100%       20ms   100%  os.removeAllFrom
+         0     0%   100%       10ms 50.00%  os.removefileat (inline)
+         0     0%   100%       10ms 50.00%  os.removefileat.func1 (inline)
+         0     0%   100%       10ms 50.00%  os.rootOpenDir (inline)
+         0     0%   100%       10ms 50.00%  os.rootOpenDir.func1 (inline)
+         0     0%   100%       10ms 50.00%  syscall.openat
+         0     0%   100%       10ms 50.00%  syscall.syscall
+         0     0%   100%       10ms 50.00%  syscall.syscall6
+         0     0%   100%       20ms   100%  syscall.syscalln
+         0     0%   100%       10ms 50.00%  syscall.unlinkat
+         0     0%   100%       20ms   100%  testing.(*common).Cleanup.func1
+         0     0%   100%       20ms   100%  testing.(*common).makeTempDir.func1
+         0     0%   100%       20ms   100%  testing.(*common).runCleanup
+         0     0%   100%       20ms   100%  testing.removeAll
+         0     0%   100%       20ms   100%  testing.tRunner
+         0     0%   100%       20ms   100%  testing.tRunner.func2

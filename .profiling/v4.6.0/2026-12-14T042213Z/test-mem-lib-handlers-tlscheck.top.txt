@@ -1,0 +1,36 @@
+File: lib-handlers-tlscheck.test
+Type: alloc_space
+Time: 2026-12-13 22:23:43 CST
+Showing nodes accounting for 9773.99kB, 100% of 9773.99kB total
+Showing top 30 nodes out of 120
+      flat  flat%   sum%        cum   cum%
+ 1762.94kB 18.04% 18.04%  1762.94kB 18.04%  runtime/pprof.StartCPUProfile
+ 1538.05kB 15.74% 33.77%  1538.05kB 15.74%  runtime.mallocgc
+ 1025.12kB 10.49% 44.26%  1025.12kB 10.49%  bytes.growSlice
+ 1024.03kB 10.48% 54.74%  1024.03kB 10.48%  syscall.anyToSockaddr
+  688.56kB  7.04% 61.78%   688.56kB  7.04%  compress/flate.(*fastGen).addBlock
+  655.29kB  6.70% 68.49%   655.29kB  6.70%  compress/flate.NewWriter (inline)
+  516.01kB  5.28% 73.77%   516.01kB  5.28%  crypto/internal/fips140/mlkem.GenerateKey768 (inline)
+  515.19kB  5.27% 79.04%   515.19kB  5.27%  crypto/internal/fips140/mlkem.NewEncapsulationKey768 (inline)
+  512.50kB  5.24% 84.28%   512.50kB  5.24%  crypto/tls.Client
+  512.20kB  5.24% 89.52%   512.20kB  5.24%  crypto/tls.(*weakCertCache).newCert.func1
+  512.05kB  5.24% 94.76%   512.05kB  5.24%  crypto/internal/fips140/nistec.NewP256Point
+  512.05kB  5.24%   100%   512.05kB  5.24%  vendor/golang.org/x/crypto/cryptobyte.(*Builder).add
+         0     0%   100%   512.50kB  5.24%  bytes.(*Buffer).ReadFrom
+         0     0%   100%   512.62kB  5.24%  bytes.(*Buffer).Write
+         0     0%   100%  1025.12kB 10.49%  bytes.(*Buffer).grow
+         0     0%   100%   688.56kB  7.04%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  7.04%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  7.04%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  7.04%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  7.04%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB  6.70%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.05kB  5.24%  crypto/ecdsa.VerifyASN1
+         0     0%   100%   512.05kB  5.24%  crypto/ecdsa.verifyFIPS[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.05kB  5.24%  crypto/internal/fips140/ecdsa.Verify[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.05kB  5.24%  crypto/internal/fips140/ecdsa.verifyGeneric[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.05kB  5.24%  crypto/internal/fips140/ecdsa.verify[go.shape.*crypto/internal/fips140/nistec.P256Point] (inline)
+         0     0%   100%   516.01kB  5.28%  crypto/mlkem.GenerateKey768
+         0     0%   100%   515.19kB  5.27%  crypto/mlkem.NewEncapsulationKey768
+         0     0%   100%   516.01kB  5.28%  crypto/tls.(*Config).clientKeyShares
+         0     0%   100%   515.19kB  5.27%  crypto/tls.(*Conn).Handshake

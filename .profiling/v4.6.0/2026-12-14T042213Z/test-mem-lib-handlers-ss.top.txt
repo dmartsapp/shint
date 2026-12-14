@@ -1,0 +1,36 @@
+File: lib-handlers-ss.test
+Type: alloc_space
+Time: 2026-12-13 22:24:07 CST
+Showing nodes accounting for 4434.06kB, 100% of 4434.06kB total
+Showing top 30 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 26.71% 26.71%  1184.27kB 26.71%  runtime/pprof.StartCPUProfile
+ 1025.05kB 23.12% 49.83%  1025.05kB 23.12%  runtime.mallocgc
+  688.56kB 15.53% 65.35%   688.56kB 15.53%  compress/flate.(*fastGen).addBlock
+  512.14kB 11.55% 76.91%   512.14kB 11.55%  internal/bytealg.MakeNoZero
+  512.02kB 11.55% 88.45%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  512.02kB 11.55%   100%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/internal/term.Escape
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 15.53%  compress/gzip.(*Writer).Close
+         0     0%   100%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ss.Run
+         0     0%   100%   512.14kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ss.TestFreeBSDTables
+         0     0%   100%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ss.TestSSPlatformWarnings
+         0     0%   100%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ss.processName (inline)
+         0     0%   100%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ss.socketFields
+         0     0%   100%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ss.ssRun
+         0     0%   100%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ss.ssRun.func1
+         0     0%   100%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1184.27kB 26.71%  main.main
+         0     0%   100%   512.05kB 11.55%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 11.57%  runtime.allocm
+         0     0%   100%   512.05kB 11.55%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 26.71%  runtime.main
+         0     0%   100%      513kB 11.57%  runtime.mstart
+         0     0%   100%      513kB 11.57%  runtime.mstart0
+         0     0%   100%      513kB 11.57%  runtime.mstart1
+         0     0%   100%      513kB 11.57%  runtime.newm
+         0     0%   100%  1025.05kB 23.12%  runtime.newobject
+         0     0%   100%      513kB 11.57%  runtime.resetspinning

@@ -1,0 +1,36 @@
+File: lib-handlers-dns.test
+Type: alloc_space
+Time: 2026-12-13 22:24:04 CST
+Showing nodes accounting for 17934.93kB, 100% of 17934.93kB total
+Showing top 30 nodes out of 99
+      flat  flat%   sum%        cum   cum%
+ 6535.99kB 36.44% 36.44%  6535.99kB 36.44%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+ 2178.67kB 12.15% 48.59%  2690.67kB 15.00%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS.func3
+ 2051.05kB 11.44% 60.03%  2051.05kB 11.44%  runtime.mallocgc
+ 1184.27kB  6.60% 66.63%  1184.27kB  6.60%  runtime/pprof.StartCPUProfile
+  688.56kB  3.84% 70.47%   688.56kB  3.84%  compress/flate.(*fastGen).addBlock
+  655.29kB  3.65% 74.12%   655.29kB  3.65%  compress/flate.NewWriter (inline)
+  544.67kB  3.04% 77.16%   544.67kB  3.04%  net.open
+  512.28kB  2.86% 80.02%   512.28kB  2.86%  net.newRequest
+  512.06kB  2.86% 82.87%   512.06kB  2.86%  net.newFD
+  512.02kB  2.85% 85.73%   512.02kB  2.85%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestFindAuthoritativeDoesNotWaitForParentsOnceTheAnswerIsDecided
+  512.02kB  2.85% 88.58%   512.02kB  2.85%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  512.02kB  2.85% 91.44%   512.02kB  2.85%  internal/sync.newEntryNode[go.shape.interface {},go.shape.interface {}] (inline)
+  512.01kB  2.85% 94.29%  3235.34kB 18.04%  github.com/dmartsapp/shint/v4/lib/handlers/dns.init.func3
+  512.01kB  2.85% 97.15%   512.01kB  2.85%  net.(*UDPConn).readFrom
+     512kB  2.85%   100%      512kB  2.85%  sync.(*Pool).pinSlow
+         0     0%   100%   688.56kB  3.84%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  3.84%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  3.84%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  3.84%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  3.84%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB  3.65%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.02kB  2.85%  encoding/json.Unmarshal
+         0     0%   100%   512.02kB  2.85%  encoding/json/v2.Unmarshal
+         0     0%   100%   512.02kB  2.85%  encoding/json/v2.lookupArshaler
+         0     0%   100%   512.02kB  2.85%  encoding/json/v2.makeStructArshaler.func1
+         0     0%   100%   512.02kB  2.85%  encoding/json/v2.makeStructArshaler.func3
+         0     0%   100%   512.02kB  2.85%  encoding/json/v2.makeStructFields
+         0     0%   100%   512.02kB  2.85%  encoding/json/v2.makeStructFields.func3
+         0     0%   100%   512.02kB  2.85%  encoding/json/v2.unmarshalDecode
+         0     0%   100%      512kB  2.85%  fmt.Sprintf

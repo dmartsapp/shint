@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 22:24:23 CST
+Showing nodes accounting for 70.54MB, 100% of 70.54MB total
+Showing top 30 nodes out of 105
+      flat  flat%   sum%        cum   cum%
+   36.06MB 51.13% 51.13%    36.06MB 51.13%  runtime.mallocgc
+   11.54MB 16.36% 67.48%    11.54MB 16.36%  runtime/pprof.StartCPUProfile
+    4.50MB  6.38% 73.86%     4.50MB  6.38%  net/netip.AddrPort.String
+    4.03MB  5.72% 79.58%     4.03MB  5.72%  compress/flate.(*fastGen).addBlock
+    3.20MB  4.54% 84.12%     4.34MB  6.15%  compress/flate.NewWriter (inline)
+    1.50MB  2.13% 86.25%     1.50MB  2.13%  os/signal.NotifyContext
+    1.14MB  1.61% 87.86%     1.14MB  1.61%  compress/flate.newFastEnc (inline)
+    1.02MB  1.45% 89.31%     3.06MB  4.34%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run.func1
+       1MB  1.42% 90.72%     1.50MB  2.13%  github.com/spf13/pflag.(*FlagSet).VarPF
+       1MB  1.42% 92.14%        1MB  1.42%  net.newFD
+       1MB  1.42% 93.56%        1MB  1.42%  internal/poll.runtime_pollSetDeadline
+    0.52MB  0.74% 94.30%     0.52MB  0.74%  reflect.compiledTypelinks
+    0.51MB  0.72% 95.02%     0.51MB  0.72%  fmt.(*buffer).writeString (inline)
+    0.51MB  0.72% 95.74%     0.51MB  0.72%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+    0.50MB  0.71% 96.45%     0.50MB  0.71%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func1
+    0.50MB  0.71% 97.16%     1.02MB  1.45%  encoding/json/v2.makeStructFields.func3
+    0.50MB  0.71% 97.87%     0.50MB  0.71%  github.com/dmartsapp/shint/v4/lib/handlers/dns.map.init.0
+    0.50MB  0.71% 98.58%     0.50MB  0.71%  github.com/spf13/pflag.(*FlagSet).AddFlag
+    0.50MB  0.71% 99.29%     0.50MB  0.71%  context.(*cancelCtx).Done
+    0.50MB  0.71%   100%     0.50MB  0.71%  main.interruptContext.func1
+         0     0%   100%     4.03MB  5.72%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%     4.03MB  5.72%  compress/flate.(*compressor).close
+         0     0%   100%     4.03MB  5.72%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     1.14MB  1.61%  compress/flate.(*compressor).init
+         0     0%   100%     4.03MB  5.72%  compress/flate.(*fastEncL1).encode
+         0     0%   100%     4.03MB  5.72%  compress/gzip.(*Writer).Close
+         0     0%   100%     4.34MB  6.15%  compress/gzip.(*Writer).Write
+         0     0%   100%     1.53MB  2.17%  encoding/json.Marshal (inline)
+         0     0%   100%     1.53MB  2.17%  encoding/json.MarshalIndent
+         0     0%   100%     0.51MB  0.72%  encoding/json/internal/jsonwire.AppendQuote

@@ -1,0 +1,35 @@
+File: lib-handlers-cidr.test
+Type: alloc_space
+Time: 2026-12-13 22:24:05 CST
+Showing nodes accounting for 4471.73kB, 100% of 4471.73kB total
+      flat  flat%   sum%        cum   cum%
+ 2049.16kB 45.82% 45.82%  2049.16kB 45.82%  runtime.mallocgc
+ 1184.27kB 26.48% 72.31%  1184.27kB 26.48%  runtime/pprof.StartCPUProfile
+  655.29kB 14.65% 86.96%  1238.30kB 27.69%  compress/flate.NewWriter (inline)
+  583.01kB 13.04%   100%   583.01kB 13.04%  compress/flate.newFastEnc (inline)
+         0     0%   100%   583.01kB 13.04%  compress/flate.(*compressor).init
+         0     0%   100%  1238.30kB 27.69%  compress/gzip.(*Writer).Write
+         0     0%   100%  1184.27kB 26.48%  main.main
+         0     0%   100%   512.05kB 11.45%  runtime.(*scavengerState).init
+         0     0%   100%  1024.11kB 22.90%  runtime.acquireSudog
+         0     0%   100%      513kB 11.47%  runtime.allocm
+         0     0%   100%   512.05kB 11.45%  runtime.bgscavenge
+         0     0%   100%  1024.11kB 22.90%  runtime.gcBgMarkWorker
+         0     0%   100%  1024.11kB 22.90%  runtime.gcMarkDone
+         0     0%   100%  1184.27kB 26.48%  runtime.main
+         0     0%   100%      513kB 11.47%  runtime.mstart
+         0     0%   100%      513kB 11.47%  runtime.mstart0
+         0     0%   100%      513kB 11.47%  runtime.mstart1
+         0     0%   100%      513kB 11.47%  runtime.newm
+         0     0%   100%  2049.16kB 45.82%  runtime.newobject
+         0     0%   100%      513kB 11.47%  runtime.resetspinning
+         0     0%   100%      513kB 11.47%  runtime.schedule
+         0     0%   100%  1024.11kB 22.90%  runtime.semacquire (inline)
+         0     0%   100%  1024.11kB 22.90%  runtime.semacquire1
+         0     0%   100%      513kB 11.47%  runtime.startm
+         0     0%   100%      513kB 11.47%  runtime.wakep
+         0     0%   100%  1238.30kB 27.69%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%  1238.30kB 27.69%  runtime/pprof.profileWriter
+         0     0%   100%  1184.27kB 26.48%  testing.(*M).Run
+         0     0%   100%  1184.27kB 26.48%  testing.(*M).before
+         0     0%   100%  1184.27kB 26.48%  testing/internal/testdeps.TestDeps.StartCPUProfile

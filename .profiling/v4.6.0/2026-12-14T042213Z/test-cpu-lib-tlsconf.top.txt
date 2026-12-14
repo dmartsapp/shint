@@ -1,0 +1,21 @@
+File: lib-tlsconf.test
+Type: cpu
+Time: 2026-12-13 22:24:19 CST
+Duration: 202.39ms, Total samples = 10ms ( 4.94%)
+Showing nodes accounting for 10ms, 100% of 10ms total
+      flat  flat%   sum%        cum   cum%
+      10ms   100%   100%       10ms   100%  syscall.rawsyscalln
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/internal/testutil.NewCA
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WritePEM
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WritePEM.func1
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/tlsconf.TestBuildTLSConfigCertWithoutKey
+         0     0%   100%       10ms   100%  internal/poll.(*FD).Close
+         0     0%   100%       10ms   100%  internal/poll.(*FD).decref
+         0     0%   100%       10ms   100%  internal/poll.(*FD).destroy
+         0     0%   100%       10ms   100%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       10ms   100%  os.(*File).Close (inline)
+         0     0%   100%       10ms   100%  os.(*file).close
+         0     0%   100%       10ms   100%  syscall.Close
+         0     0%   100%       10ms   100%  syscall.syscall
+         0     0%   100%       10ms   100%  syscall.syscalln
+         0     0%   100%       10ms   100%  testing.tRunner

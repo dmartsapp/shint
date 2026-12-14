@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 22:24:28 CST
+Showing nodes accounting for 37144.57kB, 100% of 37144.57kB total
+Showing top 30 nodes out of 66
+      flat  flat%   sum%        cum   cum%
+13843.90kB 37.27% 37.27% 13843.90kB 37.27%  runtime.mallocgc
+11237.12kB 30.25% 67.52% 11237.12kB 30.25%  runtime/pprof.StartCPUProfile
+ 2332.03kB  6.28% 73.80%  2332.03kB  6.28%  compress/flate.newFastEnc (inline)
+ 2065.68kB  5.56% 79.36%  2065.68kB  5.56%  compress/flate.(*fastGen).addBlock
+ 1965.88kB  5.29% 84.65%  4842.57kB 13.04%  compress/flate.NewWriter (inline)
+ 1024.16kB  2.76% 87.41%  1024.16kB  2.76%  compress/gzip.NewWriterLevel
+ 1024.02kB  2.76% 90.17%  1552.18kB  4.18%  net/http.(*Request).write
+  544.67kB  1.47% 91.64%  2876.69kB  7.74%  compress/flate.(*compressor).init
+  528.17kB  1.42% 93.06%   528.17kB  1.42%  net/http.init.func2
+  528.17kB  1.42% 94.48%   528.17kB  1.42%  regexp.(*bitState).reset
+  514.63kB  1.39% 95.86%   514.63kB  1.39%  vendor/golang.org/x/net/http2/hpack.init
+  512.05kB  1.38% 97.24%   512.05kB  1.38%  context.(*cancelCtx).Done
+  512.05kB  1.38% 98.62%   512.05kB  1.38%  main.interruptContext.func1
+  512.05kB  1.38%   100%   512.05kB  1.38%  net/http.(*persistConn).readLoop
+         0     0%   100%  2065.68kB  5.56%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  2065.68kB  5.56%  compress/flate.(*compressor).close
+         0     0%   100%  2065.68kB  5.56%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  2065.68kB  5.56%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  2065.68kB  5.56%  compress/gzip.(*Writer).Close
+         0     0%   100%  4842.57kB 13.04%  compress/gzip.(*Writer).Write
+         0     0%   100%   528.17kB  1.42%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0%   100%   528.17kB  1.42%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%   528.17kB  1.42%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%   528.17kB  1.42%  main.init.0.func1
+         0     0%   100% 11237.12kB 30.25%  main.init.4
+         0     0%   100%   528.17kB  1.42%  main.main
+         0     0%   100%   528.17kB  1.42%  main.releaseVersion (inline)
+         0     0%   100%   528.17kB  1.42%  main.userAgent
+         0     0%   100%  1552.18kB  4.18%  net/http.(*persistConn).writeLoop
+         0     0%   100%   528.17kB  1.42%  net/http.(*transferWriter).doBodyCopy

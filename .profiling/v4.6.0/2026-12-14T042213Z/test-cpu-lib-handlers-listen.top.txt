@@ -1,0 +1,37 @@
+File: lib-handlers-listen.test
+Type: cpu
+Time: 2026-12-13 22:24:07 CST
+Duration: 7.38s, Total samples = 110ms ( 1.49%)
+Showing nodes accounting for 110ms, 100% of 110ms total
+Showing top 30 nodes out of 83
+      flat  flat%   sum%        cum   cum%
+      70ms 63.64% 63.64%       70ms 63.64%  syscall.rawsyscalln
+      20ms 18.18% 81.82%       20ms 18.18%  runtime.pthread_cond_signal
+      10ms  9.09% 90.91%       10ms  9.09%  internal/runtime/maps.newGroups (inline)
+      10ms  9.09%   100%       10ms  9.09%  runtime.getitab
+         0     0%   100%       10ms  9.09%  fmt.(*pp).doPrintf
+         0     0%   100%       10ms  9.09%  fmt.(*pp).handleMethods
+         0     0%   100%       10ms  9.09%  fmt.(*pp).printArg
+         0     0%   100%       10ms  9.09%  fmt.Errorf (inline)
+         0     0%   100%       10ms  9.09%  fmt.errorf
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.Listener.Accept
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func5
+         0     0%   100%       30ms 27.27%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TCP.func3
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenHandlerJSONEvents
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenerAnswersA400ForABodyItCannotParse
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenerLogsAndCountsARequestItCannotParse
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenerReportsARequestWhoseBodyNeverCompletes
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestStatusFromHeadAndIsClientGone
+         0     0%   100%       30ms 27.27%  github.com/dmartsapp/shint/v4/lib/handlers/listen.handleTCPConnection
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.handleTCPConnection.func1
+         0     0%   100%       30ms 27.27%  github.com/dmartsapp/shint/v4/lib/handlers/listen.runHTTPListener
+         0     0%   100%       30ms 27.27%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WaitForListener
+         0     0%   100%       30ms 27.27%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WaitForListenerOn
+         0     0%   100%       10ms  9.09%  internal/poll.(*FD).Accept
+         0     0%   100%       20ms 18.18%  internal/poll.(*FD).Close
+         0     0%   100%       20ms 18.18%  internal/poll.(*FD).Read
+         0     0%   100%       20ms 18.18%  internal/poll.(*FD).decref
+         0     0%   100%       20ms 18.18%  internal/poll.(*FD).destroy
+         0     0%   100%       20ms 18.18%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       10ms  9.09%  internal/poll.accept
+         0     0%   100%       20ms 18.18%  internal/poll.ignoringEINTRIO (inline)

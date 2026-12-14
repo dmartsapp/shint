@@ -1,0 +1,36 @@
+File: lib-handlers-wol.test
+Type: alloc_space
+Time: 2026-12-13 22:23:58 CST
+Showing nodes accounting for 3757.25kB, 100% of 3757.25kB total
+Showing top 30 nodes out of 41
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 31.52% 31.52%  1184.27kB 31.52%  runtime/pprof.StartCPUProfile
+ 1025.05kB 27.28% 58.80%  1025.05kB 27.28%  runtime.mallocgc
+  521.05kB 13.87% 72.67%   521.05kB 13.87%  github.com/dmartsapp/shint/v4/lib/handlers/wol.Run
+  514.38kB 13.69% 86.36%   514.38kB 13.69%  encoding/json/v2.makeStringArshaler.func2
+  512.50kB 13.64%   100%   512.50kB 13.64%  bytes.growSlice
+         0     0%   100%   512.50kB 13.64%  bytes.(*Buffer).ReadFrom
+         0     0%   100%   512.50kB 13.64%  bytes.(*Buffer).grow
+         0     0%   100%   514.38kB 13.69%  encoding/json.Unmarshal (inline)
+         0     0%   100%   514.38kB 13.69%  encoding/json/v2.Unmarshal
+         0     0%   100%   514.38kB 13.69%  encoding/json/v2.makeInterfaceArshaler.func2
+         0     0%   100%   514.38kB 13.69%  encoding/json/v2.makeMapArshaler.func3
+         0     0%   100%   514.38kB 13.69%  encoding/json/v2.makeSliceArshaler.func3
+         0     0%   100%   514.38kB 13.69%  encoding/json/v2.makeStructArshaler.func3
+         0     0%   100%   514.38kB 13.69%  encoding/json/v2.unmarshalDecode
+         0     0%   100%  1035.43kB 27.56%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON
+         0     0%   100%   521.05kB 13.87%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON.func1
+         0     0%   100%   521.05kB 13.87%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%   512.50kB 13.64%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   521.05kB 13.87%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%   512.50kB 13.64%  io.Copy (inline)
+         0     0%   100%   512.50kB 13.64%  io.copyBuffer
+         0     0%   100%  1184.27kB 31.52%  main.main
+         0     0%   100%   512.50kB 13.64%  os.(*File).WriteTo
+         0     0%   100%   512.50kB 13.64%  os.genericWriteTo
+         0     0%   100%   512.05kB 13.63%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 13.65%  runtime.allocm
+         0     0%   100%   512.05kB 13.63%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 31.52%  runtime.main
+         0     0%   100%      513kB 13.65%  runtime.mstart
+         0     0%   100%      513kB 13.65%  runtime.mstart0

@@ -1,0 +1,36 @@
+File: lib-handlers-ntp.test
+Type: alloc_space
+Time: 2026-12-13 22:23:55 CST
+Showing nodes accounting for 4434.89kB, 100% of 4434.89kB total
+Showing top 30 nodes out of 43
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 26.70% 26.70%  1184.27kB 26.70%  runtime/pprof.StartCPUProfile
+ 1025.05kB 23.11% 49.82%  1025.05kB 23.11%  runtime.mallocgc
+  688.56kB 15.53% 65.34%   688.56kB 15.53%  compress/flate.(*fastGen).addBlock
+  512.88kB 11.56% 76.91%   512.88kB 11.56%  flag.(*FlagSet).Var
+  512.09kB 11.55% 88.45%   512.09kB 11.55%  fmt.init.func1
+  512.05kB 11.55%   100%   512.05kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/internal/pace.WatchCancel.func1
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 15.53%  compress/gzip.(*Writer).Close
+         0     0%   100%   512.88kB 11.56%  flag.Var (inline)
+         0     0%   100%   512.09kB 11.55%  fmt.Sprintf
+         0     0%   100%   512.09kB 11.55%  fmt.newPrinter
+         0     0%   100%   512.09kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.Run
+         0     0%   100%   512.09kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerReportsUntrustworthyAndMissingReplies
+         0     0%   100%   512.09kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.run
+         0     0%   100%   512.09kB 11.55%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.run.func1
+         0     0%   100%   512.09kB 11.55%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1697.15kB 38.27%  main.main
+         0     0%   100%   512.05kB 11.55%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 11.57%  runtime.allocm
+         0     0%   100%   512.05kB 11.55%  runtime.bgscavenge
+         0     0%   100%  1697.15kB 38.27%  runtime.main
+         0     0%   100%      513kB 11.57%  runtime.mstart
+         0     0%   100%      513kB 11.57%  runtime.mstart0
+         0     0%   100%      513kB 11.57%  runtime.mstart1
+         0     0%   100%      513kB 11.57%  runtime.newm
+         0     0%   100%  1025.05kB 23.11%  runtime.newobject
+         0     0%   100%      513kB 11.57%  runtime.resetspinning

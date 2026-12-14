@@ -1,0 +1,36 @@
+File: lib-handlers-listen.test
+Type: alloc_space
+Time: 2026-12-13 22:24:15 CST
+Showing nodes accounting for 16003.46kB, 100% of 16003.46kB total
+Showing top 30 nodes out of 63
+      flat  flat%   sum%        cum   cum%
+ 4888.35kB 30.55% 30.55%  4888.35kB 30.55%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerLogsABulkTransferAsAFewLines.func1
+ 3084.01kB 19.27% 49.82%  4108.51kB 25.67%  github.com/dmartsapp/shint/v4/lib/handlers/internal/term.Preview
+ 1538.01kB  9.61% 59.43%  1538.01kB  9.61%  runtime.mallocgc
+ 1184.27kB  7.40% 66.83%  1184.27kB  7.40%  runtime/pprof.StartCPUProfile
+ 1025.50kB  6.41% 73.24%  1025.50kB  6.41%  bytes.growSlice
+ 1024.50kB  6.40% 79.64%  1024.50kB  6.40%  strings.(*Builder).Write
+  688.56kB  4.30% 83.94%   688.56kB  4.30%  compress/flate.(*fastGen).addBlock
+  522.06kB  3.26% 87.20%   522.06kB  3.26%  bytes.(*Buffer).String (inline)
+  512.08kB  3.20% 90.40%   512.08kB  3.20%  compress/gzip.NewWriterLevel
+  512.05kB  3.20% 93.60%   512.05kB  3.20%  reflect.unsafe_New
+  512.05kB  3.20% 96.80%   512.05kB  3.20%  runtime/pprof.allFrames
+  512.01kB  3.20%   100%   512.01kB  3.20%  testing.pcToName
+         0     0%   100%  1025.50kB  6.41%  bytes.(*Buffer).ReadFrom
+         0     0%   100%  1025.50kB  6.41%  bytes.(*Buffer).grow
+         0     0%   100%   688.56kB  4.30%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  4.30%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  4.30%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  4.30%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  4.30%  compress/gzip.(*Writer).Close
+         0     0%   100%   512.05kB  3.20%  encoding/json.Marshal (inline)
+         0     0%   100%   512.05kB  3.20%  encoding/json/v2.Marshal
+         0     0%   100%   512.05kB  3.20%  encoding/json/v2.marshalEncode
+         0     0%   100%  1024.50kB  6.40%  fmt.Fprintf
+         0     0%   100%  1024.50kB  6.40%  github.com/dmartsapp/shint/v4/lib/handlers/internal/term.Escape
+         0     0%   100%  4620.57kB 28.87%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TCP.func3
+         0     0%   100%  4888.35kB 30.55%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerLogsABulkTransferAsAFewLines
+         0     0%   100%  4620.57kB 28.87%  github.com/dmartsapp/shint/v4/lib/handlers/listen.handleTCPConnection
+         0     0%   100%  4888.35kB 30.55%  github.com/dmartsapp/shint/v4/lib/handlers/listen.runTCPListener
+         0     0%   100%  1547.56kB  9.67%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%  1025.50kB  6.41%  io.Copy (inline)

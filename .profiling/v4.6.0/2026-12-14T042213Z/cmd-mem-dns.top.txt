@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 22:24:38 CST
+Showing nodes accounting for 47657.80kB, 100% of 47657.80kB total
+Showing top 30 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+14872.25kB 31.21% 31.21% 14872.25kB 31.21%  runtime.mallocgc
+14705.99kB 30.86% 62.06% 14705.99kB 30.86%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+ 9474.19kB 19.88% 81.94%  9474.19kB 19.88%  runtime/pprof.StartCPUProfile
+ 2621.17kB  5.50% 87.44%  4331.85kB  9.09%  compress/flate.NewWriter (inline)
+ 1166.01kB  2.45% 89.89%  1166.01kB  2.45%  compress/flate.newFastEnc (inline)
+  688.56kB  1.44% 91.33%   688.56kB  1.44%  compress/flate.(*fastGen).addBlock
+  544.67kB  1.14% 92.48%  1710.68kB  3.59%  compress/flate.(*compressor).init
+  512.38kB  1.08% 93.55%   512.38kB  1.08%  github.com/spf13/cobra.(*Command).InitDefaultHelpCmd
+  512.25kB  1.07% 94.63%   512.25kB  1.07%  golang.org/x/net/dns/dnsmessage.(*Message).Pack (inline)
+  512.14kB  1.07% 95.70%   512.14kB  1.07%  github.com/dmartsapp/go-net/dns.buildQuery
+  512.10kB  1.07% 96.78%   512.10kB  1.07%  fmt.Sprintf
+  512.08kB  1.07% 97.85%   512.08kB  1.07%  compress/gzip.NewWriterLevel
+  512.01kB  1.07% 98.93%  1024.11kB  2.15%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+  512.01kB  1.07%   100%   512.01kB  1.07%  os/signal.NotifyContext
+         0     0%   100%   688.56kB  1.44%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  1.44%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  1.44%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  1.44%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  1.44%  compress/gzip.(*Writer).Close
+         0     0%   100%  4331.85kB  9.09%  compress/gzip.(*Writer).Write
+         0     0%   100% 15730.38kB 33.01%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100% 15730.38kB 33.01%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%  1024.11kB  2.15%  github.com/dmartsapp/shint/v4/lib.LogWithTimestamp (inline)
+         0     0%   100% 16754.49kB 35.16%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%  1024.11kB  2.15%  github.com/dmartsapp/shint/v4/lib/handlers/dns.printDNSStat
+         0     0%   100% 15730.38kB 33.01%  github.com/dmartsapp/shint/v4/lib/handlers/dns.queryServers
+         0     0%   100% 17778.87kB 37.31%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100% 17778.87kB 37.31%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100% 17266.50kB 36.23%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%  9474.19kB 19.88%  main.init.4

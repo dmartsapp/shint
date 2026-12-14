@@ -1,0 +1,37 @@
+File: lib-handlers-tlscheck.test
+Type: cpu
+Time: 2026-12-13 22:23:43 CST
+Duration: 202.32ms, Total samples = 40ms (19.77%)
+Showing nodes accounting for 40ms, 100% of 40ms total
+Showing top 30 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+      10ms 25.00% 25.00%       10ms 25.00%  internal/runtime/atomic.(*UnsafePointer).StoreNoWB (inline)
+      10ms 25.00% 50.00%       10ms 25.00%  runtime.madvise
+      10ms 25.00% 75.00%       10ms 25.00%  runtime.pthread_cond_signal
+      10ms 25.00%   100%       10ms 25.00%  syscall.rawsyscalln
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).Handshake (inline)
+         0     0%   100%       20ms 50.00%  crypto/tls.(*Conn).HandshakeContext (inline)
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).clientHandshake
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).flush
+         0     0%   100%       20ms 50.00%  crypto/tls.(*Conn).handshakeContext
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).serverHandshake
+         0     0%   100%       10ms 25.00%  crypto/tls.(*Conn).writeHandshakeRecord
+         0     0%   100%       10ms 25.00%  crypto/tls.(*clientHandshakeState).handshake
+         0     0%   100%       10ms 25.00%  crypto/tls.(*serverHandshakeStateTLS13).handshake
+         0     0%   100%       10ms 25.00%  crypto/tls.(*serverHandshakeStateTLS13).sendServerParameters
+         0     0%   100%       10ms 25.00%  crypto/tls.(*serverHelloMsg).marshal
+         0     0%   100%       10ms 25.00%  crypto/tls.(*serverHelloMsg).marshal.func11
+         0     0%   100%       10ms 25.00%  crypto/tls.(*serverHelloMsg).marshal.func11.2
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.Run
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.TestTLSOfferedAndChosenVersions
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.runTLS
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.runTLS.func1
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.tlsHandshake
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.tlsServerWith.func2.1
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 25.00%  internal/poll.(*FD).Write
+         0     0%   100%       10ms 25.00%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms 25.00%  net.(*conn).Write
+         0     0%   100%       10ms 25.00%  net.(*netFD).Write
+         0     0%   100%       10ms 25.00%  runtime.(*atomicMSpanPointer).StoreNoWB (inline)
+         0     0%   100%       10ms 25.00%  runtime.(*gcControllerState).enlistWorker

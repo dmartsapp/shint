@@ -1,0 +1,12 @@
+File: lib.test
+Type: cpu
+Time: 2026-12-13 22:24:18 CST
+Duration: 202.31ms, Total samples = 10ms ( 4.94%)
+Showing nodes accounting for 10ms, 100% of 10ms total
+      flat  flat%   sum%        cum   cum%
+      10ms   100%   100%       10ms   100%  slices.partitionOrdered[go.shape.int]
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib.ParsePorts
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib.TestParsePorts
+         0     0%   100%       10ms   100%  slices.Sort[go.shape.[]int,go.shape.int] (inline)
+         0     0%   100%       10ms   100%  slices.pdqsortOrdered[go.shape.int]
+         0     0%   100%       10ms   100%  testing.tRunner

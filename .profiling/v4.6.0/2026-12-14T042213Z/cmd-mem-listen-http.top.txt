@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 22:24:41 CST
+Showing nodes accounting for 70.76MB, 94.02% of 75.26MB total
+Showing top 30 nodes out of 147
+      flat  flat%   sum%        cum   cum%
+   16.52MB 21.95% 21.95%    16.52MB 21.95%  runtime.mallocgc
+   11.51MB 15.30% 37.25%    11.51MB 15.30%  runtime/pprof.StartCPUProfile
+       7MB  9.30% 46.55%        7MB  9.30%  syscall.anyToSockaddr
+       5MB  6.64% 53.19%        5MB  6.64%  net/textproto.(*Reader).ReadLine (inline)
+       4MB  5.31% 58.51%        4MB  5.31%  net.IP.String
+    3.36MB  4.47% 62.97%     3.36MB  4.47%  compress/flate.(*fastGen).addBlock
+    3.20MB  4.25% 67.23%     4.84MB  6.43%  compress/flate.NewWriter
+       3MB  3.99% 71.21%        3MB  3.99%  net.(*conn).Read
+    1.50MB  1.99% 73.21%     1.50MB  1.99%  net/textproto.MIMEHeader.Set (inline)
+    1.50MB  1.99% 75.20%     1.50MB  1.99%  context.WithValue
+    1.14MB  1.51% 76.71%     1.14MB  1.51%  compress/flate.newFastEnc (inline)
+    1.02MB  1.35% 78.06%     1.02MB  1.35%  regexp.(*bitState).reset
+       1MB  1.33% 79.40%        1MB  1.33%  bufio.NewWriterSize
+       1MB  1.33% 80.73%        1MB  1.33%  net/http.Header.Clone (inline)
+       1MB  1.33% 82.06%        1MB  1.33%  net/textproto.readMIMEHeader
+       1MB  1.33% 83.38%     7.50MB  9.97%  net/http.readRequestLimit
+       1MB  1.33% 84.71%        1MB  1.33%  context.(*cancelCtx).Done
+       1MB  1.33% 86.04%        1MB  1.33%  runtime/pprof.allFrames
+    0.50MB  0.67% 86.71%     0.50MB  0.67%  bufio.NewReaderSize
+    0.50MB  0.67% 87.37%     0.50MB  0.67%  runtime/pprof.(*protobuf).varint
+    0.50MB  0.67% 88.04%     0.50MB  0.67%  sync.(*Pool).pinSlow
+    0.50MB  0.67% 88.70%     0.50MB  0.67%  compress/flate.newHuffmanEncoder (inline)
+    0.50MB  0.66% 89.37%     0.50MB  0.66%  hash/crc32.simpleMakeTable
+    0.50MB  0.66% 90.03%        4MB  5.32%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func3
+    0.50MB  0.66% 90.70%     0.50MB  0.66%  net/http/internal/http2.init
+    0.50MB  0.66% 91.36%     8.50MB 11.29%  net/http.(*conn).readRequest
+    0.50MB  0.66% 92.03%     0.50MB  0.66%  compress/gzip.NewWriterLevel
+    0.50MB  0.66% 92.69%     0.50MB  0.66%  net/http.(*Server).newConn
+    0.50MB  0.66% 93.36%     0.50MB  0.66%  net/url.parse
+    0.50MB  0.66% 94.02%     0.50MB  0.66%  net.newFD

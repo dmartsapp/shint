@@ -1,0 +1,32 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-13 22:24:46 CST
+Duration: 21.14s, Total samples = 2880ms (13.63%)
+Showing nodes accounting for 2860ms, 99.31% of 2880ms total
+Dropped 35 nodes (cum <= 14.40ms)
+      flat  flat%   sum%        cum   cum%
+    2720ms 94.44% 94.44%     2720ms 94.44%  syscall.rawsyscalln
+     140ms  4.86% 99.31%      140ms  4.86%  runtime.pthread_cond_signal
+         0     0% 99.31%      100ms  3.47%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fill
+         0     0% 99.31%      100ms  3.47%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fillAll.func1
+         0     0% 99.31%     2610ms 90.62%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).phase.func1
+         0     0% 99.31%     2610ms 90.62%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*worker).io
+         0     0% 99.31%     1100ms 38.19%  internal/poll.(*FD).Pread
+         0     0% 99.31%     1100ms 38.19%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 99.31%     1610ms 55.90%  internal/poll.(*FD).Pwrite
+         0     0% 99.31%     1100ms 38.19%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 99.31%     1100ms 38.19%  os.(*File).ReadAt
+         0     0% 99.31%     1610ms 55.90%  os.(*File).WriteAt
+         0     0% 99.31%     1100ms 38.19%  os.(*File).pread (inline)
+         0     0% 99.31%     1610ms 55.90%  os.(*File).pwrite (inline)
+         0     0% 99.31%      140ms  4.86%  runtime.exitsyscall.func3
+         0     0% 99.31%      140ms  4.86%  runtime.exitsyscallTryGetP
+         0     0% 99.31%      140ms  4.86%  runtime.notewakeup
+         0     0% 99.31%      140ms  4.86%  runtime.semawakeup
+         0     0% 99.31%      150ms  5.21%  runtime.systemstack
+         0     0% 99.31%     1100ms 38.19%  syscall.Pread (inline)
+         0     0% 99.31%     1610ms 55.90%  syscall.Pwrite (inline)
+         0     0% 99.31%     1100ms 38.19%  syscall.pread
+         0     0% 99.31%     1610ms 55.90%  syscall.pwrite
+         0     0% 99.31%     2710ms 94.10%  syscall.syscall6
+         0     0% 99.31%     2720ms 94.44%  syscall.syscalln

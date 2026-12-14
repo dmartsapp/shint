@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 22:24:36 CST
+Showing nodes accounting for 43344.83kB, 100% of 43344.83kB total
+Showing top 30 nodes out of 68
+      flat  flat%   sum%        cum   cum%
+15381.63kB 35.49% 35.49% 15381.63kB 35.49%  runtime.mallocgc
+12421.40kB 28.66% 64.14% 12421.40kB 28.66%  runtime/pprof.StartCPUProfile
+ 4587.05kB 10.58% 74.73%  8591.42kB 19.82%  compress/flate.NewWriter (inline)
+ 2915.03kB  6.73% 81.45%  2915.03kB  6.73%  compress/flate.newFastEnc (inline)
+ 2754.23kB  6.35% 87.81%  2754.23kB  6.35%  compress/flate.(*fastGen).addBlock
+ 1089.33kB  2.51% 90.32%  4004.37kB  9.24%  compress/flate.(*compressor).init
+ 1089.33kB  2.51% 92.83%  1089.33kB  2.51%  github.com/dmartsapp/go-net/ping.(*run).read
+  544.67kB  1.26% 94.09%   544.67kB  1.26%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+     513kB  1.18% 95.27%      513kB  1.18%  _.goready.func1
+     513kB  1.18% 96.46%      513kB  1.18%  time.readFile
+  512.08kB  1.18% 97.64%   512.08kB  1.18%  main.init
+  512.05kB  1.18% 98.82%   512.05kB  1.18%  os/signal.NotifyContext.func1
+  512.02kB  1.18%   100%   512.02kB  1.18%  golang.org/x/net/ipv6.map.init.1
+         0     0%   100%  2754.23kB  6.35%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  2754.23kB  6.35%  compress/flate.(*compressor).close
+         0     0%   100%  2754.23kB  6.35%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  2754.23kB  6.35%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  2754.23kB  6.35%  compress/gzip.(*Writer).Close
+         0     0%   100%  8591.42kB 19.82%  compress/gzip.(*Writer).Write
+         0     0%   100%      513kB  1.18%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+         0     0%   100%      513kB  1.18%  github.com/dmartsapp/shint/v4/lib.LogWithTimestamp (inline)
+         0     0%   100%  1057.67kB  2.44%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%  1057.67kB  2.44%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0%   100%  1057.67kB  2.44%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%  1057.67kB  2.44%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%   512.02kB  1.18%  golang.org/x/net/ipv6.init
+         0     0%   100% 12421.40kB 28.66%  main.init.4
+         0     0%   100%  1057.67kB  2.44%  main.init.func2
+         0     0%   100%  1057.67kB  2.44%  main.main
+         0     0%   100%  3072.28kB  7.09%  runtime.(*scavengerState).init

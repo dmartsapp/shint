@@ -1,0 +1,37 @@
+File: lib-handlers-nmap.test
+Type: cpu
+Time: 2026-12-13 22:23:44 CST
+Duration: 4.54s, Total samples = 470ms (10.35%)
+Showing nodes accounting for 470ms, 100% of 470ms total
+Showing top 30 nodes out of 114
+      flat  flat%   sum%        cum   cum%
+     320ms 68.09% 68.09%      320ms 68.09%  syscall.rawsyscalln
+      40ms  8.51% 76.60%       40ms  8.51%  runtime.kevent
+      30ms  6.38% 82.98%       30ms  6.38%  runtime.pthread_cond_wait
+      20ms  4.26% 87.23%       20ms  4.26%  runtime.usleep
+      10ms  2.13% 89.36%       10ms  2.13%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.sweepAddresses
+      10ms  2.13% 91.49%       10ms  2.13%  runtime.madvise
+      10ms  2.13% 93.62%       10ms  2.13%  runtime.pthread_cond_signal
+      10ms  2.13% 95.74%       10ms  2.13%  runtime.pthread_kill
+      10ms  2.13% 97.87%       10ms  2.13%  runtime.runqgrab
+      10ms  2.13%   100%       20ms  4.26%  runtime.stackpoolalloc
+         0     0%   100%       20ms  4.26%  fmt.Fprintln
+         0     0%   100%       20ms  4.26%  fmt.Println (inline)
+         0     0%   100%      320ms 68.09%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      320ms 68.09%  github.com/dmartsapp/shint/v4/lib.IsPortUp
+         0     0%   100%       20ms  4.26%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+         0     0%   100%       10ms  2.13%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func5
+         0     0%   100%       10ms  2.13%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func5.1
+         0     0%   100%      330ms 70.21%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+         0     0%   100%       10ms  2.13%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.TestNmapHandlerThrottleDelayIsInterruptible
+         0     0%   100%       10ms  2.13%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.TestNmapHandlerThrottleDelayIsInterruptible.func2
+         0     0%   100%       10ms  2.13%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.TestNmapSeveralTargets
+         0     0%   100%       10ms  2.13%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.TestSweepAddresses
+         0     0%   100%       10ms  2.13%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.nmapRun
+         0     0%   100%       10ms  2.13%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.nmapRun.func1
+         0     0%   100%       20ms  4.26%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       80ms 17.02%  internal/poll.(*FD).Close
+         0     0%   100%       10ms  2.13%  internal/poll.(*FD).Init
+         0     0%   100%       20ms  4.26%  internal/poll.(*FD).Write
+         0     0%   100%       80ms 17.02%  internal/poll.(*FD).decref
+         0     0%   100%       80ms 17.02%  internal/poll.(*FD).destroy
