@@ -23,6 +23,7 @@ The Markdown dialect is a small, deliberate subset (see docs/src/tech-docs.md):
 import html
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -624,6 +625,19 @@ def site_url_sources():
 _SITE_URL_RE = re.compile(re.escape(SITE_URL) + r"[^\s)\]\"'<>`]*")
 
 
+def ignored_by_git(path):
+    """True when git ignores `path`, so it is never committed and never published - even
+    though it may be on this disk (docs/coverage.json was, under .gitignore's *.json, and
+    only a clean checkout showed the README's badge pointing at nothing). Outside a git
+    checkout nothing is known to be ignored."""
+    try:
+        r = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", "--", str(path)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        return False
+    return r.returncode == 0
+
+
 def check_site_urls(sources, rendered):
     """Every absolute URL of the published site in `sources` must name a file that exists.
 
@@ -648,7 +662,10 @@ def check_site_urls(sources, rendered):
                 target = ROOT / rel
             page = rel[len("docs/"):] if rel.startswith("docs/") else None
             exists = target.exists() or (page in rendered)
-            if not exists:
+            if exists and page not in rendered and ignored_by_git(target):
+                problems.append("%s: %s -> %s is ignored by git (.gitignore), so it is never published"
+                                % (name, url, rel))
+            elif not exists:
                 hint = ""
                 if (DOCS / rel).exists() or ("%s" % rel) in rendered:
                     hint = " (did you mean %s/docs/%s?)" % (SITE_URL, rel)

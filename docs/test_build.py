@@ -114,6 +114,17 @@ class SiteUrlCheck(unittest.TestCase):
     def test_repository_is_currently_clean(self):
         self.assertEqual(build.check_site_urls(build.site_url_sources(), self.rendered), [])
 
+    def test_an_ignored_file_is_caught(self):
+        # On this disk, but never committed: a clean checkout - and the site - lack it.
+        ignored = build.ROOT / "docs" / "ignored-by-git-test.json"
+        ignored.write_text("{}\n")
+        try:
+            problems = self.check(build.SITE_URL + "/docs/ignored-by-git-test.json")
+        finally:
+            ignored.unlink()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("is ignored by git", problems[0])
+
     def test_valid_urls_pass(self):
         base = build.SITE_URL
         for url in (base, base + "/", base + "/docs/", base + "/docs/index.html",
