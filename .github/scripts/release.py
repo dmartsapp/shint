@@ -549,11 +549,22 @@ def ask(tag):
         return True
     try:
         with open("/dev/tty") as tty:
+            # Throw away whatever was typed while the checks ran: an Enter pressed during the
+            # profile once answered this question "no" before it was asked (v4.6.0).
+            try:
+                import termios
+                termios.tcflush(tty.fileno(), termios.TCIFLUSH)
+            except (ImportError, OSError):
+                pass
             print("\nRelease %s? This pushes the next release-candidate tag (%s-rc.N), which starts the release run: it "
                   "builds everything, then waits at Gate 1 (the rc pre-release) and Gate 2 (the final release) for your "
                   "approval on GitHub. Nothing is published before Gate 1; main is pushed only once %s is out. [y/N] "
                   % (tag, tag, tag), end="", flush=True)
-            return tty.readline().strip().lower() in ("y", "yes")
+            answer = tty.readline().strip()
+            if answer.lower() in ("y", "yes"):
+                return True
+            say("the answer was %r, not y" % answer)
+            return False
     except OSError:
         raise Stop("no terminal to ask 'Release %s?' on - run make release in a terminal (or RELEASE_YES=1)" % tag)
 
