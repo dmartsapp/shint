@@ -1,4 +1,6 @@
 *.json
+# ...but the README's coverage badge is served from the site: make coverage writes it, the release commits it
+!docs/coverage.json
 bin/
 .DS_Store
 /shint
