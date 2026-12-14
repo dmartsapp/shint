@@ -68,6 +68,7 @@ shint is built with the [Go](https://go.dev) toolchain and its standard library 
 |---|---|---|
 | **Every change** | `make check`: `govulncheck` over the code, lint, the tests and the black-box battery - on the maintainer's machine, and again on GitHub's runners after each merge to `main` ([Check](tech-ci.md#check-after-a-merge-to-main)) | the change does not go in |
 | **Every release** | `govulncheck` gates the release; Hadolint lints the `Dockerfile`; Grype scans every image and Dockle checks it against the CIS Docker Benchmark; every binary and image gets SBOMs and signed attestations; every action and base image the pipeline uses is pinned ([How releases are checked](#how-releases-are-checked)) | a `govulncheck` or Hadolint finding stops the release; Grype's and Dockle's reports are kept with it |
+| **Every change to `main`, and every week** | CodeQL, GitHub's static analysis, over the Go code, the Python scripts and the workflow files ([Automation GitHub manages](tech-ci.md#automation-github-manages)) | an alert in the repository's Security tab, fixed or dismissed with its reason |
 | **Every day** | `govulncheck` over `main`, the release being built and the latest release's binary, with go-net's own daily check ([below](#the-daily-check)) | an issue, a comment on the [Security status](https://github.com/dmartsapp/shint/discussions/136) discussion, a message to the maintainer |
 | **Any time** | your report, sent privately ([Reporting a vulnerability](#reporting-a-vulnerability)) | an answer in the report, a fix, and an advisory on this page |
 
