@@ -11,6 +11,10 @@
 #   * is for the tree that was checked out, lists every stage of make check as ok, and is recent.
 # check-report.py does the checking; this only fetches what it needs.
 #
+# With LOG_OUT set (the release run), the report's log must be there too: the note on the
+# commit in refs/notes/check-logs, which make attest adds - written to LOG_OUT (gzipped) and
+# checked against the SHA-256 the signed report carries. No log, or another log: not valid.
+#
 # Environment: SHA (the pushed commit), BEFORE (main's tip before the push; all zeros or empty
 # when there is none), optional MAX_AGE_DAYS (default 14), GITHUB_OUTPUT, GITHUB_STEP_SUMMARY.
 set -uo pipefail
@@ -41,7 +45,17 @@ if ! { git cat-file -e "$before^{commit}" 2>/dev/null || git fetch -q --no-tags 
   say false ".github/allowed_signers is not on the commit before this push (${before:0:12}), so it cannot be trusted yet and the whole suite runs."; exit 0
 fi
 
-if result="$(python3 "$here/check-report.py" verify --note "$tmp/note" --allowed-signers "$tmp/allowed_signers" --tree "$tree" --max-age-days "${MAX_AGE_DAYS:-14}" 2>&1)"; then
+logarg=()
+if [ -n "${LOG_OUT:-}" ]; then
+  git fetch -q --no-tags --depth=1 origin '+refs/notes/check-logs:refs/notes/check-logs' 2>/dev/null
+  blob="$(git notes --ref=check-logs list "$sha" 2>/dev/null)"
+  if [ -z "$blob" ] || ! git cat-file blob "$blob" > "$LOG_OUT" 2>/dev/null; then
+    say false "the report's log is missing for ${sha:0:12} (refs/notes/check-logs; make attest adds it)."; exit 0
+  fi
+  logarg=(--log "$LOG_OUT")
+fi
+
+if result="$(python3 "$here/check-report.py" verify --note "$tmp/note" --allowed-signers "$tmp/allowed_signers" --tree "$tree" --max-age-days "${MAX_AGE_DAYS:-14}" ${logarg[@]+"${logarg[@]}"} 2>&1)"; then
   say true "${result#check-report: valid: }; running the short subset and the vulnerability check."
 else
   say false "${result#check-report: } The whole suite runs."

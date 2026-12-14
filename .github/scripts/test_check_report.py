@@ -160,6 +160,22 @@ class SignAndVerify(unittest.TestCase):
             cr.sign(cr.report_bytes(self.report()), os.path.join(self.tmp, "nope"))
         self.assertIn("could not sign", str(cm.exception))
 
+    def test_the_log_must_be_the_one_the_report_was_built_from(self):
+        import gzip
+        note = self.note()
+        for log in (LOG.encode(), gzip.compress(LOG.encode())):     # as written, and as stored
+            self.assertIn("with its log", cr.verify(note, self.allowed, TREE, log=log))
+        self.bad(note, "not the one the signed report was built from", log=LOG.replace("0 FAILED", "1 FAILED").encode())
+        self.bad(note, "not a valid gzip file", log=b"\x1f\x8b" + b"broken")
+
+    def test_the_hash_is_of_the_logs_exact_bytes(self):
+        # A carriage return (progress output) or bytes that are not UTF-8 stay in the hash:
+        # the stored log is checked byte for byte.
+        import hashlib
+        raw = LOG.replace("==> gofmt\n", "==> gofmt\r\n\xff\n").encode("latin-1")
+        r = cr.build_report(raw, commit="c" * 40, tree=TREE, when=self.when)
+        self.assertEqual(r["log_sha256"], hashlib.sha256(raw).hexdigest())
+
     def test_the_command_line_round_trips(self):
         log = os.path.join(self.tmp, "check.log")
         with open(log, "w") as f:
@@ -170,6 +186,10 @@ class SignAndVerify(unittest.TestCase):
             self.assertEqual(cr.main(["sign", "--report", os.path.join(self.tmp, "r.json"), "--key", self.key, "--out", os.path.join(self.tmp, "n.txt")]), 0)
             self.assertEqual(cr.main(["verify", "--note", os.path.join(self.tmp, "n.txt"), "--allowed-signers", self.allowed, "--tree", TREE]), 0)
         self.assertIn("check-report: valid: signed by farhansabbir", out.getvalue())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cr.main(["verify", "--note", os.path.join(self.tmp, "n.txt"), "--allowed-signers", self.allowed, "--tree", TREE, "--log", log]), 0)
+        self.assertIn("with its log", out.getvalue())
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
             self.assertEqual(cr.main(["verify", "--note", os.path.join(self.tmp, "n.txt"), "--allowed-signers", self.allowed, "--tree", OTHER_TREE]), 1)

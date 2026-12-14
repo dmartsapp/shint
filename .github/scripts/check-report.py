@@ -3,7 +3,7 @@
 
     check-report.py build  --log LOG --out REPORT        the report, from the output of make check
     check-report.py sign   --report REPORT --key KEY --out NOTE   report + SSH signature = the git note
-    check-report.py verify --note NOTE --allowed-signers FILE --tree TREE [--max-age-days N]
+    check-report.py verify --note NOTE --allowed-signers FILE --tree TREE [--max-age-days N] [--log LOG]
 
 The point: CI on main runs a short subset instead of the whole suite when the whole suite
 has already passed on the maintainer's machine, and that has to be something CI can check
@@ -17,6 +17,11 @@ report costs time, never coverage.
 The note is the report's bytes followed by the armored SSH signature, so verifying is
 "everything before the signature block is what was signed" - no canonicalisation to get wrong.
 
+The report carries the SHA-256 of make check's whole output (log_sha256, of its exact bytes).
+make attest keeps that output too, gzipped, as a second note (refs/notes/check-logs); verify
+--log checks a log - plain or gzipped - against the signed hash, so the log is known to be the
+very output the signed report was built from.
+
 What a signature proves: that the holder of the key stands behind this report for this
 tree. It does not prove the tests were run honestly; `make attest` is what runs them, and
 CI still reruns the vulnerability check itself.
@@ -26,6 +31,7 @@ Exit status: 0 done / valid, 1 not valid (the reason is printed), 2 usage or inp
 """
 import argparse
 import datetime
+import gzip
 import hashlib
 import json
 import os
@@ -101,8 +107,10 @@ def parse_log(text):
     return stages
 
 
-def build_report(log_text, commit=None, tree=None, when=None):
-    stages = parse_log(log_text)
+def build_report(log, commit=None, tree=None, when=None):
+    """`log` is make check's output: bytes as written (hashed as they are), or text."""
+    raw = log if isinstance(log, bytes) else log.encode()
+    stages = parse_log(raw.decode("utf-8", errors="replace"))
     seen = [s["name"] for s in stages]
     missing = [n for n in REQUIRED_STAGES if n not in seen]
     if missing:
@@ -126,7 +134,7 @@ def build_report(log_text, commit=None, tree=None, when=None):
         }.items() if v},
         "result": "pass",
         "stages": stages,
-        "log_sha256": hashlib.sha256(log_text.encode()).hexdigest(),
+        "log_sha256": hashlib.sha256(raw).hexdigest(),
     }
 
 
@@ -161,8 +169,19 @@ def split_note(note):
     return note[:i], note[i:]
 
 
-def verify(note, allowed_signers, tree, max_age_days=14, at=None):
-    """Return a one-line description of the valid report, or raise Bad with the reason."""
+def unzip_log(data):
+    """A log as stored (gzipped) or as written (plain): its bytes as make check wrote them."""
+    if data[:2] == b"\x1f\x8b":
+        try:
+            return gzip.decompress(data)
+        except (OSError, EOFError):
+            raise Bad("the log is not a valid gzip file")
+    return data
+
+
+def verify(note, allowed_signers, tree, max_age_days=14, at=None, log=None):
+    """Return a one-line description of the valid report, or raise Bad with the reason.
+    With `log` (bytes, plain or gzipped), the log must be the one the report was built from."""
     if shutil.which("ssh-keygen") is None:
         raise Bad("ssh-keygen is not installed")
     report_raw, sig = split_note(note)
@@ -206,7 +225,12 @@ def verify(note, allowed_signers, tree, max_age_days=14, at=None):
     if clock - created > datetime.timedelta(days=max_age_days):
         raise Bad("the report is older than %d days (%s)" % (max_age_days, report["created"]))
     host = report.get("host", {})
-    return "signed by %s on %s/%s at %s, tree %s" % (principal, host.get("os", "?"), host.get("arch", "?"), report["created"], tree[:12])
+    kept = ""
+    if log is not None:
+        if hashlib.sha256(unzip_log(log)).hexdigest() != report.get("log_sha256"):
+            raise Bad("the log is not the one the signed report was built from (its SHA-256 differs)")
+        kept = ", with its log"
+    return "signed by %s on %s/%s at %s, tree %s%s" % (principal, host.get("os", "?"), host.get("arch", "?"), report["created"], tree[:12], kept)
 
 
 # --- command line ---------------------------------------------------------------------
@@ -227,18 +251,20 @@ def main(argv=None):
     s = sub.add_parser("sign"); s.add_argument("--report", required=True); s.add_argument("--key", required=True); s.add_argument("--out", required=True)
     v = sub.add_parser("verify"); v.add_argument("--note", required=True); v.add_argument("--allowed-signers", required=True)
     v.add_argument("--tree", required=True); v.add_argument("--max-age-days", type=int, default=14)
+    v.add_argument("--log", help="make check's output (plain or gzipped): must match the report's log_sha256")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "build":
             with open(a.out, "wb") as f:
-                f.write(report_bytes(build_report(read(a.log), a.commit, a.tree)))
+                f.write(report_bytes(build_report(read(a.log, "rb"), a.commit, a.tree)))
             print("check-report: report written to %s" % a.out)
         elif a.cmd == "sign":
             with open(a.out, "wb") as f:
                 f.write(sign(read(a.report, "rb"), a.key))
             print("check-report: signed note written to %s" % a.out)
         else:
-            print("check-report: valid: " + verify(read(a.note, "rb"), a.allowed_signers, a.tree, a.max_age_days))
+            log = read(a.log, "rb") if a.log else None
+            print("check-report: valid: " + verify(read(a.note, "rb"), a.allowed_signers, a.tree, a.max_age_days, log=log))
     except Bad as e:
         print("check-report: %s" % e, file=sys.stderr)
         return 1 if a.cmd == "verify" else 2

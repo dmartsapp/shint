@@ -57,11 +57,15 @@ check "attest signs a report and attaches it to the commit" '[ $rc = 0 ] && git 
 check "the note is pushed to origin" 'git --git-dir="$tmp/origin.git" notes --ref=checks show "$tip" >/dev/null 2>&1'
 check "the report says what ran" 'git notes --ref=checks show "$tip" | grep -q "\"name\": \"black-box battery\"" && git notes --ref=checks show "$tip" | grep -q "442 passed"'
 check "the key is in allowed_signers, so there is no warning" '! grep -q WARNING <<<"$out"'
+check "the whole output of the check is kept as a second note, gzipped" 'git notes --ref=check-logs show "$tip" | gunzip | grep -q "442 passed, 3 known issues"'
+check "and pushed to origin with the report" 'git --git-dir="$tmp/origin.git" notes --ref=check-logs show "$tip" >/dev/null 2>&1'
+check "the report signs that very log" 'want="$(git notes --ref=checks show "$tip" | sed -n "s/.*\"log_sha256\": \"\([0-9a-f]*\)\".*/\1/p")"; [ -n "$want" ] && [ "$(git notes --ref=check-logs show "$tip" | gunzip | shasum -a 256 | cut -d" " -f1)" = "$want" ]'
 
 new_repo; echo dirty >> f; out="$(bash "$here/attest.sh" 2>&1)"; rc=$?
 check "a dirty working tree is refused" '[ $rc = 1 ] && grep -q "uncommitted changes" <<<"$out" && ! git notes --ref=checks list 2>/dev/null | grep -q .'
 new_repo; out="$(CHECK_CMD="bash $tmp/badcheck.sh" bash "$here/attest.sh" 2>&1)"; rc=$?
-check "a failing check signs nothing" '[ $rc = 1 ] && grep -q "the check failed" <<<"$out" && ! git notes --ref=checks list 2>/dev/null | grep -q .'
+check "a failing check signs nothing" '[ $rc = 1 ] && grep -q "the check failed" <<<"$out" && ! git notes --ref=checks list 2>/dev/null | grep -q . && ! git notes --ref=check-logs list 2>/dev/null | grep -q .'
+check "and its whole output is kept to read" 'kept="$(sed -n "s/^attest: the check.s whole output is kept in //p" <<<"$out")"; [ -f "$kept" ] && grep -q "not formatted" "$kept"'
 new_repo; out="$(SHINT_SIGNING_KEY="$tmp/nope" bash "$here/attest.sh" 2>&1)"; rc=$?
 check "a missing key is refused before anything runs" '[ $rc = 1 ] && grep -q "does not exist" <<<"$out" && ! grep -q "running the whole check" <<<"$out"'
 new_repo; out="$(SHINT_SIGNING_KEY="$tmp/key2" bash "$here/attest.sh" 2>&1)"; rc=$?
@@ -73,6 +77,7 @@ check "NO_PUSH keeps the note local" '[ $rc = 0 ] && [ -z "$(git --git-dir="$tmp
 new_repo; bash "$here/attest.sh" >/dev/null 2>&1; tip="$(git rev-parse HEAD)"
 out="$(ci)"; check "a valid signed report for the pushed commit gives fast=true" 'fast true && grep -q "signed by tester" <<<"$out"'
 out="$(ci MAX_AGE_DAYS=-1)"; check "a report that is too old gives fast=false" 'fast false && grep -q "older than" <<<"$out"'
+out="$(ci LOG_OUT="$tmp/log.gz")"; check "with LOG_OUT, the log comes too, checked against the signed hash" 'fast true && grep -q "with its log" <<<"$out" && gunzip -c "$tmp/log.gz" | grep -q "442 passed"'
 out="$(ci BEFORE=)"; check "with no earlier commit the whole suite runs" 'fast false && grep -q "no earlier commit" <<<"$out"'
 out="$(ci BEFORE=0000000000000000000000000000000000000000)"; check "an all-zero BEFORE is the same" 'fast false && grep -q "no earlier commit" <<<"$out"'
 
@@ -89,6 +94,16 @@ out="$(ci)"; check "a report edited after signing is refused" 'fast false && gre
 new_repo; bash "$here/attest.sh" >/dev/null 2>&1; cd "$tmp/work"; tip="$(git rev-parse HEAD)"
 echo four > f; git commit -qam "another tree"; git notes --ref=checks copy "$tip" HEAD; git push -q origin main refs/notes/checks:refs/notes/checks 2>/dev/null
 out="$(ci BEFORE="$tip")"; check "a report copied onto a commit with a different tree is refused" 'fast false && grep -q "the report is for tree" <<<"$out"'
+
+new_repo; bash "$here/attest.sh" >/dev/null 2>&1; cd "$tmp/work"
+git push -q origin :refs/notes/check-logs 2>/dev/null
+out="$(ci LOG_OUT="$tmp/log.gz")"; check "with LOG_OUT, a report without its log is not valid" 'fast false && grep -q "log is missing" <<<"$out"'
+out="$(ci)"; check "without LOG_OUT the log is not needed (Check on main)" 'fast true'
+
+new_repo; bash "$here/attest.sh" >/dev/null 2>&1; cd "$tmp/work"; tip="$(git rev-parse HEAD)"
+echo "another log" | gzip -n > "$tmp/other.gz"; git notes --ref=check-logs add -f -C "$(git hash-object -w "$tmp/other.gz")" "$tip"
+git push -q -f origin refs/notes/check-logs:refs/notes/check-logs 2>/dev/null
+out="$(ci LOG_OUT="$tmp/log.gz")"; check "with LOG_OUT, a log swapped for another is not valid" 'fast false && grep -q "not the one the signed report was built from" <<<"$out"'
 
 # a push cannot approve itself: same push adds the signer that signs its report
 new_repo; cd "$tmp/work"; signer key2 >> .github/allowed_signers; git commit -qam "add a signer"

@@ -113,7 +113,8 @@ Each command is a package of its own under `lib/handlers/`, holding its code, it
 | `.github/scripts/changelog-section.sh` | Prints one release's section of `CHANGELOG.md`: the release page's "What's new" (with `test-changelog-section.sh`). |
 | `.github/scripts/coverage.py` | Measures the Go tests' coverage and writes the [Test coverage](tech-coverage.md) page and `docs/coverage.json`, the README's coverage badge (`make coverage`; `make release` runs it; with `test_coverage.py`). |
 | `.github/scripts/changelog-minor.sh` | For a patch release, prints the sections of the earlier releases of its minor version: the release page's "Also in this release" (with `test-changelog-minor.sh`). |
-| `.github/scripts/attest.sh` | `make attest`: runs `make check`, builds and signs the report, attaches it to the commit as a git note (`refs/notes/checks`) and pushes the note. |
+| `.github/scripts/attest.sh` | `make attest`: runs `make check`, builds and signs the report, attaches it to the commit as a git note (`refs/notes/checks`) and the whole log as another (`refs/notes/check-logs`, gzipped), and pushes both; a failed check's log is kept in `.git/check-logs/`. |
+| `.github/scripts/build-logs.sh` | The Release run's `build-logs` job: every finished job's log, with an index of results, in `build-logs.tar.gz` for the rc's draft. Tested by `test-build-logs.sh`, against a fake `gh`. |
 | `.github/scripts/check-report.py` | Builds the report from `make check`'s output, signs it with `ssh-keygen -Y sign`, and verifies a note (signature, tree, every stage, age). Standard library only. |
 | `.github/scripts/test_check_report.py` | Its tests, with throw-away SSH keys: a valid report, and each way one is refused. |
 | `.github/scripts/verify-local-check.sh` | The Check workflow's side: fetches the note and the allowed signers (from the commit before the push) and asks `check-report.py`. Writes `fast=true/false`; never fails. |

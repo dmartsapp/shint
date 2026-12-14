@@ -98,8 +98,10 @@ jobs:
         run: bash .github/scripts/verify-release.sh
 
       # The signed report make attest attached to the commit, checked with the
-      # allowed signers on main's tip - a commit cannot approve its own key.
-      - name: Check the signed check report (make attest)
+      # allowed signers on main's tip - a commit cannot approve its own key - and
+      # the whole output of that make check (refs/notes/check-logs), which must be
+      # the log the report signs the hash of. The log goes on the rc's draft.
+      - name: Check the signed check report (make attest) and its log
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
@@ -109,12 +111,20 @@ jobs:
         run: |
           BEFORE="$(gh api "repos/$REPO/commits/main" --jq .sha)"
           OUT="$RUNNER_TEMP/attest.out"
-          SHA="$SHA" BEFORE="$BEFORE" GITHUB_OUTPUT="$OUT" bash .github/scripts/verify-local-check.sh
+          mkdir -p check-log
+          SHA="$SHA" BEFORE="$BEFORE" GITHUB_OUTPUT="$OUT" LOG_OUT=check-log/make-check.log.gz bash .github/scripts/verify-local-check.sh
           if ! grep -qx 'fast=true' "$OUT"; then
-            echo "::error title=Not attested::$RC has no valid signed check report: run make attest on the release commit (make release does) and push the rc again. Nothing was built."
+            echo "::error title=Not attested::$RC has no valid signed check report with its log: run make attest on the release commit (make release does) and push the rc again. Nothing was built."
             exit 1
           fi
           echo "Building **$RC**, a candidate for **$TAG**, from \`$SHA\`: stamped, attested, on top of main. Nothing is published before the first approval." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand the check's log on, for the draft
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: check-log
+          path: check-log/make-check.log.gz
+          if-no-files-found: error
 
   # ---- the checks, once, side by side -----------------------------------------------
 
@@ -360,6 +370,12 @@ jobs:
           name: govulncheck-report
           path: release-artifacts/govulncheck-report
 
+      - name: Download make attest's log
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: check-log
+          path: release-artifacts/check-log
+
       - name: Generate release notes
         env:
           TAG: ${{ needs.verify-tag.outputs.tag }}
@@ -452,7 +468,7 @@ jobs:
           files=(release-artifacts/*/*)
           URL="$(gh release create "$RC" --draft --prerelease --verify-tag --title "$RC - release candidate for $TAG" --notes-file rc_notes.md "${files[@]}")"
           { echo "url=$URL"; echo "assets=${#files[@]}"; } >> "$GITHUB_OUTPUT"
-          echo "Drafted [$RC]($URL) with ${#files[@]} files: every binary, its checksum and SBOMs, and the govulncheck report. Only maintainers see it until the first gate." >> "$GITHUB_STEP_SUMMARY"
+          echo "Drafted [$RC]($URL) with ${#files[@]} files: every binary, its checksum and SBOMs, the govulncheck report, and make attest's log. Only maintainers see it until the first gate." >> "$GITHUB_STEP_SUMMARY"
 
   # Writes the Homebrew formula for the release, from its .sha256 files, and pushes
   # it to the tap, github.com/dmartsapp/homebrew-tap: `brew install
@@ -928,6 +944,36 @@ jobs:
             exit 1
           fi
 
+  # Every build job's log, on the draft (build-logs.tar.gz): GitHub deletes a run's
+  # logs after 90 days, and the release - made from the rc's files - keeps them for
+  # good, next to make attest's log. It runs once every build job has finished, also
+  # after a failure (a failed build's log is the one worth keeping), as long as there
+  # is a draft to attach to. Gate 1 opens only once they are there.
+  build-logs:
+    name: Attach the build logs
+    needs: [verify-tag, github-release, linux-packages, image-reports]
+    if: always() && needs.github-release.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read      # the run's jobs and their logs
+      contents: write    # the draft
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Collect them and attach them to the draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
+        run: |
+          bash .github/scripts/build-logs.sh build-logs.tar.gz
+          bash .github/scripts/upload-release-assets.sh "$RC" build-logs.tar.gz
+          echo "Attached every build job's log to the draft of $RC (build-logs.tar.gz)." >> "$GITHUB_STEP_SUMMARY"
+
   # ---- the gates ----------------------------------------------------------------------
 
   # Gate 1: everything is built, checked, attested and on the rc's draft. This job
@@ -939,10 +985,11 @@ jobs:
   # does not run).
   rc-gate:
     name: "Gate 1 (rc): publish ${{ needs.verify-tag.outputs.rc }} as a pre-release"
-    needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, image-reports]
+    needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, image-reports, build-logs]
     if: >-
       !cancelled() &&
       needs.github-release.result == 'success' && needs.linux-packages.result == 'success' &&
+      needs.build-logs.result == 'success' &&
       needs.ghcr.result == 'success' && needs.image-reports.result == 'success' &&
       (needs.docker-hub.result == 'success' || needs.docker-hub.result == 'skipped')
     runs-on: ubuntu-latest
@@ -1174,7 +1221,7 @@ jobs:
   # rejected: a rejection is a decision, and the gate jobs fail only that way.
   report-failure:
     name: Open an issue for the failure
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, build-logs, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget]
     if: >-
       always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure') &&
       needs.rc-gate.result != 'failure' && needs.approve.result != 'failure'
@@ -1219,7 +1266,7 @@ jobs:
   # says so and succeeds.
   announce:
     name: Announce the result
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, report-failure]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, build-logs, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, report-failure]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15

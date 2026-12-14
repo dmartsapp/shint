@@ -66,6 +66,7 @@ PARTS = [
     ("ghcr", "GHCR image", "GHCR image"),
     ("image-reports", "Attach the images", "Images' SBOMs and reports on the draft"),
     ("linux-packages", "deb and rpm packages", "deb and rpm packages"),
+    ("build-logs", "Attach the build logs", "Build logs on the draft"),
     ("rc-gate", "Gate 1 (rc)", "Gate 1: the rc pre-release"),
     ("approve", "Gate 2 (final)", "Gate 2: the final approval"),
     ("publish", "Publish ", "GitHub release published"),
@@ -77,7 +78,7 @@ PARTS = [
 ]
 # The build: everything before the gate. All of it passed (Docker Hub may be
 # skipped where it does not run) means the release was ready to approve.
-BUILD = ["verify-tag", "lint", "vulncheck", "hadolint", "binaries", "github-release", "docker-hub", "ghcr", "image-reports", "linux-packages"]
+BUILD = ["verify-tag", "lint", "vulncheck", "hadolint", "binaries", "github-release", "docker-hub", "ghcr", "image-reports", "linux-packages", "build-logs"]
 # What a release is: these all passed means it was published, whole.
 PUBLISHING = [p[0] for p in PARTS]
 # Docker Hub runs only in dmartsapp/shint (or where the variable DOCKER_HUB is
@@ -95,7 +96,8 @@ NEEDS_OF = {
     "ghcr": ["verify-tag", "binaries"],
     "image-reports": ["verify-tag", "github-release", "docker-hub", "ghcr"],
     "linux-packages": ["verify-tag", "github-release"],
-    "rc-gate": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "image-reports"],
+    "build-logs": ["verify-tag", "github-release", "linux-packages", "image-reports"],
+    "rc-gate": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "image-reports", "build-logs"],
     "approve": ["verify-tag", "rc-gate"],
     "publish": ["verify-tag", "approve"],
     "docker-hub-tags": ["verify-tag", "docker-hub", "publish"],
