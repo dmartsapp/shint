@@ -1,0 +1,37 @@
+File: lib-handlers-listen.test
+Type: cpu
+Time: 2026-12-13 23:09:58 CST
+Duration: 7.37s, Total samples = 110ms ( 1.49%)
+Showing nodes accounting for 110ms, 100% of 110ms total
+Showing top 30 nodes out of 92
+      flat  flat%   sum%        cum   cum%
+      80ms 72.73% 72.73%       80ms 72.73%  syscall.rawsyscalln
+      10ms  9.09% 81.82%       10ms  9.09%  runtime.kevent
+      10ms  9.09% 90.91%       10ms  9.09%  runtime.pthread_cond_wait
+      10ms  9.09%   100%       10ms  9.09%  runtime.usleep
+         0     0%   100%       10ms  9.09%  bufio.(*Reader).Read
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.(*Conn).Read
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.Listener.Accept
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func3
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func5
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TCP.func3
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenHandlerUnknownPathIs404
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenHandlerZeroCountRunsUntilInterrupted
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenHandlerJSONEvent
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerKeepsSeparateMomentsSeparate
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerLogsABulkTransferAsAFewLines
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerLogsABulkTransferAsAFewLines.func1
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/handlers/listen.handleTCPConnection
+         0     0%   100%       20ms 18.18%  github.com/dmartsapp/shint/v4/lib/handlers/listen.runTCPListener
+         0     0%   100%       20ms 18.18%  github.com/dmartsapp/shint/v4/lib/internal/testutil.FreeTCPPort
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WaitForListener
+         0     0%   100%       10ms  9.09%  github.com/dmartsapp/shint/v4/lib/internal/testutil.WaitForListenerOn
+         0     0%   100%       20ms 18.18%  internal/poll.(*FD).Read
+         0     0%   100%       10ms  9.09%  internal/poll.(*FD).Write
+         0     0%   100%       30ms 27.27%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms  9.09%  io.(*LimitedReader).Read
+         0     0%   100%       10ms  9.09%  io.Copy (inline)
+         0     0%   100%       10ms  9.09%  io.copyBuffer
+         0     0%   100%       10ms  9.09%  io.discard.ReadFrom
+         0     0%   100%       20ms 18.18%  net.(*Dialer).Dial (inline)
+         0     0%   100%       20ms 18.18%  net.(*Dialer).DialContext

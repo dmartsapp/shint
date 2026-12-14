@@ -1,0 +1,37 @@
+File: lib-handlers-dns.test
+Type: cpu
+Time: 2026-12-13 23:09:51 CST
+Duration: 3.13s, Total samples = 70ms ( 2.23%)
+Showing nodes accounting for 70ms, 100% of 70ms total
+Showing top 30 nodes out of 72
+      flat  flat%   sum%        cum   cum%
+      60ms 85.71% 85.71%       60ms 85.71%  syscall.rawsyscalln
+      10ms 14.29%   100%       10ms 14.29%  runtime.kevent
+         0     0%   100%       10ms 14.29%  fmt.Fprintln
+         0     0%   100%       10ms 14.29%  fmt.Println (inline)
+         0     0%   100%       20ms 28.57%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/go-net/dns.(*Client).dial
+         0     0%   100%       20ms 28.57%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/go-net/dns.(*Client).tcpExchange
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/go-net/dns.(*Client).tcpExchange.func1
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/shint/v4/lib/handlers/dns.FindAuthoritative.func2
+         0     0%   100%       20ms 28.57%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSForceTCPNeverUsesUDP
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSLocalhostResolvesBothFamiliesWithoutNetwork
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSRecordFormats.func1
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestPrintAuthoritativeAndItsTimeout
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/shint/v4/lib/handlers/dns.init.func3
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/shint/v4/lib/handlers/dns.printDNSStat
+         0     0%   100%       20ms 28.57%  github.com/dmartsapp/shint/v4/lib/handlers/dns.queryServers
+         0     0%   100%       20ms 28.57%  github.com/dmartsapp/shint/v4/lib/handlers/dns.runDNS
+         0     0%   100%       20ms 28.57%  github.com/dmartsapp/shint/v4/lib/handlers/dns.runDNS.func1
+         0     0%   100%       10ms 14.29%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS
+         0     0%   100%       30ms 42.86%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 14.29%  internal/poll.(*FD).Close
+         0     0%   100%       10ms 14.29%  internal/poll.(*FD).Write
+         0     0%   100%       10ms 14.29%  internal/poll.(*FD).decref
+         0     0%   100%       10ms 14.29%  internal/poll.(*FD).destroy
+         0     0%   100%       10ms 14.29%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       10ms 14.29%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms 14.29%  internal/syscall/unix.Getaddrinfo

@@ -1,0 +1,36 @@
+File: lib-tlsconf.test
+Type: alloc_space
+Time: 2026-12-13 23:10:09 CST
+Showing nodes accounting for 4136.18kB, 100% of 4136.18kB total
+Showing top 30 nodes out of 31
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 28.63% 28.63%  1184.27kB 28.63%  runtime/pprof.StartCPUProfile
+ 1025.05kB 24.78% 53.41%  1025.05kB 24.78%  runtime.mallocgc
+  688.56kB 16.65% 70.06%   688.56kB 16.65%  compress/flate.(*fastGen).addBlock
+  655.29kB 15.84% 85.90%  1238.30kB 29.94%  compress/flate.NewWriter (inline)
+  583.01kB 14.10%   100%   583.01kB 14.10%  compress/flate.newFastEnc (inline)
+         0     0%   100%   688.56kB 16.65%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 16.65%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 16.65%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB 14.10%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB 16.65%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 16.65%  compress/gzip.(*Writer).Close
+         0     0%   100%  1238.30kB 29.94%  compress/gzip.(*Writer).Write
+         0     0%   100%  1184.27kB 28.63%  main.main
+         0     0%   100%   512.05kB 12.38%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 12.40%  runtime.allocm
+         0     0%   100%   512.05kB 12.38%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 28.63%  runtime.main
+         0     0%   100%      513kB 12.40%  runtime.mstart
+         0     0%   100%      513kB 12.40%  runtime.mstart0
+         0     0%   100%      513kB 12.40%  runtime.mstart1
+         0     0%   100%      513kB 12.40%  runtime.newm
+         0     0%   100%  1025.05kB 24.78%  runtime.newobject
+         0     0%   100%      513kB 12.40%  runtime.resetspinning
+         0     0%   100%      513kB 12.40%  runtime.schedule
+         0     0%   100%      513kB 12.40%  runtime.startm
+         0     0%   100%      513kB 12.40%  runtime.wakep
+         0     0%   100%  1926.86kB 46.59%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%  1926.86kB 46.59%  runtime/pprof.profileWriter
+         0     0%   100%  1184.27kB 28.63%  testing.(*M).Run
+         0     0%   100%  1184.27kB 28.63%  testing.(*M).before

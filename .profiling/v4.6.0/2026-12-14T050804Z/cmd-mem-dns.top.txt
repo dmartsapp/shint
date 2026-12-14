@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 23:10:29 CST
+Showing nodes accounting for 60.49MB, 100% of 60.49MB total
+Showing top 30 nodes out of 77
+      flat  flat%   sum%        cum   cum%
+   18.52MB 30.61% 30.61%    18.52MB 30.61%  runtime.mallocgc
+   13.83MB 22.86% 53.48%    13.83MB 22.86%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+   13.26MB 21.92% 75.40%    13.26MB 21.92%  runtime/pprof.StartCPUProfile
+    3.20MB  5.29% 80.69%     7.64MB 12.63%  compress/flate.NewWriter (inline)
+    2.85MB  4.71% 85.39%     2.85MB  4.71%  compress/flate.newFastEnc (inline)
+    2.06MB  3.41% 88.81%     2.06MB  3.41%  regexp.(*bitState).reset
+       2MB  3.31% 92.11%        2MB  3.31%  compress/gzip.NewWriterLevel
+    1.60MB  2.64% 94.75%     4.44MB  7.34%  compress/flate.(*compressor).init
+       1MB  1.65% 96.40%        1MB  1.65%  os/signal.NotifyContext
+    0.67MB  1.11% 97.51%     0.67MB  1.11%  compress/flate.(*fastGen).addBlock
+    0.50MB  0.83% 98.35%     0.50MB  0.83%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.map.init.0
+    0.50MB  0.83% 99.17%     0.50MB  0.83%  unicode.init
+    0.50MB  0.83%   100%     0.50MB  0.83%  os/signal.Stop
+         0     0%   100%     0.67MB  1.11%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%     0.67MB  1.11%  compress/flate.(*compressor).close
+         0     0%   100%     0.67MB  1.11%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     0.67MB  1.11%  compress/flate.(*fastEncL1).encode
+         0     0%   100%     0.67MB  1.11%  compress/gzip.(*Writer).Close
+         0     0%   100%     7.64MB 12.63%  compress/gzip.(*Writer).Write
+         0     0%   100%    13.83MB 22.86%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%    13.83MB 22.86%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%    13.83MB 22.86%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%    13.83MB 22.86%  github.com/dmartsapp/shint/v4/lib/handlers/dns.queryServers
+         0     0%   100%     0.50MB  0.83%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.init
+         0     0%   100%    17.39MB 28.75%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%    17.39MB 28.75%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%    17.39MB 28.75%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%     2.06MB  3.41%  main.init.0.func1
+         0     0%   100%    13.26MB 21.92%  main.init.4
+         0     0%   100%    15.33MB 25.34%  main.init.func8

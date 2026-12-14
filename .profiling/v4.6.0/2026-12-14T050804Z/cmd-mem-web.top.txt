@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 23:10:16 CST
+Showing nodes accounting for 80.54MB, 98.77% of 81.54MB total
+Showing top 30 nodes out of 120
+      flat  flat%   sum%        cum   cum%
+   33.56MB 41.16% 41.16%    33.56MB 41.16%  runtime.mallocgc
+   11.57MB 14.18% 55.34%    11.57MB 14.18%  runtime/pprof.StartCPUProfile
+    5.50MB  6.75% 62.09%     5.50MB  6.75%  internal/bytealg.MakeNoZero
+    4.03MB  4.95% 67.04%     4.03MB  4.95%  compress/flate.(*fastGen).addBlock
+    3.61MB  4.43% 71.46%     3.61MB  4.43%  net/http.init.func2
+       3MB  3.68% 75.14%        3MB  3.68%  compress/gzip.NewWriterLevel
+    2.01MB  2.46% 77.61%     2.01MB  2.46%  bufio.NewWriterSize
+    2.01MB  2.46% 80.07%     2.01MB  2.46%  bufio.NewReaderSize
+    1.92MB  2.35% 82.42%     4.69MB  5.75%  compress/flate.NewWriter
+    1.71MB  2.09% 84.52%     1.71MB  2.09%  compress/flate.newFastEnc (inline)
+    1.06MB  1.30% 85.82%     2.77MB  3.40%  compress/flate.(*compressor).init
+       1MB  1.23% 87.05%        1MB  1.23%  net/http.(*Request).WithContext
+       1MB  1.23% 88.28%        2MB  2.45%  net.(*netFD).connect
+    0.56MB  0.68% 88.96%     1.06MB  1.30%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    0.50MB  0.61% 89.57%     0.50MB  0.61%  net/textproto.initCommonHeader
+    0.50MB  0.61% 90.19%     0.50MB  0.61%  _.goready.func1
+    0.50MB  0.61% 90.80%     0.50MB  0.61%  net/http.(*Transport).prepareTransportCancel
+    0.50MB  0.61% 91.41%     0.50MB  0.61%  net/http.NewRequestWithContext
+    0.50MB  0.61% 92.03%     0.50MB  0.61%  context.(*cancelCtx).propagateCancel
+    0.50MB  0.61% 92.64%     0.50MB  0.61%  github.com/spf13/pflag.(*FlagSet).AddFlag
+    0.50MB  0.61% 93.25%     0.50MB  0.61%  net.newFD
+    0.50MB  0.61% 93.87%     0.50MB  0.61%  context.(*cancelCtx).Done
+    0.50MB  0.61% 94.48%        1MB  1.23%  context.AfterFunc
+    0.50MB  0.61% 95.09%     0.50MB  0.61%  main.interruptContext.func1
+    0.50MB  0.61% 95.71%        1MB  1.23%  net/http.(*persistConn).readLoop
+    0.50MB  0.61% 96.32%     0.50MB  0.61%  net/http.(*persistConn).roundTrip
+    0.50MB  0.61% 96.93%     0.50MB  0.61%  context.withCancel
+    0.50MB  0.61% 97.55%     0.50MB  0.61%  context.WithValue
+    0.50MB  0.61% 98.16%     0.50MB  0.61%  time.map.init.0
+    0.50MB  0.61% 98.77%     0.50MB  0.61%  context.WithDeadlineCause

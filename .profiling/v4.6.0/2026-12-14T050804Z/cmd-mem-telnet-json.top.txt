@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 23:10:13 CST
+Showing nodes accounting for 74.03MB, 100% of 74.03MB total
+Showing top 30 nodes out of 99
+      flat  flat%   sum%        cum   cum%
+   37.07MB 50.07% 50.07%    37.07MB 50.07%  runtime.mallocgc
+   11.51MB 15.55% 65.62%    11.51MB 15.55%  runtime/pprof.StartCPUProfile
+       5MB  6.75% 72.37%        5MB  6.75%  net/netip.AddrPort.String
+    3.36MB  4.54% 76.92%     3.36MB  4.54%  compress/flate.(*fastGen).addBlock
+    3.20MB  4.32% 81.24%     6.54MB  8.84%  compress/flate.NewWriter (inline)
+    2.28MB  3.08% 84.31%     2.28MB  3.08%  compress/flate.newFastEnc (inline)
+    1.06MB  1.44% 85.75%     3.34MB  4.51%  compress/flate.(*compressor).init
+    1.02MB  1.37% 87.12%     1.02MB  1.37%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+       1MB  1.36% 88.48%     2.54MB  3.43%  encoding/json/v2.makeStructArshaler.func2
+       1MB  1.35% 89.83%        1MB  1.35%  os/signal.NotifyContext.func1
+       1MB  1.35% 91.18%        1MB  1.35%  net.sockaddrToTCP
+       1MB  1.35% 92.53%        1MB  1.35%  syscall.anyToSockaddr
+       1MB  1.35% 93.88%        1MB  1.35%  internal/poll.runtime_pollSetDeadline
+    0.52MB   0.7% 94.58%     0.52MB   0.7%  reflect.compiledTypelinks
+    0.50MB  0.68% 95.27%     0.50MB  0.68%  runtime/pprof.(*profMap).lookup
+    0.50MB  0.68% 95.95%     3.04MB  4.11%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+    0.50MB  0.68% 96.62%     0.50MB  0.68%  context.(*cancelCtx).propagateCancel
+    0.50MB  0.68% 97.30%     0.50MB  0.68%  runtime/pprof.(*protobuf).varint
+    0.50MB  0.68% 97.97%        5MB  6.76%  net.(*Dialer).DialContext
+    0.50MB  0.68% 98.65%     0.50MB  0.68%  compress/gzip.NewWriterLevel
+    0.50MB  0.68% 99.32%     0.50MB  0.68%  net.newFD (inline)
+    0.50MB  0.68%   100%     0.50MB  0.68%  context.AfterFunc
+         0     0%   100%     3.36MB  4.54%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%     3.36MB  4.54%  compress/flate.(*compressor).close
+         0     0%   100%     3.36MB  4.54%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     3.36MB  4.54%  compress/flate.(*fastEncL1).encode
+         0     0%   100%     3.36MB  4.54%  compress/gzip.(*Writer).Close
+         0     0%   100%     6.54MB  8.84%  compress/gzip.(*Writer).Write
+         0     0%   100%     0.50MB  0.68%  context.WithDeadline (inline)
+         0     0%   100%     0.50MB  0.68%  context.WithDeadlineCause

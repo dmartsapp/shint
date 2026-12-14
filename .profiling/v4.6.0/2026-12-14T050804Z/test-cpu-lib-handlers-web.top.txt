@@ -1,0 +1,37 @@
+File: lib-handlers-web.test
+Type: cpu
+Time: 2026-12-13 23:09:25 CST
+Duration: 7.20s, Total samples = 950ms (13.19%)
+Showing nodes accounting for 950ms, 100% of 950ms total
+Showing top 30 nodes out of 263
+      flat  flat%   sum%        cum   cum%
+     220ms 23.16% 23.16%      220ms 23.16%  syscall.rawsyscalln
+     160ms 16.84% 40.00%      220ms 23.16%  encoding/json/internal/jsonwire.ConsumeStringResumable
+     120ms 12.63% 52.63%      120ms 12.63%  runtime.memmove
+      70ms  7.37% 60.00%       70ms  7.37%  runtime.usleep
+      50ms  5.26% 65.26%      120ms 12.63%  encoding/json/internal/jsonwire.appendEscapedUTF16 (inline)
+      40ms  4.21% 69.47%       40ms  4.21%  encoding/json/internal/jsonwire.parseHexUint16 (inline)
+      40ms  4.21% 73.68%       40ms  4.21%  runtime.madvise
+      30ms  3.16% 76.84%       30ms  3.16%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      30ms  3.16% 80.00%       30ms  3.16%  runtime.memclrNoHeapPointers
+      30ms  3.16% 83.16%       30ms  3.16%  runtime.pthread_cond_signal
+      20ms  2.11% 85.26%       20ms  2.11%  encoding/json/internal/jsonwire.(*ValueFlags).Join (inline)
+      20ms  2.11% 87.37%      160ms 16.84%  encoding/json/internal/jsonwire.AppendQuote
+      20ms  2.11% 89.47%       20ms  2.11%  encoding/json/internal/jsonwire.ConsumeSimpleString
+      20ms  2.11% 91.58%      140ms 14.74%  encoding/json/internal/jsonwire.appendEscapedASCII
+      20ms  2.11% 93.68%       20ms  2.11%  runtime.pthread_cond_wait
+      10ms  1.05% 94.74%       10ms  1.05%  crypto/internal/fips140/nistec/fiat.p384Mul
+      10ms  1.05% 95.79%       10ms  1.05%  runtime.(*mspan).init
+      10ms  1.05% 96.84%       10ms  1.05%  runtime.getGCMask
+      10ms  1.05% 97.89%       10ms  1.05%  runtime.kevent
+      10ms  1.05% 98.95%       10ms  1.05%  runtime.pthread_kill
+      10ms  1.05%   100%       10ms  1.05%  runtime.read
+         0     0%   100%       10ms  1.05%  bufio.(*Reader).Read
+         0     0%   100%       10ms  1.05%  bufio.(*Reader).ReadLine
+         0     0%   100%       10ms  1.05%  bufio.(*Reader).ReadSlice
+         0     0%   100%       10ms  1.05%  bufio.(*Reader).fill
+         0     0%   100%       20ms  2.11%  bufio.(*Writer).Write
+         0     0%   100%       90ms  9.47%  bytes.(*Buffer).ReadFrom
+         0     0%   100%       10ms  1.05%  bytes.(*Buffer).grow
+         0     0%   100%       20ms  2.11%  bytes.Clone
+         0     0%   100%       10ms  1.05%  bytes.growSlice

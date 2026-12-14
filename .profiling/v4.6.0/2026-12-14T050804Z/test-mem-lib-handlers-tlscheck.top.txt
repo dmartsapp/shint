@@ -1,0 +1,36 @@
+File: lib-handlers-tlscheck.test
+Type: alloc_space
+Time: 2026-12-13 23:09:33 CST
+Showing nodes accounting for 11167.05kB, 100% of 11167.05kB total
+Showing top 30 nodes out of 112
+      flat  flat%   sum%        cum   cum%
+ 2052.25kB 18.38% 18.38%  2052.25kB 18.38%  bytes.growSlice
+ 1762.94kB 15.79% 34.16%  1762.94kB 15.79%  runtime/pprof.StartCPUProfile
+ 1537.10kB 13.76% 47.93%  1537.10kB 13.76%  runtime.mallocgc
+  688.56kB  6.17% 54.10%   688.56kB  6.17%  compress/flate.(*fastGen).addBlock
+  516.01kB  4.62% 58.72%   516.01kB  4.62%  runtime/pprof.(*profMap).lookup
+  512.88kB  4.59% 63.31%   512.88kB  4.59%  crypto/tls.(*hybridKeyExchange).serverSharedSecret
+  512.56kB  4.59% 67.90%   512.56kB  4.59%  encoding/base64.NewEncoder
+  512.25kB  4.59% 72.49%   512.25kB  4.59%  crypto/internal/fips140/aes.New (inline)
+  512.20kB  4.59% 77.07%   512.20kB  4.59%  crypto/tls.(*weakCertCache).newCert.func1
+  512.11kB  4.59% 81.66%   512.11kB  4.59%  crypto/internal/fips140/sha512.New (inline)
+  512.11kB  4.59% 86.24%   512.11kB  4.59%  fmt.Sprintf
+  512.05kB  4.59% 90.83%   512.05kB  4.59%  runtime/pprof.allFrames
+  512.02kB  4.59% 95.41%  1538.53kB 13.78%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  512.02kB  4.59%   100%   512.02kB  4.59%  crypto/internal/fips140/sha256.(*Digest).Sum
+         0     0%   100%   512.88kB  4.59%  bytes.(*Buffer).Grow
+         0     0%   100%  1026.50kB  9.19%  bytes.(*Buffer).ReadFrom
+         0     0%   100%   512.88kB  4.59%  bytes.(*Buffer).Write
+         0     0%   100%  2052.25kB 18.38%  bytes.(*Buffer).grow
+         0     0%   100%   688.56kB  6.17%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  6.17%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  6.17%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  6.17%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  6.17%  compress/gzip.(*Writer).Close
+         0     0%   100%  1024.12kB  9.17%  crypto.SignMessage
+         0     0%   100%   512.25kB  4.59%  crypto/aes.NewCipher
+         0     0%   100%   512.11kB  4.59%  crypto/ecdsa.(*PrivateKey).Sign
+         0     0%   100%   512.11kB  4.59%  crypto/ecdsa.SignASN1
+         0     0%   100%   512.11kB  4.59%  crypto/ecdsa.signFIPS[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.11kB  4.59%  crypto/internal/fips140/ecdsa.(*hmacDRBG).Generate
+         0     0%   100%   512.11kB  4.59%  crypto/internal/fips140/ecdsa.Sign[go.shape.*crypto/internal/fips140/nistec.P256Point,go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]

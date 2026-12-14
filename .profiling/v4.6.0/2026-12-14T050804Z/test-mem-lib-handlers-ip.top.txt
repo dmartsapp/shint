@@ -1,0 +1,36 @@
+File: lib-handlers-ip.test
+Type: alloc_space
+Time: 2026-12-13 23:09:56 CST
+Showing nodes accounting for 5668.91kB, 100% of 5668.91kB total
+Showing top 30 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+ 2050.10kB 36.16% 36.16%  2050.10kB 36.16%  runtime.mallocgc
+ 1762.94kB 31.10% 67.26%  1762.94kB 31.10%  runtime/pprof.StartCPUProfile
+  688.56kB 12.15% 79.41%   688.56kB 12.15%  compress/flate.(*fastGen).addBlock
+  655.29kB 11.56% 90.97%   655.29kB 11.56%  compress/flate.NewWriter (inline)
+  512.02kB  9.03%   100%   512.02kB  9.03%  internal/routebsd.parseKernelLinkAddr
+         0     0%   100%   688.56kB 12.15%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 12.15%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 12.15%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 12.15%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 12.15%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB 11.56%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.02kB  9.03%  github.com/dmartsapp/shint/v4/lib/handlers/ip.Interfaces
+         0     0%   100%   512.02kB  9.03%  github.com/dmartsapp/shint/v4/lib/handlers/ip.TestIPRealInterfaces
+         0     0%   100%   512.02kB  9.03%  github.com/dmartsapp/shint/v4/lib/handlers/ip.TestIPRealInterfaces.func1
+         0     0%   100%   512.02kB  9.03%  github.com/dmartsapp/shint/v4/lib/handlers/ip.init.func1
+         0     0%   100%   512.02kB  9.03%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%   512.02kB  9.03%  internal/routebsd.(*wireFormat).parseInterfaceMessage
+         0     0%   100%   512.02kB  9.03%  internal/routebsd.FetchRIBMessages
+         0     0%   100%   512.02kB  9.03%  internal/routebsd.parseLinkAddr
+         0     0%   100%   512.02kB  9.03%  internal/routebsd.parseRIB
+         0     0%   100%  1762.94kB 31.10%  main.main
+         0     0%   100%   512.02kB  9.03%  net.(*Interface).Addrs
+         0     0%   100%   512.02kB  9.03%  net.interfaceAddrTable
+         0     0%   100%   512.02kB  9.03%  net.interfaceMessages (inline)
+         0     0%   100%   512.05kB  9.03%  runtime.(*scavengerState).init
+         0     0%   100%   512.05kB  9.03%  runtime.acquireSudog
+         0     0%   100%     1026kB 18.10%  runtime.allocm
+         0     0%   100%   512.05kB  9.03%  runtime.bgscavenge
+         0     0%   100%      513kB  9.05%  runtime.forEachP.func1
+         0     0%   100%      513kB  9.05%  runtime.forEachPInternal

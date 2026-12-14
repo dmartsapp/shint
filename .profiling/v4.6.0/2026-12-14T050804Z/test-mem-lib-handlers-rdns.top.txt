@@ -1,0 +1,30 @@
+File: lib-handlers-rdns.test
+Type: alloc_space
+Time: 2026-12-13 23:09:50 CST
+Showing nodes accounting for 3992.29kB, 100% of 3992.29kB total
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 29.66% 29.66%  1184.27kB 29.66%  runtime/pprof.StartCPUProfile
+ 1025.05kB 25.68% 55.34%  1025.05kB 25.68%  runtime.mallocgc
+  655.29kB 16.41% 71.75%  1782.97kB 44.66%  compress/flate.NewWriter (inline)
+  583.01kB 14.60% 86.36%   583.01kB 14.60%  compress/flate.newFastEnc (inline)
+  544.67kB 13.64%   100%  1127.67kB 28.25%  compress/flate.(*compressor).init
+         0     0%   100%  1782.97kB 44.66%  compress/gzip.(*Writer).Write
+         0     0%   100%  1184.27kB 29.66%  main.main
+         0     0%   100%   512.05kB 12.83%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 12.85%  runtime.allocm
+         0     0%   100%   512.05kB 12.83%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 29.66%  runtime.main
+         0     0%   100%      513kB 12.85%  runtime.mstart
+         0     0%   100%      513kB 12.85%  runtime.mstart0
+         0     0%   100%      513kB 12.85%  runtime.mstart1
+         0     0%   100%      513kB 12.85%  runtime.newm
+         0     0%   100%  1025.05kB 25.68%  runtime.newobject
+         0     0%   100%      513kB 12.85%  runtime.resetspinning
+         0     0%   100%      513kB 12.85%  runtime.schedule
+         0     0%   100%      513kB 12.85%  runtime.startm
+         0     0%   100%      513kB 12.85%  runtime.wakep
+         0     0%   100%  1782.97kB 44.66%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%  1782.97kB 44.66%  runtime/pprof.profileWriter
+         0     0%   100%  1184.27kB 29.66%  testing.(*M).Run
+         0     0%   100%  1184.27kB 29.66%  testing.(*M).before
+         0     0%   100%  1184.27kB 29.66%  testing/internal/testdeps.TestDeps.StartCPUProfile

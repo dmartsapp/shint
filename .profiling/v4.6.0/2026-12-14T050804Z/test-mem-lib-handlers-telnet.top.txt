@@ -1,0 +1,36 @@
+File: lib-handlers-telnet.test
+Type: alloc_space
+Time: 2026-12-13 23:09:23 CST
+Showing nodes accounting for 5971.16kB, 100% of 5971.16kB total
+Showing top 30 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+ 1536.05kB 25.72% 25.72%  1536.05kB 25.72%  syscall.anyToSockaddr
+ 1184.27kB 19.83% 45.56%  1184.27kB 19.83%  runtime/pprof.StartCPUProfile
+    1026kB 17.18% 62.74%     1026kB 17.18%  runtime.mallocgc
+  688.56kB 11.53% 74.27%   688.56kB 11.53%  compress/flate.(*fastGen).addBlock
+  512.25kB  8.58% 82.85%   512.25kB  8.58%  reflect.growslice
+  512.02kB  8.57% 91.43%   512.02kB  8.57%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  512.01kB  8.57%   100%   512.01kB  8.57%  reflect.unsafe_New
+         0     0%   100%   688.56kB 11.53%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 11.53%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 11.53%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 11.53%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 11.53%  compress/gzip.(*Writer).Close
+         0     0%   100%  1024.26kB 17.15%  encoding/json.Unmarshal (inline)
+         0     0%   100%  1024.26kB 17.15%  encoding/json/v2.Unmarshal
+         0     0%   100%   512.01kB  8.57%  encoding/json/v2.makeInterfaceArshaler.func2
+         0     0%   100%   512.01kB  8.57%  encoding/json/v2.makeMapArshaler.func3
+         0     0%   100%  1024.26kB 17.15%  encoding/json/v2.makeSliceArshaler.func3
+         0     0%   100%   512.01kB  8.57%  encoding/json/v2.makeStructArshaler.func3
+         0     0%   100%  1024.26kB 17.15%  encoding/json/v2.unmarshalDecode
+         0     0%   100%  1536.05kB 25.72%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%  1536.05kB 25.72%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%   512.25kB  8.58%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerMultipleIterationsNoRace
+         0     0%   100%   512.01kB  8.57%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerRunLongerThanTimeoutStillSucceeds
+         0     0%   100%  1184.27kB 19.83%  main.main
+         0     0%   100%  1536.05kB 25.72%  net.(*Dialer).DialContext
+         0     0%   100%  1536.05kB 25.72%  net.(*netFD).connect
+         0     0%   100%  1536.05kB 25.72%  net.(*netFD).dial
+         0     0%   100%  1536.05kB 25.72%  net.(*sysDialer).dialParallel
+         0     0%   100%  1536.05kB 25.72%  net.(*sysDialer).dialSerial
+         0     0%   100%  1536.05kB 25.72%  net.(*sysDialer).dialSingle

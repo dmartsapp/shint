@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-13 23:10:32 CST
+Showing nodes accounting for 73.68MB, 94.24% of 78.18MB total
+Showing top 30 nodes out of 120
+      flat  flat%   sum%        cum   cum%
+   14.52MB 18.57% 18.57%    14.52MB 18.57%  runtime.mallocgc
+   12.70MB 16.24% 34.81%    12.70MB 16.24%  runtime/pprof.StartCPUProfile
+    6.50MB  8.31% 43.13%     6.50MB  8.31%  net/textproto.(*Reader).ReadLine (inline)
+    5.50MB  7.04% 50.16%     5.50MB  7.04%  net.(*conn).Read
+    5.50MB  7.04% 57.20%     5.50MB  7.04%  net.IP.String
+    4.50MB  5.76% 62.96%     4.50MB  5.76%  syscall.anyToSockaddr
+    3.36MB  4.30% 67.26%     3.36MB  4.30%  compress/flate.(*fastGen).addBlock
+       2MB  2.56% 69.82%        2MB  2.56%  net/textproto.readMIMEHeader
+    1.92MB  2.46% 72.27%     4.09MB  5.23%  compress/flate.NewWriter
+    1.50MB  1.92% 74.19%     1.50MB  1.92%  net/http.Header.Clone (inline)
+    1.50MB  1.92% 76.11%       11MB 14.07%  net/http.readRequestLimit
+    1.50MB  1.92% 78.03%     1.50MB  1.92%  net/textproto.MIMEHeader.Set (inline)
+    1.14MB  1.46% 79.49%     1.14MB  1.46%  compress/flate.newFastEnc (inline)
+       1MB  1.28% 80.77%        1MB  1.28%  encoding/json/jsontext.init.func1
+       1MB  1.28% 82.05%     1.50MB  1.92%  context.(*cancelCtx).propagateCancel
+       1MB  1.28% 83.33%     1.50MB  1.92%  fmt.Sprintf
+       1MB  1.28% 84.60%        6MB  7.68%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func3
+       1MB  1.28% 85.88%        1MB  1.28%  compress/gzip.NewWriterLevel
+       1MB  1.28% 87.16%    13.50MB 17.27%  net/http.(*conn).readRequest
+    0.53MB  0.68% 87.84%     2.17MB  2.78%  compress/flate.(*compressor).init
+    0.50MB  0.64% 88.48%     0.50MB  0.64%  golang.org/x/net/ipv6.map.init.0
+    0.50MB  0.64% 89.13%     0.50MB  0.64%  compress/flate.newHuffmanBitWriter
+    0.50MB  0.64% 89.77%     0.50MB  0.64%  sync.(*Pool).pinSlow
+    0.50MB  0.64% 90.41%     0.50MB  0.64%  github.com/dmartsapp/go-net/ping.map.init.0
+    0.50MB  0.64% 91.05%     0.50MB  0.64%  fmt.init.func1
+    0.50MB  0.64% 91.68%     0.50MB  0.64%  net/url.parse
+    0.50MB  0.64% 92.32%     0.50MB  0.64%  net.newFD
+    0.50MB  0.64% 92.96%     0.50MB  0.64%  context.(*cancelCtx).Done
+    0.50MB  0.64% 93.60%        2MB  2.56%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func4
+    0.50MB  0.64% 94.24%     1.50MB  1.92%  encoding/json/jsontext.getBufferedEncoder

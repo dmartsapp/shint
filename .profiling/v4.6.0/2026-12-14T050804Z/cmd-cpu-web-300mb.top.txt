@@ -1,0 +1,34 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-13 23:10:19 CST
+Duration: 2.02s, Total samples = 480ms (23.73%)
+Showing nodes accounting for 480ms, 100% of 480ms total
+      flat  flat%   sum%        cum   cum%
+     420ms 87.50% 87.50%      420ms 87.50%  syscall.rawsyscalln
+      60ms 12.50%   100%       60ms 12.50%  runtime.kevent
+         0     0%   100%      420ms 87.50%  bufio.(*Reader).Read
+         0     0%   100%      420ms 87.50%  github.com/dmartsapp/go-net/web.(*Checker).Run.func3
+         0     0%   100%      420ms 87.50%  github.com/dmartsapp/go-net/web.(*Checker).do
+         0     0%   100%      420ms 87.50%  github.com/dmartsapp/go-net/web.(*countConn).Read
+         0     0%   100%      420ms 87.50%  internal/poll.(*FD).Read
+         0     0%   100%      420ms 87.50%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%      420ms 87.50%  io.(*LimitedReader).Read
+         0     0%   100%      420ms 87.50%  io.Copy (inline)
+         0     0%   100%      420ms 87.50%  io.copyBuffer
+         0     0%   100%      420ms 87.50%  io.discard.ReadFrom
+         0     0%   100%      420ms 87.50%  net.(*conn).Read
+         0     0%   100%      420ms 87.50%  net.(*netFD).Read
+         0     0%   100%      420ms 87.50%  net/http.(*body).Read
+         0     0%   100%      420ms 87.50%  net/http.(*body).readLocked
+         0     0%   100%      420ms 87.50%  net/http.(*bodyEOFSignal).Read
+         0     0%   100%      420ms 87.50%  net/http.(*cancelTimerBody).Read
+         0     0%   100%      420ms 87.50%  net/http.(*persistConn).Read
+         0     0%   100%       60ms 12.50%  runtime.findRunnable
+         0     0%   100%       60ms 12.50%  runtime.mcall
+         0     0%   100%       60ms 12.50%  runtime.netpoll
+         0     0%   100%       60ms 12.50%  runtime.park_m
+         0     0%   100%       60ms 12.50%  runtime.schedule
+         0     0%   100%      420ms 87.50%  syscall.Read (inline)
+         0     0%   100%      420ms 87.50%  syscall.read
+         0     0%   100%      420ms 87.50%  syscall.syscall
+         0     0%   100%      420ms 87.50%  syscall.syscalln

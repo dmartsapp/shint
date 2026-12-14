@@ -1,0 +1,36 @@
+File: lib.test
+Type: alloc_space
+Time: 2026-12-13 23:10:08 CST
+Showing nodes accounting for 15134.82kB, 100% of 15134.82kB total
+Showing top 30 nodes out of 43
+      flat  flat%   sum%        cum   cum%
+10179.88kB 67.26% 67.26% 10179.88kB 67.26%  github.com/dmartsapp/shint/v4/lib.ParsePorts
+ 1537.10kB 10.16% 77.42%  1537.10kB 10.16%  runtime.mallocgc
+ 1184.27kB  7.82% 85.24%  1184.27kB  7.82%  runtime/pprof.StartCPUProfile
+ 1000.34kB  6.61% 91.85%  1000.34kB  6.61%  internal/bytealg.MakeNoZero
+  688.56kB  4.55% 96.40%   688.56kB  4.55%  compress/flate.(*fastGen).addBlock
+  544.67kB  3.60%   100%   544.67kB  3.60%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB  4.55%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  4.55%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  4.55%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  4.55%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   544.67kB  3.60%  compress/flate.NewWriter (inline)
+         0     0%   100%   688.56kB  4.55%  compress/gzip.(*Writer).Close
+         0     0%   100%   544.67kB  3.60%  compress/gzip.(*Writer).Write
+         0     0%   100% 10179.88kB 67.26%  github.com/dmartsapp/shint/v4/lib.TestParsePorts
+         0     0%   100%  1000.34kB  6.61%  github.com/dmartsapp/shint/v4/lib.TestParsePortsRefuses
+         0     0%   100%  1184.27kB  7.82%  main.main
+         0     0%   100%   512.05kB  3.38%  runtime.(*scavengerState).init
+         0     0%   100%   512.05kB  3.38%  runtime.acquireSudog
+         0     0%   100%      513kB  3.39%  runtime.allocm
+         0     0%   100%   512.05kB  3.38%  runtime.bgscavenge
+         0     0%   100%   512.05kB  3.38%  runtime.gcBgMarkWorker
+         0     0%   100%   512.05kB  3.38%  runtime.gcMarkDone
+         0     0%   100%  1184.27kB  7.82%  runtime.main
+         0     0%   100%      513kB  3.39%  runtime.mstart
+         0     0%   100%      513kB  3.39%  runtime.mstart0
+         0     0%   100%      513kB  3.39%  runtime.mstart1
+         0     0%   100%      513kB  3.39%  runtime.newm
+         0     0%   100%  1537.10kB 10.16%  runtime.newobject
+         0     0%   100%      513kB  3.39%  runtime.resetspinning
+         0     0%   100%      513kB  3.39%  runtime.schedule

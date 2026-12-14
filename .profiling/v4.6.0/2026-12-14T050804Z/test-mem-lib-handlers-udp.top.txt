@@ -1,0 +1,36 @@
+File: lib-handlers-udp.test
+Type: alloc_space
+Time: 2026-12-13 23:09:42 CST
+Showing nodes accounting for 8721.46kB, 100% of 8721.46kB total
+Showing top 30 nodes out of 48
+      flat  flat%   sum%        cum   cum%
+ 1671.78kB 19.17% 19.17%  1671.78kB 19.17%  github.com/dmartsapp/go-net/udp.(*Prober).Run
+    1634kB 18.74% 37.90%  2146.01kB 24.61%  github.com/dmartsapp/go-net/udp.(*Prober).probe
+ 1538.05kB 17.64% 55.54%  1538.05kB 17.64%  runtime.mallocgc
+ 1184.27kB 13.58% 69.12%  1184.27kB 13.58%  runtime/pprof.StartCPUProfile
+  578.66kB  6.63% 75.75%   578.66kB  6.63%  github.com/dmartsapp/shint/v4/lib/handlers/udp.ParseHexPayload
+  578.66kB  6.63% 82.39%   578.66kB  6.63%  internal/bytealg.MakeNoZero
+  512.02kB  5.87% 88.26%  1024.03kB 11.74%  net.(*UDPConn).ReadFromUDP (inline)
+  512.01kB  5.87% 94.13%   512.01kB  5.87%  net.(*UDPConn).readFrom
+  512.01kB  5.87%   100%   512.01kB  5.87%  net/netip.AddrPort.String
+         0     0%   100%  1089.33kB 12.49%  github.com/dmartsapp/go-net/udp.(*Prober).Probe
+         0     0%   100%  1056.67kB 12.12%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func3
+         0     0%   100%  1671.78kB 19.17%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run
+         0     0%   100%  1157.33kB 13.27%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestParseHexPayload
+         0     0%   100%   544.67kB  6.25%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestProbeUDPOpenIPv6
+         0     0%   100%   544.67kB  6.25%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestProbeUDPStopsWhenTheContextIsCancelled
+         0     0%   100%   557.26kB  6.39%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerLogLevelFollowsWhetherTheProbeFailed
+         0     0%   100%   557.26kB  6.39%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerLogLevelFollowsWhetherTheProbeFailed.func1 (inline)
+         0     0%   100%   557.26kB  6.39%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerLogLevelFollowsWhetherTheProbeFailed.func1.func1
+         0     0%   100%   557.26kB  6.39%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerSendsBinaryPayloadExactly
+         0     0%   100%   512.02kB  5.87%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerSendsBinaryPayloadExactly.func2
+         0     0%   100%   557.26kB  6.39%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerSendsBinaryPayloadExactly.func3
+         0     0%   100%   557.26kB  6.39%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerUsesGeneratedPayloadWhenDataEmpty
+         0     0%   100%   557.26kB  6.39%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerUsesGeneratedPayloadWhenDataEmpty.func1
+         0     0%   100%  1089.33kB 12.49%  github.com/dmartsapp/shint/v4/lib/handlers/udp.probeUDP
+         0     0%   100%   512.01kB  5.87%  github.com/dmartsapp/shint/v4/lib/handlers/udp.startSilentUDPServer.func1
+         0     0%   100%  1671.78kB 19.17%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1184.27kB 13.58%  main.main
+         0     0%   100%   512.01kB  5.87%  net.(*UDPConn).readFromUDP
+         0     0%   100%   512.05kB  5.87%  runtime.(*scavengerState).init
+         0     0%   100%     1026kB 11.76%  runtime.allocm

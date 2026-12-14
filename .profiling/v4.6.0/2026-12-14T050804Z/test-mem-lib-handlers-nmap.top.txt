@@ -1,0 +1,36 @@
+File: lib-handlers-nmap.test
+Type: alloc_space
+Time: 2026-12-13 23:09:38 CST
+Showing nodes accounting for 35661.71kB, 98.58% of 36173.72kB total
+Showing top 30 nodes out of 154
+      flat  flat%   sum%        cum   cum%
+ 4608.07kB 12.74% 12.74%  4608.07kB 12.74%  net/netip.Addr.String
+ 3246.20kB  8.97% 21.71%  3246.20kB  8.97%  bytes.growSlice
+ 3076.28kB  8.50% 30.22%  3076.28kB  8.50%  runtime.mallocgc
+ 2368.55kB  6.55% 36.76%  6976.62kB 19.29%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.sweepAddresses
+ 2368.55kB  6.55% 43.31%  2368.55kB  6.55%  slices.Clone[go.shape.[]string,go.shape.string]
+ 1787.49kB  4.94% 48.25%  1787.49kB  4.94%  encoding/json/jsontext.(*encoderState).reformatObject
+ 1585.52kB  4.38% 52.64%  8248.74kB 22.80%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+ 1557.37kB  4.31% 56.94%  1557.37kB  4.31%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+ 1536.12kB  4.25% 61.19%     7228kB 19.98%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+ 1184.27kB  3.27% 64.46%  1184.27kB  3.27%  runtime/pprof.StartCPUProfile
+    1153kB  3.19% 67.65%  2940.50kB  8.13%  encoding/json/jsontext.AppendFormat[go.shape.[]uint8]
+ 1127.51kB  3.12% 70.77%  1127.51kB  3.12%  fmt.(*buffer).writeString (inline)
+ 1030.75kB  2.85% 73.62%  1030.75kB  2.85%  context.(*cancelCtx).propagateCancel
+  688.56kB  1.90% 75.52%   688.56kB  1.90%  compress/flate.(*fastGen).addBlock
+  591.75kB  1.64% 77.16%   591.75kB  1.64%  bytes.Clone (inline)
+  583.01kB  1.61% 78.77%   583.01kB  1.61%  compress/flate.newFastEnc
+  512.14kB  1.42% 80.18%   512.14kB  1.42%  reflect.mapassign_faststr0
+  512.09kB  1.42% 81.60%  4615.09kB 12.76%  net.(*Dialer).DialContext
+  512.08kB  1.42% 83.01%   512.08kB  1.42%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func1 (inline)
+  512.06kB  1.42% 84.43%   512.06kB  1.42%  net.newFD (inline)
+  512.05kB  1.42% 85.85%  1024.16kB  2.83%  context.AfterFunc
+  512.05kB  1.42% 87.26%  1030.71kB  2.85%  context.WithDeadlineCause
+  512.05kB  1.42% 88.68%   512.05kB  1.42%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.TestNmapHandlerReportsInterruptedScan.func1
+  512.05kB  1.42% 90.09%   512.05kB  1.42%  time.Sleep
+  512.04kB  1.42% 91.51%  2048.26kB  5.66%  net.(*sysDialer).dialSingle
+  512.02kB  1.42% 92.92%   512.02kB  1.42%  net.(*Resolver).internetAddrList.func1
+  512.02kB  1.42% 94.34%   512.02kB  1.42%  sync.(*poolChain).pushHead
+  512.01kB  1.42% 95.75%   512.01kB  1.42%  time.NewTicker
+  512.01kB  1.42% 97.17%   512.01kB  1.42%  fmt.Sprint
+  512.01kB  1.42% 98.58%  1024.03kB  2.83%  net.filterAddrList

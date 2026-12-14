@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-13 23:10:16 CST
+Duration: 2.03s, Total samples = 170ms ( 8.39%)
+Showing nodes accounting for 170ms, 100% of 170ms total
+Showing top 30 nodes out of 105
+      flat  flat%   sum%        cum   cum%
+      60ms 35.29% 35.29%       60ms 35.29%  syscall.rawsyscalln
+      30ms 17.65% 52.94%       30ms 17.65%  runtime.pthread_cond_wait
+      20ms 11.76% 64.71%       20ms 11.76%  runtime.kevent
+      20ms 11.76% 76.47%       20ms 11.76%  runtime.madvise
+      20ms 11.76% 88.24%       20ms 11.76%  runtime.step
+      10ms  5.88% 94.12%       20ms 11.76%  runtime.(*unwinder).resolveInternal
+      10ms  5.88%   100%       10ms  5.88%  runtime.usleep
+         0     0%   100%       10ms  5.88%  bufio.(*Reader).Peek
+         0     0%   100%       10ms  5.88%  bufio.(*Reader).fill
+         0     0%   100%       10ms  5.88%  bufio.(*Writer).Flush
+         0     0%   100%       50ms 29.41%  github.com/dmartsapp/go-net/web.(*Checker).dial
+         0     0%   100%       50ms 29.41%  github.com/dmartsapp/go-net/web.(*Checker).transport.func1
+         0     0%   100%       10ms  5.88%  github.com/dmartsapp/go-net/web.(*countConn).Read
+         0     0%   100%       10ms  5.88%  github.com/dmartsapp/go-net/web.(*countConn).Write
+         0     0%   100%       10ms  5.88%  internal/poll.(*FD).Close
+         0     0%   100%       10ms  5.88%  internal/poll.(*FD).Read
+         0     0%   100%       10ms  5.88%  internal/poll.(*FD).Write
+         0     0%   100%       10ms  5.88%  internal/poll.(*FD).decref
+         0     0%   100%       10ms  5.88%  internal/poll.(*FD).destroy
+         0     0%   100%       10ms  5.88%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       20ms 11.76%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       50ms 29.41%  net.(*Dialer).DialContext
+         0     0%   100%       10ms  5.88%  net.(*conn).Close
+         0     0%   100%       10ms  5.88%  net.(*conn).Read
+         0     0%   100%       10ms  5.88%  net.(*conn).Write
+         0     0%   100%       10ms  5.88%  net.(*netFD).Close
+         0     0%   100%       10ms  5.88%  net.(*netFD).Read
+         0     0%   100%       10ms  5.88%  net.(*netFD).Write
+         0     0%   100%       20ms 11.76%  net.(*netFD).connect
+         0     0%   100%       20ms 11.76%  net.(*netFD).dial

@@ -1,0 +1,37 @@
+File: lib-handlers-udp.test
+Type: cpu
+Time: 2026-12-13 23:09:39 CST
+Duration: 3.03s, Total samples = 20ms ( 0.66%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+Showing top 30 nodes out of 43
+      flat  flat%   sum%        cum   cum%
+      10ms 50.00% 50.00%       10ms 50.00%  internal/bytealg.IndexByteString
+      10ms 50.00%   100%       10ms 50.00%  runtime.(*pageAlloc).update
+         0     0%   100%       10ms 50.00%  fmt.Errorf (inline)
+         0     0%   100%       10ms 50.00%  fmt.errorf
+         0     0%   100%       10ms 50.00%  fmt.newPrinter
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib.ResolveAddrs
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib.ResolveNameToIPs
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/udp.Run
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerDNSFailure
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestUDPHandlerDNSFailure.func1
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/udp.TestValidateUDPPayload
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/udp.ValidatePayload
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 50.00%  internal/singleflight.(*Group).DoChan
+         0     0%   100%       10ms 50.00%  net.(*Resolver).LookupIP
+         0     0%   100%       10ms 50.00%  net.(*Resolver).internetAddrList
+         0     0%   100%       10ms 50.00%  net.(*Resolver).lookupIPAddr
+         0     0%   100%       10ms 50.00%  net.(*Resolver).lookupIPAddrList
+         0     0%   100%       10ms 50.00%  runtime.(*mcache).nextFree
+         0     0%   100%       10ms 50.00%  runtime.(*mcache).refill
+         0     0%   100%       10ms 50.00%  runtime.(*mcentral).cacheSpan
+         0     0%   100%       10ms 50.00%  runtime.(*mcentral).grow
+         0     0%   100%       10ms 50.00%  runtime.(*mheap).alloc
+         0     0%   100%       10ms 50.00%  runtime.(*mheap).alloc.func1
+         0     0%   100%       10ms 50.00%  runtime.(*mheap).allocSpan
+         0     0%   100%       10ms 50.00%  runtime.(*moduledata).funcName
+         0     0%   100%       10ms 50.00%  runtime.(*pageAlloc).alloc
+         0     0%   100%       10ms 50.00%  runtime.(*pageAlloc).allocRange
+         0     0%   100%       10ms 50.00%  runtime.findnull
+         0     0%   100%       10ms 50.00%  runtime.funcname (inline)

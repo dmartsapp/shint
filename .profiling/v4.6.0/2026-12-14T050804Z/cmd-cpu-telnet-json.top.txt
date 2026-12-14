@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-13 23:10:13 CST
+Duration: 2.03s, Total samples = 230ms (11.34%)
+Showing nodes accounting for 230ms, 100% of 230ms total
+Showing top 30 nodes out of 133
+      flat  flat%   sum%        cum   cum%
+     130ms 56.52% 56.52%      130ms 56.52%  syscall.rawsyscalln
+      20ms  8.70% 65.22%       20ms  8.70%  runtime.memclrNoHeapPointers
+      10ms  4.35% 69.57%       10ms  4.35%  internal/abi.(*Type).Pointers (inline)
+      10ms  4.35% 73.91%       10ms  4.35%  internal/abi.Name.ReadVarint (inline)
+      10ms  4.35% 78.26%       30ms 13.04%  runtime.(*mspan).initHeapBits
+      10ms  4.35% 82.61%       10ms  4.35%  runtime.kevent
+      10ms  4.35% 86.96%       10ms  4.35%  runtime.madvise
+      10ms  4.35% 91.30%       10ms  4.35%  runtime.pthread_cond_wait
+      10ms  4.35% 95.65%       10ms  4.35%  runtime.pthread_kill
+      10ms  4.35%   100%       10ms  4.35%  runtime.scanObjectsSmall
+         0     0%   100%       20ms  8.70%  context.WithDeadline (inline)
+         0     0%   100%       20ms  8.70%  context.WithDeadlineCause
+         0     0%   100%       20ms  8.70%  encoding/json.Marshal (inline)
+         0     0%   100%       20ms  8.70%  encoding/json.MarshalIndent
+         0     0%   100%       20ms  8.70%  encoding/json/v2.Marshal
+         0     0%   100%       10ms  4.35%  encoding/json/v2.makeInterfaceArshaler.func1
+         0     0%   100%       10ms  4.35%  encoding/json/v2.makeSliceArshaler.func2
+         0     0%   100%       10ms  4.35%  encoding/json/v2.makeStructArshaler.func1
+         0     0%   100%       20ms  8.70%  encoding/json/v2.makeStructArshaler.func2
+         0     0%   100%       10ms  4.35%  encoding/json/v2.makeStructFields
+         0     0%   100%       20ms  8.70%  encoding/json/v2.marshalEncode
+         0     0%   100%       10ms  4.35%  encoding/json/v2.marshalValueAny
+         0     0%   100%      170ms 73.91%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      170ms 73.91%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%       20ms  8.70%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+         0     0%   100%       20ms  8.70%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run.func1
+         0     0%   100%       20ms  8.70%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%       20ms  8.70%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%       20ms  8.70%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%       10ms  4.35%  internal/abi.Name.Name

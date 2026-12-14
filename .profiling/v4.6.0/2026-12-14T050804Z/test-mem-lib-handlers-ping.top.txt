@@ -1,0 +1,36 @@
+File: lib-handlers-ping.test
+Type: alloc_space
+Time: 2026-12-13 23:09:24 CST
+Showing nodes accounting for 4499.23kB, 100% of 4499.23kB total
+Showing top 30 nodes out of 35
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 26.32% 26.32%  1184.27kB 26.32%  runtime/pprof.StartCPUProfile
+ 1025.05kB 22.78% 49.10%  1025.05kB 22.78%  runtime.mallocgc
+  688.56kB 15.30% 64.41%   688.56kB 15.30%  compress/flate.(*fastGen).addBlock
+  544.67kB 12.11% 76.51%   544.67kB 12.11%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+  544.67kB 12.11% 88.62%   544.67kB 12.11%  github.com/dmartsapp/go-net/ping.(*run).read
+  512.02kB 11.38%   100%   512.02kB 11.38%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   688.56kB 15.30%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 15.30%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 15.30%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 15.30%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 15.30%  compress/gzip.(*Writer).Close
+         0     0%   100%   544.67kB 12.11%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%   544.67kB 12.11%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPInterruptedPrintsStats
+         0     0%   100%   544.67kB 12.11%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPInterruptedPrintsStats.func1
+         0     0%   100%   544.67kB 12.11%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1184.27kB 26.32%  main.main
+         0     0%   100%   512.05kB 11.38%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 11.40%  runtime.allocm
+         0     0%   100%   512.05kB 11.38%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 26.32%  runtime.main
+         0     0%   100%      513kB 11.40%  runtime.mstart
+         0     0%   100%      513kB 11.40%  runtime.mstart0
+         0     0%   100%      513kB 11.40%  runtime.mstart1
+         0     0%   100%      513kB 11.40%  runtime.newm
+         0     0%   100%  1025.05kB 22.78%  runtime.newobject
+         0     0%   100%      513kB 11.40%  runtime.resetspinning
+         0     0%   100%      513kB 11.40%  runtime.schedule
+         0     0%   100%      513kB 11.40%  runtime.startm
+         0     0%   100%      513kB 11.40%  runtime.wakep
+         0     0%   100%   688.56kB 15.30%  runtime/pprof.(*profileBuilder).build
