@@ -73,6 +73,8 @@ def main():
     ap.add_argument("--group", action="append", help="only groups starting with this (repeatable)")
     ap.add_argument("--only", help="only cases whose id contains this text")
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--lanes", type=int, default=0,
+                    help="serial lanes side by side (default: half the CPUs; 1 runs the serial cases one at a time)")
     ap.add_argument("--list", action="store_true", help="list the cases and exit")
     ap.add_argument("--verbose", action="store_true", help="also show every known issue and its output")
     ap.add_argument("--report", help="write every result as JSON to this file")
@@ -119,7 +121,7 @@ def main():
                 print("%-45s %-10s %s" % (c["id"], c["group"], c["known"] or ""))
             return 0
         print("battery: %d cases against %s" % (len(cases), env.BIN), flush=True)
-        results = runner.run_all(cases, a.jobs)
+        results = runner.run_all(cases, a.jobs, a.lanes or None)
     finally:
         shutil.rmtree(certdir, ignore_errors=True)
 

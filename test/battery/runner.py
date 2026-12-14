@@ -163,14 +163,38 @@ def run_case(c):
     return r
 
 
-def run_all(cases, jobs):
-    """Parallel cases first, then the serial ones (ping and scripted cases, which
-    must not share the machine's ICMP socket or timing with anything else)."""
+def lanes_of(cases):
+    """The serial cases in lanes: one per group, and one for every case that pings, so two
+    pings never share the machine's ICMP socket. A lane runs its cases one at a time."""
+    lanes = {}
+    for c in cases:
+        key = "icmp" if "icmp" in (c.get("needs") or ()) or c["group"].startswith(("I ", "M ")) else c["group"]
+        lanes.setdefault(key, []).append(c)
+    return sorted(lanes.values(), key=len, reverse=True)       # the longest first: they set the time
+
+
+def default_lanes():
+    """Half the CPUs, at least one: a one-CPU machine (an OpenBSD VM) runs the serial cases
+    one at a time, as before lanes; a laptop runs several lanes side by side."""
+    return max(1, (os.cpu_count() or 1) // 2)
+
+
+def run_all(cases, jobs, lanes=None):
+    """Parallel cases first, then the serial ones (ping and scripted cases, which must
+    not share the machine's ICMP socket, or their timing, with a case of their own kind)
+    in lanes side by side - `lanes` of them at once (default: half the CPUs; 1 = one
+    case at a time, the way it was until v4.6.0, when the serial cases took 96 of the
+    battery's 110 seconds)."""
     par = [c for c in cases if not c["serial"]]
     ser = [c for c in cases if c["serial"]]
     with ThreadPoolExecutor(max_workers=jobs) as ex:
         results = list(ex.map(run_case, par))
-    results += [run_case(c) for c in ser]
+    n = default_lanes() if lanes is None else max(1, lanes)
+    if n == 1:
+        return results + [run_case(c) for c in ser]
+    with ThreadPoolExecutor(max_workers=n) as ex:
+        for done in ex.map(lambda lane: [run_case(c) for c in lane], lanes_of(ser)):
+            results += done
     return results
 
 

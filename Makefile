@@ -159,7 +159,13 @@ help:
 	echo "make test-battery  just the black-box battery (BATTERY_ARGS=\"--group F\" to pick, --list to see the cases)"
 	echo "make <platform>  build for one platform (linux-amd64, darwin-arm64, ...); all-platforms builds every one"
 
-check: tools fmt-check vet test lint dockerfile-lint vuln docs-check workflows
+# The stages run side by side (.github/scripts/parallel.py), their output printed whole and in
+# this order, as if one after another - the signed report reads it (make attest). The battery
+# then runs on its own: its timing cases want the machine to themselves. PARALLEL_JOBS=1 runs
+# everything one at a time, the way make check ran until v4.6.0.
+check: tools
+	python3 .github/scripts/parallel.py -- "$(MAKE) -s fmt-check" "$(MAKE) -s vet" "$(MAKE) -s test-go" "$(MAKE) -s lint" "$(MAKE) -s dockerfile-lint" "$(MAKE) -s vuln" "$(MAKE) -s docs-check" "$(MAKE) -s workflows"
+	$(MAKE) -s test-battery
 	echo "==> all checks passed"
 
 test-full: check test-live
@@ -282,41 +288,42 @@ docs-check:
 # machine; CI installs it by name.
 workflows:
 	echo "==> workflows"
-	python3 .github/scripts/test_check_workflow_triggers.py
-	python3 .github/scripts/check-workflow-triggers.py
-	python3 .github/scripts/test_check_pins.py
-	python3 .github/scripts/check-pins.py
-	bash .github/scripts/test-verify-release.sh
-	bash .github/scripts/test-release-tag.sh
-	bash .github/scripts/test-image-tags.sh
-	bash .github/scripts/test-write-ci-failure-issue.sh
-	bash .github/scripts/test-write-checksums.sh
-	bash .github/scripts/test-image-binaries.sh
-	python3 .github/scripts/test_homebrew_formula.py
-	bash .github/scripts/test-homebrew-tap.sh
-	bash .github/scripts/test-linux-packages.sh
-	bash .github/scripts/test-package-repo.sh
-	bash .github/scripts/test-winget-submit.sh
-	bash .github/scripts/test-release-check.sh
-	python3 .github/scripts/test_release.py
-	python3 .github/scripts/test_sbom.py
-	python3 .github/scripts/test_image_sboms.py
-	bash .github/scripts/test-install-tools.sh
-	bash .github/scripts/test-upload-release-assets.sh
-	bash .github/scripts/test-build-logs.sh
-	python3 .github/scripts/test_notify_slack.py
-	python3 .github/scripts/test_vulncheck_daily.py
-	python3 .github/scripts/test_readme_reconcile.py
-	bash .github/scripts/test-readme-release.sh
-	python3 .github/scripts/test_check_report.py
-	bash .github/scripts/test-attest.sh
-	bash .github/scripts/test-changelog-section.sh
-	bash .github/scripts/test-changelog-minor.sh
-	python3 .github/scripts/test_coverage.py
-	python3 test/profile/test_profile.py
-	python3 test/platforms/test_platforms.py
-	python3 test/platforms/platforms.py check
-	$(ACTIONLINT) .github/workflows/*.yaml
+	python3 .github/scripts/parallel.py -- \
+	  "python3 .github/scripts/test_check_workflow_triggers.py" \
+	  "python3 .github/scripts/check-workflow-triggers.py" \
+	  "python3 .github/scripts/test_check_pins.py" \
+	  "python3 .github/scripts/check-pins.py" \
+	  "bash .github/scripts/test-verify-release.sh" \
+	  "bash .github/scripts/test-release-tag.sh" \
+	  "bash .github/scripts/test-image-tags.sh" \
+	  "bash .github/scripts/test-write-ci-failure-issue.sh" \
+	  "bash .github/scripts/test-write-checksums.sh" \
+	  "bash .github/scripts/test-image-binaries.sh" \
+	  "python3 .github/scripts/test_homebrew_formula.py" \
+	  "bash .github/scripts/test-homebrew-tap.sh" \
+	  "bash .github/scripts/test-linux-packages.sh" \
+	  "bash .github/scripts/test-package-repo.sh" \
+	  "bash .github/scripts/test-winget-submit.sh" \
+	  "bash .github/scripts/test-release-check.sh" \
+	  "python3 .github/scripts/test_release.py" \
+	  "python3 .github/scripts/test_sbom.py" \
+	  "python3 .github/scripts/test_image_sboms.py" \
+	  "bash .github/scripts/test-install-tools.sh" \
+	  "bash .github/scripts/test-upload-release-assets.sh" \
+	  "bash .github/scripts/test-build-logs.sh" \
+	  "python3 .github/scripts/test_notify_slack.py" \
+	  "python3 .github/scripts/test_vulncheck_daily.py" \
+	  "python3 .github/scripts/test_readme_reconcile.py" \
+	  "bash .github/scripts/test-readme-release.sh" \
+	  "python3 .github/scripts/test_check_report.py" \
+	  "bash .github/scripts/test-attest.sh" \
+	  "bash .github/scripts/test-changelog-section.sh" \
+	  "bash .github/scripts/test-changelog-minor.sh" \
+	  "python3 .github/scripts/test_coverage.py" \
+	  "python3 test/profile/test_profile.py" \
+	  "python3 test/platforms/test_platforms.py" \
+	  "python3 test/platforms/platforms.py check" \
+	  "$(ACTIONLINT) .github/workflows/*.yaml"
 
 # Runtime stats and profiles of this tree's build, kept as history (test/profile/profile.py, and
 # docs: Testing, "Profiling"): shint run against loopback servers - wall time, CPU time and peak

@@ -475,14 +475,45 @@ def prepare(version, summary, includes, page, day):
     return base
 
 
+# What a profile measures: the binary and the Go tests, so the Go code - the same files
+# test/profile/profile.py compares when it imports a run made elsewhere.
+PROFILE_CODE = ["*.go", "go.mod", "go.sum"]
+
+
+def profile_key(tag):
+    """A hash of the tag and of the Go code as it is on disk (stamped). The same key means the
+    same build and the same tests, so a profile made with it measured this release."""
+    files = sorted(f for f in git("ls-files", "-co", "--exclude-standard", "--", *PROFILE_CODE).split("\n")
+                   if f and os.path.isfile(f))
+    h = hashlib.sha256(tag.encode() + b"\0")
+    for f in files:
+        with open(f, "rb") as fh:
+            h.update(f.encode() + b"\0" + hashlib.sha256(fh.read()).digest())
+    return h.hexdigest()[:16]
+
+
+def profile_cache():
+    return os.path.join(git("rev-parse", "--git-dir"), "profile-cache")
+
+
+def runs_in(where):
+    return sorted(d for d in (os.listdir(where) if os.path.isdir(where) else []) if os.path.isfile(os.path.join(where, d, "summary.json")))
+
+
 def profile(tag, base):
     """make profile TAG=vX.Y.Z on the stamped tree, so the release commit carries its runtime stats.
     The profile measures the tree it is about to be committed from: a profile cannot be part of
-    the commit it measured, so it runs just before. A failure undoes the stamping."""
+    the commit it measured, so it runs just before. A failure undoes the stamping.
+    A rejected rc takes the release commit off, and its profile with it. The next rc with the
+    same Go code gets that profile back from .git/profile-cache instead of measuring again
+    (about 5 minutes); RELEASE_PROFILE_AGAIN=1 measures anyway."""
     step("profile %s" % tag)
     where = os.path.join(".profiling", tag)
     existed = os.path.isdir(where)
     cmd = os.environ.get("RELEASE_PROFILE_CMD", "make profile TAG={tag}").replace("{tag}", tag)
+    key = profile_key(tag)
+    cached = os.path.join(profile_cache(), key)
+    kept = runs_in(cached)
 
     def undo(why):
         git("reset", "-q", "--hard", base)
@@ -491,12 +522,25 @@ def profile(tag, base):
         raise Stop("%s. The stamping was undone (the branch is at %s, as before); fix it and run make release "
                    "again." % (why, base[:10]))
 
-    if not shell(cmd):
-        undo("`%s` failed" % cmd)
-    runs = sorted(d for d in (os.listdir(where) if os.path.isdir(where) else []) if os.path.isfile(os.path.join(where, d, "summary.json")))
-    if not runs:
-        undo("`%s` wrote no run under %s/" % (cmd, where))
-    say("%s/%s: this release's runtime stats, going into the release commit" % (where, runs[-1]))
+    if kept and os.environ.get("RELEASE_PROFILE_AGAIN") != "1":
+        run_name = kept[-1]
+        if not os.path.isdir(os.path.join(where, run_name)):
+            shutil.copytree(os.path.join(cached, run_name), os.path.join(where, run_name))
+        say("the Go code (%s) is the same as when %s/%s was measured: reusing that run, not profiling again "
+            "(RELEASE_PROFILE_AGAIN=1 measures anyway)" % (", ".join(PROFILE_CODE), where, run_name))
+    else:
+        before = set(runs_in(where))
+        if not shell(cmd):
+            undo("`%s` failed" % cmd)
+        made = [d for d in runs_in(where) if d not in before]
+        if not made:
+            undo("`%s` wrote no run under %s/" % (cmd, where))
+        # keep it for the next rc: one entry, the latest profile
+        shutil.rmtree(profile_cache(), ignore_errors=True)
+        shutil.copytree(os.path.join(where, made[-1]), os.path.join(cached, made[-1]))
+        run_name = made[-1]
+    runs = runs_in(where)
+    say("%s/%s: this release's runtime stats, going into the release commit" % (where, run_name))
     # The other platforms' runs were filed earlier with make profile-import (#132): name every
     # machine the release was measured on, so a missing one is seen before the release goes out.
     for d in runs:

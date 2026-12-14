@@ -379,6 +379,43 @@ class Release(Fixture):
         self.assertEqual(self.origin_ref("refs/tags/v4.3.0-rc.2^{commit}"), head)
         self.assertEqual(self.origin_ref("refs/heads/main"), head)
 
+    def test_the_next_rc_reuses_the_profile_when_the_go_code_is_the_same(self):
+        self.ready()
+        self.set_gh(release="failure")
+        self.assertNotEqual(self.release()[0], 0)
+        self.assertFalse(os.path.exists(os.path.join(self.work, ".profiling", "v4.3.0")))   # it came off with the commit
+        self.set_gh(release="success")
+        self.put(self.work, "notes.md", "docs only\n")                                      # not Go code
+        self.git(self.work, "add", "notes.md")
+        self.git(self.work, "commit", "-q", "-m", "docs: a note")
+        rc, out = self.release(RELEASE_PROFILE_CMD="false")                                  # measuring would fail
+        self.assertEqual(rc, 0, out)
+        self.assertIn("reusing that run, not profiling again", out)
+        self.assertNotIn("$ false", out)
+        self.assertEqual(self.git(self.work, "ls-files", ".profiling"), ".profiling/v4.3.0/2026-11-15T000000Z/summary.json")
+
+    def test_changed_go_code_is_profiled_again(self):
+        self.ready()
+        self.set_gh(release="failure")
+        self.assertNotEqual(self.release()[0], 0)
+        self.set_gh(release="success")
+        self.put(self.work, "extra.go", "package main\n")
+        self.git(self.work, "add", "extra.go")
+        self.git(self.work, "commit", "-q", "-m", "a fix")
+        rc, out = self.release(RELEASE_PROFILE_CMD="false")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("`false` failed", out)
+        self.assertNotIn("reusing that run", out)
+
+    def test_profile_again_measures_even_when_the_code_is_the_same(self):
+        self.ready()
+        self.set_gh(release="failure")
+        self.assertNotEqual(self.release()[0], 0)
+        self.set_gh(release="success")
+        rc, out = self.release(RELEASE_PROFILE_CMD="false", RELEASE_PROFILE_AGAIN="1")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("`false` failed", out)
+
     def test_the_run_waits_at_the_gate_and_says_where_to_approve(self):
         self.ready()
         self.set_gh(gate=4)          # polls: twice at Gate 1, twice at Gate 2, then done
@@ -646,5 +683,37 @@ class WithVersion(Fixture):
         self.assertIn("uncommitted changes", out)
         self.assertEqual(self.branch(), "main")
 
+def run_in_parallel():
+    """Every test in a process of its own, side by side: each builds its own throw-away
+    repositories, so they share nothing, and the suite takes about a sixth of the time
+    (44 s for Release alone, one after another). Output like unittest's: a line per
+    test, then each failure's own output, then the totals."""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    ids = []
+    def walk(suite):
+        for t in suite:
+            walk(t) if isinstance(t, unittest.TestSuite) else ids.append(t.id().split(".", 1)[1])
+    walk(unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__]))
+    start = time.time()
+    def one(tid):
+        p = subprocess.run([sys.executable, os.path.abspath(__file__), tid], capture_output=True, text=True)
+        return tid, p.returncode, p.stdout + p.stderr
+    jobs = int(os.environ.get("PARALLEL_JOBS") or os.cpu_count() or 1)
+    failed = []
+    with ThreadPoolExecutor(max_workers=jobs) as ex:
+        for tid, rc, out in ex.map(one, ids):
+            print("%s ... %s" % (tid, "ok" if rc == 0 else "FAIL"), flush=True)
+            if rc != 0:
+                failed.append((tid, out))
+    for tid, out in failed:
+        print("\n" + "=" * 70 + "\nFAIL: %s\n" % tid + "-" * 70 + "\n" + out.rstrip())
+    print("-" * 70 + "\nRan %d tests in %.3fs\n" % (len(ids), time.time() - start))
+    print("FAILED (failures=%d)" % len(failed) if failed else "OK")
+    return 1 if failed else 0
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 1 and os.environ.get("PARALLEL_JOBS") != "1":
+        sys.exit(run_in_parallel())
     unittest.main(verbosity=2)
