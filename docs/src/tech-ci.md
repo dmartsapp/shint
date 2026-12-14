@@ -484,7 +484,7 @@ A few more things run that are **not defined by files in this repository**; they
 
 | Name | What it is |
 |---|---|
-| CodeQL | GitHub's "default setup" code scanning (it currently scans the workflow files themselves); it appears in the Actions list as a dynamic workflow on pushes to `main` and on a weekly schedule. |
+| CodeQL | GitHub's "default setup" code scanning of the workflow files, the Go code and the Python scripts (Go and Python since 2026-12-14); it appears in the Actions list as a dynamic workflow on pushes to `main`, on pull requests to it and on a weekly schedule. Its threat model is **remote**, GitHub's default: the threat model "remote and local" counts every command-line argument, environment variable and file as an attacker's, and so flagged 57 places where shint and its scripts do what the person running them asked, with that person's own permissions - shint never asks for more. With **remote**, two were left, both dismissed with their reasons: `tls` skipping verification in the handshake (on purpose: it shows an untrusted certificate, then verifies the chain itself) and the trigger check printing a secret's name (never a value). A finding is reviewed and fixed or dismissed with its reason, in the repository's Security tab. |
 | pages-build-deployment | Publishes the [documentation site](tech-docs.md) from `main` after a push. |
 | Graph update | Keeps GitHub's dependency graph current after a push to `main`. |
 | Dependabot | Opens pull requests to update Go module dependencies (branches named `dependabot/go_modules/...`). |
