@@ -6,6 +6,7 @@ import (
 	"math"
 	"net"
 	"net/netip"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -124,6 +125,7 @@ func TestProbeUDPOpenFiltered(t *testing.T) {
 }
 
 func TestProbeUDPClosed(t *testing.T) {
+	skipWithoutPortUnreachable(t)
 	// Bind then immediately close a UDP port so nothing is listening; on
 	// most platforms this triggers a "connection refused" ICMP-unreachable
 	// surfaced by the OS on the next read from a connected UDP socket.
@@ -242,9 +244,11 @@ func TestUDPHandlerLogLevelFollowsWhetherTheProbeFailed(t *testing.T) {
 	}
 	closedPort := conn.LocalAddr().(*net.UDPAddr).Port
 	_ = conn.Close()
-	ok, out := run(closedPort)
-	if ok || !strings.Contains(out, "[udp] ERROR probe closed ") || strings.Contains(out, "OK probe closed") {
-		t.Errorf("closed: ok=%v, want an ERROR line:\n%s", ok, out)
+	if runtime.GOOS != "windows" { // #141
+		ok, out := run(closedPort)
+		if ok || !strings.Contains(out, "[udp] ERROR probe closed ") || strings.Contains(out, "OK probe closed") {
+			t.Errorf("closed: ok=%v, want an ERROR line:\n%s", ok, out)
+		}
 	}
 
 	open, closeOpen := startEchoUDPServer(t)
@@ -407,4 +411,14 @@ func TestUDPHandlerSendsBinaryPayloadExactly(t *testing.T) {
 func probeUDP(ctx context.Context, ip string, port int, timeout int, payload []byte) (string, []byte, error) {
 	r := newProber(1, 0, false, timeout, payload).Probe(ctx, netip.AddrPortFrom(netip.MustParseAddr(ip), uint16(port)))
 	return stateName(r.State), r.Reply, r.Err
+}
+
+// skipWithoutPortUnreachable skips a test that needs a closed port to be reported: on
+// Windows, Go turns the report off on every UDP socket (net/fd_windows.go), so a probe of
+// a closed port can only time out (#141).
+func skipWithoutPortUnreachable(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows: Go turns off UDP port-unreachable reports (go.dev/issue/5834), so a closed UDP port only times out (#141)")
+	}
 }

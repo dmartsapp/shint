@@ -9,6 +9,7 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/json"
+	"io"
 	"math/big"
 	"net"
 	"strconv"
@@ -52,7 +53,9 @@ func tlsServerWith(t *testing.T, cfg *tls.Config) int {
 }
 
 // plainServer answers every connection with a line of plain text, as an HTTP
-// server on a non-TLS port would.
+// server on a non-TLS port would - and, like one, reads what it was sent before it
+// closes: a socket closed with unread data sends a reset, and on Windows the reset
+// loses the answer sent before it.
 func plainServer(t *testing.T) int {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -66,8 +69,13 @@ func plainServer(t *testing.T) int {
 			if err != nil {
 				return
 			}
-			_, _ = c.Write([]byte("HTTP/1.0 400 Bad Request\r\n\r\n"))
-			_ = c.Close()
+			go func(c net.Conn) {
+				defer func() { _ = c.Close() }()
+				_, _ = c.Write([]byte("HTTP/1.0 400 Bad Request\r\n\r\n"))
+				_ = c.(*net.TCPConn).CloseWrite()
+				_ = c.SetReadDeadline(time.Now().Add(5 * time.Second))
+				_, _ = io.Copy(io.Discard, c)
+			}(c)
 		}
 	}()
 	return ln.Addr().(*net.TCPAddr).Port

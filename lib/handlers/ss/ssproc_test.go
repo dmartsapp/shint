@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -182,6 +183,9 @@ func TestReadProcSockets(t *testing.T) {
 	withUserNames(t)
 	if os.Geteuid() == 0 {
 		t.Skip("run as root, a directory with no permissions can still be read")
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows: chmod cannot make a directory unreadable (and /proc is Linux's alone)")
 	}
 	root := fakeProc(t, true)
 	stats, err := readProcSockets(root, binary.LittleEndian, 1000)

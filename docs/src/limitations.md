@@ -79,7 +79,7 @@ These are choices, not gaps waiting to be filled. Each one keeps shint simple, s
 The open issues labelled `bug` when this page was last written - each release writes it again. The [issue tracker](https://github.com/dmartsapp/shint/issues?q=is%3Aissue+is%3Aopen+label%3Abug) always has the current list.
 
 <!-- generated: bugs - make readme writes this from the open issues labelled bug -->
-None known.
+- [#141](https://github.com/dmartsapp/shint/issues/141): udp and dns on Windows: a closed UDP port reads as open|filtered
 <!-- end generated: bugs -->
 
 ## Quirks kept on purpose

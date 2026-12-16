@@ -286,6 +286,9 @@ func TestRefusals(t *testing.T) {
 
 // A regular file stands in for a device: device() reads it like one.
 func TestADeviceIsOnlyRead(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows: a device's size comes from IOCTL_DISK_GET_LENGTH_INFO, which a regular file does not answer")
+	}
 	dev := filepath.Join(t.TempDir(), "disk.img")
 	if err := os.WriteFile(dev, make([]byte, 2<<20), 0o600); err != nil {
 		t.Fatal(err)
