@@ -176,7 +176,9 @@ func TestSmallFilesStopAtTheTenPercentRule(t *testing.T) {
 	spaceOf = func(string) (uint64, uint64, error) { return 10<<20 + 5*4096, 100 << 20, nil }
 	defer func() { spaceOf = space }()
 	o := quick(t.TempDir())
-	o.SmallFiles, o.Size, o.Jobs = true, 0, 1
+	// Long enough that the 10% rule ends create, not the clock: on a CI runner a file
+	// created with direct I/O took up to 135 ms, and quick's 150 ms made two (#140's run).
+	o.SmallFiles, o.Size, o.Jobs, o.Duration = true, 0, 1, 2*time.Second
 	doc, stats, ok := runJSON(t, context.Background(), o)
 	if !ok || len(stats) != 3 || stats[0].Ops != 5 || stats[2].Ops != 5 {
 		t.Fatalf("ok %v error %q stats %+v", ok, doc.Error, stats)
