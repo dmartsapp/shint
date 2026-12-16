@@ -1,7 +1,7 @@
 ---
 title: CI/CD workflows
-lead: The three GitHub Actions workflows - Release, which a release-candidate tag vX.Y.Z-rc.N starts, Check, which a merge to main starts, and the daily vulnerability check - what triggers them, what each job does, what it hands on to the next, and how to watch them.
-description: Documentation of shint's GitHub Actions - the Release workflow (lint, vulnerability check, binaries and the GitHub release, Docker Hub and GHCR images, the two approval gates, the Slack and Discussions announcement), Check and the daily vulnerability check - plus the GitHub-managed automation around them.
+lead: The GitHub Actions workflows - Release, which a release-candidate tag vX.Y.Z-rc.N starts, Check, which a merge to main starts, the checks of a pull request into main, and the daily vulnerability check - what triggers them, what each job does, what it hands on to the next, and how to watch them.
+description: Documentation of shint's GitHub Actions - the Release workflow (lint, vulnerability check, binaries and the GitHub release, Docker Hub and GHCR images, the two approval gates, the Slack and Discussions announcement), Check, the pull request checks and the daily vulnerability check - plus the GitHub-managed automation around them.
 section: Technical
 order: 5
 nav: CI/CD workflows
@@ -21,6 +21,8 @@ nav: CI/CD workflows
 Everything a release does is a job in that one workflow, so the run's graph on GitHub shows what waits for what, and the last two jobs get every job's result - one opens an issue when something failed, the other posts the outcome to Slack and announces a published release. The run has **one result**: green only when every part passed. Which part failed, where, and what it held up is in the run's graph, its summary, the Slack message and the failure issue.
 
 **[Check](#check-after-a-merge-to-main)** (`.github/workflows/check.yaml`) runs `make check` after a merge to `main` (and only then), so tests do not wait for release day. It publishes nothing.
+
+**[Pull request](#the-checks-of-a-pull-request)** (`.github/workflows/pull-request.yaml`) runs `make check`, `govulncheck` and the Go tests on macOS and Windows for a pull request into `main`, before it is merged. It can read the code and nothing more: no secret, no environment, no write permission.
 
 :::html
 <div class="diagram">
@@ -83,7 +85,7 @@ Everything a release does is a job in that one workflow, so the run's graph on G
 
 ## Common ground
 
-- **Trigger:** Release has `on: push: tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']`, and nothing else - `make release` pushes the rc tag; Check has `on: push: branches: [main]`. There is no `pull_request` trigger anywhere, and `schedule` only in the [daily vulnerability check](#the-daily-vulnerability-check).
+- **Trigger:** Release has `on: push: tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']`, and nothing else - `make release` pushes the rc tag; Check has `on: push: branches: [main]`. `pull_request` is only in [the checks of a pull request](#the-checks-of-a-pull-request), with `branches: [main]`, and `schedule` only in the [daily vulnerability check](#the-daily-vulnerability-check).
 - **The guard:** Release's first job is `verify-tag`; every other job waits for it. See [The release guard](#the-release-guard).
 - **The gates:** the rc is published (as a pre-release) only by `rc-gate`, in the environment `rc`; nothing else that publishes runs before `approve`, in the environment `release`, which waits for `rc-gate`. Each needs the maintainer's approval. See [The approval gates](#the-approval-gates).
 - **Go toolchain:** `actions/setup-go@v7` with `go-version-file: go.mod` and `check-latest: true`, so CI builds with the version the module declares (or the newest patch of it).
@@ -148,7 +150,7 @@ What is ready at Gate 1: the draft with all its files (the binaries and packages
 
 ## The workflow trigger rule
 
-**Only `main` runs actions.** Nothing a branch, a pull request or a schedule can start may run a workflow, and the two things a person may start - a release and the daily check - are held to rules of their own. That rule covers every workflow, including ones not yet written, so it is checked rather than remembered: `python3 .github/scripts/check-workflow-triggers.py`, run by `make workflows` and so by `make check`, reads the `on:` block of every file in `.github/workflows/` and fails on anything else.
+**Only `main` runs actions** - and the checks of a pull request into it. Nothing a branch or a schedule can start may run a workflow, the two things a person may start - a release and the daily check - are held to rules of their own, and so are the pull request checks, the one workflow someone outside the project can start. That rule covers every workflow, including ones not yet written, so it is checked rather than remembered: `python3 .github/scripts/check-workflow-triggers.py`, run by `make workflows` and so by `make check`, reads the `on:` block of every file in `.github/workflows/` and fails on anything else.
 
 | A workflow may be started by | Only in this shape |
 |---|---|
@@ -156,9 +158,10 @@ What is ready at Gate 1: the draft with all its files (the binaries and packages
 | A release tag | `push: tags: ['v[0-9]+.[0-9]+.[0-9]+']`, and no other filter (none uses it since v4.6.0) |
 | A merge to `main` | `push: branches: [main]` **with** `paths-ignore: ['.github/**']`, so a merge that only changes workflow files runs nothing |
 | Another workflow | `workflow_call` alone (a reusable workflow; none is used today) |
+| A pull request into `main` (**one file only**: `pull-request.yaml`) | `pull_request: branches: [main]` and nothing else - no other key, no other event, never `pull_request_target`; and the file must have a top-level `permissions:` where every value is `read` or `none`, no `write` or `write-all` anywhere (so no job can ask for more), no secret at all and no `environment:` |
 | The clock, or a person (**one file only**: `vulncheck-daily.yaml`) | `schedule:` with a single `- cron:` line, and `workflow_dispatch:` with no inputs - nothing else; and the file must have a top-level `permissions:` that is `read` for everything but `issues` and `discussions`, and use no secret but `GITHUB_TOKEN` and `SLACK_WEBHOOK_URL` |
 
-Everything else - `pull_request`, `schedule` or `workflow_dispatch` in any other file, `workflow_run`, other branches, a bare `push:` - is refused, and so is any form the checker cannot read (it fails closed: the `on:` block must be written in block style). The check has its own tests (`python3 .github/scripts/test_check_workflow_triggers.py`), including one that runs it over the real workflow files. Today [Release](#the-release-workflow) uses the first shape, [Check](#check-after-a-merge-to-main) the third and the [daily vulnerability check](#the-daily-vulnerability-check) the last.
+Everything else - `pull_request`, `schedule` or `workflow_dispatch` in any other file, `pull_request_target` anywhere, `workflow_run`, other branches, a bare `push:` - is refused, and so is any form the checker cannot read (it fails closed: the `on:` block must be written in block style). The check has its own tests (`python3 .github/scripts/test_check_workflow_triggers.py`), including one that runs it over the real workflow files. Today [Release](#the-release-workflow) uses the first shape, [Check](#check-after-a-merge-to-main) the third, [the pull request checks](#the-checks-of-a-pull-request) the fifth and the [daily vulnerability check](#the-daily-vulnerability-check) the last.
 
 **Why a release is started by an rc tag.** A pushed `vX.Y.Z` tag started the release until v4.6.0, which made the final tag the first thing to exist and the last thing anyone could take back: a failure after it left the version used up and the release half-published. An rc tag costs nothing to use up - a failed or rejected rc is followed by the next - and the final tag is made last, by the run, only after the build passed and both gates were approved ([The approval gates](#the-approval-gates)). For v4.6.0 the release was briefly started by hand (`workflow_dispatch` on `main`); the rc tag replaced that before it was released, so the run builds the release branch's commit before `main` moves, and `main` only moves to a commit that was released.
 
@@ -229,6 +232,24 @@ The whole of `make check` takes about three and a half minutes on a runner (roug
 **Setting it up.** Your public key goes in `.github/allowed_signers` (one line, namespace `shint-check`); the key that signs is `$SHINT_SIGNING_KEY`, else git's `user.signingkey`, else `~/.ssh/id_ed25519`, used through `ssh-keygen`, so a passphrase is asked for or taken from `ssh-agent`. A key used only for this is better than a login key. `make hooks` installs a `pre-push` hook that runs `make attest` when you push `main` or a release tag without a valid report; it is a convenience (a hook lives on one machine and `--no-verify` skips it), and `SHINT_SKIP_ATTEST=1` skips it on purpose. The gate is CI, not the hook: the Release workflow's guard checks the same report on the rc's commit, so a release cannot be built from a commit without one.
 
 **What a signature proves, honestly.** That the holder of the key stands behind this report for this tree - not that the tests were run honestly: `make attest` is what runs them, and anyone holding the key could sign a report they made up. It is the maintainer's word, made checkable and unforgeable by anyone else, not a proof. And Linux is then covered only by the short subset. That matters: the first runs of `make check` on a runner found two problems a Mac never shows (a battery case whose 500 KB argument Linux refuses, and shellcheck findings). So a direct push to `main`, or any commit without a valid report, still gets the full run.
+
+## The checks of a pull request
+
+`.github/workflows/pull-request.yaml`
+
+`on: pull_request: branches: [main]`: it runs when a pull request into `main` is opened, and again for every push to it (a new push cancels the run of the one before). Nothing else starts it. Its result shows on the pull request, as three checks, and nowhere else: it opens no issue, posts nothing and publishes nothing.
+
+| Job | What it does |
+|---|---|
+| `make check` | Installs the same tools as [Check](#check-after-a-merge-to-main) - `golangci-lint` v2.15.0, `govulncheck`, `actionlint`, the packaging tools and Hadolint - and runs the whole **`make check`** on Linux: the tests with the race detector, the black-box battery, lint with gosec for every operating system shint builds for, `govulncheck`, the documentation and workflow checks. There is no quick path: a pull request has no signed local report. |
+| `govulncheck` | [`golang/govulncheck-action`](https://github.com/golang/govulncheck-action) on its own, as in the Release workflow, so a vulnerability is a check of its own on the pull request and not one line in `make check`'s log. |
+| `go test (macos-latest)`, `go test (windows-latest)` | `go test ./...` on macOS and Windows, which `make check` - on Linux - cannot run. |
+
+**What it may do.** Since a pull request can come from anyone, the file is held to a rule of its own by the [trigger check](#the-workflow-trigger-rule): `pull_request` and never `pull_request_target` (which runs with this repository's token and secrets, whatever the pull request contains), `permissions: contents: read` at the top and in every job, no secret and no environment. Checkout keeps no credential (`persist-credentials: false`).
+
+**What a pull request can change.** For `pull_request`, GitHub runs the workflow files *of the pull request's own merge commit*: a pull request can change what its checks run, or add a workflow of its own. That is GitHub's design, and it is why the limits come from GitHub and not from this file: a pull request from a fork gets a **read-only token and no secrets** whatever its files say, and its runs wait for the maintainer's approval (Settings > Actions > General > *Approval for running fork pull request workflows*, set to every outside contributor). A branch of this repository itself can only be pushed by someone with write access, who could push anything already. The trigger check keeps the file on `main` honest; reading the pull request's changes to `.github/` before approving its run is the maintainer's part.
+
+**It does not replace a release's checks.** A green pull request is merged into a branch that is checked again: by Check after it reaches `main`, and by `make attest` and the Release workflow on release day.
 
 ## Failure issues
 
@@ -562,8 +583,8 @@ The Makefile is the single place these are defined; see [Testing](tech-testing.m
 
 ## What CI does not do
 
-- **It does not run the tests before a merge.** The Release workflow lints, checks vulnerabilities and builds; it does not run `go test`. [Check](#check-after-a-merge-to-main) runs the whole suite, but only after a push to `main`; nothing runs on a branch or a pull request. Run `make check` locally first ([Testing](tech-testing.md#running-the-tests)).
-- **It does not run on branches or pull requests**, so problems surface after a merge or at tag time. (`main` does not pick up workflow runs from other branches either: a workflow file on a branch does nothing until it is merged, and only an rc tag starts a release - or, for the daily vulnerability check alone, its schedule.)
+- **It does not run the tests for a branch.** The Release workflow lints, checks vulnerabilities and builds; it does not run `go test`. [Check](#check-after-a-merge-to-main) runs the whole suite after a push to `main`, and [the pull request checks](#the-checks-of-a-pull-request) for a pull request into `main`; a branch pushed without one runs nothing. Run `make check` locally first ([Testing](tech-testing.md#running-the-tests)).
+- **It does not run on branches**, so without a pull request problems surface after a merge or at tag time. (A workflow file on a branch does nothing until it is merged - except in a pull request into `main`, whose checks run the pull request's own copy of the workflows, read-only; see [What a pull request can change](#the-checks-of-a-pull-request). Only an rc tag starts a release, and for the daily vulnerability check alone, its schedule.)
 - **It does not release just any run.** A run started by anything but an rc tag, on a commit not stamped, not attested or not on top of `main`, or on a version already released is refused by the [guard](#the-release-guard) before anything is built.
 - **It does not publish on its own.** Nothing is published until the maintainer approves the draft, and nothing but the rc's pre-release until the second approval ([The approval gates](#the-approval-gates)); a build that fails publishes nothing.
 - **It cannot un-publish.** A publish step that fails after the approval leaves the rest of the publish phase to re-run (the release itself is already out); see [Releases and tagging](tech-release.md#when-a-release-goes-wrong).
