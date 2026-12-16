@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
-	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 )
 
 const ipArpModule = "ip-arp"
@@ -75,7 +74,7 @@ func Neighbours(jsonoutput *bool, iface string) (ok bool) {
 		failure = err.Error()
 	case failure != "":
 	case len(stats) == 0 && iface != "":
-		failure = "no neighbours known on " + term.Escape([]byte(iface))
+		failure = "no neighbours known on " + lib.Escape([]byte(iface))
 	case len(stats) == 0:
 		failure = "this machine knows no neighbours"
 	}

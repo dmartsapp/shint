@@ -183,7 +183,7 @@ func HTTP(bind string, port int, maxRequests int, idleTimeout int, jsonoutput *b
 		// The method and the path are the client's, decoded (%1b is an escape, %0a a line
 		// break): escaped, they cannot act on the terminal or forge a log line. The error
 		// may quote them. JSON needs none of this: encoding/json escapes control characters.
-		method, path, why := term.Escape([]byte(e.method)), term.Escape([]byte(e.path)), term.Escape([]byte(e.err))
+		method, path, why := lib.Escape([]byte(e.method)), lib.Escape([]byte(e.path)), lib.Escape([]byte(e.err))
 		if e.served {
 			fmt.Println(lib.LogWithTimestamp(listenHTTPModule, "request "+lib.Fields("method", method, "path", path, "status", e.status, "status_text", statusText, "remote", e.remote, "bytes_received", received, "bytes_sent", sent, "time_taken", e.processing), false))
 			return

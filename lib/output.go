@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Authoritative is who runs the DNS for a name: the zone the name belongs to and
@@ -757,7 +759,12 @@ func LogWithLevel(module, level, message string) string {
 
 // Fields renders a uniform, greppable "key=value" suffix used by every
 // module's per-attempt log line, e.g. Fields("host", ip, "port", 443, "time", d).
-// Values are formatted with %v except strings containing whitespace, which are quoted.
+// Values are formatted with %v; a string containing whitespace is quoted, and any
+// other value holding something that does not print - a control character, a byte
+// that is not UTF-8 - is escaped as Escape does. A value is as often what a
+// server, a packet or a certificate said as what shint worked out, and raw, an
+// escape sequence in it would act on the terminal and a line break would forge a
+// log line. A value that is already escaped comes out as it went in.
 func Fields(kv ...any) string {
 	if len(kv)%2 != 0 {
 		panic("lib.Fields: odd number of arguments")
@@ -768,11 +775,61 @@ func Fields(kv ...any) string {
 		val := kv[i+1]
 		str := fmt.Sprint(val)
 		if s, ok := val.(string); ok && strings.ContainsAny(s, " \t") {
-			str = strconv.Quote(s)
+			str = strconv.Quote(s) // escapes what does not print, too
+		} else if !isPrintable(str) {
+			str = Escape([]byte(str))
 		}
 		parts = append(parts, key+"="+str)
 	}
 	return strings.Join(parts, " ")
+}
+
+// Escape renders bytes that came from somewhere else - a packet, a DNS record,
+// a certificate - as one line that is safe to print: printable text as it is,
+// and everything else escaped: \n \r \t for line breaks and tabs, \xNN for other
+// control characters and for bytes that are not valid UTF-8, \uNNNN for
+// non-printable characters above 0x7F. Written raw, such bytes garble the
+// terminal, let escape sequences act on it and let a line break forge a log
+// line; escaped they can do none of those. Its result is printable, so escaping
+// it again changes nothing. It neither trims nor truncates.
+func Escape(b []byte) string {
+	var sb strings.Builder
+	for len(b) > 0 {
+		r, size := utf8.DecodeRune(b)
+		switch {
+		case r == utf8.RuneError && size == 1:
+			fmt.Fprintf(&sb, "\\x%02x", b[0])
+		case r == '\n':
+			sb.WriteString(`\n`)
+		case r == '\r':
+			sb.WriteString(`\r`)
+		case r == '\t':
+			sb.WriteString(`\t`)
+		case r < 0x20 || r == 0x7f:
+			fmt.Fprintf(&sb, "\\x%02x", r)
+		case !unicode.IsPrint(r):
+			fmt.Fprintf(&sb, "\\u%04x", r)
+		default:
+			sb.WriteRune(r)
+		}
+		b = b[size:]
+	}
+	return sb.String()
+}
+
+// isPrintable is whether Escape would leave s as it is.
+func isPrintable(s string) bool {
+	for i, r := range s {
+		if r == utf8.RuneError {
+			if _, size := utf8.DecodeRuneInString(s[i:]); size == 1 {
+				return false
+			}
+		}
+		if r < 0x20 || r == 0x7f || !unicode.IsPrint(r) {
+			return false
+		}
+	}
+	return true
 }
 
 // LogStats renders the uniform "=== <module> STATISTICS ===" summary banner

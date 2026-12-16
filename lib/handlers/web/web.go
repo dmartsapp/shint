@@ -372,7 +372,7 @@ func printHeaders(url string, status int, proto string, header http.Header) {
 	sort.Strings(names)
 	for _, name := range names {
 		for _, value := range header[name] {
-			fmt.Println(lib.LogWithTimestamp(webModule, "header "+lib.Fields("name", term.Escape([]byte(name)), "value", term.Escape([]byte(value))), false))
+			fmt.Println(lib.LogWithTimestamp(webModule, "header "+lib.Fields("name", lib.Escape([]byte(name)), "value", lib.Escape([]byte(value))), false))
 		}
 	}
 }

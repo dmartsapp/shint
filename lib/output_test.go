@@ -2,6 +2,7 @@ package lib
 
 import (
 	"bytes"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -59,6 +60,48 @@ func TestFieldsQuotesValuesWithSpaces(t *testing.T) {
 	want := `status="200 OK"`
 	if got != want {
 		t.Errorf("Fields() = %q, want %q", got, want)
+	}
+}
+
+// A value can be what a server, a packet or a certificate said: whatever in it
+// does not print is escaped, so it can neither act on the terminal nor forge a
+// log line - with or without a space to make Fields quote it: an NTP server's
+// reference code, a certificate's name, the path a client asked for.
+func TestFieldsEscapesWhatDoesNotPrint(t *testing.T) {
+	for _, tc := range []struct {
+		val  any
+		want string
+	}{
+		{"\x1b[2J", `v=\x1b[2J`},
+		{"/a\nFAKE-LOG-LINE", `v=/a\nFAKE-LOG-LINE`},
+		{"caf\xff", `v=caf\xff`},
+		{"zero\u200bwidth", `v=zero\u200bwidth`},
+		{errors.New("bad\x1b]0;title\x07"), `v=bad\x1b]0;title\x07`},
+		{"two words\x1b", `v="two words\x1b"`},
+		{`already\x1bescaped`, `v=already\x1bescaped`},
+		{"café", "v=café"},
+	} {
+		got := Fields("v", tc.val)
+		if got != tc.want {
+			t.Errorf("Fields(%q) = %q, want %q", tc.val, got, tc.want)
+		}
+		if strings.ContainsAny(got, "\x1b\n\r\x07") {
+			t.Errorf("Fields(%q) = %q: a control character got through", tc.val, got)
+		}
+	}
+}
+
+// Escape's result is printable, so escaping it again changes nothing - which is
+// what lets Fields escape every value without mangling one a handler escaped.
+func TestEscapeIsIdempotent(t *testing.T) {
+	for _, in := range []string{"plain", "\x1b[2J", "a\nb\tc\r", "\xff\xfe", "\u200b\u2028", `back\slash`, "\x00"} {
+		once := Escape([]byte(in))
+		if twice := Escape([]byte(once)); twice != once {
+			t.Errorf("Escape(Escape(%q)) = %q, want %q", in, twice, once)
+		}
+		if !isPrintable(once) {
+			t.Errorf("Escape(%q) = %q: not printable", in, once)
+		}
 	}
 }
 

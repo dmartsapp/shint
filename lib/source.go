@@ -6,7 +6,6 @@ import (
 	"net"
 	"net/netip"
 	"strings"
-	"unicode"
 
 	"github.com/dmartsapp/go-net/iface"
 )
@@ -27,21 +26,7 @@ var (
 // long and easy to get wrong ("Ethernet 2", "Wi-Fi"), so the list is the help.
 // The name is what the user typed, so it is printed escaped.
 func NoSuchInterface(name string, available []string) string {
-	return fmt.Sprintf("no such interface %s (available: %s)", printable(name), strings.Join(available, ", "))
-}
-
-// printable writes s with anything that is not printable escaped, so a name
-// typed with control characters cannot act on the terminal.
-func printable(s string) string {
-	var b strings.Builder
-	for _, r := range s {
-		if unicode.IsPrint(r) {
-			b.WriteRune(r)
-		} else {
-			fmt.Fprintf(&b, "\\x%02x", r)
-		}
-	}
-	return b.String()
+	return fmt.Sprintf("no such interface %s (available: %s)", Escape([]byte(name)), strings.Join(available, ", "))
 }
 
 // SetSourceInterface applies --interface: value is an interface name (any

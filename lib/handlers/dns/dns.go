@@ -21,7 +21,6 @@ import (
 	"github.com/dmartsapp/shint/v4/lib"
 	"github.com/dmartsapp/shint/v4/lib/clock"
 	"github.com/dmartsapp/shint/v4/lib/handlers/internal/pace"
-	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 )
 
 const dnsModule = "dns"
@@ -719,7 +718,7 @@ func printDNSStat(s lib.DNSStats, attempt, iterations int) {
 		records []lib.DNSRecord
 	}{{"answer", s.Answers}, {"authority", s.Authority}} {
 		for _, r := range section.records {
-			fmt.Println(lib.LogWithTimestamp(dnsModule, section.label+" "+lib.Fields("name", r.Name, "type", r.Type, "ttl", r.TTL, "data", term.Escape([]byte(r.Data))), false))
+			fmt.Println(lib.LogWithTimestamp(dnsModule, section.label+" "+lib.Fields("name", r.Name, "type", r.Type, "ttl", r.TTL, "data", lib.Escape([]byte(r.Data))), false))
 		}
 	}
 }

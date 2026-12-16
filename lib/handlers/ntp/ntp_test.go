@@ -144,6 +144,11 @@ func TestReferenceIDs(t *testing.T) {
 	if got := referenceID(1, []byte{'G', 'P', 'S', 0}); got != "GPS" {
 		t.Errorf("stratum 1 reference = %q, want GPS", got)
 	}
+	// The code is the server's four bytes: an escape sequence in them is printed
+	// escaped, not run by the terminal.
+	if got := referenceID(1, []byte("\x1b[2J")); got != `\x1b[2J` {
+		t.Errorf("referenceID(1, ESC[2J) = %q, want it escaped", got)
+	}
 	if got := referenceID(2, []byte{192, 0, 2, 7}); got != "192.0.2.7" {
 		t.Errorf("stratum 2 reference = %q, want 192.0.2.7", got)
 	}

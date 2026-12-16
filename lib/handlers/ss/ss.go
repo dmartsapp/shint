@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/dmartsapp/shint/v4/lib"
-	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 )
 
 const ssModule = "ss"
@@ -284,7 +283,7 @@ func socketFields(s lib.SSStats) []any {
 	}
 	switch {
 	case s.User != "":
-		f = append(f, "user", term.Escape([]byte(s.User)))
+		f = append(f, "user", lib.Escape([]byte(s.User)))
 	case s.UID != nil:
 		f = append(f, "uid", *s.UID)
 	}
@@ -297,7 +296,7 @@ func processName(name string) string {
 	if name == "" {
 		return "?"
 	}
-	return term.Escape([]byte(name))
+	return lib.Escape([]byte(name))
 }
 
 // hostPort is address:port, with an IPv6 address in brackets.

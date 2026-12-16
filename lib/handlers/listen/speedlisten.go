@@ -15,7 +15,6 @@ import (
 	gospeed "github.com/dmartsapp/go-net/speed"
 
 	"github.com/dmartsapp/shint/v4/lib"
-	"github.com/dmartsapp/shint/v4/lib/handlers/internal/term"
 	"github.com/dmartsapp/shint/v4/lib/handlers/speed"
 )
 
@@ -78,9 +77,9 @@ func Speed(bind string, port int, maxTests int, limits SpeedLimits, jsonoutput *
 			}
 			switch {
 			case ev.Refused:
-				fmt.Println(lib.LogWithLevel(listenSpeedModule, lib.LevelWarn, "refused "+lib.Fields("client", r.Client, "reason", term.Escape([]byte(ev.Error)))))
+				fmt.Println(lib.LogWithLevel(listenSpeedModule, lib.LevelWarn, "refused "+lib.Fields("client", r.Client, "reason", lib.Escape([]byte(ev.Error)))))
 			case r.Err != nil:
-				fmt.Println(lib.LogWithTimestamp(listenSpeedModule, "test failed "+lib.Fields("client", r.Client, "error", term.Escape([]byte(lib.ExplainError(r.Err)))), true))
+				fmt.Println(lib.LogWithTimestamp(listenSpeedModule, "test failed "+lib.Fields("client", r.Client, "error", lib.Escape([]byte(lib.ExplainError(r.Err)))), true))
 			default:
 				res := r.Result
 				f := []any{"client", r.Client, "direction", res.Direction, "protocol", ev.Settings.Protocol, "streams", res.Streams, "duration", res.Duration}

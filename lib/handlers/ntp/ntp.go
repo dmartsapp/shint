@@ -119,10 +119,12 @@ func parseNTPReply(b []byte, sent ntpTimestamp) (ntpReply, error) {
 // referenceID names what the server is synchronized to: for stratum 0 and 1 a
 // four-character code (a kiss code, or a clock such as GPS), for a higher
 // stratum the upstream server's IPv4 address - or, when that server is IPv6, a
-// hash of it that only looks like an address.
+// hash of it that only looks like an address. The code is four bytes as the
+// server sent them, escaped: "\x1b[2J" is four bytes too, and raw, it would clear
+// the terminal of whoever asked.
 func referenceID(stratum int, b []byte) string {
 	if stratum <= 1 {
-		return strings.TrimRight(string(b), "\x00 ")
+		return lib.Escape([]byte(strings.TrimRight(string(b), "\x00 ")))
 	}
 	return net.IP(b).String()
 }
