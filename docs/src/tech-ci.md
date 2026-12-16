@@ -263,7 +263,7 @@ FROM golang:{{go}}-alpine@sha256:<digest> AS builder
 
 A tag can be moved: whoever controls an action's repository, or an image's, could otherwise change what the release pipeline runs - and it holds the registry tokens and makes the attestations. A SHA or a digest cannot be moved. `make workflows` (in `make check`) runs `.github/scripts/check-pins.py`, which refuses a `uses:` that is not a commit SHA - a local action (`./...`) or an image by digest excepted - and a `FROM` without a digest.
 
-Pins do not move by themselves: there is no Dependabot. **To move one** - a newer release of an action, or a rebuilt base image:
+Pins do not move by themselves. **Dependabot** (`.github/dependabot.yml`, since v4.6.0) says when one could: once a week at most it opens a pull request per kind - the actions, the base images, the Go modules - for releases at least **14 days old** (its `cooldown`, the same rule as by hand). Its pull requests are notices, never merged into `main` (which moves only at a release): carry the update into the release branch the way below, and the pull request closes by itself once `main` has it. Likewise for the Check workflow's tools: `go install` of `govulncheck` and `actionlint` names a version, and `check-pins.py` refuses `@latest` (or `@master`, `@main`) in any workflow. **To move one** - a newer release of an action, or a rebuilt base image:
 
 1. **An action:** find the release and its commit - `gh api repos/OWNER/REPO/releases/latest --jq .tag_name`, then `gh api repos/OWNER/REPO/git/ref/tags/vX.Y.Z --jq .object` (for an annotated tag, `object.type` is `tag`: one more `gh api repos/OWNER/REPO/git/tags/<sha> --jq .object.sha` gives the commit). Read the release's notes - a new major can change inputs - and check the runtime it declares: `gh api "repos/OWNER/REPO/contents/action.yml?ref=<sha>" --jq .content | base64 -d | grep using:` must say `node24` (or `composite`, whose inner actions are checked the same way). GitHub runs Node.js 20 actions on Node.js 24 with a deprecation warning; v4.6.0 moved every action off Node.js 20 (`setup-go` v7, `upload-artifact` v7, `download-artifact` v8, `build-push-action` v7, `login-action` v4, `setup-buildx-action` v4, `golangci-lint-action` v9, `create-issue-from-file` v6), keeping the rule that a new pin is a release at least two weeks old.
 2. **An image:** its index digest, which covers every platform - `docker buildx imagetools inspect golang:{{go}}-alpine` (the `Digest:` line), or Docker Hub's `https://hub.docker.com/v2/repositories/library/golang/tags/{{go}}-alpine` (`digest`).
@@ -316,7 +316,7 @@ Re-running: **Re-run failed jobs** on the run (or `gh run rerun <id> --failed`) 
 
 #### Verifying a release
 
-Every binary has a `<binary>.sha256` next to it (a line in the format `sha256sum -c` and `shasum -a 256 -c` read), an attestation that `gh attestation verify <file> --repo dmartsapp/shint` checks, and its two SBOMs, each attested too (`--predicate-type https://cyclonedx.org/bom`, or `https://spdx.dev/Document/v2.3`). A release therefore has **89 assets: 18 binaries, each with its checksum file and its two SBOMs (72), the govulncheck report, and each registry's image SBOMs, Grype reports and Dockle checks for two platforms (16)**. v4.2.1 to v4.2.4 had 36 before their SBOMs were added afterwards (see [Software bill of materials](security.md#software-bill-of-materials)), and no image files or report (v4.2.4 has its images' SBOMs since, made afterwards: 80). `make release` checks that every binary has all three, that the images' files and the report are there, and that there are as many binaries as in the release before. Users' instructions are on the [Install page](install.md#verify-your-download). The attestation is created in the same job as the binary, before the checksum file is added, so it covers exactly the bytes that are uploaded; the workflow needs no key or certificate of its own.
+Every binary has a `<binary>.sha256` next to it (a line in the format `sha256sum -c` and `shasum -a 256 -c` read), an attestation that `gh attestation verify <file> --repo dmartsapp/shint` checks, and its two SBOMs, each attested too (`--predicate-type https://cyclonedx.org/bom`, or `https://spdx.dev/Document/v2.3`). A release therefore has **126 assets: 18 binaries, each with its checksum file, its two SBOMs and its attestations as Sigstore bundles (`<binary>.intoto.jsonl`; 90), the eight Linux packages with their checksum files (16) and their attestation (`shint.packages.intoto.jsonl`), the govulncheck report, each registry's image SBOMs, Grype reports and Dockle checks for two platforms (16), and `make attest`'s log and the run's build logs (2)**. v4.2.1 to v4.2.4 had 36 before their SBOMs were added afterwards (see [Software bill of materials](security.md#software-bill-of-materials)), and no image files or report (v4.2.4 has its images' SBOMs since, made afterwards: 80); releases before v4.6.0 have no `.intoto.jsonl` files (their attestations are on GitHub only). `make release` checks that every binary has all four, that the packages' attestation, the images' files and the report are there, and that there are as many binaries as in the release before. Users' instructions are on the [Install page](install.md#verify-your-download). The attestation is created in the same job as the binary, before the checksum file is added, so it covers exactly the bytes that are uploaded; the workflow needs no key or certificate of its own. The job then writes the three attestations' bundles (each `actions/attest` step's `bundle-path`) to `<binary>.intoto.jsonl` and checks the binary against it with `gh attestation verify --bundle`, for each predicate type, before handing it on; `linux-packages` does the same for its one attestation of every package. *.intoto.jsonl is the name OpenSSF Scorecard's Signed-Releases check looks for.
 
 #### Release notes
 
@@ -325,6 +325,13 @@ The notes are assembled by `github-release`, for the draft, and contain, in orde
 1. **What's new**: the changelog's section for the tag (`.github/scripts/changelog-section.sh`); the tagged commit's message only when the changelog has no section for it. For a patch (vX.Y.Z with Z above 0), an **Also in this release: what's new in vX.Y** section follows, with the changelog's sections of the earlier vX.Y releases, newest first (`.github/scripts/changelog-minor.sh`). See [Releases and tagging](tech-release.md).
 2. A **Verify your download** paragraph with the checksum and `gh attestation verify` commands, and the SBOMs.
 3. A **compare link** from the previous tag, and a `git diff --stat` summary (limited to 60,000 characters, to stay under GitHub's release-body size limit).
+
+**A release candidate's page** has the same notes with two parts in place of What's new (`.github/scripts/rc-notes.py`; owner's rule, 2026-12-16):
+
+- **What's new in vX.Y.Z-rc.N**: the changelog entries the rc before it did not have, the ones changed since (*Updated since rc.N-1*) and any it dropped, with a compare link to the code since that rc.
+- **Everything in vX.Y.Z so far, by release candidate**: every entry of the release, under the rc that first brought it, newest rc first, each marked *(updated in rc.K)* when a later rc changed it.
+
+Each earlier rc's changelog is read from its tag (`git show vX.Y.Z-rc.K:CHANGELOG.md`) - every rc that was pushed, a rejected one too. An entry stays the same entry across rcs while it links the same issue or keeps its bold title, so rewording it is an update, not a new entry. rc.1 has no rc before it: its page says so and lists the section once. The final release's page has the release's What's new, as before.
 
 (Until v4.4.0 a build status table followed What's new, a row per platform. It could only ever say "Success": the release is not created unless every platform built. The failure issue is where a failed platform shows now.)
 
@@ -478,6 +485,25 @@ A vulnerability counts when shint's code calls the vulnerable function; one only
 
 `make vulncheck-daily` runs the same check locally and prints the report, touching nothing on GitHub. The script's tests run in `make workflows`.
 
+## OpenSSF Scorecard
+
+**Scorecard** (`.github/workflows/scorecard.yaml`, since v4.6.0) runs [OpenSSF Scorecard](https://scorecard.dev) after every merge to `main` - the push-to-main shape of [the trigger rule](#the-workflow-trigger-rule), so in practice once a release - publishes the result to scorecard.dev, where the [viewer](https://scorecard.dev/viewer/?uri=github.com/dmartsapp/shint) shows every check, what it found and how to fix it, and keeps it as the run's artifact (`scorecard.json`, 90 days). The README's badge reads the published score. It builds nothing, has no secret and grants `id-token: write` (to sign the result it sends) and `contents: read`, nothing at the top.
+
+**Scorecard's API refuses a result from a workflow that breaks its rules**, so keep the file as it is: no top-level `env:` or `defaults:`, no write permission at the top, `id-token: write` only in the job that runs `scorecard-action`, an Ubuntu runner, and no step but `actions/checkout`, `actions/upload-artifact`, `github/codeql-action/upload-sarif`, `step-security/harden-runner` and `ossf/scorecard-action`.
+
+What moves the score, and what does not:
+
+| Check | Where shint stands |
+|---|---|
+| Pinned-Dependencies, Token-Permissions, Dangerous-Workflow, Binary-Artifacts, Security-Policy, License, Packaging, Vulnerabilities, Maintained | Met: every action by SHA, every image by digest, every `go install` by version; nothing granted at the top of a workflow |
+| Fuzzing | Met by the [fuzz tests](tech-testing.md#fuzz-tests) |
+| Dependency-Update-Tool | Met by `.github/dependabot.yml` |
+| Signed-Releases | Counts the last five releases with a `*.intoto.jsonl` file: from v4.6.0 every one has them, so it rises with each release |
+| SAST | Looks for a code-scanning workflow file or checks on pull requests; CodeQL runs as GitHub's default setup, with neither, so it scores 0 |
+| Code-Review, Branch-Protection | Want every change approved by a second person before `main`; with one maintainer they stay low |
+| CII-Best-Practices | The [OpenSSF Best Practices](https://www.bestpractices.dev) badge, a questionnaire the maintainer fills in |
+| Contributors, CI-Tests | Count contributing organisations and checks on pull requests: not something to change |
+
 ## Automation GitHub manages
 
 A few more things run that are **not defined by files in this repository**; they are switched on in the repository settings. None of them builds or publishes a release, and none is started by a `release/**` branch:
@@ -487,7 +513,7 @@ A few more things run that are **not defined by files in this repository**; they
 | CodeQL | GitHub's "default setup" code scanning of the workflow files, the Go code and the Python scripts (Go and Python since 2026-12-14); it appears in the Actions list as a dynamic workflow on pushes to `main`, on pull requests to it and on a weekly schedule. Its threat model is **remote**, GitHub's default: the threat model "remote and local" counts every command-line argument, environment variable and file as an attacker's, and so flagged 57 places where shint and its scripts do what the person running them asked, with that person's own permissions - shint never asks for more. With **remote**, two were left, both dismissed with their reasons: `tls` skipping verification in the handshake (on purpose: it shows an untrusted certificate, then verifies the chain itself) and the trigger check printing a secret's name (never a value). A finding is reviewed and fixed or dismissed with its reason, in the repository's Security tab. |
 | pages-build-deployment | Publishes the [documentation site](tech-docs.md) from `main` after a push. |
 | Graph update | Keeps GitHub's dependency graph current after a push to `main`. |
-| Dependabot | Opens pull requests to update Go module dependencies (branches named `dependabot/go_modules/...`). |
+| Dependabot security updates | Opens a pull request when a Go module shint uses has a published vulnerability (branches named `dependabot/go_modules/...`). The weekly version updates are this repository's own, in `.github/dependabot.yml` ([Pinned actions and images](#pinned-actions-and-images)). |
 
 ## Watching a release
 

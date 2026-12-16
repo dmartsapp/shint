@@ -32,6 +32,7 @@ There are 337 top-level Go tests: 261 in the command packages under `lib/handler
 | `make hooks` | Installs the `pre-push` hook: pushing `main` or a release tag with no valid signed report runs `make attest` first | git |
 | `make profile` | Runtime stats and profiles of this tree's build, and the machine they ran on ([Profiling](#profiling)); `make release` runs it for every release | Go, python3 |
 | `make coverage` | The Go tests' coverage, in total and per package: the [Test coverage](tech-coverage.md) page and the README's coverage badge; `make release` runs it for every release | Go, python3 |
+| `make fuzz` | Every [fuzz test](#fuzz-tests) on generated input, `FUZZTIME` each (default `30s`), one after another - `make check` runs them over their seeds only | Go |
 | `make check-quick` | What CI runs when that receipt exists: `gofmt`, `go vet` (this OS only), `go test` for the CLI tests and `lib`, the battery's command-line groups A to D, `govulncheck`, the docs check | Go, python3 |
 
 `make check` takes about two minutes on an 8-core laptop: about a minute for the stages side by side, then the battery's 50 s. `.github/scripts/parallel.py` runs the stages, and the workflow checks inside `make workflows`, as many at a time as there are CPUs; each one's output is held and printed whole, in the order the Makefile lists them, so the log reads as if they ran one after another - the [signed report](tech-ci.md#the-signed-local-check-report) is built from it. A failure is named again at the end, with its exit status. `PARALLEL_JOBS=1 make check` runs everything one at a time, as it did until v4.6.0 (about four and a half minutes). The battery runs after the rest, not beside it: its timing cases want the machine to themselves. The first thing it does is check that the tools are installed and prints the install command for any that are not: `golangci-lint` (it must be **v2.15.0**, the version CI pins - a different version is refused), `govulncheck`, `actionlint`, and `python3`. A tool that is not on `PATH` can be named: `make check GOLANGCI_LINT=/path/to/golangci-lint`.
@@ -124,6 +125,21 @@ Two package-level variables exist only so tests can control time and slowness de
 Each invocation is judged against rules that hold for every command - no panic, exit status 0, 1 or 2, `--json` prints one valid document, a usage error goes to stderr, exit 1 comes with an `ERROR` line and exit 0 without one, nothing hangs - plus what the case itself expects. Cases that open hundreds of connections, or time something, run after the parallel ones, in lanes: one lane per group (all the `ping` cases share one, as ICMP is one socket table), the lanes side by side - half as many at a time as there are CPUs - and the cases in a lane one at a time. `--lanes 1` runs them all one at a time, as before v4.6.0 (about 110 s instead of 50 s).
 
 **Known issues.** The battery was written by hunting for bugs, so some cases fail because of bugs that are open on the issue tracker. Each is listed in `test/battery/known_issues.py` with its issue number and **must keep failing**: the run is green while the bug exists, and turns red when the case starts to pass, telling you to delete the line. Anything failing that is not listed fails the run. So a fix and its line in the list change in the same commit, and a new bug found by the battery is added to the list with its issue. Details for adding a case are in `test/battery/README.md`.
+
+## Fuzz tests
+
+**Every parser that reads what someone else wrote has a fuzz test**: a Go test, `func FuzzXxx(f *testing.F)`, that runs on input made up by Go's fuzzer, looking for what the hand-written cases did not think of. `go test` - and so `make check` - runs each one over its seeds, like any other test; `make fuzz` (`.github/scripts/fuzz.sh`) runs every one on generated input for `FUZZTIME` (default `30s`). An input that breaks one is saved in the package's `testdata/fuzz/<FuzzName>/`; committed with the fix, it is a seed from then on, so it is tested by every `make check` after.
+
+They check more than "does not panic". Each asserts what its parser promises:
+
+| Fuzz test | Reads | Asserts |
+|---|---|---|
+| `FuzzParseNTPReply` | An NTP server's 48-byte reply | No panic; the reference code and every error are printable (a stratum-1 server chooses those four bytes); an accepted reply is a synchronized server's: stratum 1-15, version 1-4, a transmit time |
+| `FuzzParseProcNet`, `FuzzParseWinTable`, `FuzzParseFreeBSD`, `FuzzParseNetBSD`, `FuzzParseOpenBSD` | The kernel's socket tables (`ss`): `/proc/net` text, Windows' and the BSDs' binary records | No panic and no read past the end, whatever the bytes: a table whose layout moved is refused, not a crash |
+| `FuzzEscape`, `FuzzFields`, `FuzzPreview` | Bytes from the network, as printed | The result is one printable line; escaping twice changes nothing; plain text is left as it is |
+| `FuzzParseTargets`, `FuzzParseSubnets`, `FuzzParseURL`, `FuzzParseDNSServer` | `nmap` targets, `cidr` prefixes, `web` URLs, `dns @server` | Refusals are printable; what is accepted is what the command needs (a masked prefix, at most a /16 to sweep; an http(s) URL with a host; a host and a valid port, and a zone only when it is an interface here - the fuzzer's first find), and `cidr` can describe any prefix it accepts, `::/0` too |
+| `FuzzParsePorts`, `FuzzParseHexPayload`, `FuzzParseMAC` | `--ports`, `udp --hex`, a MAC address | What is accepted reads back the same: ports written by `PortsText`, bytes written as hex, a MAC written as `aa:bb:cc:dd:ee:ff` |
+| `FuzzParseByteSize`, `FuzzParseBitrate` | Sizes and rates (`--bs`, `--bitrate`) | An accepted value is in range and never negative - `--bitrate NaN` was accepted, and became 0 (no pacing) on arm64 and a negative rate on amd64 |
 
 ## The live smoke test
 
