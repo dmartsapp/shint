@@ -21,7 +21,7 @@ func fsTypeName(dir string) (string, bool) {
 	if unix.Statfs(dir, &s) != nil {
 		return "", false
 	}
-	if name, ok := linuxMagic[uint32(s.Type)]; ok {
+	if name, ok := linuxMagic[uint32(s.Type)]; ok { //nolint:gosec // G115: f_type is a 32-bit magic number, signed on some systems
 		return name, false
 	}
 	return "", false
@@ -43,7 +43,7 @@ func mountinfoType(dir, mountinfo string) string {
 	if real, err := filepath.EvalSymlinks(abs); err == nil {
 		abs = real
 	}
-	f, err := os.Open(mountinfo)
+	f, err := os.Open(mountinfo) //nolint:gosec // G304: /proc/self/mountinfo
 	if err != nil {
 		return ""
 	}

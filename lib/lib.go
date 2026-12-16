@@ -283,7 +283,7 @@ func inFlightLimit(max int, limit uint64, ok bool) int {
 	if half < 4 {
 		half = 4 // some progress is better than none, however low the limit
 	}
-	if half > uint64(max) {
+	if half > uint64(max) { //nolint:gosec // G115: max is a positive count
 		return max
 	}
 	return int(half)

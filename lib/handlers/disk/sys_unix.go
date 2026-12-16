@@ -23,7 +23,7 @@ func openWith(path string, create bool, directFlag int, refused string) (f *os.F
 		flag = os.O_RDWR | os.O_CREATE | os.O_EXCL
 	}
 	if directFlag != 0 {
-		f, err = os.OpenFile(path, flag|directFlag, 0o600)
+		f, err = os.OpenFile(path, flag|directFlag, 0o600) //nolint:gosec // G304: the target the user named
 		if err == nil {
 			return f, true, "", nil
 		}
@@ -34,7 +34,7 @@ func openWith(path string, create bool, directFlag int, refused string) (f *os.F
 			flag = os.O_RDWR | os.O_CREATE | os.O_TRUNC // the refused open may already have made it
 		}
 	}
-	f, err = os.OpenFile(path, flag, 0o600)
+	f, err = os.OpenFile(path, flag, 0o600) //nolint:gosec // G304: the target the user named
 	if err != nil {
 		return nil, false, "", err
 	}

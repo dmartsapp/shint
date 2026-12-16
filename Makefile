@@ -266,9 +266,13 @@ test-battery:
 	tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
 	CGO_ENABLED=0 go build -o "$$tmp/shint" . && python3 test/battery/run.py --bin "$$tmp/shint" $(BATTERY_ARGS)
 
+# golangci-lint, gosec included (.golangci.yml), for every system shint is built for: a file
+# built for one system only is linted only when GOOS is that system. Solaris and AIX by their
+# own architectures - Go has neither on arm64. The release's Lint job runs this target too.
+LINT_SYSTEMS = linux/amd64 darwin/arm64 windows/amd64 freebsd/amd64 openbsd/amd64 netbsd/amd64 solaris/amd64 aix/ppc64
 lint:
-	echo "==> golangci-lint"
-	$(GOLANGCI_LINT) run ./...
+	echo "==> golangci-lint, gosec included ($(words $(LINT_SYSTEMS)) systems)"
+	for p in $(LINT_SYSTEMS); do GOOS=$$(dirname $$p) GOARCH=$$(basename $$p) $(GOLANGCI_LINT) run ./... || { echo "golangci-lint: $$p"; exit 1; }; done
 
 # The Dockerfile, through Hadolint: an error-level finding fails; warnings and notes are printed.
 # Skipped, saying so, where hadolint is not installed - Check on main installs it (pinned, in

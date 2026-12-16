@@ -97,7 +97,7 @@ func sendUDP(dest netip.AddrPort, payload []byte, timeoutSeconds int) (int, erro
 // never a deadline; see interrupt.go for how a cancelled run ends.
 func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throttle *bool, timeout int, mac net.HardwareAddr, broadcast netip.Addr, port int) (ok bool) {
 	start := time.Now()
-	dest := netip.AddrPortFrom(broadcast, uint16(port))
+	dest := netip.AddrPortFrom(broadcast, uint16(port)) //nolint:gosec // G115: a port, checked 1 to 65535 by the command
 	packet := MagicPacket(mac)
 	output := lib.LocalJSONOutput{
 		InputParams: lib.InputParams{

@@ -56,7 +56,7 @@ func ParseHexPayload(s string) ([]byte, error) {
 		switch {
 		case r == ' ' || r == ':':
 		case r >= '0' && r <= '9', r >= 'a' && r <= 'f', r >= 'A' && r <= 'F':
-			digits = append(digits, byte(r))
+			digits = append(digits, byte(r)) //nolint:gosec // G115: an ASCII hex digit, checked above
 		default:
 			return nil, fmt.Errorf("--hex: %q is not a hex digit (write the bytes as 00010203ff, or 00 01 02 03 ff, or 00:01:02:03:ff)", r)
 		}
@@ -162,7 +162,7 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 
 	dsts := make([]netip.AddrPort, len(addrs))
 	for i, a := range addrs {
-		dsts[i] = netip.AddrPortFrom(a, uint16(port))
+		dsts[i] = netip.AddrPortFrom(a, uint16(port)) //nolint:gosec // G115: a port, checked 1 to 65535 by the command
 	}
 	prober := newProber(iterations, delay, *throttle, timeout, payload)
 	if !*jsonoutput {

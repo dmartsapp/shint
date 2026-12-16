@@ -3,6 +3,7 @@ package disk
 import (
 	"encoding/binary"
 	"errors"
+	"math"
 	"os"
 	"unsafe"
 
@@ -61,15 +62,17 @@ func labelSize(label []byte) (size int64, logical int, err error) {
 	}
 	secsize := le.Uint32(label[dlSecSize:])
 	sectors := uint64(le.Uint16(label[dlSecPerUnitHi:]))<<32 | uint64(le.Uint32(label[dlSecPerUnit:]))
-	if secsize == 0 || sectors == 0 {
+	// A size past what an int64 holds, or a sector over 64 KiB, is not a real
+	// disk's: it would wrap.
+	if secsize == 0 || sectors == 0 || secsize > 1<<16 || sectors > math.MaxInt64/uint64(secsize) {
 		return 0, 0, errors.New(errBadDisklabel)
 	}
-	return int64(sectors * uint64(secsize)), int(secsize), nil
+	return int64(sectors * uint64(secsize)), int(secsize), nil //nolint:gosec // G115: checked above to fit
 }
 
 // diskIoctl makes an ioctl that fills label. OpenBSD has no syscall(2) since 7.5, so it
 // goes through x/sys/unix's libc ioctl; IoctlSetWinsize is the exported call that hands the
 // kernel a pointer as it is, and the kernel writes the label into the buffer behind it.
 func diskIoctl(f *os.File, req uint, label *[disklabelSize]byte) error {
-	return unix.IoctlSetWinsize(int(f.Fd()), req, (*unix.Winsize)(unsafe.Pointer(label)))
+	return unix.IoctlSetWinsize(int(f.Fd()), req, (*unix.Winsize)(unsafe.Pointer(label))) //nolint:gosec // G103: the label's buffer, for the kernel to fill
 }

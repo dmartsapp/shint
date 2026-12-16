@@ -289,7 +289,7 @@ func lookupHosts(name string) []net.IP {
 	}
 
 	if path := hostsFile(); path != "" {
-		if data, err := os.ReadFile(path); err == nil {
+		if data, err := os.ReadFile(path); err == nil { //nolint:gosec // G304: the system's hosts file
 			for _, line := range strings.Split(string(data), "\n") {
 				line = strings.TrimSpace(line)
 				if idx := strings.IndexByte(line, '#'); idx >= 0 {

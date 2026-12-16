@@ -772,7 +772,7 @@ func Fields(kv ...any) string {
 	parts := make([]string, 0, len(kv)/2)
 	for i := 0; i < len(kv); i += 2 {
 		key := fmt.Sprint(kv[i])
-		val := kv[i+1]
+		val := kv[i+1] //nolint:gosec // G602: len(kv) is even, checked above
 		str := fmt.Sprint(val)
 		if s, ok := val.(string); ok && strings.ContainsAny(s, " \t") {
 			str = strconv.Quote(s) // escapes what does not print, too

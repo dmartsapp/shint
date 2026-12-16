@@ -238,7 +238,7 @@ func parseFreeBSDPcbs(b []byte, protocol string) ([]bsdSocket, error) {
 		var tstate uint32
 		if protocol == "tcp" {
 			inp = r[fbXtInp : fbXtInp+fbXinpcbSize]
-			tstate = uint32(int32(ne.Uint32(r[fbTState:])))
+			tstate = ne.Uint32(r[fbTState:]) // t_state, a C int: its bits as they are
 		}
 		if l := ne.Uint64(inp); l != fbXinpcbSize {
 			return nil, layoutError("FreeBSD", table+" (xinpcb)", l, fbXinpcbSize)
@@ -277,11 +277,11 @@ func parseFreeBSDFiles(b []byte) (map[uint64][]bsdOwner, error) {
 			return nil, fmt.Errorf("the FreeBSD kern.file table ends inside a record")
 		}
 		r := b[at : at+fbXfileSize]
-		if int16(ne.Uint16(r[fbXfType:])) != 2 { // DTYPE_SOCKET
+		if int16(ne.Uint16(r[fbXfType:])) != 2 { //nolint:gosec // G115: f_type, a C short; 2 is DTYPE_SOCKET
 			continue
 		}
 		so := ne.Uint64(r[fbXfData:])
-		owners[so] = append(owners[so], bsdOwner{pid: int(int32(ne.Uint32(r[fbXfPID:]))), fd: int(int32(ne.Uint32(r[fbXfFD:]))), uid: ne.Uint32(r[fbXfUID:])})
+		owners[so] = append(owners[so], bsdOwner{pid: int(int32(ne.Uint32(r[fbXfPID:]))), fd: int(int32(ne.Uint32(r[fbXfFD:]))), uid: ne.Uint32(r[fbXfUID:])}) //nolint:gosec // G115: C ints, read back as ones
 	}
 	sortOwners(owners)
 	return owners, nil
@@ -345,7 +345,7 @@ func parseNetBSDPcbs(b []byte, protocol, family string) ([]bsdSocket, error) {
 	for at := 0; at < len(b); at += nbKinfoPcb {
 		r := b[at : at+nbKinfoPcb]
 		s := bsdSocket{so: ne.Uint64(r[nbPcbSockaddr:])}
-		s.stat = bsdStat(protocol, family, uint32(int32(ne.Uint32(r[nbPcbTstate:]))),
+		s.stat = bsdStat(protocol, family, ne.Uint32(r[nbPcbTstate:]), // ki_tstate, a C int: its bits as they are
 			sockaddrPort(r[nbPcbSrc:], v6), sockaddrPort(r[nbPcbDst:], v6),
 			ne.Uint64(r[nbPcbRcvq:]), ne.Uint64(r[nbPcbSndq:]))
 		out = append(out, s)
@@ -367,7 +367,7 @@ func parseNetBSDFiles(b []byte) (map[uint64][]bsdOwner, error) {
 			continue
 		}
 		so := ne.Uint64(r[nbFileData:])
-		owners[so] = append(owners[so], bsdOwner{pid: int(int32(ne.Uint32(r[nbFilePID:]))), fd: int(int32(ne.Uint32(r[nbFileFD:]))), uid: ne.Uint32(r[nbFileUID:])})
+		owners[so] = append(owners[so], bsdOwner{pid: int(int32(ne.Uint32(r[nbFilePID:]))), fd: int(int32(ne.Uint32(r[nbFileFD:]))), uid: ne.Uint32(r[nbFileUID:])}) //nolint:gosec // G115: C ints, read back as ones
 	}
 	sortOwners(owners)
 	return owners, nil
@@ -382,7 +382,7 @@ func parseNetBSDProcs(b []byte) (map[int]string, error) {
 	names := map[int]string{}
 	for at := 0; at < len(b); at += nbKinfoProc2 {
 		r := b[at : at+nbKinfoProc2]
-		names[int(int32(ne.Uint32(r[nbProcPID:])))] = cString(r[nbProcComm : nbProcComm+nbCommLen])
+		names[int(int32(ne.Uint32(r[nbProcPID:])))] = cString(r[nbProcComm : nbProcComm+nbCommLen]) //nolint:gosec // G115: C ints, read back as ones
 	}
 	return names, nil
 }
@@ -456,7 +456,7 @@ func parseOpenBSDRecords(b []byte, view string) ([]obRecord, error) {
 		remote := netip.AddrPortFrom(bsdAddr(r[obFaddr:], v6), wordPort(ne.Uint32(r[obFport:])))
 		rec := obRecord{
 			stat:  bsdStat(protocol, family, ne.Uint32(r[obTState:]), local, remote, ne.Uint64(r[obRcvCC:]), ne.Uint64(r[obSndCC:])),
-			owner: bsdOwner{pid: int(int32(ne.Uint32(r[obPID:]))), fd: int(int32(ne.Uint32(r[obFD:]))), uid: ne.Uint32(r[obUID:]), name: cString(r[obComm : obComm+obCommLen])},
+			owner: bsdOwner{pid: int(int32(ne.Uint32(r[obPID:]))), fd: int(int32(ne.Uint32(r[obFD:]))), uid: ne.Uint32(r[obUID:]), name: cString(r[obComm : obComm+obCommLen])}, //nolint:gosec // G115: C ints, read back as ones
 		}
 		// The protocol control block's address ties the two views together
 		// exactly, but only root is shown it: anyone else sees -1.
@@ -542,6 +542,6 @@ func parseOpenBSD(sockets, owners []byte, names func(uint32) string) ([]lib.SSSt
 // field: the low 16 bits, as they lie in memory, read big-endian.
 func wordPort(v uint32) uint16 {
 	var b [2]byte
-	binary.NativeEndian.PutUint16(b[:], uint16(v))
+	binary.NativeEndian.PutUint16(b[:], uint16(v)) //nolint:gosec // G115: the low 16 bits, as the comment says
 	return binary.BigEndian.Uint16(b[:])
 }

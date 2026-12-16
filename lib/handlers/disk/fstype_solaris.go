@@ -14,7 +14,7 @@ func fsTypeName(dir string) (string, bool) {
 		if c == 0 {
 			break
 		}
-		name = append(name, byte(c))
+		name = append(name, byte(c)) //nolint:gosec // G115: a C char, read back as a byte
 	}
 	return string(name), false
 }

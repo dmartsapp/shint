@@ -17,7 +17,7 @@ func openFile(path string, create bool) (*os.File, bool, string, error) {
 func deviceInfo(f *os.File) (size int64, logical int, err error) {
 	fd := f.Fd()
 	logical, _ = unix.IoctlGetInt(int(fd), unix.DIOCGSECTORSIZE)
-	if _, _, e := syscall.Syscall(syscall.SYS_IOCTL, fd, uintptr(unix.DIOCGMEDIASIZE), uintptr(unsafe.Pointer(&size))); e != 0 {
+	if _, _, e := syscall.Syscall(syscall.SYS_IOCTL, fd, uintptr(unix.DIOCGMEDIASIZE), uintptr(unsafe.Pointer(&size))); e != 0 { //nolint:gosec // G103: a pointer to a local, for the call to fill
 		size = seekSize(f)
 	}
 	return size, logical, nil

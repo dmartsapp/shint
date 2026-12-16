@@ -22,7 +22,7 @@ There are 337 top-level Go tests: 261 in the command packages under `lib/handler
 
 | Command | What it runs | Needs |
 |---|---|---|
-| `make check` | Everything below except the live test: the tool check; then side by side `gofmt`, `go vet` (also for Windows, FreeBSD and Solaris, so every test file compiles on every kind of target), `go test -race ./...`, `golangci-lint`, Hadolint on the `Dockerfile` (skipped, saying so, where `hadolint` is not installed - Check on main and the release gates run it), `govulncheck`, the documentation tests and check, and the workflow checks; then the black-box battery on its own | the tools below; no network for the tests (`govulncheck` reads the vulnerability database) |
+| `make check` | Everything below except the live test: the tool check; then side by side `gofmt`, `go vet` (also for Windows, FreeBSD and Solaris, so every test file compiles on every kind of target), `go test -race ./...`, `golangci-lint` (gosec included, for each of the eight systems shint is built for), Hadolint on the `Dockerfile` (skipped, saying so, where `hadolint` is not installed - Check on main and the release gates run it), `govulncheck`, the documentation tests and check, and the workflow checks; then the black-box battery on its own | the tools below; no network for the tests (`govulncheck` reads the vulnerability database) |
 | `make test-live` | The [live smoke test](#the-live-smoke-test) | the internet and unprivileged ICMP |
 | `make test-full` | `make check`, then `make test-live` - run this before a release | both |
 | `make test` | The Go tests with the race detector, then the [black-box battery](#the-black-box-battery) | Go, python3 |
@@ -213,7 +213,7 @@ The [Slack notifier](tech-ci.md#slack-notification) has its own tests, `test_not
 
 ## Lint and vulnerability checks
 
-`golangci-lint` (v2.15.0, default linters) and `govulncheck` gate every release in CI ([CI/CD workflows](tech-ci.md)). `make lint` and `make vuln` run them locally, as part of `make check`; CI will not tell you about a failure until the tag is already pushed.
+`golangci-lint` (v2.15.0: the default linters and [gosec](https://github.com/securego/gosec), set in `.golangci.yml`, run once for each system shint is built for - a file built for one system only is linted only when `GOOS` is that system) and `govulncheck` gate every release in CI ([CI/CD workflows](tech-ci.md)). `make lint` and `make vuln` run them locally, as part of `make check`; CI will not tell you about a failure until the tag is already pushed.
 
 ## Writing a good test here
 

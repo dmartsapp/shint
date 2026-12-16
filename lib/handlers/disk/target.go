@@ -93,10 +93,10 @@ func (r *run) roomFor(dir string, need int64) int64 {
 		r.fail("refused " + lib.Fields("target", dir, "reason", "cannot tell how much space is free: "+term.Reason(err)))
 		return -1
 	}
-	room := int64(free) - int64(total)/100*minFreePercent
+	room := int64(free) - int64(total)/100*minFreePercent //nolint:gosec // G115: bytes of a filesystem, far below 2^63
 	if room < need {
 		r.fail("refused " + lib.Fields("target", dir, "reason", fmt.Sprintf("%s of files would leave less than %d%% of the filesystem free (%s free of %s)",
-			bytesText(need), minFreePercent, bytesText(int64(free)), bytesText(int64(total)))))
+			bytesText(need), minFreePercent, bytesText(int64(free)), bytesText(int64(total))))) //nolint:gosec // G115: bytes of a filesystem, far below 2^63
 		return -1
 	}
 	return room

@@ -25,6 +25,17 @@ func TestTheSizeFromADisklabel(t *testing.T) {
 	if size, _, _ = labelSize(label); size != 20<<30+(1<<32)*512 {
 		t.Errorf("with the high sector bits: %d", size)
 	}
+	le.PutUint32(label[dlSecSize:], 1<<20) // no disk has megabyte sectors
+	if _, _, err = labelSize(label); err == nil {
+		t.Error("a 1 MiB sector was read")
+	}
+	le.PutUint32(label[dlSecSize:], 1<<16) // 2^48 - 1 sectors of 64 KiB: past an int64
+	le.PutUint16(label[dlSecPerUnitHi:], 0xffff)
+	le.PutUint32(label[dlSecPerUnit:], 0xffffffff)
+	if size, _, err = labelSize(label); err == nil {
+		t.Errorf("a size that wraps was read: %d", size)
+	}
+	le.PutUint32(label[dlSecSize:], 512)
 	le.PutUint32(label[dlMagic2:], 0)
 	if _, _, err = labelSize(label); err == nil {
 		t.Error("a label without its second magic number was read")

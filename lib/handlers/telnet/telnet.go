@@ -124,7 +124,7 @@ func Run(ctx context.Context, jsonoutput *bool, iterations int, delay int, throt
 
 	dsts := make([]netip.AddrPort, len(addrs))
 	for i, a := range addrs {
-		dsts[i] = netip.AddrPortFrom(a, uint16(port))
+		dsts[i] = netip.AddrPortFrom(a, uint16(port)) //nolint:gosec // G115: a port, checked 1 to 65535 by the command
 	}
 	checker := newChecker(iterations, delay, *throttle, timeout)
 	if !*jsonoutput {

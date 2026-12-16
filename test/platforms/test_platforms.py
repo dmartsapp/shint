@@ -127,7 +127,7 @@ class Results(unittest.TestCase):
                                                            lines=["PASS  a", "PASS  b", "SKIP  c"])), [])
 
     def test_a_byte_order_mark_and_crlf_are_read(self):
-        self.assertEqual(P.validate_results(self.p, "﻿" + filled().replace("\n", "\r\n")), [])
+        self.assertEqual(P.validate_results(self.p, "\ufeff" + filled().replace("\n", "\r\n")), [])
 
     def test_counts_must_match_the_lines(self):
         errors = P.validate_results(self.p, filled(passed=5))

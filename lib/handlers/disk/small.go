@@ -77,7 +77,7 @@ func (t *target) create(name string) (*os.File, error) {
 		f, _, _, err := openFile(name, true)
 		return f, err
 	}
-	return os.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o600)
+	return os.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o600) //nolint:gosec // G304: a file of the run's own, in the target the user named
 }
 
 func (t *target) open(name string) (*os.File, error) {
@@ -85,7 +85,7 @@ func (t *target) open(name string) (*os.File, error) {
 		f, _, _, err := openFile(name, false)
 		return f, err
 	}
-	return os.Open(name)
+	return os.Open(name) //nolint:gosec // G304: a file of the run's own, in the target the user named
 }
 
 // files is one worker of a small-file phase: file after file in its own
@@ -95,7 +95,7 @@ func (w *worker) files() {
 	t, j := w.t, w.j
 	size := int(t.fileSize)
 	buf := alignedBuffer(size, Alignment)
-	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), uint64(w.id)))
+	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), uint64(w.id))) //nolint:gosec // G404, G115: which file is next, not a secret
 	pace := newPacer(w.r.o.Rate)
 	var cursor int64
 	for w.going() {
@@ -170,7 +170,7 @@ func (w *worker) one(name string, buf []byte) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	w.r.pool.fill(buf, 0, uint64(w.j.created+1)<<8|uint64(w.id))
+	w.r.pool.fill(buf, 0, uint64(w.j.created+1)<<8|uint64(w.id)) //nolint:gosec // G115: counters, not negative
 	n, err := f.WriteAt(buf, 0)
 	if err == nil {
 		err = f.Sync() // a file is made when it is on the disk

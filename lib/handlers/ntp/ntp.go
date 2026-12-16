@@ -36,8 +36,8 @@ type ntpTimestamp uint64
 // toNTP converts t. NTP seconds wrap in 2036; like every SNTP client, this
 // reads a value whose top bit is clear as 2036-2104 (see fromNTP).
 func toNTP(t time.Time) ntpTimestamp {
-	secs := uint64(t.Unix()+ntpEpochOffset) & 0xffffffff
-	frac := (uint64(t.Nanosecond()) << 32) / 1e9
+	secs := uint64(t.Unix()+ntpEpochOffset) & 0xffffffff //nolint:gosec // G115: NTP seconds wrap in 2036, on purpose (see fromNTP)
+	frac := (uint64(t.Nanosecond()) << 32) / 1e9         //nolint:gosec // G115: 0 to 999999999
 	return ntpTimestamp(secs<<32 | frac)
 }
 

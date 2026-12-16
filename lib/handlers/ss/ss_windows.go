@@ -69,9 +69,9 @@ func extendedTable(proc *windows.LazyProc, af, class uintptr) ([]byte, error) {
 		var p uintptr
 		if size > 0 {
 			buf = make([]byte, size)
-			p = uintptr(unsafe.Pointer(&buf[0]))
+			p = uintptr(unsafe.Pointer(&buf[0])) //nolint:gosec // G103: the buffer, for the call to fill
 		}
-		r, _, _ := proc.Call(p, uintptr(unsafe.Pointer(&size)), 0, af, class, 0)
+		r, _, _ := proc.Call(p, uintptr(unsafe.Pointer(&size)), 0, af, class, 0) //nolint:gosec // G103: a pointer to a local, for the call to fill
 		switch {
 		case r == 0 && buf != nil:
 			return buf, nil

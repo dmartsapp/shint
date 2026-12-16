@@ -18,7 +18,7 @@ import (
 //     Only intended for quick diagnostics against hosts with self-signed
 //     certificates when the CA is not available.
 func Build(cacertPath, certPath, keyPath string, insecure bool) (*tls.Config, error) {
-	cfg := &tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: insecure}
+	cfg := &tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: insecure} //nolint:gosec // G402: --insecure, asked for by name, as curl's -k
 
 	if cacertPath != "" {
 		pool, err := LoadCAPool(cacertPath)
@@ -46,7 +46,7 @@ func Build(cacertPath, certPath, keyPath string, insecure bool) (*tls.Config, er
 // the certificates of a PEM file added, so a self-signed or internal CA can be
 // trusted alongside the public ones.
 func LoadCAPool(cacertPath string) (*x509.CertPool, error) {
-	pem, err := os.ReadFile(cacertPath)
+	pem, err := os.ReadFile(cacertPath) //nolint:gosec // G304: the file --cacert names
 	if err != nil {
 		return nil, fmt.Errorf("unable to read CA certificate file %q: %w", cacertPath, err)
 	}

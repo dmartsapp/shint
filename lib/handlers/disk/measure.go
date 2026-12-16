@@ -261,7 +261,7 @@ func (w *worker) io() {
 	o, t, j := w.r.o, w.t, w.j
 	maxBS := o.blockSize()
 	buf := alignedBuffer(int(maxBS), Alignment)
-	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), uint64(w.id)))
+	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), uint64(w.id))) //nolint:gosec // G404, G115: where the next I/O goes, not a secret
 	pace := newPacer(o.Rate)
 	var cursor int64
 	var counter uint64

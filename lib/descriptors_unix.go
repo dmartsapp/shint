@@ -13,5 +13,5 @@ func descriptorLimit() (limit uint64, ok bool) {
 	if err := syscall.Getrlimit(syscall.RLIMIT_NOFILE, &l); err != nil {
 		return 0, false
 	}
-	return uint64(l.Cur), true //nolint:unconvert // Rlimit.Cur is an int64 on some platforms
+	return uint64(l.Cur), true //nolint:unconvert,gosec // Rlimit.Cur is an int64 on some platforms; G115: never negative (RLIM_INFINITY is the largest)
 }

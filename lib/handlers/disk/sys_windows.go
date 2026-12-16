@@ -54,7 +54,7 @@ const (
 func deviceInfo(f *os.File) (size int64, logical int, err error) {
 	h := windows.Handle(f.Fd())
 	var n uint32
-	if err := windows.DeviceIoControl(h, ioctlDiskGetLengthInfo, nil, 0, (*byte)(unsafe.Pointer(&size)), 8, &n, nil); err != nil {
+	if err := windows.DeviceIoControl(h, ioctlDiskGetLengthInfo, nil, 0, (*byte)(unsafe.Pointer(&size)), 8, &n, nil); err != nil { //nolint:gosec // G103: a pointer to a local, for the call to fill
 		return 0, 0, err
 	}
 	var geometry struct {
@@ -64,7 +64,7 @@ func deviceInfo(f *os.File) (size int64, logical int, err error) {
 		SectorsPerTrack   uint32
 		BytesPerSector    uint32
 	}
-	if windows.DeviceIoControl(h, ioctlDiskGetDriveGeometry, nil, 0, (*byte)(unsafe.Pointer(&geometry)), uint32(unsafe.Sizeof(geometry)), &n, nil) == nil {
+	if windows.DeviceIoControl(h, ioctlDiskGetDriveGeometry, nil, 0, (*byte)(unsafe.Pointer(&geometry)), uint32(unsafe.Sizeof(geometry)), &n, nil) == nil { //nolint:gosec // G103: a pointer to a local, for the call to fill
 		logical = int(geometry.BytesPerSector)
 	}
 	return size, logical, nil

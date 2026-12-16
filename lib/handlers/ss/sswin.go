@@ -44,11 +44,11 @@ func parseWinTable(b []byte, protocol, family string) ([]winSocket, error) {
 		return nil, fmt.Errorf("the %s %s table is %d bytes, shorter than its header", family, protocol, len(b))
 	}
 	n := uint64(binary.LittleEndian.Uint32(b))
-	if n*uint64(size) > uint64(len(b)-4) {
+	if n*uint64(size) > uint64(len(b)-4) { //nolint:gosec // G115: not negative: len(b) is at least 4
 		return nil, fmt.Errorf("the %s %s table says it has %d rows, but holds %d bytes", family, protocol, n, len(b)-4)
 	}
 	out := make([]winSocket, 0, n)
-	for i := 0; i < int(n); i++ {
+	for i := 0; i < int(n); i++ { //nolint:gosec // G115: n rows fit in len(b), checked above
 		r := b[4+i*size : 4+(i+1)*size]
 		out = append(out, winRow(r, protocol, family))
 	}

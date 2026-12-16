@@ -66,7 +66,7 @@ var procUserName = userName
 func readProcSockets(root string, order binary.ByteOrder, euid int) ([]lib.SSStats, error) {
 	var sockets []procSocket
 	for _, t := range procTables {
-		f, err := os.Open(filepath.Join(root, t.file))
+		f, err := os.Open(filepath.Join(root, t.file)) //nolint:gosec // G304: under /proc
 		if err != nil {
 			if t.optional && errors.Is(err, fs.ErrNotExist) {
 				continue
@@ -326,7 +326,7 @@ func procOwners(root string, wanted map[uint64]bool) (owners map[uint64][]lib.SS
 // characters, set by the process itself, so printed escaped), or "" if it
 // has gone.
 func procName(root, pid string) string {
-	f, err := os.Open(filepath.Join(root, pid, "comm"))
+	f, err := os.Open(filepath.Join(root, pid, "comm")) //nolint:gosec // G304: under /proc
 	if err != nil {
 		return ""
 	}

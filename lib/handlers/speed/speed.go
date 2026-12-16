@@ -263,7 +263,7 @@ func Run(ctx context.Context, jsonoutput *bool, host string, port int, o Options
 	var res *gospeed.Result
 	var server netip.AddrPort
 	for i, a := range addrs {
-		server = netip.AddrPortFrom(a, uint16(port))
+		server = netip.AddrPortFrom(a, uint16(port)) //nolint:gosec // G115: a port, checked 1 to 65535 by the command
 		if !*jsonoutput {
 			fmt.Println(lib.LogWithTimestamp(module, "start "+lib.Fields("server", server, "direction", o.direction(), "protocol", protocolName(o.UDP),
 				"streams", o.Streams, "duration", o.Duration, "interval", o.Interval), false))

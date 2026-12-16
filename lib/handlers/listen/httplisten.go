@@ -282,7 +282,7 @@ func HTTP(bind string, port int, maxRequests int, idleTimeout int, jsonoutput *b
 		countRequest()
 	})
 
-	server := &http.Server{
+	server := &http.Server{ //nolint:gosec // G112: --timeout (5 s unless the user says 0, none) sets ReadTimeout below, which bounds the headers too
 		Handler: mux,
 		// Each accepted connection gets its own exchange record, and its
 		// close hook (see reportExchange) - set here, before net/http reads

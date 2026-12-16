@@ -18,12 +18,12 @@ func fsTypeName(dir string) (string, bool) {
 		return "", false
 	}
 	root := make([]uint16, windows.MAX_PATH+1)
-	if windows.GetVolumePathName(p, &root[0], uint32(len(root))) != nil {
+	if windows.GetVolumePathName(p, &root[0], uint32(len(root))) != nil { //nolint:gosec // G115: MAX_PATH+1
 		return "", false
 	}
 	remote := windows.GetDriveType(&root[0]) == windows.DRIVE_REMOTE
 	name := make([]uint16, windows.MAX_PATH+1)
-	if windows.GetVolumeInformation(&root[0], nil, 0, nil, nil, nil, &name[0], uint32(len(name))) != nil {
+	if windows.GetVolumeInformation(&root[0], nil, 0, nil, nil, nil, &name[0], uint32(len(name))) != nil { //nolint:gosec // G115: MAX_PATH+1
 		return "", remote
 	}
 	return windows.UTF16ToString(name), remote

@@ -330,13 +330,6 @@ func bytesText(n int64) string {
 	return fmt.Sprintf("%.1f%s", v, suffix)
 }
 
-func nonNegative(v int64) uint64 {
-	if v < 0 {
-		return 0
-	}
-	return uint64(v)
-}
-
 // fsWarning is what a run on a filesystem of type fs should be read with, or "".
 func fsWarning(dir, fs string) string {
 	switch {
