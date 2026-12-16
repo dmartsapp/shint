@@ -57,7 +57,7 @@ shint is built with the [Go](https://go.dev) toolchain and its standard library 
 - **The Dockerfile is linted** with [Hadolint](https://github.com/hadolint/hadolint) in every check on `main` and every release gate: an error-level finding stops the release.
 - **What the pipeline runs is pinned.** Every action the workflows use is named by its commit SHA, and the `Dockerfile`'s base images by digest, so a moved tag in someone else's repository cannot change a release; `make check` refuses anything unpinned. See [Pinned actions and images](tech-ci.md#pinned-actions-and-images).
 - **Nothing is published before it is built whole and approved.** From v4.6.0 a release is built, checked and attested first, as a release candidate `vX.Y.Z-rc.N` - the GitHub release as a draft, the images by digest - and only from a commit carrying the maintainer's signed check report. The maintainer approves it twice in GitHub: as a pre-release (environment `rc`), then as the release (environment `release`); each environment keeps who approved what, and when. The tag, the release, the image tags and the package updates all come after that, from what was built: nothing is built again, so what was checked is what is published. See [The approval gates](tech-ci.md#the-approval-gates).
-- **Release integrity** - checksums and signed build attestations for every binary, and from v4.6.0 the attestations as files on the release (`<binary>.intoto.jsonl`, checked offline from GitHub with `gh attestation verify --bundle`) - is described in [Install](install.md#verify-your-download); what each binary and image is made of, in its [software bill of materials](#software-bill-of-materials).
+- **Release integrity** - checksums and signed build attestations for every binary and package, and from v4.6.0 every attestation as a file on the release (`shint.intoto.jsonl`, checked offline from GitHub with `gh attestation verify --bundle`) - is described in [Install](install.md#verify-your-download); what each binary and image is made of, in its [software bill of materials](#software-bill-of-materials).
 
 ## Security posture
 
@@ -117,14 +117,14 @@ shint's [workflow trigger rule](tech-ci.md#the-workflow-trigger-rule) is that on
 
 ## Software bill of materials
 
-Every release binary has a **software bill of materials (SBOM)** next to it on its release page, in both standard formats, JSON:
+Every release binary has a **software bill of materials (SBOM)**, in both standard formats, JSON:
 
 | File | Format |
 |---|---|
 | `shint.linux.amd64.cdx.json` | [CycloneDX](https://cyclonedx.org) 1.6 |
 | `shint.linux.amd64.spdx.json` | [SPDX](https://spdx.dev) 2.3 |
 
-and so on for every binary - one pair each, because what is compiled in differs by platform: the Windows builds include `github.com/inconshreveable/mousetrap`, the others do not.
+and so on for every binary - one pair each, because what is compiled in differs by platform: the Windows builds include `github.com/inconshreveable/mousetrap`, the others do not. From v4.6.0 they are all in one file on the release page, `shint.sboms.zip` - every binary's in `binaries/`, every [image's](#docker-images) in `images/` - so the page lists what people download; v4.0.0 to v4.5.2 have them next to each binary.
 
 **What an SBOM lists** is what that binary was built from, read from the build information the Go toolchain embeds in every binary:
 
@@ -137,7 +137,8 @@ shint's own license is given (MIT); the modules' licenses are left unasserted.
 **Use one** with any tool that reads CycloneDX or SPDX - a vulnerability scanner such as [Grype](https://github.com/anchore/grype) or [OSV-Scanner](https://google.github.io/osv-scanner/), or [Dependency-Track](https://dependencytrack.org) - to find out whether a release you run is affected by a vulnerability published after it:
 
 ```bash
-curl -LO https://github.com/dmartsapp/shint/releases/download/v{{version}}/shint.linux.amd64.cdx.json
+curl -LO https://github.com/dmartsapp/shint/releases/download/v{{version}}/shint.sboms.zip
+unzip -j shint.sboms.zip '*/binaries/shint.linux.amd64.cdx.json'
 grype sbom:shint.linux.amd64.cdx.json
 ```
 
@@ -148,7 +149,7 @@ gh attestation verify shint.linux.amd64 --repo dmartsapp/shint --predicate-type 
 gh attestation verify shint.linux.amd64 --repo dmartsapp/shint --predicate-type https://spdx.dev/Document/v2.3
 ```
 
-The attestation carries the SBOM itself (`--format json` prints it), so it is also proof that the file next to the binary is the one the workflow made.
+The attestation carries the SBOM itself (`--format json` prints it), so it is also proof that the file in `shint.sboms.zip` is the one the workflow made. `--bundle shint.intoto.jsonl` checks against the release's own copy of the attestations instead of GitHub's.
 
 **Releases before v4.3.0** - v4.0.0 to v4.2.4 - got their SBOMs on 2026-11-09, made from their published binaries by the same script, after each binary was checked against the SHA-256 that GitHub records for it. They say so (the CycloneDX lifecycle is `post-build`; the SPDX package comment says it) and they are **not attested**: an attestation is made by the workflow at the build, and those builds are long finished. The binary's SHA-256 in each SBOM ties it to its file. The v4.0.x releases have no checksum files, and v4.0.0 to v4.0.6 no attestations either; their SBOMs still name the Go release that built them.
 
@@ -156,7 +157,7 @@ The attestation carries the SBOM itself (`--format json` prints it), so it is al
 
 ### Docker images
 
-From v4.3.0, the Docker images - [Docker Hub and GHCR](install.md#docker), `linux/amd64` and `linux/arm64` - have SBOMs too, in both formats, one pair per registry and platform, on the release page:
+From v4.3.0, the Docker images - [Docker Hub and GHCR](install.md#docker), `linux/amd64` and `linux/arm64` - have SBOMs too, in both formats, one pair per registry and platform - from v4.6.0 in `shint.sboms.zip` (`images/`), before it on the release page:
 
 | File | What |
 |---|---|
@@ -186,12 +187,13 @@ docker buildx imagetools inspect ghcr.io/dmartsapp/shint:v{{version}} --format '
 
 ## Vulnerability reports
 
-From v4.3.0 every release keeps its scans' reports beside its files, for as long as it exists:
+From v4.3.0 every release keeps its scans' reports beside its files, for as long as it exists - from v4.6.0 in one file, `shint.reports.zip`, with the release run's logs (`logs/`: `make check`'s whole output, signed for in the check report, and every build job's):
 
 - **`govulncheck.txt`** - the report of the check that gated the release: the modules and the Go release scanned, and what was found. It used to live only in the workflow run's summary, which GitHub deletes after its retention period.
 - **`image.<registry>.linux.<arch>.grype.json`** - Grype's scan of each image's SBOM: every match of a package and version - the Go standard library, the modules, the base image's Debian packages - against vulnerability databases, with its severity. Read one with:
 
 ```bash
+unzip -j shint.reports.zip '*/images/image.ghcr.linux.amd64.grype.json'
 jq -r '.matches[] | [.vulnerability.severity, .vulnerability.id, .artifact.name, .artifact.version] | @tsv' image.ghcr.linux.amd64.grype.json
 ```
 

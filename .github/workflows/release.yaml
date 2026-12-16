@@ -9,9 +9,10 @@ run-name: "Release candidate ${{ github.ref_name }}"
 #
 #   BUILD - nothing anyone else can see changes:
 #   verify-tag ─┬─ lint ──────┐
-#               ├─ vulncheck ─┼── binaries (x18) ─┬─ github-release (the rc's DRAFT) ─┬─ linux-packages (on the draft)
-#               └─ hadolint ──┘                   ├─ docker-hub ─┐                    │
-#                                                 └─ ghcr ───────┴─ image-reports (on the draft)
+#               ├─ vulncheck ─┼── binaries (x18) ─┬─ github-release (the rc's DRAFT) ─── linux-packages (on the draft) ─┐
+#               └─ hadolint ──┘                   ├─ docker-hub ─┐                                                    │
+#                                                 └─ ghcr ───────┴──────── release-files (SHA256SUMS, attestations, ──┘
+#                                                                           SBOMs, reports and logs: on the draft)
 #   GATE 1:   rc-gate (environment "rc"): the maintainer approves, and the draft is
 #             published as the pre-release vX.Y.Z-rc.N - the binaries to test with
 #   GATE 2:   approve (environment "release"): the maintainer approves the final release
@@ -333,14 +334,15 @@ jobs:
           subject-path: ${{ env.BINARY }}
           sbom-path: ${{ env.BINARY }}.spdx.json
 
-      # The three attestations as files next to the binary: <binary>.intoto.jsonl,
-      # their Sigstore bundles one per line, as `gh attestation download` writes
-      # them. `gh attestation verify <file> --bundle <file>.intoto.jsonl` checks the
-      # file against them without asking GitHub's attestation store - they travel
-      # with it, to a mirror or an air-gapped machine - and *.intoto.jsonl is what
-      # OpenSSF Scorecard's Signed-Releases check looks for. Each is checked here
-      # before it is handed on, the way users will.
-      - name: Put the attestations next to the binary, and check them
+      # The three attestations as a file: <binary>.intoto.jsonl, their Sigstore
+      # bundles one per line, as `gh attestation download` writes them, checked here
+      # the way users will check them. release-files puts every binary's into the
+      # release's shint.intoto.jsonl: `gh attestation verify <file> --bundle
+      # shint.intoto.jsonl` checks a file against it without asking GitHub's
+      # attestation store - it travels with the file, to a mirror or an air-gapped
+      # machine - and *.intoto.jsonl is what OpenSSF Scorecard's Signed-Releases
+      # check looks for.
+      - name: Write the attestations to a file, and check them
         env:
           GH_TOKEN: ${{ github.token }}
           PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
@@ -362,8 +364,8 @@ jobs:
           path: bin/
           if-no-files-found: error
 
-  # The release as a DRAFT, with every binary's files and the govulncheck report:
-  # only the repository's maintainers see a draft, and it names its tag without
+  # The release as a DRAFT, with every binary and its checksum (release-files adds
+  # the rest): only the repository's maintainers see a draft, and it names its tag without
   # making it. Only when every binary built. A draft left by an earlier, failed
   # run of the same version is deleted first (drafts only - a published release
   # is never touched: verify-tag refuses a version whose tag exists).
@@ -389,21 +391,10 @@ jobs:
           pattern: binary-for-*
           path: release-artifacts
 
-      - name: Download the govulncheck report
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: govulncheck-report
-          path: release-artifacts/govulncheck-report
-
-      - name: Download make attest's log
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: check-log
-          path: release-artifacts/check-log
-
       # The notes are written in parts. The final release's (release_notes.md) are
-      # notes_head, notes_new (what's new in the release), notes_minor and notes_rest;
-      # the rc's page has notes_rc in place of notes_new (Create the draft).
+      # notes_head, notes_downloads, notes_new (what's new in the release),
+      # notes_minor and notes_rest; the rc's page has notes_downloads_rc (links to
+      # the rc's files) and notes_rc in their place (Create the draft).
       - name: Generate release notes
         env:
           TAG: ${{ needs.verify-tag.outputs.tag }}
@@ -412,6 +403,13 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           { echo "## Release Notes for $TAG"; echo; } > notes_head.md
+          # Downloads first: every binary and package by system, and the four files with
+          # the rest (.github/scripts/downloads.py, the list test_downloads.py keeps in
+          # step with the matrix above).
+          python3 .github/scripts/downloads.py markdown --tag "$TAG" --version "$TAG" --repo-url "$SERVER/$REPO" > notes_downloads.md
+          python3 .github/scripts/downloads.py markdown --tag "$RC" --version "$TAG" --repo-url "$SERVER/$REPO" > notes_downloads_rc.md
+          echo >> notes_downloads.md
+          echo >> notes_downloads_rc.md
           : > notes_minor.md
           : > notes_rc.md
           # What's new is the changelog's section for this tag (verify-tag made sure
@@ -448,12 +446,13 @@ jobs:
             echo
             echo "### Verify your download"
             echo
-            echo "Every binary has a \`.sha256\` file next to it, a signed build attestation, and its software bill of materials (SBOM) in CycloneDX and SPDX - and its attestations as a file, \`.intoto.jsonl\`."
+            echo "Every binary and package has its SHA-256 beside it (\`<file>.sha256\`), and \`SHA256SUMS\` has every file's. Each is attested - where it was built from and, for a binary, what it is made of - and \`shint.intoto.jsonl\` holds every attestation as a Sigstore bundle."
             echo
-            echo "- Checksum: \`sha256sum -c shint.linux.amd64.sha256\` (Linux) or \`shasum -a 256 -c shint.darwin.arm64.sha256\` (macOS), in the folder you downloaded both files to."
+            echo "- Checksum: \`sha256sum -c shint.linux.amd64.sha256\` (Linux) or \`shasum -a 256 -c shint.darwin.arm64.sha256\` (macOS), in the folder you downloaded both files to - or every file you downloaded at once: \`sha256sum -c --ignore-missing SHA256SUMS\`."
             echo "- Provenance: \`gh attestation verify shint.linux.amd64 --repo $REPO\` proves the file was built by this repository's workflow from this release's commit."
-            echo "- Without asking GitHub for the attestation: \`gh attestation verify shint.linux.amd64 --bundle shint.linux.amd64.intoto.jsonl --repo $REPO\` - the same check, against the bundle downloaded with the file. The packages' is \`shint.packages.intoto.jsonl\`."
-            echo "- SBOM: \`shint.linux.amd64.cdx.json\` (CycloneDX 1.6) and \`shint.linux.amd64.spdx.json\` (SPDX 2.3) list what the binary is built from - the Go release and every module, with versions. Each is attested: \`gh attestation verify shint.linux.amd64 --repo $REPO --predicate-type https://cyclonedx.org/bom\` (\`https://spdx.dev/Document/v2.3\` for SPDX)."
+            echo "- Without asking GitHub for the attestation: \`gh attestation verify shint.linux.amd64 --bundle shint.intoto.jsonl --repo $REPO\` - the same check, against the release's own copy of the attestations. The packages too."
+            echo "- SBOM: \`shint.sboms.zip\` has each binary's (\`binaries/\`, CycloneDX 1.6 and SPDX 2.3) - the Go release and every module it is built from, with versions - and each Docker image's (\`images/\`). Each binary's is attested: \`gh attestation verify shint.linux.amd64 --repo $REPO --predicate-type https://cyclonedx.org/bom\` (\`https://spdx.dev/Document/v2.3\` for SPDX)."
+            echo "- Reports: \`shint.reports.zip\` has the govulncheck report that gated the release, each image's Grype and Dockle reports, \`make check\`'s whole log (signed for in the check report) and every build job's log."
             echo
             echo "### Code Changes"
           } > notes_rest.md
@@ -477,7 +476,7 @@ jobs:
             git diff --stat "$PREVIOUS_TAG..$GITHUB_SHA" | tail -c 60000
             echo "\`\`\`"
           } >> notes_rest.md
-          cat notes_head.md notes_new.md notes_minor.md notes_rest.md > release_notes.md
+          cat notes_head.md notes_downloads.md notes_new.md notes_minor.md notes_rest.md > release_notes.md
         shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
 
       # The final release's notes, for the publish job after the second gate.
@@ -504,12 +503,18 @@ jobs:
             while read -r id; do gh api -X DELETE "repos/$GH_REPO/releases/$id"; echo "deleted an earlier draft of $RC ($id)"; done
           # The release's notes with what is new in this rc, and in the release by rc,
           # in place of the release's What's new (Generate release notes).
-          { echo "**$RC is a release candidate for $TAG.** These are the files $TAG will be released with, byte for byte, if it is approved - test them. \`--version\` already says $TAG."; echo; cat notes_head.md notes_rc.md notes_minor.md notes_rest.md; } > rc_notes.md
+          { echo "**$RC is a release candidate for $TAG.** These are the files $TAG will be released with, byte for byte, if it is approved - test them. \`--version\` already says $TAG."; echo; cat notes_head.md notes_downloads_rc.md notes_rc.md notes_minor.md notes_rest.md; } > rc_notes.md
+          # Each binary and its checksum; its SBOMs and attestations go into the
+          # release's shint.sboms.zip and shint.intoto.jsonl (release-files).
           shopt -s nullglob
-          files=(release-artifacts/*/*)
+          files=()
+          for f in release-artifacts/binary-for-*/shint.*; do
+            case "$f" in *.cdx.json|*.spdx.json|*.intoto.jsonl) continue ;; esac
+            files+=("$f")
+          done
           URL="$(gh release create "$RC" --draft --prerelease --verify-tag --title "$RC - release candidate for $TAG" --notes-file rc_notes.md "${files[@]}")"
           { echo "url=$URL"; echo "assets=${#files[@]}"; } >> "$GITHUB_OUTPUT"
-          echo "Drafted [$RC]($URL) with ${#files[@]} files: every binary, its checksum, SBOMs and attestations, the govulncheck report, and make attest's log. Only maintainers see it until the first gate." >> "$GITHUB_STEP_SUMMARY"
+          echo "Drafted [$RC]($URL) with ${#files[@]} files: every binary and its checksum. Only maintainers see it until the first gate." >> "$GITHUB_STEP_SUMMARY"
 
   # Writes the Homebrew formula for the release, from its .sha256 files, and pushes
   # it to the tap, github.com/dmartsapp/homebrew-tap: `brew install
@@ -543,7 +548,8 @@ jobs:
 
   # Builds the .deb and .rpm packages from the release's Linux binaries - checked
   # against their .sha256 files and packed as they are - and attaches them to the
-  # draft with a .sha256 file and an attestation each. The signing key (secret
+  # draft with a .sha256 file each; their attestation goes to release-files, for
+  # shint.intoto.jsonl. The signing key (secret
   # PACKAGES_GPG_KEY) signs the .rpm files; without it - a fork - they are
   # attached unsigned, and the job says so and succeeds. The apt and dnf
   # repository is updated after the gate (package-repo).
@@ -594,10 +600,10 @@ jobs:
             dist/*.deb
             dist/*.rpm
 
-      # The attestation as a file on the release, as the binaries' are: one for
-      # every package (gh attestation verify <package> --bundle
-      # shint.packages.intoto.jsonl). Not in dist/, which becomes the repository.
-      - name: Put the attestation beside the packages, and check it
+      # The attestation as a file, as the binaries' are - one for every package -
+      # checked the way users will check it; release-files puts it into the
+      # release's shint.intoto.jsonl. Not in dist/, which becomes the repository.
+      - name: Write the attestation to a file, and check it
         env:
           GH_TOKEN: ${{ github.token }}
           PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
@@ -614,7 +620,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RC: ${{ needs.verify-tag.outputs.rc }}
-        run: bash .github/scripts/upload-release-assets.sh "$RC" dist/* bundle/shint.packages.intoto.jsonl
+        run: bash .github/scripts/upload-release-assets.sh "$RC" dist/*
+
+      - name: Hand the attestation on, for shint.intoto.jsonl
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-attestation
+          path: bundle/shint.packages.intoto.jsonl
+          if-no-files-found: error
 
       - name: Hand the packages on, for the repository
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -948,70 +961,24 @@ jobs:
           DIGEST: ${{ steps.push.outputs.digest }}
         run: echo "Pushed \`$IMAGE@$DIGEST\` - no tag yet - for linux/amd64 and linux/arm64, each holding the release's own shint.linux.<arch>, checked, with SBOMs, Grype and Dockle reports. Tagged after the approval." >> "$GITHUB_STEP_SUMMARY"
 
-  # The images' SBOMs and reports go on the draft too, for whoever has a binary and
-  # no registry access. It runs once the draft exists, whatever the images did: it
-  # attaches the reports of each image that was pushed, and fails - naming the
-  # image - when one failed, so the gap is in the run's result, not hidden. A
-  # Docker Hub image that did not run (a fork or a rehearsal) is said, not a failure.
-  image-reports:
-    name: Attach the images' SBOMs and reports
-    needs: [verify-tag, github-release, docker-hub, ghcr]
+  # The rest of the release, in four files, so its page lists what people download
+  # and little else (.github/scripts/release-files.py): SHA256SUMS, every file's
+  # SHA-256; shint.intoto.jsonl, every attestation of the binaries and packages;
+  # shint.sboms.zip, every binary's and image's SBOM; shint.reports.zip, the
+  # govulncheck report, the images' Grype and Dockle reports, make attest's log and
+  # every build job's log - GitHub deletes a run's logs after 90 days, and the
+  # release, made from the rc's files, keeps them. It runs once every build job has
+  # finished, after a failure too (a failed build's log is the one worth keeping), as
+  # long as there is a draft: it attaches what there is, and fails naming what is
+  # missing - an image that was not pushed, packages that were not built - so the gap
+  # is in the run's result, and Gate 1 stays shut. A Docker Hub image that did not run
+  # (a fork or a rehearsal) is not missing.
+  release-files:
+    name: Attestations, SBOMs and reports
+    needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr]
     if: always() && needs.github-release.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          sparse-checkout: .github/scripts
-
-      # Nothing to download when neither image was pushed: the next step says so.
-      - name: Download the images' SBOMs and reports
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: image-sboms-*
-          path: image-sboms
-          merge-multiple: true
-
-      - name: Attach them to the draft
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          RC: ${{ needs.verify-tag.outputs.rc }}
-          DOCKER_HUB: ${{ needs.docker-hub.result }}
-          GHCR: ${{ needs.ghcr.result }}
-        run: |
-          shopt -s nullglob
-          files=(image-sboms/*)
-          if [ "${#files[@]}" -gt 0 ]; then
-            bash .github/scripts/upload-release-assets.sh "$RC" "${files[@]}"
-          fi
-          {
-            echo "Attached ${#files[@]} image SBOMs and reports to the draft."
-            echo "- Docker Hub image: $DOCKER_HUB"
-            echo "- GHCR image: $GHCR"
-          } >> "$GITHUB_STEP_SUMMARY"
-          missing=""
-          case "$DOCKER_HUB" in success|skipped) ;; *) missing="$missing Docker Hub ($DOCKER_HUB)" ;; esac
-          [ "$GHCR" = "success" ] || missing="$missing GHCR ($GHCR)"
-          if [ -n "$missing" ]; then
-            echo "::error title=Image reports missing::no SBOMs or reports for:$missing - that image was not pushed"
-            exit 1
-          fi
-
-  # Every build job's log, on the draft (build-logs.tar.gz): GitHub deletes a run's
-  # logs after 90 days, and the release - made from the rc's files - keeps them for
-  # good, next to make attest's log. It runs once every build job has finished, also
-  # after a failure (a failed build's log is the one worth keeping), as long as there
-  # is a draft to attach to. Gate 1 opens only once they are there.
-  build-logs:
-    name: Attach the build logs
-    needs: [verify-tag, github-release, linux-packages, image-reports]
-    if: always() && needs.github-release.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       actions: read      # the run's jobs and their logs
       contents: write    # the draft
@@ -1020,16 +987,102 @@ jobs:
         with:
           sparse-checkout: .github/scripts
 
-      - name: Collect them and attach them to the draft
+      - name: Download the binaries, with their SBOMs and attestations
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: binary-for-*
+          merge-multiple: true
+          path: files/bin
+
+      # The next four may find nothing, after a failed job: release-files.py says what is missing.
+      - name: Download the packages
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-packages
+          path: files/packages
+
+      - name: Download the packages' attestation
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-attestation
+          path: files/packages-attestation
+
+      - name: Download the images' SBOMs and reports
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-sboms-*
+          merge-multiple: true
+          path: files/images
+
+      - name: Download the govulncheck report
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: govulncheck-report
+          path: files/govulncheck
+
+      - name: Download make attest's log
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: check-log
+          path: files/check-log
+
+      - name: Collect the build logs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
+        run: bash .github/scripts/build-logs.sh files/build-logs.tar.gz
+
+      - name: Make the four files
+        id: files
+        env:
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          DOCKER_HUB: ${{ needs.docker-hub.result }}
+        run: |
+          registries=ghcr
+          [ "$DOCKER_HUB" = skipped ] || registries="dockerhub,ghcr"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" python3 .github/scripts/release-files.py \
+            --tag "$TAG" --out out --repo "$GITHUB_REPOSITORY" \
+            --binaries files/bin --packages files/packages \
+            --packages-attestation files/packages-attestation/shint.packages.intoto.jsonl \
+            --images files/images --registries "$registries" \
+            --govulncheck files/govulncheck/govulncheck.txt \
+            --check-log files/check-log/make-check.log.gz --build-logs files/build-logs.tar.gz
+
+      # shint.intoto.jsonl checked the way users will check it: every binary, for each
+      # of its three attestations, and every package.
+      - name: Check every file against shint.intoto.jsonl
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=0
+          for f in files/bin/shint.*; do
+            case "$f" in *.sha256|*.cdx.json|*.spdx.json|*.intoto.jsonl) continue ;; esac
+            for type in https://slsa.dev/provenance/v1 https://cyclonedx.org/bom https://spdx.dev/Document/v2.3; do
+              gh attestation verify "$f" --bundle out/shint.intoto.jsonl --repo "$GITHUB_REPOSITORY" --predicate-type "$type" > /dev/null
+              n=$((n + 1))
+            done
+          done
+          for f in files/packages/*.deb files/packages/*.rpm; do
+            gh attestation verify "$f" --bundle out/shint.intoto.jsonl --repo "$GITHUB_REPOSITORY" > /dev/null
+            n=$((n + 1))
+          done
+          echo "shint.intoto.jsonl: $n attestations checked against their files"
+
+      # Whatever was made, even when something was missing: the logs of a failed run.
+      - name: Attach them to the draft
+        if: always() && hashFiles('out/SHA256SUMS') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           RC: ${{ needs.verify-tag.outputs.rc }}
         run: |
-          bash .github/scripts/build-logs.sh build-logs.tar.gz
-          bash .github/scripts/upload-release-assets.sh "$RC" build-logs.tar.gz
-          echo "Attached every build job's log to the draft of $RC (build-logs.tar.gz)." >> "$GITHUB_STEP_SUMMARY"
+          bash .github/scripts/upload-release-assets.sh "$RC" out/SHA256SUMS out/shint.intoto.jsonl out/shint.sboms.zip out/shint.reports.zip
+          echo "Attached SHA256SUMS, shint.intoto.jsonl, shint.sboms.zip and shint.reports.zip to the draft of $RC." >> "$GITHUB_STEP_SUMMARY"
 
   # ---- the gates ----------------------------------------------------------------------
 
@@ -1042,12 +1095,11 @@ jobs:
   # does not run).
   rc-gate:
     name: "Gate 1 (rc): publish ${{ needs.verify-tag.outputs.rc }} as a pre-release"
-    needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, image-reports, build-logs]
+    needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, release-files]
     if: >-
       !cancelled() &&
       needs.github-release.result == 'success' && needs.linux-packages.result == 'success' &&
-      needs.build-logs.result == 'success' &&
-      needs.ghcr.result == 'success' && needs.image-reports.result == 'success' &&
+      needs.ghcr.result == 'success' && needs.release-files.result == 'success' &&
       (needs.docker-hub.result == 'success' || needs.docker-hub.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1278,7 +1330,7 @@ jobs:
   # rejected: a rejection is a decision, and the gate jobs fail only that way.
   report-failure:
     name: Open an issue for the failure
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, build-logs, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget]
     if: >-
       always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure') &&
       needs.rc-gate.result != 'failure' && needs.approve.result != 'failure'
@@ -1323,7 +1375,7 @@ jobs:
   # says so and succeeds.
   announce:
     name: Announce the result
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, image-reports, linux-packages, build-logs, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, report-failure]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, report-failure]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -329,6 +329,8 @@ workflows:
 	  "bash .github/scripts/test-attest.sh" \
 	  "bash .github/scripts/test-changelog-section.sh" \
 	  "python3 .github/scripts/test_rc_notes.py" \
+	  "python3 .github/scripts/test_downloads.py" \
+	  "python3 .github/scripts/test_release_files.py" \
 	  "bash .github/scripts/test-changelog-minor.sh" \
 	  "python3 .github/scripts/test_coverage.py" \
 	  "python3 test/profile/test_profile.py" \

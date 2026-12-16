@@ -35,7 +35,7 @@ def needs(**results):
     out = {}
     # In the workflow's order: a part not given is skipped when a part it needs did
     # not pass, as GitHub does - except where release.yaml's `if:` lets it run
-    # (image-reports and rc-gate go on without a Docker Hub image that was skipped).
+    # (release-files and rc-gate go on without a Docker Hub image that was skipped).
     for part, _, _ in ns.PARTS:
         key = part.replace("-", "_")
         if key in results:
@@ -43,7 +43,7 @@ def needs(**results):
         else:
             def ok(dep):
                 d = out[dep]["result"]
-                return d == "success" or (dep == "docker-hub" and d == "skipped" and part in ("image-reports", "rc-gate"))
+                return d == "success" or (dep == "docker-hub" and d == "skipped" and part in ("release-files", "rc-gate"))
             r = "success" if all(ok(d) for d in ns.NEEDS_OF[part]) else "skipped"
         out[part] = {"result": r, "outputs": {}}
     out["verify-tag"]["outputs"] = {"tag": "v4.5.0", "version": "4.5.0", "minor": "4.5", "major": "4"}
@@ -97,8 +97,8 @@ class ResultTests(unittest.TestCase):
         self.assertEqual(ns.why_skipped("github-release", n), "Binaries did not pass (failure)")
         self.assertEqual(ns.why_skipped("homebrew", n), "GitHub release published was skipped")
         # a skipped job's start and end are the same moment: no "0s" next to it (seen in the rehearsal)
-        jobs = [job("Attach the images' SBOMs and reports", "skipped", start="2026-11-30T10:05:00Z", end="2026-11-30T10:05:00Z")]
-        line = [l for l in ns.part_lines(n, jobs, slack=False) if l.startswith("| [Images'")][0]
+        jobs = [job("Attestations, SBOMs and reports", "skipped", start="2026-11-30T10:05:00Z", end="2026-11-30T10:05:00Z")]
+        line = [l for l in ns.part_lines(n, jobs, slack=False) if l.startswith("| [Attestations")][0]
         self.assertNotIn("0s", line)
 
     def test_failed_steps_name_each_failed_leg(self):
@@ -390,7 +390,7 @@ class PostTests(unittest.TestCase):
     def test_main_never_announces_a_failed_release(self):
         url = self.serve([(200, "ok")])
         created = []
-        n = needs(ghcr="failure", image_reports="failure")
+        n = needs(ghcr="failure", release_files="failure")
         n["report-failure"] = {"result": "success", "outputs": {"issue": "121"}}
         result, out = self.call(lambda: ns.main(self.announce_env(n, url), gh=self.gh_for(created), sleep=lambda s: None))
         self.assertEqual(result, 0, out)

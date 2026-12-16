@@ -119,7 +119,9 @@ Each command is a package of its own under `lib/handlers/`, holding its code, it
 | `.github/scripts/fuzz.sh` | `make fuzz`: every fuzz test (`func FuzzXxx`) on generated input, `FUZZTIME` each, one after another; a failing input lands in the package's `testdata/fuzz/` ([Fuzz tests](tech-testing.md#fuzz-tests)). |
 | `.github/scripts/attest.sh` | `make attest`: runs `make check`, builds and signs the report, attaches it to the commit as a git note (`refs/notes/checks`) and the whole log as another (`refs/notes/check-logs`, gzipped), and pushes both; a failed check's log is kept in `.git/check-logs/`. |
 | `.github/scripts/parallel.py` | Runs commands side by side for `make check` and `make workflows`, printing each one's output whole and in order. `PARALLEL_JOBS` sets how many at a time (default: the CPUs). Standard library only. |
-| `.github/scripts/build-logs.sh` | The Release run's `build-logs` job: every finished job's log, with an index of results, in `build-logs.tar.gz` for the rc's draft. Tested by `test-build-logs.sh`, against a fake `gh`. |
+| `.github/scripts/build-logs.sh` | For the Release run's `release-files` job: every finished job's log, with an index of results, in one archive, which goes into `shint.reports.zip`. Tested by `test-build-logs.sh`, against a fake `gh`. |
+| `.github/scripts/downloads.py` | The one list of what a release offers for download - every binary and Linux package, with the names people know them by, and the four files with the rest: the release page's Downloads table (`downloads.py markdown`) and the Install page's (`:::downloads`) are made from it. `test_downloads.py` holds it to the build matrix, the Makefile's targets and `linux-packages.sh`'s architectures. |
+| `.github/scripts/release-files.py` | The Release run's `release-files` job: `SHA256SUMS`, `shint.intoto.jsonl`, `shint.sboms.zip` and `shint.reports.zip` from what the build handed on, every checksum and attestation line checked, and whatever is missing named ([The release files](tech-ci.md#the-release-files)). Tested by `test_release_files.py`, on a made-up release. |
 | `.github/scripts/check-report.py` | Builds the report from `make check`'s output, signs it with `ssh-keygen -Y sign`, and verifies a note (signature, tree, every stage, age). Standard library only. |
 | `.github/scripts/test_check_report.py` | Its tests, with throw-away SSH keys: a valid report, and each way one is refused. |
 | `.github/scripts/verify-local-check.sh` | The Check workflow's side: fetches the note and the allowed signers (from the commit before the push) and asks `check-report.py`. Writes `fast=true/false`; never fails. |
@@ -153,5 +155,6 @@ Each workflow is explained in [CI/CD workflows](tech-ci.md).
 | `docs/test_build.py` | Tests for the generator (`python3 docs/test_build.py`): the published-site URL check and a few renderer rules. |
 | `docs/*.html` | The generated pages that GitHub Pages serves. **Do not edit these by hand.** |
 | `docs/assets/style.css`, `site.js`, `favicon.svg` | The site's design, its small progressive-enhancement script, and its icon. |
+| `docs/assets/downloads.js` | The Install page's Download tables: marks the rows for the reader's system (a guess from what the browser says; nothing is hidden). |
 
 See [This documentation](tech-docs.md) for how to change and rebuild the site.

@@ -84,6 +84,7 @@ The page title is drawn from the header, so the body starts at `##`. The Markdow
 | a fenced block with `bash`, `text`, `json`, `yaml`, `go`, `dockerfile` or `makefile` | A code block with a label, copy button and light syntax colouring; `text` colours log lines (`OK` green, `ERROR` red) |
 | `:::note Title` ... `:::` (also `tip`, `warning`) | A callout box |
 | `:::html` ... `:::` | Raw HTML, for the home-page cards and the diagrams |
+| `:::downloads \{{version}}` ... `:::` | The [Install](install.md#download) page's Download tables: every binary and package of that release, linked with its `.sha256`, and the four files with the rest - from `.github/scripts/downloads.py`, the list the release page's own Downloads table is made from. `assets/downloads.js` marks the rows for the reader's system. |
 | `:::performance` ... `:::` | The [Performance](tech-performance.md) page's charts: `build.py` reads every committed run in `.profiling/` (never `dev/`) and embeds it as JSON, which `assets/performance.js` draws, with a plain table for readers without JavaScript. A new run changes the page, so it is rebuilt like any other |
 
 ### Adding a page

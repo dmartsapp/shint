@@ -65,6 +65,7 @@ Standard library only, like docs/build.py.
 """
 import datetime
 import hashlib
+import importlib.util
 import json
 import os
 import platform
@@ -81,6 +82,10 @@ import time
 sys.dont_write_bytecode = True
 
 REPO = os.environ.get("GH_REPO", "dmartsapp/shint")
+# The files a release offers for download (.github/scripts/downloads.py).
+_spec = importlib.util.spec_from_file_location("downloads", os.path.join(os.path.dirname(os.path.abspath(__file__)), "downloads.py"))
+downloads = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(downloads)
 TAG_RE = re.compile(r"^v\d+\.\d+\.\d+$")
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 MARKER = "Full changelog for v%s"          # release-check.sh and the GitHub release look for it
@@ -718,19 +723,24 @@ def verify_binary(tag, assets):
         return True
     work = tempfile.mkdtemp(prefix="shint-verify-")
     try:
-        gh("release", "download", tag, "--repo", REPO, "--dir", work, "--pattern", name, "--pattern", name + ".sha256")
+        gh("release", "download", tag, "--repo", REPO, "--dir", work, "--pattern", name, "--pattern", name + ".sha256",
+           "--pattern", "SHA256SUMS", "--pattern", "shint.intoto.jsonl")
         binary = os.path.join(work, name)
         want = read(binary + ".sha256").split()[0]
+        listed = [line.split()[0] for line in read(os.path.join(work, "SHA256SUMS")).splitlines() if line.split()[1:] == [name]]
         with open(binary, "rb") as f:
             got = hashlib.sha256(f.read()).hexdigest()
-        if got != want:
-            say("FAIL %s: sha256 %s, published %s" % (name, got, want))
+        if got != want or listed != [want]:
+            say("FAIL %s: sha256 %s, published %s, in SHA256SUMS %s" % (name, got, want, ", ".join(listed) or "nothing"))
             return False
-        say("%s: sha256 matches" % name)
+        say("%s: sha256 matches, beside it and in SHA256SUMS" % name)
         if not ok(os.environ.get("GH", "gh"), "attestation", "verify", binary, "--repo", REPO):
             say("FAIL %s: gh attestation verify" % name)
             return False
-        say("%s: attestation verified" % name)
+        if not ok(os.environ.get("GH", "gh"), "attestation", "verify", binary, "--repo", REPO, "--bundle", os.path.join(work, "shint.intoto.jsonl")):
+            say("FAIL %s: gh attestation verify --bundle shint.intoto.jsonl" % name)
+            return False
+        say("%s: attestation verified, from GitHub and from shint.intoto.jsonl" % name)
         os.chmod(binary, 0o755)
         version = run(binary, "--version", check=False)
         if not version.startswith(tag + "/"):
@@ -742,25 +752,26 @@ def verify_binary(tag, assets):
         shutil.rmtree(work, ignore_errors=True)
 
 
-# Each binary of a release comes with these: its checksum, its SBOMs (CycloneDX, SPDX), and its three
-# attestations as Sigstore bundles (provenance and both SBOMs; since v4.6.0).
-WITH_EACH_BINARY = (".sha256", ".cdx.json", ".spdx.json", ".intoto.jsonl")
+# Each binary and Linux package of a release has its checksum beside it; since v4.6.0 everything else is
+# in four files (release-files.py): SHA256SUMS, every attestation (shint.intoto.jsonl), every binary's and
+# image's SBOM (shint.sboms.zip), and the reports and logs (shint.reports.zip). The release run checks
+# what is inside them before the draft can be approved.
+WITH_EACH_BINARY = (".sha256",)
 BINARY_RE = re.compile(r"^shint\.[a-z0-9]+\.[a-z0-9]+(\.exe)?$")
-# And these from the Release workflow's other jobs: the govulncheck report (vulncheck), the packages'
-# attestation (linux-packages), and each registry's images' SBOMs, Grype reports and Dockle checks, per
-# platform (docker-hub and ghcr, attached by image-reports).
-REPORTS = ["govulncheck.txt", "shint.packages.intoto.jsonl"] + ["image.%s.linux.%s.%s" % (r, a, k) for r in ("dockerhub", "ghcr")
-                                 for a in ("amd64", "arm64") for k in ("cdx.json", "spdx.json", "grype.json", "dockle.json")]
+RELEASE_FILES = [name for name, _ in downloads.EXTRAS]
 
 
 def binaries(assets):
-    return sorted(a for a in assets if BINARY_RE.match(a))
+    return sorted(a for a in assets if BINARY_RE.match(a) and a not in RELEASE_FILES)
 
 
-def missing_files(assets):
-    """What the release lacks: binaries' checksums and SBOMs, the images' SBOMs and reports, the govulncheck report."""
+def missing_files(assets, version):
+    """What the release lacks: a binary's checksum, a package or its checksum, or one of the four files
+    with the rest."""
     have = set(assets)
-    return [b + s for b in binaries(assets) for s in WITH_EACH_BINARY if b + s not in have] + [r for r in REPORTS if r not in have]
+    return ([b + s for b in binaries(assets) for s in WITH_EACH_BINARY if b + s not in have] +
+            [f for p in downloads.packages(version) for f in (p, p + ".sha256") if f not in have] +
+            [r for r in RELEASE_FILES if r not in have])
 
 
 def previous_binary_count(tag):
@@ -851,14 +862,14 @@ def publish(version, summary, includes):
         say("FAIL %s is tagged but its release is still a draft - re-run the run's Publish job" % tag)
         failed = True
     assets = [a["name"] for a in rel.get("assets", [])]
-    bins, missing, want = binaries(assets), missing_files(assets), previous_binary_count(tag)
+    bins, missing, want = binaries(assets), missing_files(assets, version), previous_binary_count(tag)
     say("release %s: %d binaries, %d assets%s" % (rel.get("url", tag), len(bins), len(assets),
                                                  "" if want is None else " (the previous release had %d binaries)" % want))
     if missing:
         say("FAIL missing: %s%s" % (", ".join(missing[:6]), " and %d more" % (len(missing) - 6) if len(missing) > 6 else ""))
     else:
-        say("every binary has its checksum, its CycloneDX and SPDX SBOMs and its attestations; the packages' "
-            "attestation, the images' SBOMs, Grype reports and Dockle checks, and the govulncheck report, are there")
+        say("every binary and package has its checksum; SHA256SUMS, shint.intoto.jsonl, shint.sboms.zip and "
+            "shint.reports.zip are there")
     good = not failed and bins and not missing and (want is None or len(bins) == want)
     if os.environ.get("RELEASE_VERIFY_BINARY", "1") != "0" and assets:
         good = verify_binary(tag, assets) and good

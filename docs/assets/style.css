@@ -187,6 +187,15 @@ th { background: var(--bg-soft); font-weight: 650; white-space: nowrap; }
 tbody tr:last-child td { border-bottom: 0; }
 td code { white-space: nowrap; }
 
+/* ---------- the Install page's Download tables (downloads_html, assets/downloads.js) ---------- */
+.downloads-table caption { caption-side: top; text-align: left; padding: .55rem .85rem; font-weight: 650; background: var(--bg-soft); border-bottom: 1px solid var(--border); }
+.downloads-table th[scope="rowgroup"] { background: transparent; white-space: normal; width: 24%; }
+.downloads-table tbody tr:last-child th { border-bottom: 0; }
+.downloads-table td:first-of-type { white-space: nowrap; }
+.downloads-table tr.mine td { background: var(--accent-soft); }
+.downloads-table tr.mine td:first-of-type { box-shadow: inset 3px 0 0 var(--accent); }
+.downloads-you { margin: 0 0 1em; padding: .6rem .9rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); }
+
 /* ---------- callouts ---------- */
 .callout { margin: 0 0 1.3em; padding: 14px 18px 4px; border-left: 4px solid var(--note); background: var(--note-bg); border-radius: 0 10px 10px 0; }
 .callout-title { margin: 0 0 .35em; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--note); }

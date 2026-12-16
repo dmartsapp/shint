@@ -50,6 +50,37 @@ class Tokens(unittest.TestCase):
                     self.assertEqual(out.count("{{%s}}" % name), raw.count("\\{{%s}}" % name))
 
 
+class Downloads(unittest.TestCase):
+    """:::downloads - the Install page's tables, from .github/scripts/downloads.py."""
+    URL = "https://github.com/dmartsapp/shint/releases/download/v4.6.0/"
+
+    def test_every_file_of_the_release_is_linked_with_its_checksum(self):
+        out = build.downloads_html("4.6.0")
+        d = build.downloads
+        for name in d.binaries() + d.packages("4.6.0"):
+            with self.subTest(name=name):
+                self.assertIn('href="%s%s"' % (self.URL, name), out)
+                self.assertIn('href="%s%s.sha256"' % (self.URL, name), out)
+        for name, _ in d.EXTRAS:
+            self.assertIn('href="%s%s"' % (self.URL, name), out)
+        self.assertEqual(out.count("<tr data-os="), len(d.binaries()) + len(d.packages("4.6.0")))
+        self.assertIn('<th scope="rowgroup" rowspan="4">Linux</th>', out)
+        self.assertIn('<tr data-os="darwin" data-arch="arm64">', out)
+        self.assertIn('<script src="assets/downloads.js" defer></script>', out)
+
+    def test_it_needs_a_version(self):
+        for bad in ("", "v4.6.0", "{{version}}", "4.6"):
+            with self.subTest(version=bad), self.assertRaises(ValueError):
+                build.downloads_html(bad)
+
+    def test_the_install_page_has_this_releases(self):
+        page = rendered_site()["install.html"]
+        version = build.read_version()
+        self.assertIn('<div class="downloads" data-version="%s">' % version, page)
+        self.assertIn("/releases/download/v%s/shint.linux.amd64" % version, page)
+        self.assertLess(page.index('id="download"'), page.index('id="homebrew-macos-and-linux"'))
+
+
 class Performance(unittest.TestCase):
     """performance_data / performance_html: the Performance page, from .profiling/."""
 
