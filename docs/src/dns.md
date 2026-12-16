@@ -23,7 +23,7 @@ shint dns <name> [type] [@server] [--tcp] [--no-recurse] [--count N] [--timeout 
 |---|---|
 | `name` | The name to look up. An **IP address** is looked up in reverse (its PTR record), like `dig -x`. `.` asks about the root. |
 | `type` | `A`, `AAAA`, `CNAME`, `MX`, `NS`, `TXT`, `SOA`, `SRV`, `PTR` or `CAA` (any case). **Without a type, a name is asked for its A and AAAA records** - both families, like every shint command - or just one of them with `-4` or `-6`. |
-| `@server` | Which server to ask: an address or a name, with an optional port: `@1.1.1.1`, `@dns.google`, `@dns.google:5353`, `@[2606:4700:4700::1111]:5353`, `@::1`. Without it, the servers this machine is configured with are asked. It can go anywhere after the name. |
+| `@server` | Which server to ask: an address or a name, with an optional port: `@1.1.1.1`, `@dns.google`, `@dns.google:5353`, `@[2606:4700:4700::1111]:5353`, `@::1`. A link-local server takes its zone, the interface to reach it through: `@fe80::1%en0`, `@[fe80::1%en0]:53` - an interface this machine has, by name or index, or it is a usage error that lists them. Without it, the servers this machine is configured with are asked. It can go anywhere after the name. |
 
 | Flag | What it does |
 |---|---|

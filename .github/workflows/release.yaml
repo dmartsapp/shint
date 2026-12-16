@@ -297,6 +297,7 @@ jobs:
       # this commit (SLSA build provenance, keyless via Sigstore). Users check it
       # with: gh attestation verify <file> --repo dmartsapp/shint
       - name: Attest build provenance
+        id: provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: ${{ env.BINARY }}
@@ -319,16 +320,40 @@ jobs:
       # --repo dmartsapp/shint --predicate-type https://cyclonedx.org/bom (or
       # https://spdx.dev/Document/v2.3).
       - name: Attest the CycloneDX SBOM
+        id: cdx
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: ${{ env.BINARY }}
           sbom-path: ${{ env.BINARY }}.cdx.json
 
       - name: Attest the SPDX SBOM
+        id: spdx
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: ${{ env.BINARY }}
           sbom-path: ${{ env.BINARY }}.spdx.json
+
+      # The three attestations as files next to the binary: <binary>.intoto.jsonl,
+      # their Sigstore bundles one per line, as `gh attestation download` writes
+      # them. `gh attestation verify <file> --bundle <file>.intoto.jsonl` checks the
+      # file against them without asking GitHub's attestation store - they travel
+      # with it, to a mirror or an air-gapped machine - and *.intoto.jsonl is what
+      # OpenSSF Scorecard's Signed-Releases check looks for. Each is checked here
+      # before it is handed on, the way users will.
+      - name: Put the attestations next to the binary, and check them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
+          CDX: ${{ steps.cdx.outputs.bundle-path }}
+          SPDX: ${{ steps.spdx.outputs.bundle-path }}
+        run: |
+          cat "$PROVENANCE" "$CDX" "$SPDX" > "$BINARY.intoto.jsonl"
+          lines="$(wc -l < "$BINARY.intoto.jsonl")"
+          [ "$lines" -eq 3 ] || { echo "::error::$BINARY.intoto.jsonl has $lines lines, not one per attestation (3)"; exit 1; }
+          for type in https://slsa.dev/provenance/v1 https://cyclonedx.org/bom https://spdx.dev/Document/v2.3; do
+            gh attestation verify "$BINARY" --bundle "$BINARY.intoto.jsonl" --repo "$GITHUB_REPOSITORY" --predicate-type "$type" > /dev/null
+          done
+          echo "$BINARY.intoto.jsonl: provenance and both SBOMs, checked"
 
       - name: Hand the binary on
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -376,69 +401,83 @@ jobs:
           name: check-log
           path: release-artifacts/check-log
 
+      # The notes are written in parts. The final release's (release_notes.md) are
+      # notes_head, notes_new (what's new in the release), notes_minor and notes_rest;
+      # the rc's page has notes_rc in place of notes_new (Create the draft).
       - name: Generate release notes
         env:
           TAG: ${{ needs.verify-tag.outputs.tag }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
           SERVER: ${{ github.server_url }}
           REPO: ${{ github.repository }}
         run: |
-          echo "## Release Notes for $TAG" >> release_notes.md
-          echo "" >> release_notes.md
+          { echo "## Release Notes for $TAG"; echo; } > notes_head.md
+          : > notes_minor.md
+          : > notes_rc.md
           # What's new is the changelog's section for this tag (verify-tag made sure
           # there is one); the release commit's message is only the fallback.
           SECTION="$(bash .github/scripts/changelog-section.sh "$TAG" || true)"
           if [ -n "$SECTION" ]; then
-            echo "### What's new" >> release_notes.md
-            echo "" >> release_notes.md
-            printf '%s\n' "$SECTION" >> release_notes.md
+            { echo "### What's new"; echo; printf '%s\n' "$SECTION"; } > notes_new.md
             # A patch carries everything new in its minor version (owner's rule,
             # 2026-12-13): v4.5.2, a fix for v4.5.1's pipeline, must not read as if
             # it were only that fix.
             EARLIER="$(bash .github/scripts/changelog-minor.sh "$TAG" || true)"
             if [ -n "$EARLIER" ]; then
               MINOR="${TAG%.*}"
-              echo "" >> release_notes.md
-              echo "### Also in this release: what's new in $MINOR" >> release_notes.md
-              echo "" >> release_notes.md
-              echo "$TAG is a patch of $MINOR, so it has everything the releases before it in $MINOR brought:" >> release_notes.md
-              echo "" >> release_notes.md
-              printf '%s\n' "$EARLIER" >> release_notes.md
+              {
+                echo
+                echo "### Also in this release: what's new in $MINOR"
+                echo
+                echo "$TAG is a patch of $MINOR, so it has everything the releases before it in $MINOR brought:"
+                echo
+                printf '%s\n' "$EARLIER"
+              } > notes_minor.md
             fi
+            # The rc's page says what is new in this rc, and what the release has in
+            # all, under the rc that first brought each change (owner's rule,
+            # 2026-12-16), read from the changelog on every earlier rc tag. If that
+            # cannot be worked out, the rc shows the release's What's new instead.
+            python3 .github/scripts/rc-notes.py "$RC" --repo-url "$SERVER/$REPO" > notes_rc.md ||
+              { echo "::warning title=rc notes::rc-notes.py failed: the rc's page shows the release's What's new"; : > notes_rc.md; }
           else
-            echo "### Commit Message" >> release_notes.md
-            echo "" >> release_notes.md
-            echo "\`\`\`code" >> release_notes.md
-            git log -1 --format=%B "$GITHUB_SHA" >> release_notes.md
-            echo "\`\`\`" >> release_notes.md
+            { echo "### Commit Message"; echo; echo "\`\`\`code"; git log -1 --format=%B "$GITHUB_SHA"; echo "\`\`\`"; } > notes_new.md
           fi
-          echo "" >> release_notes.md
-          echo "### Verify your download" >> release_notes.md
-          echo "" >> release_notes.md
-          echo "Every binary has a \`.sha256\` file next to it, a signed build attestation, and its software bill of materials (SBOM) in CycloneDX and SPDX." >> release_notes.md
-          echo "" >> release_notes.md
-          echo "- Checksum: \`sha256sum -c shint.linux.amd64.sha256\` (Linux) or \`shasum -a 256 -c shint.darwin.arm64.sha256\` (macOS), in the folder you downloaded both files to." >> release_notes.md
-          echo "- Provenance: \`gh attestation verify shint.linux.amd64 --repo $REPO\` proves the file was built by this repository's workflow from this release's commit." >> release_notes.md
-          echo "- SBOM: \`shint.linux.amd64.cdx.json\` (CycloneDX 1.6) and \`shint.linux.amd64.spdx.json\` (SPDX 2.3) list what the binary is built from - the Go release and every module, with versions. Each is attested: \`gh attestation verify shint.linux.amd64 --repo $REPO --predicate-type https://cyclonedx.org/bom\` (\`https://spdx.dev/Document/v2.3\` for SPDX)." >> release_notes.md
-          echo "" >> release_notes.md
-          echo "### Code Changes" >> release_notes.md
+          [ -s notes_rc.md ] || cp notes_new.md notes_rc.md
+          {
+            echo
+            echo "### Verify your download"
+            echo
+            echo "Every binary has a \`.sha256\` file next to it, a signed build attestation, and its software bill of materials (SBOM) in CycloneDX and SPDX - and its attestations as a file, \`.intoto.jsonl\`."
+            echo
+            echo "- Checksum: \`sha256sum -c shint.linux.amd64.sha256\` (Linux) or \`shasum -a 256 -c shint.darwin.arm64.sha256\` (macOS), in the folder you downloaded both files to."
+            echo "- Provenance: \`gh attestation verify shint.linux.amd64 --repo $REPO\` proves the file was built by this repository's workflow from this release's commit."
+            echo "- Without asking GitHub for the attestation: \`gh attestation verify shint.linux.amd64 --bundle shint.linux.amd64.intoto.jsonl --repo $REPO\` - the same check, against the bundle downloaded with the file. The packages' is \`shint.packages.intoto.jsonl\`."
+            echo "- SBOM: \`shint.linux.amd64.cdx.json\` (CycloneDX 1.6) and \`shint.linux.amd64.spdx.json\` (SPDX 2.3) list what the binary is built from - the Go release and every module, with versions. Each is attested: \`gh attestation verify shint.linux.amd64 --repo $REPO --predicate-type https://cyclonedx.org/bom\` (\`https://spdx.dev/Document/v2.3\` for SPDX)."
+            echo
+            echo "### Code Changes"
+          } > notes_rest.md
           # The tag being released won't necessarily sort to the top (a re-release
           # of an older version), so it is excluded explicitly. `|| true`: on the
           # first release there is no other tag, grep exits 1, and under pipefail
           # that would end the step before the fallback below.
           PREVIOUS_TAG=$(git tag --sort=-version:refname | grep -vF "$TAG" | head -n 1 || true)
           if [ -n "$PREVIOUS_TAG" ]; then
-            echo "Full diff: $SERVER/$REPO/compare/$PREVIOUS_TAG...$TAG" >> release_notes.md
+            echo "Full diff: $SERVER/$REPO/compare/$PREVIOUS_TAG...$TAG" >> notes_rest.md
           else
-            echo "No previous tag found. Full history: $SERVER/$REPO/commits/$TAG" >> release_notes.md
+            echo "No previous tag found. Full history: $SERVER/$REPO/commits/$TAG" >> notes_rest.md
             PREVIOUS_TAG=4b825dc642cb6eb9a060e54bf8d69288fbee4904   # Git's empty tree
           fi
-          echo "" >> release_notes.md
-          echo "\`\`\`" >> release_notes.md
-          # A diffstat, not the diff: a long release's diff would pass GitHub's
-          # release body limit (~125,000 characters) and fail the release.
-          # Against the commit: the tag is made only when the draft is published.
-          git diff --stat "$PREVIOUS_TAG..$GITHUB_SHA" | tail -c 60000 >> release_notes.md
-          echo "\`\`\`" >> release_notes.md
+          {
+            echo
+            echo "\`\`\`"
+            # A diffstat, not the diff: a long release's diff would pass GitHub's
+            # release body limit (~125,000 characters) and fail the release.
+            # Against the commit: the tag is made only when the draft is published.
+            git diff --stat "$PREVIOUS_TAG..$GITHUB_SHA" | tail -c 60000
+            echo "\`\`\`"
+          } >> notes_rest.md
+          cat notes_head.md notes_new.md notes_minor.md notes_rest.md > release_notes.md
         shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
 
       # The final release's notes, for the publish job after the second gate.
@@ -463,12 +502,14 @@ jobs:
           # A re-run's earlier draft of this rc, if any: deleted, drafts only.
           gh api "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.draft and .tag_name == \"$RC\") | .id" |
             while read -r id; do gh api -X DELETE "repos/$GH_REPO/releases/$id"; echo "deleted an earlier draft of $RC ($id)"; done
-          { echo "**$RC is a release candidate for $TAG.** These are the files $TAG will be released with, byte for byte, if it is approved - test them. \`--version\` already says $TAG."; echo; cat release_notes.md; } > rc_notes.md
+          # The release's notes with what is new in this rc, and in the release by rc,
+          # in place of the release's What's new (Generate release notes).
+          { echo "**$RC is a release candidate for $TAG.** These are the files $TAG will be released with, byte for byte, if it is approved - test them. \`--version\` already says $TAG."; echo; cat notes_head.md notes_rc.md notes_minor.md notes_rest.md; } > rc_notes.md
           shopt -s nullglob
           files=(release-artifacts/*/*)
           URL="$(gh release create "$RC" --draft --prerelease --verify-tag --title "$RC - release candidate for $TAG" --notes-file rc_notes.md "${files[@]}")"
           { echo "url=$URL"; echo "assets=${#files[@]}"; } >> "$GITHUB_OUTPUT"
-          echo "Drafted [$RC]($URL) with ${#files[@]} files: every binary, its checksum and SBOMs, the govulncheck report, and make attest's log. Only maintainers see it until the first gate." >> "$GITHUB_STEP_SUMMARY"
+          echo "Drafted [$RC]($URL) with ${#files[@]} files: every binary, its checksum, SBOMs and attestations, the govulncheck report, and make attest's log. Only maintainers see it until the first gate." >> "$GITHUB_STEP_SUMMARY"
 
   # Writes the Homebrew formula for the release, from its .sha256 files, and pushes
   # it to the tap, github.com/dmartsapp/homebrew-tap: `brew install
@@ -546,18 +587,34 @@ jobs:
         run: bash .github/scripts/linux-packages.sh bin dist
 
       - name: Attest build provenance
+        id: provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
             dist/*.deb
             dist/*.rpm
 
+      # The attestation as a file on the release, as the binaries' are: one for
+      # every package (gh attestation verify <package> --bundle
+      # shint.packages.intoto.jsonl). Not in dist/, which becomes the repository.
+      - name: Put the attestation beside the packages, and check it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          mkdir -p bundle
+          cp "$PROVENANCE" bundle/shint.packages.intoto.jsonl
+          for f in dist/*.deb dist/*.rpm; do
+            gh attestation verify "$f" --bundle bundle/shint.packages.intoto.jsonl --repo "$GITHUB_REPOSITORY" > /dev/null
+          done
+          echo "shint.packages.intoto.jsonl: every package's provenance, checked"
+
       - name: Attach them to the draft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RC: ${{ needs.verify-tag.outputs.rc }}
-        run: bash .github/scripts/upload-release-assets.sh "$RC" dist/*
+        run: bash .github/scripts/upload-release-assets.sh "$RC" dist/* bundle/shint.packages.intoto.jsonl
 
       - name: Hand the packages on, for the repository
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

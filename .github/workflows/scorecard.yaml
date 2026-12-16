@@ -1,0 +1,56 @@
+name: Scorecard
+
+# OpenSSF Scorecard (https://scorecard.dev): an automated look at how the project is run -
+# pinned dependencies, token permissions, signed releases, fuzzing, a security policy, a
+# dependency-update tool, branch protection, code review and more - each scored 0 to 10.
+# It runs after every merge to main (main moves at a release), publishes the result to
+# scorecard.dev, which the README's badge reads, and keeps it as the run's artifact. The
+# details, and what to do about each check, are at
+# https://scorecard.dev/viewer/?uri=github.com/dmartsapp/shint
+#
+# Publishing holds this file to Scorecard's own rules, which its API checks before it
+# accepts a result: no top-level env or defaults, no write permission at the top, id-token:
+# write only in the job that runs scorecard-action, an Ubuntu runner, and only checkout,
+# upload-artifact, upload-sarif, harden-runner and scorecard-action as steps. Keep it that
+# way, or the result is refused (docs: Security posture).
+#
+# Its trigger is the push-to-main shape make check allows (check-workflow-triggers.py). It
+# builds nothing and changes nothing in the repository.
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '.github/**'
+
+permissions: {}
+
+jobs:
+  analysis:
+    name: Scorecard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read     # the checkout
+      id-token: write    # signs the result scorecard.dev accepts (Sigstore, keyless)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: scorecard.json
+          results_format: json
+          publish_results: true
+
+      - name: Keep the result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard
+          path: scorecard.json
+          retention-days: 90
+          if-no-files-found: error

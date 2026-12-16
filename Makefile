@@ -129,8 +129,11 @@ ACTIONLINT ?= actionlint
 HADOLINT ?= hadolint
 # Keep in step with the golangci-lint version pinned in .github/workflows/*.yaml.
 GOLANGCI_LINT_VERSION = 2.15.0
+# The versions CI installs (check.yaml, vulncheck-daily.yaml); make tools only names them.
+GOVULNCHECK_VERSION = 1.11.0
+ACTIONLINT_VERSION = 1.7.12
 
-.PHONY: help check check-quick attest hooks test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile readme coverage profile profile-compare profile-history profile-machines profile-ab profile-import platform-tests platform-summary vulncheck-daily
+.PHONY: help check check-quick attest hooks fuzz test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile readme coverage profile profile-compare profile-history profile-machines profile-ab profile-import platform-tests platform-summary vulncheck-daily
 
 help:
 	echo "make check       fmt, vet, race tests, black-box battery, lint, vulncheck, docs and workflow checks (no network)"
@@ -157,6 +160,7 @@ help:
 	echo "make test        the Go tests (race detector), then the black-box battery in test/battery"
 	echo "make test-go     just the Go tests, with the race detector"
 	echo "make test-battery  just the black-box battery (BATTERY_ARGS=\"--group F\" to pick, --list to see the cases)"
+	echo "make fuzz        every fuzz test on generated input, FUZZTIME each (default 30s; make check runs them over their seeds only)"
 	echo "make <platform>  build for one platform (linux-amd64, darwin-arm64, ...); all-platforms builds every one"
 
 # The stages run side by side (.github/scripts/parallel.py), their output printed whole and in
@@ -199,7 +203,7 @@ check-quick: tools-quick fmt-check vet-host test-quick dockerfile-lint vuln docs
 
 tools-quick:
 	missing=0; \
-	command -v $(GOVULNCHECK) >/dev/null 2>&1 || { echo "missing govulncheck: go install golang.org/x/vuln/cmd/govulncheck@latest"; missing=1; }; \
+	command -v $(GOVULNCHECK) >/dev/null 2>&1 || { echo "missing govulncheck: go install golang.org/x/vuln/cmd/govulncheck@v$(GOVULNCHECK_VERSION)"; missing=1; }; \
 	command -v python3 >/dev/null 2>&1 || { echo "missing python3"; missing=1; }; \
 	[ $$missing -eq 0 ] || exit 1
 
@@ -215,8 +219,8 @@ test-quick:
 tools:
 	missing=0; \
 	command -v $(GOLANGCI_LINT) >/dev/null 2>&1 || { echo "missing golangci-lint $(GOLANGCI_LINT_VERSION): go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v$(GOLANGCI_LINT_VERSION)"; missing=1; }; \
-	command -v $(GOVULNCHECK) >/dev/null 2>&1 || { echo "missing govulncheck: go install golang.org/x/vuln/cmd/govulncheck@latest"; missing=1; }; \
-	command -v $(ACTIONLINT) >/dev/null 2>&1 || { echo "missing actionlint: go install github.com/rhysd/actionlint/cmd/actionlint@latest"; missing=1; }; \
+	command -v $(GOVULNCHECK) >/dev/null 2>&1 || { echo "missing govulncheck: go install golang.org/x/vuln/cmd/govulncheck@v$(GOVULNCHECK_VERSION)"; missing=1; }; \
+	command -v $(ACTIONLINT) >/dev/null 2>&1 || { echo "missing actionlint: go install github.com/rhysd/actionlint/cmd/actionlint@v$(ACTIONLINT_VERSION)"; missing=1; }; \
 	command -v shellcheck >/dev/null 2>&1 || { echo "missing shellcheck (actionlint runs it over the workflows' scripts): brew install shellcheck, or apt install shellcheck"; missing=1; }; \
 	command -v python3 >/dev/null 2>&1 || { echo "missing python3 (the documentation generator and workflow checks use it)"; missing=1; }; \
 	[ $$missing -eq 0 ] || exit 1; \
@@ -238,6 +242,12 @@ vet:
 	# does not even compile as an int on this one. Adding it once (issue: none yet filed;
 	# found by vetting a real release target for the first time) is what catches the next one.
 	echo "    go vet (GOOS=linux GOARCH=arm)"; GOOS=linux GOARCH=arm GOARM=6 go vet ./... || exit 1
+
+# Every fuzz test on generated input, FUZZTIME each; make check runs them over their seeds
+# (they are Go tests). A failing input lands in the package's testdata/fuzz/ (docs: Testing).
+FUZZTIME ?= 30s
+fuzz:
+	bash .github/scripts/fuzz.sh $(FUZZTIME)
 
 test: test-go test-battery
 
@@ -318,6 +328,7 @@ workflows:
 	  "python3 .github/scripts/test_check_report.py" \
 	  "bash .github/scripts/test-attest.sh" \
 	  "bash .github/scripts/test-changelog-section.sh" \
+	  "python3 .github/scripts/test_rc_notes.py" \
 	  "bash .github/scripts/test-changelog-minor.sh" \
 	  "python3 .github/scripts/test_coverage.py" \
 	  "python3 test/profile/test_profile.py" \

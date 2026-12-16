@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -711,11 +712,30 @@ func TestParseDNSArgs(t *testing.T) {
 		{[]string{"example.com", "@1.1.1.1:99999"}, "invalid server"},
 		{[]string{"example.com", "@fe80::1:53:zz"}, "invalid server"},
 		{[]string{"example.com", "@a/b"}, "invalid server"},
+		// A zone is the interface to a link-local server: one this machine does
+		// not have is a usage error, not a query that cannot be routed (found by
+		// FuzzParseDNSServer: any text parses as a zone, "% 00000" too).
+		{[]string{"example.com", "@fe80::1%no-such-if0"}, "no such interface no-such-if0"},
+		{[]string{"example.com", "@[fe80::1%no-such-if0]:53"}, "no such interface no-such-if0"},
+		{[]string{"example.com", "@::1% 00000"}, "no such interface  00000"},
 	}
 	for _, c := range bad {
 		_, err := ParseArgs(c.args)
 		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("ParseDNSArgs(%v) error = %v, want one containing %q", c.args, err, c.want)
+		}
+	}
+}
+
+func TestParseDNSServerTakesAZoneThatIsAnInterface(t *testing.T) {
+	list, err := net.Interfaces()
+	if err != nil || len(list) == 0 {
+		t.Skip("no interfaces to name")
+	}
+	name, index := list[0].Name, strconv.Itoa(list[0].Index)
+	for _, s := range []string{"fe80::1%" + name, "[fe80::1%" + name + "]:5353", "fe80::1%" + index} {
+		if host, _, err := parseDNSServer(s); err != nil || !strings.HasPrefix(host, "fe80::1%") {
+			t.Errorf("parseDNSServer(%q) = %q, %v; want the address with its zone", s, host, err)
 		}
 	}
 }

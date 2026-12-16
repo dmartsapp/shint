@@ -18,7 +18,7 @@ func TestParseBitrate(t *testing.T) {
 			t.Errorf("ParseBitrate(%q) = %d, %v; want %d", in, got, err, want)
 		}
 	}
-	for _, in := range []string{"", "fast", "M", "-1M", "10X", "inf", "2000T"} {
+	for _, in := range []string{"", "fast", "M", "-1M", "10X", "inf", "2000T", "NaN", "nanM", "-NaN"} {
 		if _, err := ParseBitrate("--bitrate", in); err == nil || !strings.Contains(err.Error(), "--bitrate must be a rate") {
 			t.Errorf("ParseBitrate(%q) = %v, want an error naming --bitrate", in, err)
 		}

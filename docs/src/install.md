@@ -130,6 +130,13 @@ gh attestation verify shint.darwin.arm64 --repo dmartsapp/shint
 
 It succeeds only for a file that is byte-for-byte what that workflow built, and reports what it found (the repository, the workflow and the commit). It needs no key of yours: the signature comes from a short-lived certificate from [Sigstore](https://www.sigstore.dev), recorded in a public log.
 
+From v4.6.0 the attestations are on the releases page too, as a file next to each binary - `shint.darwin.arm64.intoto.jsonl`, the provenance and both SBOM attestations as [Sigstore](https://www.sigstore.dev) bundles - and one for every Linux package, `shint.packages.intoto.jsonl`. Give it to `gh attestation verify` and it checks the file against it instead of asking GitHub for the attestation, so the check works for a copy from a mirror and on a machine that can reach Sigstore but not GitHub's API:
+
+```bash
+curl -LO https://github.com/dmartsapp/shint/releases/latest/download/shint.darwin.arm64.intoto.jsonl
+gh attestation verify shint.darwin.arm64 --bundle shint.darwin.arm64.intoto.jsonl --repo dmartsapp/shint
+```
+
 :::note This is not operating-system code signing
 An attestation proves where a file came from. It does not stop macOS or Windows from warning that the publisher is unknown: shint is not signed with an Apple or Microsoft certificate.
 :::

@@ -97,8 +97,10 @@ func ParseBitrate(name, v string) (int64, error) {
 			s = s[:len(s)-1]
 		}
 	}
+	// ParseFloat takes "NaN" and "Inf" too. NaN passes every comparison, and
+	// int64(NaN) is 0 on arm64 (no pacing at all) and the most negative int64 on amd64.
 	f, err := strconv.ParseFloat(s, 64)
-	if err != nil || f < 0 || math.IsInf(f, 0) || f*mult > 1e15 {
+	if err != nil || math.IsNaN(f) || f < 0 || math.IsInf(f, 0) || f*mult > 1e15 {
 		return 0, fmt.Errorf("%s must be a rate in bits a second such as 100M, 1.5G or 800K, not %q", name, v)
 	}
 	return int64(f * mult), nil

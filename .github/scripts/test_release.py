@@ -86,7 +86,7 @@ if a[:2] == ["release", "view"]:
     if "-rc." in a[2]:
         out({"url": "https://example/rc", "isDraft": False, "assets": []})
     names = state.get("assets", ["shint.linux.amd64", "shint.linux.amd64.sha256", "shint.linux.amd64.cdx.json", "shint.linux.amd64.spdx.json",
-                                 "govulncheck.txt"] + ["image.%s.linux.%s.%s" % (r, a, k) for r in ("dockerhub", "ghcr")
+                                 "shint.linux.amd64.intoto.jsonl", "govulncheck.txt", "shint.packages.intoto.jsonl"] + ["image.%s.linux.%s.%s" % (r, a, k) for r in ("dockerhub", "ghcr")
                                                        for a in ("amd64", "arm64") for k in ("cdx.json", "spdx.json", "grype.json", "dockle.json")])
     out({"assets": [{"name": n} for n in names], "url": "https://example/release", "isDraft": state.get("draft", False)})
 sys.exit(1)
@@ -343,8 +343,8 @@ class Release(Fixture):
         self.assertEqual(self.git(self.work, "tag", "-l", "--format=%(contents:subject)", "v4.3.0"), "v4.3.0: made by the run")
         self.assertIn("v4.3.0 is released", out)
         self.assertIn("README    | [**v4.3.0**](releases/v4.3.0.md) | Released Nov 15 |", out)   # the summary card shows the row
-        self.assertIn("every binary has its checksum and its CycloneDX and SPDX SBOMs; the images' SBOMs, Grype reports and Dockle", out)
-        self.assertIn("release https://example/release: 1 binaries, 21 assets", out)
+        self.assertIn("every binary has its checksum, its CycloneDX and SPDX SBOMs and its attestations; the packages' attestation, the images'", out)
+        self.assertIn("release https://example/release: 1 binaries, 23 assets", out)
         self.assertRegex(out, r"Docker Hub image +success")                 # the Release run's jobs, one line each
 
     def test_a_release_without_its_sboms_is_not_released(self):
@@ -352,8 +352,9 @@ class Release(Fixture):
         self.set_gh(assets=["shint.linux.amd64", "shint.linux.amd64.sha256", "shint.linux.amd64.cdx.json"])
         rc, out = self.release()
         self.assertNotEqual(rc, 0, out)
-        self.assertIn("FAIL missing: shint.linux.amd64.spdx.json, govulncheck.txt, image.dockerhub.linux.amd64.cdx.json", out)
-        self.assertIn("and 12 more", out)
+        self.assertIn("FAIL missing: shint.linux.amd64.spdx.json, shint.linux.amd64.intoto.jsonl, govulncheck.txt, "
+                      "shint.packages.intoto.jsonl, image.dockerhub.linux.amd64.cdx.json", out)
+        self.assertIn("and 14 more", out)
         self.assertNotIn("v4.3.0 is released", out)
         self.assertEqual(self.origin_ref("refs/tags/v4.3.0^{commit}"), self.git(self.work, "rev-parse", "HEAD"))  # published all the same
 

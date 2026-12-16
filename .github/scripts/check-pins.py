@@ -9,6 +9,9 @@ registry tokens and makes the attestations. So:
   (`owner/repo@<40 hex> # vX.Y.Z`, the version as a comment), a local action
   or reusable workflow (`./...`), or a Docker image by digest
   (`docker://image@sha256:<64 hex>`);
+- every `go install` or `go run` of a module in a workflow names a version
+  (`module@vX.Y.Z`), never `@latest`, which installs whatever was released last
+  (OpenSSF Scorecard's Pinned-Dependencies counts it too);
 - every `FROM` in the Dockerfile names its image by digest
   (`image:tag@sha256:<64 hex>`), or a stage of the same file.
 
@@ -24,12 +27,15 @@ import sys
 SHA = re.compile(r"^[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40}$")
 DIGEST = re.compile(r"@sha256:[0-9a-f]{64}$")
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)")
+GO_LATEST = re.compile(r"\bgo\s+(?:install|run)\b[^#]*@(?:latest|master|main)\b")
 FROM = re.compile(r"^\s*FROM\s+(?:--platform=\S+\s+)?(\S+)(?:\s+AS\s+(\S+))?", re.IGNORECASE)
 
 
 def check_workflow(path, text):
     problems = []
     for n, line in enumerate(text.splitlines(), 1):
+        if GO_LATEST.search(line):
+            problems.append("%s:%d: %s - name a version (module@vX.Y.Z), not the latest" % (path, n, line.strip()))
         m = USES.match(line)
         if not m:
             continue

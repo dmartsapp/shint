@@ -32,6 +32,13 @@ class Workflows(unittest.TestCase):
                     "actions/checkout@" + "a" * 7, "actions/checkout@" + "A" * 40, "docker://alpine:3.20", "actions/checkout"]:
             self.assertEqual(len(self.problems("      - uses: %s\n" % ref)), 1, ref)
 
+    def test_go_install_names_a_version(self):
+        self.assertEqual(self.problems("        run: |\n          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0\n"
+                                       "          go run github.com/x/y@v1.2.3 -h\n"), [])
+        for line in ["go install golang.org/x/vuln/cmd/govulncheck@latest", "run: go run github.com/x/y@master",
+                     "GOBIN=/x go install github.com/rhysd/actionlint/cmd/actionlint@latest && echo"]:
+            self.assertEqual(len(self.problems("          %s\n" % line)), 1, line)
+
     def test_the_line_is_named(self):
         p = self.problems("on: push\n\n  - uses: actions/checkout@v5\n")
         self.assertIn("w.yaml:3:", p[0])

@@ -185,6 +185,9 @@ func normalizeDNSName(s string) (string, error) {
 func parseDNSServer(s string) (host, port string, err error) {
 	port = dnsDefaultPort
 	if addr, perr := netip.ParseAddr(s); perr == nil { // an address on its own, including a bare IPv6 one
+		if err := zoneIsAnInterface(s, addr); err != nil {
+			return "", "", err
+		}
 		return addr.String(), port, nil
 	}
 	host = s
@@ -198,10 +201,43 @@ func parseDNSServer(s string) (host, port string, err error) {
 	} else if strings.Contains(s, ":") {
 		return "", "", fmt.Errorf("invalid server %q: write an IPv6 address with a port as [address]:port", s)
 	}
+	if addr, perr := netip.ParseAddr(host); perr == nil { // [fe80::1%en0]:53
+		if err := zoneIsAnInterface(s, addr); err != nil {
+			return "", "", err
+		}
+		return host, port, nil
+	}
 	if host == "" || strings.ContainsAny(host, " \t/") {
 		return "", "", fmt.Errorf("invalid server %q", s)
 	}
 	return host, port, nil
+}
+
+// zoneIsAnInterface checks the zone of a link-local server's address
+// (fe80::1%en0): it names the interface to reach the server through, so it must
+// be an interface of this machine, by name or index. Any text parses as a zone;
+// one that names no interface would fail only later, as "no route to host" or a
+// refused connection, so it is a usage error here that lists the interfaces.
+func zoneIsAnInterface(s string, addr netip.Addr) error {
+	zone := addr.Zone()
+	if zone == "" {
+		return nil
+	}
+	if _, err := net.InterfaceByName(zone); err == nil {
+		return nil
+	}
+	if n, err := strconv.Atoi(zone); err == nil && n > 0 {
+		if _, err := net.InterfaceByIndex(n); err == nil {
+			return nil
+		}
+	}
+	var names []string
+	if list, err := net.Interfaces(); err == nil {
+		for _, i := range list {
+			names = append(names, i.Name)
+		}
+	}
+	return fmt.Errorf("invalid server %q: %s", s, lib.NoSuchInterface(zone, names))
 }
 
 // systemDNSServers is where the servers to ask come from when there is no

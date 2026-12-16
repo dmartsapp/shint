@@ -1,0 +1,41 @@
+# Dependabot: a pull request when a dependency has a newer release - the Go modules
+# (go.mod), the actions the workflows use (their commit-SHA pins, and the version comment),
+# and the Dockerfile's base images (their digests). One pull request per kind a week at
+# most, and only for releases at least 14 days old: the rule every action pin already
+# follows (docs: Pinned actions and images).
+#
+# The pull requests are notices, not merges: main moves only at a release. Carry an update
+# into the release branch (or a branch for it), and the pull request closes by itself once
+# main has the update. Nothing here runs a workflow (the workflows start only on a push to
+# main or a tag).
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      go-modules:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      base-images:
+        patterns: ["*"]

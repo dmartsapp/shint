@@ -742,12 +742,14 @@ def verify_binary(tag, assets):
         shutil.rmtree(work, ignore_errors=True)
 
 
-# Each binary of a release comes with these: its checksum, and its SBOMs (CycloneDX, SPDX).
-WITH_EACH_BINARY = (".sha256", ".cdx.json", ".spdx.json")
+# Each binary of a release comes with these: its checksum, its SBOMs (CycloneDX, SPDX), and its three
+# attestations as Sigstore bundles (provenance and both SBOMs; since v4.6.0).
+WITH_EACH_BINARY = (".sha256", ".cdx.json", ".spdx.json", ".intoto.jsonl")
 BINARY_RE = re.compile(r"^shint\.[a-z0-9]+\.[a-z0-9]+(\.exe)?$")
-# And these from the Release workflow's other jobs: the govulncheck report (vulncheck), and each registry's
-# images' SBOMs, Grype reports and Dockle checks, per platform (docker-hub and ghcr, attached by image-reports).
-REPORTS = ["govulncheck.txt"] + ["image.%s.linux.%s.%s" % (r, a, k) for r in ("dockerhub", "ghcr")
+# And these from the Release workflow's other jobs: the govulncheck report (vulncheck), the packages'
+# attestation (linux-packages), and each registry's images' SBOMs, Grype reports and Dockle checks, per
+# platform (docker-hub and ghcr, attached by image-reports).
+REPORTS = ["govulncheck.txt", "shint.packages.intoto.jsonl"] + ["image.%s.linux.%s.%s" % (r, a, k) for r in ("dockerhub", "ghcr")
                                  for a in ("amd64", "arm64") for k in ("cdx.json", "spdx.json", "grype.json", "dockle.json")]
 
 
@@ -855,8 +857,8 @@ def publish(version, summary, includes):
     if missing:
         say("FAIL missing: %s%s" % (", ".join(missing[:6]), " and %d more" % (len(missing) - 6) if len(missing) > 6 else ""))
     else:
-        say("every binary has its checksum and its CycloneDX and SPDX SBOMs; the images' SBOMs, Grype reports and "
-            "Dockle checks, and the govulncheck report, are there")
+        say("every binary has its checksum, its CycloneDX and SPDX SBOMs and its attestations; the packages' "
+            "attestation, the images' SBOMs, Grype reports and Dockle checks, and the govulncheck report, are there")
     good = not failed and bins and not missing and (want is None or len(bins) == want)
     if os.environ.get("RELEASE_VERIFY_BINARY", "1") != "0" and assets:
         good = verify_binary(tag, assets) and good

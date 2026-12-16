@@ -260,9 +260,9 @@ class RealWorkflows(unittest.TestCase):
     def test_every_workflow_in_the_repository_follows_the_rule(self):
         root = os.path.normpath(os.path.join(here, "..", "workflows"))
         names = sorted(n for n in os.listdir(root) if n.endswith((".yaml", ".yml")))
-        # the Release workflow (started by an rc tag, two gates), Check (pushes to main) and
-        # the daily vulnerability check (the scheduled exception)
-        self.assertEqual(sorted(os.path.basename(n) for n in names), ["check.yaml", "release.yaml", "vulncheck-daily.yaml"])
+        # the Release workflow (started by an rc tag, two gates), Check and Scorecard (pushes
+        # to main) and the daily vulnerability check (the scheduled exception)
+        self.assertEqual(sorted(os.path.basename(n) for n in names), ["check.yaml", "release.yaml", "scorecard.yaml", "vulncheck-daily.yaml"])
         for name in names:
             self.assertEqual(triggers.check_file(os.path.join(root, name)), [], name)
 
