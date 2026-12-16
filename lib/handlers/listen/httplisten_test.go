@@ -299,6 +299,19 @@ func TestHTTPListenerLogsAndCountsARequestItCannotParse(t *testing.T) {
 	}
 }
 
+// The path is the client's, and decoded: %1b arrives as an escape and %0a as a line
+// break. Printed raw, a request could clear the operator's screen and forge a log
+// line under it (reported in an outside review, 2026-12); escaped, it is one line.
+func TestHTTPListenerEscapesTheClientsPath(t *testing.T) {
+	out := runHTTPListener(t, 1, 5, false, func(port int) {
+		_ = rawExchange(t, port, "GET /%1b[2J%0aFAKE-LOG-LINE HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+	})
+	if strings.Contains(out, "\x1b") || strings.Contains(out, "\nFAKE-LOG-LINE") {
+		t.Fatalf("the client's escape or line break reached the terminal raw:\n%q", out)
+	}
+	testutil.MustContain(t, out, `path=/\x1b[2J\nFAKE-LOG-LINE `)
+}
+
 // A connection that sends nothing - what telnet and nmap do - is not a request.
 func TestHTTPListenerBareConnectionsAreNotRequests(t *testing.T) {
 	out := runHTTPListener(t, 1, 5, false, func(port int) {

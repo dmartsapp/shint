@@ -180,18 +180,22 @@ func HTTP(bind string, port int, maxRequests int, idleTimeout int, jsonoutput *b
 			fmt.Println(string(eventJS))
 			return
 		}
+		// The method and the path are the client's, decoded (%1b is an escape, %0a a line
+		// break): escaped, they cannot act on the terminal or forge a log line. The error
+		// may quote them. JSON needs none of this: encoding/json escapes control characters.
+		method, path, why := term.Escape([]byte(e.method)), term.Escape([]byte(e.path)), term.Escape([]byte(e.err))
 		if e.served {
-			fmt.Println(lib.LogWithTimestamp(listenHTTPModule, "request "+lib.Fields("method", e.method, "path", e.path, "status", e.status, "status_text", statusText, "remote", e.remote, "bytes_received", received, "bytes_sent", sent, "time_taken", e.processing), false))
+			fmt.Println(lib.LogWithTimestamp(listenHTTPModule, "request "+lib.Fields("method", method, "path", path, "status", e.status, "status_text", statusText, "remote", e.remote, "bytes_received", received, "bytes_sent", sent, "time_taken", e.processing), false))
 			return
 		}
 		fields := []any{}
 		if e.method != "" {
-			fields = append(fields, "method", e.method, "path", e.path)
+			fields = append(fields, "method", method, "path", path)
 		}
 		if e.status > 0 {
 			fields = append(fields, "status", e.status, "status_text", statusText)
 		}
-		fields = append(fields, "remote", e.remote, "bytes_received", received, "bytes_sent", sent, "error", e.err)
+		fields = append(fields, "remote", e.remote, "bytes_received", received, "bytes_sent", sent, "error", why)
 		fmt.Println(lib.LogWithTimestamp(listenHTTPModule, "request "+e.outcome+" "+lib.Fields(fields...), true))
 	}
 
