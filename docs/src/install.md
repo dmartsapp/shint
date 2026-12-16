@@ -7,6 +7,13 @@ order: 2
 nav: Install
 ---
 
+## Download
+
+Every binary and package of shint v{{version}} - the release these pages are for - with its checksum. Each binary is one file with nothing else to install ([what to do with it](#install-a-downloaded-binary)), and every file can be checked ([Verify your download](#verify-your-download)). Other releases are on the [releases page](https://github.com/dmartsapp/shint/releases).
+
+:::downloads {{version}}
+:::
+
 ## Homebrew (macOS and Linux)
 
 ```bash
@@ -33,24 +40,11 @@ sudo curl -fsSL -o /etc/yum.repos.d/dmarts.repo https://pkg.dmarts.app/rpm/dmart
 sudo dnf install shint
 ```
 
-dnf asks once to trust the repository's key; its fingerprint is on [pkg.dmarts.app](https://pkg.dmarts.app). The packages hold the release's own binaries - amd64, arm64, 32-bit arm and ppc64le - with the bash, zsh and fish completions, and `apt upgrade` or `dnf upgrade` moves to each new release. The repository and every `.rpm` are signed, and the repository keeps the last five releases. Each release also has the packages themselves - `shint_X.Y.Z_amd64.deb`, `shint-X.Y.Z-1.x86_64.rpm` and so on - to install one without the repository: `sudo apt install ./shint_4.5.0_amd64.deb`.
+dnf asks once to trust the repository's key; its fingerprint is on [pkg.dmarts.app](https://pkg.dmarts.app). The packages hold the release's own binaries - amd64, arm64, 32-bit arm and ppc64le - with the bash, zsh and fish completions, and `apt upgrade` or `dnf upgrade` moves to each new release. The repository and every `.rpm` are signed, and the repository keeps the last five releases. Each release also has the packages themselves - in the [Download](#download) tables - to install one without the repository: `sudo apt install ./shint_{{version}}_amd64.deb`.
 
-## Download a release
+## Install a downloaded binary
 
-Every release publishes one binary per platform on the [releases page](https://github.com/dmartsapp/shint/releases/latest). The file name is `shint.<os>.<arch>`, with `.exe` on Windows:
-
-| Platform | amd64 (Intel / AMD) | arm64 (Apple silicon, ARM) |
-|---|---|---|
-| Linux | `shint.linux.amd64` | `shint.linux.arm64` |
-| macOS | `shint.darwin.amd64` | `shint.darwin.arm64` |
-| Windows | `shint.windows.amd64.exe` | `shint.windows.arm64.exe` |
-| FreeBSD | `shint.freebsd.amd64` | `shint.freebsd.arm64` |
-| OpenBSD | `shint.openbsd.amd64` | `shint.openbsd.arm64` |
-| NetBSD | `shint.netbsd.amd64` | `shint.netbsd.arm64` |
-| Solaris | `shint.solaris.amd64` | (Go has no Solaris arm64 port) |
-| Android | (arm64 only) | `shint.android.arm64` |
-
-Four more binaries don't fit the amd64/arm64 table above, each a single extra architecture rather than a whole platform: `shint.linux.arm` (32-bit, `GOARM=6` - older Raspberry Pi and a lot of embedded/IoT boards are still 32-bit; forward-compatible with ARMv7 hardware too) and `shint.linux.ppc64le` (IBM Power Linux) alongside the regular Linux binaries; `shint.aix.ppc64` (IBM POWER; Go's AIX port only targets `ppc64`, not amd64 or arm64); and `shint.illumos.amd64` (OmniOS, SmartOS and the rest of the illumos family - its own GOOS, distinct from Solaris, also amd64 only). There is no Solaris SPARC binary, for the same reason in reverse: Go's Solaris port only targets amd64, and has never had a SPARC port, on any Solaris release.
+Every release has one binary per platform, in the [Download](#download) tables and on the [releases page](https://github.com/dmartsapp/shint/releases/latest). The file name is `shint.<os>.<arch>`, with `.exe` on Windows. Beyond amd64 and arm64 there is Go's only port for some systems - Solaris and illumos are amd64 only, AIX is `ppc64` only, Android arm64 only (android/amd64 needs cgo) - and two more Linux architectures: `shint.linux.arm` (32-bit, `GOARM=6` - older Raspberry Pi and a lot of embedded/IoT boards are still 32-bit; forward-compatible with ARMv7 hardware too) and `shint.linux.ppc64le` (IBM Power Linux). `shint.illumos.amd64` is for OmniOS, SmartOS and the rest of the illumos family - its own GOOS, distinct from Solaris. There is no Solaris SPARC binary: Go's Solaris port only targets amd64, and has never had a SPARC port, on any Solaris release.
 
 Every binary has every command, with one exception: **the AIX binary has no `ss`**. AIX offers no way to list its sockets and the process holding each without root, and shint never asks for root. See [ss](ss.md#platforms).
 
@@ -101,7 +95,7 @@ v{{version}}/1c4421137f2609ad420af60415c8e6fa1756da46/2026-09-20T05:34:40+0000 (
 
 From v4.2.0 every binary comes with two ways to check it. Earlier releases have neither.
 
-**A checksum** catches a damaged or incomplete download. Each binary has a `.sha256` file next to it on the releases page. Download both into the same folder, **keeping their original names** (the checksum file names the file it belongs to), and check:
+**A checksum** catches a damaged or incomplete download. Each binary and package has a `.sha256` file next to it - linked in the [Download](#download) tables. Download both into the same folder, **keeping their original names** (the checksum file names the file it belongs to), and check:
 
 ```bash
 curl -LO https://github.com/dmartsapp/shint/releases/latest/download/shint.darwin.arm64
@@ -120,7 +114,9 @@ $expected = (Get-Content shint.windows.amd64.exe.sha256).Split(' ')[0]
 (Get-FileHash shint.windows.amd64.exe).Hash -ieq $expected
 ```
 
-`True` means it matches. The checksum only proves the file arrived intact: it sits on the same page as the binary, so it cannot tell you the file is genuine.
+`True` means it matches. From v4.6.0 `SHA256SUMS` lists every file of the release, the zips and the attestations too: with it in the same folder, `sha256sum -c --ignore-missing SHA256SUMS` (macOS: `shasum -a 256 -c --ignore-missing SHA256SUMS`) checks every file you downloaded at once.
+
+The checksum only proves the file arrived intact: it sits on the same page as the binary, so it cannot tell you the file is genuine.
 
 **A build attestation** does. It is a signed statement, made by the release workflow, that this exact file was built by the `dmartsapp/shint` repository from a named commit. With the [GitHub CLI](https://cli.github.com) installed:
 
@@ -130,18 +126,18 @@ gh attestation verify shint.darwin.arm64 --repo dmartsapp/shint
 
 It succeeds only for a file that is byte-for-byte what that workflow built, and reports what it found (the repository, the workflow and the commit). It needs no key of yours: the signature comes from a short-lived certificate from [Sigstore](https://www.sigstore.dev), recorded in a public log.
 
-From v4.6.0 the attestations are on the releases page too, as a file next to each binary - `shint.darwin.arm64.intoto.jsonl`, the provenance and both SBOM attestations as [Sigstore](https://www.sigstore.dev) bundles - and one for every Linux package, `shint.packages.intoto.jsonl`. Give it to `gh attestation verify` and it checks the file against it instead of asking GitHub for the attestation, so the check works for a copy from a mirror and on a machine that can reach Sigstore but not GitHub's API:
+From v4.6.0 the attestations are on the release too, in one file: `shint.intoto.jsonl` holds every binary's provenance and both SBOM attestations, and every Linux package's provenance, as [Sigstore](https://www.sigstore.dev) bundles. Give it to `gh attestation verify` and it checks the file against it instead of asking GitHub for the attestation, so the check works for a copy from a mirror and on a machine that can reach Sigstore but not GitHub's API:
 
 ```bash
-curl -LO https://github.com/dmartsapp/shint/releases/latest/download/shint.darwin.arm64.intoto.jsonl
-gh attestation verify shint.darwin.arm64 --bundle shint.darwin.arm64.intoto.jsonl --repo dmartsapp/shint
+curl -LO https://github.com/dmartsapp/shint/releases/latest/download/shint.intoto.jsonl
+gh attestation verify shint.darwin.arm64 --bundle shint.intoto.jsonl --repo dmartsapp/shint
 ```
 
 :::note This is not operating-system code signing
 An attestation proves where a file came from. It does not stop macOS or Windows from warning that the publisher is unknown: shint is not signed with an Apple or Microsoft certificate.
 :::
 
-**A software bill of materials** says what a binary is made of - the Go release and every module, with versions - in CycloneDX (`shint.darwin.arm64.cdx.json`) and SPDX (`shint.darwin.arm64.spdx.json`), next to the binary for every release from v4.0.0; from v4.3.0 each is attested too. See [Software bill of materials](security.md#software-bill-of-materials).
+**A software bill of materials** says what a binary is made of - the Go release and every module, with versions - in CycloneDX (`shint.darwin.arm64.cdx.json`) and SPDX (`shint.darwin.arm64.spdx.json`). From v4.6.0 every binary's and image's SBOM is in `shint.sboms.zip`; v4.0.0 to v4.5.2 have them next to each binary, and from v4.3.0 each is attested too. See [Software bill of materials](security.md#software-bill-of-materials).
 
 ## Docker
 

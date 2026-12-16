@@ -18,9 +18,11 @@ The Markdown dialect is a small, deliberate subset (see docs/src/tech-docs.md):
     :::note Title  ...  :::   callouts: note, tip, warning
     :::html ... :::           raw HTML passthrough (diagrams, cards)
     :::performance            the Performance page's charts, from .profiling/ (performance_html)
+    :::downloads {{version}}  the Install page's Download tables, from .github/scripts/downloads.py
     **bold** *italic* `code` [link](page.md#anchor)   inline
 """
 import html
+import importlib.util
 import json
 import re
 import subprocess
@@ -34,6 +36,12 @@ REPO_URL = "https://github.com/dmartsapp/shint"
 # Where GitHub Pages publishes this repository. Pages serves the repository root as-is
 # (.nojekyll), so a URL under SITE_URL names a file at the same path in the repo.
 SITE_URL = "https://shint.dmarts.app"
+
+# The files a release offers for download - the list the release page's own Downloads table is
+# made from (.github/scripts/downloads.py) - for the Install page's (downloads_html).
+_spec = importlib.util.spec_from_file_location("downloads", ROOT / ".github" / "scripts" / "downloads.py")
+downloads = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(downloads)
 
 # Sidebar order. A page's front matter `section` picks its group and `order`
 # its position inside it.
@@ -258,6 +266,8 @@ def render_blocks(lines, headings, used_ids):
                 out.append("\n".join(inner))
             elif kind == "performance":
                 out.append(performance_html(performance_data()))
+            elif kind == "downloads":
+                out.append(downloads_html(title))
             elif kind in CALLOUT_TITLES:
                 body = render_blocks(inner, [], used_ids)
                 out.append('<div class="callout callout-%s"><p class="callout-title">%s</p>%s</div>'
@@ -338,6 +348,44 @@ def parse_page(text):
     headings = []
     body = render_blocks(text.splitlines(), headings, set())
     return meta, body, headings
+
+
+# --------------------------------------------------------------------------
+# The Install page's Download tables: every binary and package of the release the docs are for
+# --------------------------------------------------------------------------
+
+def downloads_html(version):
+    """Every binary and package of release `version`, linked with its .sha256, by system, then the
+    four files with the rest - from .github/scripts/downloads.py, as the release page's own table
+    is. assets/downloads.js marks the rows for the reader's system; without it nothing is lost."""
+    if not re.match(r"^\d+\.\d+\.\d+$", version):
+        raise ValueError(":::downloads needs the version, X.Y.Z (write :::downloads {{version}}), not %r" % version)
+    base = "%s/releases/download/v%s/" % (REPO_URL, version)
+    esc = html.escape
+
+    def group(cls, caption, groups):
+        rows = []
+        for label, items in groups:
+            for i, (os_, arch, arch_label, name) in enumerate(items):
+                head = '<th scope="rowgroup" rowspan="%d">%s</th>' % (len(items), esc(label)) if i == 0 else ""
+                rows.append('<tr data-os="%s" data-arch="%s">%s<td>%s</td><td><a href="%s%s"><code>%s</code></a></td>'
+                            '<td><a href="%s%s.sha256" aria-label="SHA-256 of %s">.sha256</a></td></tr>'
+                            % (os_, arch, head, esc(arch_label), base, name, name, base, name, name))
+        return ('<div class="tablewrap"><table class="downloads-table %s"><caption>%s</caption><thead><tr><th>%s</th>'
+                '<th>Architecture</th><th>File</th><th>Checksum</th></tr></thead><tbody>%s</tbody></table></div>'
+                % (cls, esc(caption), "System" if cls == "downloads-binaries" else "Package for", "".join(rows)))
+
+    binaries = [(system, [(o, a, label, name) for o, a, label, name in items]) for system, items in downloads.systems()]
+    packages = [("%s (.deb)" % downloads.DEB_SYSTEMS, [("linux", g, label, downloads.deb_name(version, d)) for g, d, _, label in downloads.PACKAGES]),
+                ("%s (.rpm)" % downloads.RPM_SYSTEMS, [("linux", g, label, downloads.rpm_name(version, r)) for g, _, r, label in downloads.PACKAGES])]
+    extras = "".join('<li><a href="%s%s"><code>%s</code></a> - %s</li>' % (base, name, name, esc(what))
+                     for name, what in downloads.EXTRAS)
+    return ('<div class="downloads" data-version="%s">\n'
+            '<p class="downloads-you" hidden></p>\n%s\n%s\n'
+            '<p>Everything else of v%s is in four files:</p><ul>%s</ul>\n'
+            '</div>\n<script src="assets/downloads.js" defer></script>'
+            % (version, group("downloads-binaries", "Binaries of shint v%s" % version, binaries),
+               group("downloads-packages", "Linux packages of shint v%s" % version, packages), version, extras))
 
 
 # --------------------------------------------------------------------------
