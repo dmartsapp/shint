@@ -107,14 +107,14 @@ The other commands follow the same six steps; only step 4 differs.
 |---|---|---|
 | Go | {{go}} (`go.mod`) | The toolchain, and the whole networking stack (`net`, `net/http`, `crypto/tls`) - so a Go patch release is often a security fix for shint itself; see [Moving to a new Go release](tech-ci.md#moving-to-a-new-go-release) |
 | `github.com/spf13/cobra` | v1.10.2 | Commands, flags, help, shell completion |
-| `github.com/dmartsapp/go-net/ping` | v0.3.0 | ICMP echo over IPv4 and IPv6: unprivileged where the system allows, a raw socket for root elsewhere (`ping`) |
-| `github.com/dmartsapp/go-net/telnet` | v0.3.0 | TCP connection checks and their pacing (`telnet`, `nmap`'s port checks) |
-| `github.com/dmartsapp/go-net/udp` | v0.3.0 | UDP probes and their pacing (`udp`) |
-| `github.com/dmartsapp/go-net/web` | v0.3.0 | HTTP/1.1 requests with per-hop timings, never through a proxy (`web`) |
-| `github.com/dmartsapp/go-net/dns` | v0.3.0 | DNS questions to a server (`dns`), reverse lookups (`rdns`), the system's servers |
-| `github.com/dmartsapp/go-net/route` | v0.3.0 | The routing table, and which way traffic to an address goes (`ip route`) |
-| `github.com/dmartsapp/go-net/neigh` | v0.3.1 | The neighbour table, ARP and NDP (`ip arp`) |
-| `github.com/dmartsapp/go-net/iface` | v0.3.1 | Finding the interface `--interface` names, and its addresses |
+| `github.com/dmartsapp/go-net/ping` | v0.3.2 | ICMP echo over IPv4 and IPv6: unprivileged where the system allows, a raw socket for root elsewhere (`ping`) |
+| `github.com/dmartsapp/go-net/telnet` | v0.3.1 | TCP connection checks and their pacing (`telnet`, `nmap`'s port checks) |
+| `github.com/dmartsapp/go-net/udp` | v0.3.1 | UDP probes and their pacing (`udp`) |
+| `github.com/dmartsapp/go-net/web` | v0.3.1 | HTTP/1.1 requests with per-hop timings, never through a proxy (`web`) |
+| `github.com/dmartsapp/go-net/dns` | v0.3.2 | DNS questions to a server (`dns`), reverse lookups (`rdns`), the system's servers |
+| `github.com/dmartsapp/go-net/route` | v0.3.2 | The routing table, and which way traffic to an address goes (`ip route`) |
+| `github.com/dmartsapp/go-net/neigh` | v0.3.2 | The neighbour table, ARP and NDP (`ip arp`) |
+| `github.com/dmartsapp/go-net/iface` | v0.3.4 | Finding the interface `--interface` names, and its addresses |
 | `github.com/dmartsapp/go-net/speed` | v0.3.1 | Throughput tests, TCP and UDP, client and listener, with shint's own small protocol (`speed`, `listen speed`) |
 | `github.com/dmartsapp/go-net/netlink` | indirect | Linux's netlink, under `neigh` and `iface` |
 | `github.com/spf13/pflag`, `mousetrap` | indirect | cobra's flag parsing and Windows support |
