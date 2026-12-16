@@ -15,10 +15,14 @@ There are four modes:
 
 | Command | Behaviour |
 |---|---|
-| `shint listen tcp <port>` | Accepts TCP connections, reports each chunk received, optionally echoes it back. |
+| `shint listen tcp <port>` | Accepts TCP connections, reports each chunk received, optionally echoes it back. **v4.8.0 is the last release with it**: see [`listen tcp` after v4.8.0](#listen-tcp-after-v4-8-0). |
 | `shint listen udp <port>` | Receives UDP datagrams, reports each one, optionally echoes it back. |
 | `shint listen http <port>` | A minimal HTTP server: any method on `/` answers `{"status":"ok"}`; any other path answers 404 `{"status":"not found"}`. |
 | `shint listen speed [port]` | Answers [`shint speed`](speed.md) throughput tests from another machine, on port 5201 unless another is given. See [Speed](#speed). |
+
+### `listen tcp` after v4.8.0
+
+**v4.8.0 is the last release in which `listen tcp` is a TCP listener of its own** ([#48](https://github.com/dmartsapp/shint/issues/48)). From v5.0.0, `shint listen tcp <port>` runs [`listen http`](#http) on that port, with the same `--bind`, `--count`, `--timeout` and `--json`, and says so on stderr - so a script or CI job that only needs a port that accepts connections (`telnet`, `nmap`, a health check) keeps working. What changes is what comes back: HTTP answers instead of an echo of the bytes received, and JSON lines of `listen http`'s shape. Use `listen http` in anything new; for a raw echo of TCP bytes, `nc -l <port>`. `listen udp` and its `--echo` stay.
 
 ## Syntax
 

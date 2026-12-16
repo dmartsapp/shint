@@ -7,7 +7,7 @@ Includes:
 
 | | |
 |---|---|
-| Milestone | [v4.6.0](https://github.com/dmartsapp/shint/milestone/12) - due 2027-01-03 |
+| Milestone | [v4.6.0](https://github.com/dmartsapp/shint/milestone/12) - due 2026-12-24 |
 | Built on | `main`, after the v4.5.2 tag |
 | Everything that differs from main | [main...release/v4.6.0](https://github.com/dmartsapp/shint/compare/main...release/v4.6.0) |
 
