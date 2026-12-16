@@ -9,6 +9,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -208,6 +209,13 @@ class Build(unittest.TestCase):
         self.assertEqual((r["schema"], r["result"], r["tree"], r["commit"]), (1, "pass", TREE, "c" * 40))
         self.assertEqual(len(r["log_sha256"]), 64)
         self.assertIn("os", r["host"])
+
+    def test_every_required_stage_is_a_header_the_makefile_prints(self):
+        # A stage is found by its exact "==> name" line: a Makefile that words
+        # one differently makes every make attest fail, though make check passes.
+        with open(os.path.join(HERE, "..", "..", "Makefile"), encoding="utf-8") as f:
+            headers = set(re.findall(r'^\techo "==> (.+?)"$', f.read(), re.M))
+        self.assertEqual([s for s in cr.REQUIRED_STAGES if s not in headers], [])
 
     def test_a_run_that_did_not_finish_is_not_a_report(self):
         with self.assertRaises(cr.Bad) as cm:

@@ -271,7 +271,8 @@ test-battery:
 # own architectures - Go has neither on arm64. The release's Lint job runs this target too.
 LINT_SYSTEMS = linux/amd64 darwin/arm64 windows/amd64 freebsd/amd64 openbsd/amd64 netbsd/amd64 solaris/amd64 aix/ppc64
 lint:
-	echo "==> golangci-lint, gosec included ($(words $(LINT_SYSTEMS)) systems)"
+	echo "==> golangci-lint"
+	echo "gosec included, for each of: $(LINT_SYSTEMS)"
 	for p in $(LINT_SYSTEMS); do GOOS=$$(dirname $$p) GOARCH=$$(basename $$p) $(GOLANGCI_LINT) run ./... || { echo "golangci-lint: $$p"; exit 1; }; done
 
 # The Dockerfile, through Hadolint: an error-level finding fails; warnings and notes are printed.
