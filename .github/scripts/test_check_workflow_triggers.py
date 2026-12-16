@@ -256,13 +256,88 @@ class ReleaseGate(unittest.TestCase):
         self.refused(early, "job `binaries` uses PACKAGES_DEPLOY_KEY before the gate")
 
 
+PULL = """name: Pull request
+on:
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: x
+    permissions:
+      contents: read
+    steps:
+      - run: make check
+"""
+
+
+class PullRequestException(unittest.TestCase):
+    """pull-request.yaml alone may run on a pull request into main, and may only read."""
+
+    check = DailyCheckException.check
+    assert_refused = DailyCheckException.assert_refused
+
+    def refused(self, text, fragment):
+        self.assert_refused(text, fragment, name="pull-request.yaml")
+
+    def test_the_pull_request_checks_are_accepted(self):
+        self.assertEqual(self.check(PULL, name="pull-request.yaml"), [])
+        self.assertEqual(self.check(PULL.replace("  contents: read\njobs:", "  contents: read\n  actions: none\njobs:"), name="pull-request.yaml"), [])
+        self.assertEqual(self.check(PULL.replace("    branches:\n      - main\n", "    branches: [main]\n"), name="pull-request.yaml"), [])
+
+    def test_only_that_file(self):
+        self.assert_refused(PULL, "`pull_request` is not allowed", name="pr.yaml")
+        self.assert_refused(PULL, "`pull_request` is not allowed", name="check.yaml")
+
+    def test_only_pull_requests_into_main(self):
+        self.refused(PULL.replace("      - main\n", "      - main\n      - 'release/**'\n"), "may only have `pull_request:` with `branches: [main]`")
+        self.refused(PULL.replace("    branches:\n      - main\n", ""), "may only have `pull_request:` with `branches: [main]`")
+        self.refused(PULL.replace("      - main\n", "      - main\n    paths-ignore: ['docs/**']\n"), "may only have `pull_request:` with `branches: [main]`")
+
+    def test_never_pull_request_target(self):
+        self.refused(PULL.replace("pull_request:", "pull_request_target:"), "may only have `pull_request:`")
+
+    def test_no_other_trigger(self):
+        self.refused(PULL.replace("permissions:\n", "  push:\n    branches: [main]\npermissions:\n", 1), "may only have `pull_request:`")
+        self.refused(PULL.replace("permissions:\n", "  workflow_dispatch:\npermissions:\n", 1), "may only have `pull_request:`")
+
+    def test_permissions_required_and_read_only(self):
+        self.refused(PULL.replace("permissions:\n  contents: read\njobs:", "jobs:"), "need a top-level `permissions:` block")
+        self.refused(PULL.replace("permissions:\n  contents: read\njobs:", "permissions:\n  contents: write\njobs:"), "`permissions: contents: write`")
+        self.refused(PULL.replace("permissions:\n  contents: read\njobs:", "permissions: write-all\njobs:"), "write-all")
+
+    def test_no_job_may_write(self):
+        self.refused(PULL.replace("    permissions:\n      contents: read\n", "    permissions:\n      pull-requests: write\n"), "`pull-requests: write` - no job")
+        self.refused(PULL.replace("    permissions:\n      contents: read\n", "    permissions: write-all\n"), "`permissions: write-all` - no job")
+
+    def test_no_secret(self):
+        self.refused(PULL + "        env:\n          T: ${{ secrets.GITHUB_TOKEN }}\n", "secret GITHUB_TOKEN is not allowed")
+        self.refused(PULL + "        env:\n          K: ${{ secrets.PACKAGES_DEPLOY_KEY }}\n", "secret PACKAGES_DEPLOY_KEY is not allowed")
+
+    def test_no_environment(self):
+        self.refused(PULL.replace("    runs-on: x\n", "    runs-on: x\n    environment: release\n"), "`environment:` is not allowed")
+
+    def test_comments_about_writing_do_not_count(self):
+        # the file explains what it may not do; saying so is not doing it
+        commented = PULL.replace("jobs:\n", "# no `contents: write` here\n#   contents: write\n#   environment: release\njobs:\n")
+        self.assertEqual(self.check(commented, name="pull-request.yaml"), [])
+
+    def test_a_secret_is_refused_even_in_a_comment(self):
+        # as for the daily check, the whole file is searched: it fails closed
+        self.refused(PULL.replace("jobs:\n", "# secrets.GITHUB_TOKEN\njobs:\n"), "secret GITHUB_TOKEN is not allowed")
+
+
 class RealWorkflows(unittest.TestCase):
     def test_every_workflow_in_the_repository_follows_the_rule(self):
         root = os.path.normpath(os.path.join(here, "..", "workflows"))
         names = sorted(n for n in os.listdir(root) if n.endswith((".yaml", ".yml")))
         # the Release workflow (started by an rc tag, two gates), Check and Scorecard (pushes
-        # to main) and the daily vulnerability check (the scheduled exception)
-        self.assertEqual(sorted(os.path.basename(n) for n in names), ["check.yaml", "release.yaml", "scorecard.yaml", "vulncheck-daily.yaml"])
+        # to main), the daily vulnerability check (the scheduled exception) and the checks of
+        # a pull request into main (read-only)
+        self.assertEqual(sorted(os.path.basename(n) for n in names),
+                         ["check.yaml", "pull-request.yaml", "release.yaml", "scorecard.yaml", "vulncheck-daily.yaml"])
         for name in names:
             self.assertEqual(triggers.check_file(os.path.join(root, name)), [], name)
 

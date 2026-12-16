@@ -1,0 +1,117 @@
+name: Pull request
+
+# Checks a pull request into main before it is merged: make check - the tests with the race
+# detector, the black-box battery, lint with gosec, govulncheck, the documentation and
+# workflow checks - as the maintainer runs it; govulncheck again on its own, so its result is
+# a check of its own on the pull request; and the Go tests on macOS and Windows, which make
+# check (on Linux) cannot run.
+#
+# The one exception to "only main runs actions" that someone outside the project can start,
+# and held to more for it by .github/scripts/check-workflow-triggers.py (part of make check):
+#   * `pull_request` into main, and nothing else - never pull_request_target, which would run
+#     with this repository's token and secrets;
+#   * `permissions:` read-only, at the top and in every job;
+#   * no secret, no environment.
+# GitHub gives a pull request from a fork a read-only token and no secrets whatever this file
+# says, and a first-time contributor's run waits for the maintainer's approval.
+#
+# It publishes nothing and writes nothing: a failure shows on the pull request, and only there.
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# A new push to the pull request replaces the run of the one before.
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: make check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      # The tools make check runs, as Check installs them: golangci-lint pinned to the
+      # version the release workflows use (make check refuses any other).
+      - name: Install the checking tools
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      # The packaging tools the deb and rpm tests need, and shellcheck for actionlint - the
+      # same list as Check's.
+      - name: Install the packaging tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c apt-utils gnupg git openssh-client shellcheck
+
+      # Pinned, its download checked against the SHA-256 in install-tools.sh.
+      - name: Install hadolint
+        run: |
+          bash .github/scripts/install-tools.sh "$RUNNER_TEMP/tools" hadolint
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+
+      - name: make check
+        run: make check
+
+  # No "Set up Go" here, as in the Release workflow: golang/govulncheck-action runs its own
+  # actions/setup-go, and two cache restores into the same paths collide (#75).
+  vulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: govulncheck
+        uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
+
+  test:
+    name: go test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: go test
+        run: go test ./...

@@ -6,7 +6,7 @@
 With no arguments it checks every file in .github/workflows/. Exit status 0
 means every workflow follows the rule; 1 lists what does not.
 
-The rule (only main runs actions):
+The rule (only main runs actions - and, below, the checks of a pull request into it):
 
   * The only events are `push` and `workflow_call`. No pull_request, schedule,
     workflow_dispatch, workflow_run, ... - nothing a branch or a person can
@@ -43,6 +43,18 @@ and because it can be started at all, the file itself is held to more:
     Security status discussion) - it can publish nothing;
   * no secret but GITHUB_TOKEN and SLACK_WEBHOOK_URL.
 
+The last exception: the checks of a pull request (PULL_REQUEST, pull-request.yaml) run on
+`pull_request` into main - the one workflow someone outside the project can start, so it can
+read and nothing more:
+  * `pull_request:` with `branches: [main]` and no other key, and no other event - never
+    pull_request_target, which runs with this repository's token and secrets;
+  * a top-level `permissions:` block, every value `read` or `none`, and no `write` (nor
+    `write-all`) anywhere in the file, so no job can ask for more;
+  * no secret at all, and no `environment:`.
+GitHub itself gives a fork's pull request a read-only token and no secrets, whatever the file
+says; these rules keep the file honest about it, and keep a branch of this repository's own
+from getting more than a fork would.
+
 Only the `on:` block is read, and only in block style (the way every workflow
 here is written). A form it cannot read is reported rather than guessed at:
 the check fails closed. Standard library only, like docs/build.py.
@@ -57,6 +69,7 @@ IGNORED_PATH = ".github/**"
 SCHEDULED = {"vulncheck-daily.yaml"}
 SCHEDULED_WRITES = {"issues", "discussions"}
 SCHEDULED_SECRETS = {"GITHUB_TOKEN", "SLACK_WEBHOOK_URL"}
+PULL_REQUEST = {"pull-request.yaml"}
 RELEASE = {"release.yaml"}
 RC_TAG_PATTERN = "v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+"
 RC_GATE_JOB, RC_GATE_ENVIRONMENT = "rc-gate", "rc"
@@ -253,6 +266,32 @@ def scheduled_problems(tree, source):
     return found
 
 
+def pull_request_problems(tree, source):
+    """The pull request exception's own rules, for a file in PULL_REQUEST."""
+    found = []
+    if set(tree) != {"pull_request"} or tree.get("pull_request") != {"branches": ["main"]}:
+        found.append("the pull request checks may only have `pull_request:` with `branches: [main]`, found: %r" % (tree,))
+    try:
+        perms = top_level_mapping(source, "permissions")
+    except ValueError as err:
+        perms, found = {}, found + [str(err)]
+    if perms is None:
+        found.append("the pull request checks need a top-level `permissions:` block")
+    else:
+        for name, value in sorted(perms.items()):
+            if value not in ("read", "none"):
+                found.append("`permissions: %s: %s` - the pull request checks may only read" % (name, value))
+    for raw in source.splitlines():
+        line = strip_comment(raw).strip()
+        if line.endswith("write-all") or re.match(r"^[a-z-]+:\s*write$", line):
+            found.append("`%s` - no job of the pull request checks may write" % line)
+    for secret in sorted(set(re.findall(r"secrets\.([A-Za-z0-9_]+)", source))):
+        found.append("secret %s is not allowed in the pull request checks: they use none" % secret)
+    if re.search(r"^\s+environment:", "\n".join(strip_comment(l) for l in source.splitlines()), re.M):
+        found.append("`environment:` is not allowed in the pull request checks")
+    return found
+
+
 def jobs_of(source):
     """{job id: (its needs, its lines)} from the top-level `jobs:` block. A job is a
     `  id:` line at the block's first indentation; `needs:` may be a scalar or a
@@ -353,6 +392,8 @@ def check_file(path):
         return ["cannot read the triggers (%s)" % err]
     if os.path.basename(path) in SCHEDULED:
         return scheduled_problems(tree, source)
+    if os.path.basename(path) in PULL_REQUEST:
+        return pull_request_problems(tree, source)
     if os.path.basename(path) in RELEASE:
         return release_problems(tree, source)
     return problems_in(tree)
