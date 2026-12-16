@@ -1,0 +1,36 @@
+File: lib-handlers-tlscheck.test
+Type: alloc_space
+Time: 2026-12-16 14:52:56 CST
+Showing nodes accounting for 11651.43kB, 100% of 11651.43kB total
+Showing top 30 nodes out of 121
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 10.16% 10.16%  1184.27kB 10.16%  runtime/pprof.StartCPUProfile
+    1026kB  8.81% 18.97%     1026kB  8.81%  bytes.growSlice
+ 1025.41kB  8.80% 27.77%  1025.41kB  8.80%  encoding/json/v2.makeStructFields.func3
+ 1025.05kB  8.80% 36.57%  1025.05kB  8.80%  runtime.mallocgc
+  655.29kB  5.62% 42.19%  1238.30kB 10.63%  compress/flate.NewWriter (inline)
+  583.01kB  5.00% 47.20%   583.01kB  5.00%  compress/flate.newFastEnc (inline)
+  516.01kB  4.43% 51.62%   516.01kB  4.43%  crypto/internal/fips140/mlkem.GenerateKey768 (inline)
+  514.38kB  4.41% 56.04%   514.38kB  4.41%  encoding/json/v2.makeStringArshaler.func2
+  512.88kB  4.40% 60.44%  1540.96kB 13.23%  crypto/tls.(*hybridKeyExchange).keyShares
+  512.62kB  4.40% 64.84%   512.62kB  4.40%  crypto/tls.(*Conn).write
+  512.20kB  4.40% 69.24%   512.20kB  4.40%  crypto/tls.(*weakCertCache).newCert.func1
+  512.12kB  4.40% 73.63%   512.12kB  4.40%  vendor/golang.org/x/crypto/cryptobyte.(*Builder).add (inline)
+  512.07kB  4.39% 78.03%   512.07kB  4.39%  crypto/ecdh.(*PublicKey).Bytes (inline)
+  512.05kB  4.39% 82.42%  1024.17kB  8.79%  vendor/golang.org/x/crypto/cryptobyte.(*Builder).addLengthPrefixed
+  512.02kB  4.39% 86.82%   512.02kB  4.39%  crypto/internal/fips140/nistec.NewP384Point (inline)
+  512.02kB  4.39% 91.21%   512.02kB  4.39%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  512.02kB  4.39% 95.61%   512.02kB  4.39%  crypto/internal/fips140/ecdsa.inverse[go.shape.*crypto/internal/fips140/nistec.P256Point]
+  512.01kB  4.39%   100%   512.01kB  4.39%  crypto/tls.(*Conn).unmarshalHandshakeMessage
+         0     0%   100%     1026kB  8.81%  bytes.(*Buffer).Grow
+         0     0%   100%     1026kB  8.81%  bytes.(*Buffer).grow
+         0     0%   100%   583.01kB  5.00%  compress/flate.(*compressor).init
+         0     0%   100%  1238.30kB 10.63%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.02kB  4.39%  crypto.SignMessage
+         0     0%   100%   512.02kB  4.39%  crypto/ecdh.(*nistCurve).GenerateKey
+         0     0%   100%   512.02kB  4.39%  crypto/ecdh.init.func5
+         0     0%   100%   512.02kB  4.39%  crypto/ecdsa.(*PrivateKey).Sign
+         0     0%   100%   512.02kB  4.39%  crypto/ecdsa.SignASN1
+         0     0%   100%   512.02kB  4.39%  crypto/ecdsa.signFIPS[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.07kB  4.39%  crypto/fips140.WithoutEnforcement
+         0     0%   100%   512.02kB  4.39%  crypto/internal/fips140/ecdh.GenerateKey[go.shape.*crypto/internal/fips140/nistec.P384Point]

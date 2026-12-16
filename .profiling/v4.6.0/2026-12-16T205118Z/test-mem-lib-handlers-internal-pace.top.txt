@@ -1,0 +1,35 @@
+File: lib-handlers-internal-pace.test
+Type: alloc_space
+Time: 2026-12-16 14:53:30 CST
+Showing nodes accounting for 3442.54kB, 100% of 3442.54kB total
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 34.40% 34.40%  1184.27kB 34.40%  runtime/pprof.StartCPUProfile
+ 1025.05kB 29.78% 64.18%  1025.05kB 29.78%  runtime.mallocgc
+  688.56kB 20.00% 84.18%   688.56kB 20.00%  compress/flate.(*fastGen).addBlock
+  544.67kB 15.82%   100%   544.67kB 15.82%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB 20.00%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 20.00%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 20.00%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 20.00%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   544.67kB 15.82%  compress/flate.NewWriter (inline)
+         0     0%   100%   688.56kB 20.00%  compress/gzip.(*Writer).Close
+         0     0%   100%   544.67kB 15.82%  compress/gzip.(*Writer).Write
+         0     0%   100%  1184.27kB 34.40%  main.main
+         0     0%   100%   512.05kB 14.87%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 14.90%  runtime.allocm
+         0     0%   100%   512.05kB 14.87%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 34.40%  runtime.main
+         0     0%   100%      513kB 14.90%  runtime.mstart
+         0     0%   100%      513kB 14.90%  runtime.mstart0
+         0     0%   100%      513kB 14.90%  runtime.mstart1
+         0     0%   100%      513kB 14.90%  runtime.newm
+         0     0%   100%  1025.05kB 29.78%  runtime.newobject
+         0     0%   100%      513kB 14.90%  runtime.resetspinning
+         0     0%   100%      513kB 14.90%  runtime.schedule
+         0     0%   100%      513kB 14.90%  runtime.startm
+         0     0%   100%      513kB 14.90%  runtime.wakep
+         0     0%   100%  1233.22kB 35.82%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%  1233.22kB 35.82%  runtime/pprof.profileWriter
+         0     0%   100%  1184.27kB 34.40%  testing.(*M).Run
+         0     0%   100%  1184.27kB 34.40%  testing.(*M).before
+         0     0%   100%  1184.27kB 34.40%  testing/internal/testdeps.TestDeps.StartCPUProfile

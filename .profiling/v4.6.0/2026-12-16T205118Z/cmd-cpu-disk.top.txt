@@ -1,0 +1,38 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-16 14:54:00 CST
+Duration: 21.34s, Total samples = 3.26s (15.28%)
+Showing nodes accounting for 3.26s, 100% of 3.26s total
+Dropped 21 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+     3.16s 96.93% 96.93%      3.16s 96.93%  syscall.rawsyscalln
+     0.08s  2.45% 99.39%      0.08s  2.45%  runtime.pthread_cond_signal
+     0.02s  0.61%   100%      0.02s  0.61%  internal/byteorder.LEPutUint64 (inline)
+         0     0%   100%      0.09s  2.76%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fill
+         0     0%   100%      0.09s  2.76%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fillAll.func1
+         0     0%   100%      0.02s  0.61%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).measure
+         0     0%   100%      3.05s 93.56%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).phase.func1
+         0     0%   100%      3.05s 93.56%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*worker).io
+         0     0%   100%      0.04s  1.23%  github.com/dmartsapp/shint/v4/lib/handlers/disk.Run
+         0     0%   100%      0.02s  0.61%  github.com/dmartsapp/shint/v4/lib/handlers/disk.newPool
+         0     0%   100%      0.04s  1.23%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0%   100%      0.04s  1.23%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%      0.04s  1.23%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%      1.31s 40.18%  internal/poll.(*FD).Pread
+         0     0%   100%      1.31s 40.18%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0%   100%      1.83s 56.13%  internal/poll.(*FD).Pwrite
+         0     0%   100%      1.31s 40.18%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0%   100%      0.04s  1.23%  main.init.func19
+         0     0%   100%      0.04s  1.23%  main.main
+         0     0%   100%      0.02s  0.61%  math/rand/v2.(*ChaCha8).Read
+         0     0%   100%      1.31s 40.18%  os.(*File).ReadAt
+         0     0%   100%      1.83s 56.13%  os.(*File).WriteAt
+         0     0%   100%      1.31s 40.18%  os.(*File).pread (inline)
+         0     0%   100%      1.83s 56.13%  os.(*File).pwrite (inline)
+         0     0%   100%      0.08s  2.45%  runtime.exitsyscall.func3
+         0     0%   100%      0.08s  2.45%  runtime.exitsyscallTryGetP
+         0     0%   100%      0.04s  1.23%  runtime.main
+         0     0%   100%      0.08s  2.45%  runtime.notewakeup
+         0     0%   100%      0.08s  2.45%  runtime.semawakeup
+         0     0%   100%      0.08s  2.45%  runtime.systemstack

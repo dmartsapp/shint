@@ -1,0 +1,36 @@
+File: lib-handlers-nmap.test
+Type: alloc_space
+Time: 2026-12-16 14:53:01 CST
+Showing nodes accounting for 30243.55kB, 100% of 30243.55kB total
+Showing top 30 nodes out of 127
+      flat  flat%   sum%        cum   cum%
+ 3646.76kB 12.06% 12.06%  9450.01kB 31.25%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+ 3144.26kB 10.40% 22.45%  4680.36kB 15.48%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+ 3072.05kB 10.16% 32.61%  3072.05kB 10.16%  net/netip.Addr.String
+ 2368.55kB  7.83% 40.44%  2368.55kB  7.83%  slices.Clone[go.shape.[]string,go.shape.string]
+ 2185.89kB  7.23% 47.67%  2185.89kB  7.23%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+ 2054.06kB  6.79% 54.46%  2054.06kB  6.79%  runtime.mallocgc
+ 1701.99kB  5.63% 60.09%  1701.99kB  5.63%  bytes.growSlice
+ 1215.39kB  4.02% 64.11%  1215.39kB  4.02%  bytes.(*Buffer).String
+ 1215.39kB  4.02% 68.13%  1875.38kB  6.20%  encoding/json/jsontext.AppendFormat[go.shape.[]uint8]
+ 1184.27kB  3.92% 72.04%  4256.32kB 14.07%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.sweepAddresses
+ 1184.27kB  3.92% 75.96%  1184.27kB  3.92%  runtime/pprof.StartCPUProfile
+ 1102.01kB  3.64% 79.60%  2761.77kB  9.13%  encoding/json/v2.makeStructArshaler.func2
+  688.56kB  2.28% 81.88%   688.56kB  2.28%  compress/flate.(*fastGen).addBlock
+  659.99kB  2.18% 84.06%   659.99kB  2.18%  encoding/json/jsontext.(*encoderState).reformatObject
+  591.75kB  1.96% 86.02%   591.75kB  1.96%  bytes.Clone (inline)
+  574.34kB  1.90% 87.92%   574.34kB  1.90%  fmt.(*buffer).writeString (inline)
+  561.50kB  1.86% 89.77%   561.50kB  1.86%  reflect.growslice
+  532.26kB  1.76% 91.53%   532.26kB  1.76%  encoding/json/jsontext.stateMachine.MayAppendDelim
+  512.14kB  1.69% 93.23%   512.14kB  1.69%  reflect.mapassign_faststr0
+  512.05kB  1.69% 94.92%   512.05kB  1.69%  context.WithDeadlineCause
+  512.04kB  1.69% 96.61%   512.04kB  1.69%  net.(*sysDialer).dialSingle
+  512.01kB  1.69% 98.31%   512.01kB  1.69%  net/netip.AddrPort.String
+  512.01kB  1.69%   100%   512.01kB  1.69%  reflect.unsafe_New
+         0     0%   100%  1701.99kB  5.63%  bytes.(*Buffer).ReadFrom
+         0     0%   100%  1701.99kB  5.63%  bytes.(*Buffer).grow
+         0     0%   100%   688.56kB  2.28%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  2.28%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  2.28%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  2.28%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  2.28%  compress/gzip.(*Writer).Close

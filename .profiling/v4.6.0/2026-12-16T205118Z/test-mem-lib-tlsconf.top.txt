@@ -1,0 +1,36 @@
+File: lib-tlsconf.test
+Type: alloc_space
+Time: 2026-12-16 14:53:32 CST
+Showing nodes accounting for 3304.39kB, 100% of 3304.39kB total
+Showing top 30 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 35.84% 35.84%  1184.27kB 35.84%  runtime/pprof.StartCPUProfile
+ 1025.05kB 31.02% 66.86%  1025.05kB 31.02%  runtime.mallocgc
+  583.01kB 17.64% 84.50%   583.01kB 17.64%  compress/flate.newFastEnc (inline)
+  512.06kB 15.50%   100%   512.06kB 15.50%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+         0     0%   100%   583.01kB 17.64%  compress/flate.(*compressor).init
+         0     0%   100%   583.01kB 17.64%  compress/flate.NewWriter (inline)
+         0     0%   100%   583.01kB 17.64%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.06kB 15.50%  crypto.SignMessage
+         0     0%   100%   512.06kB 15.50%  crypto/ecdsa.(*PrivateKey).Sign
+         0     0%   100%   512.06kB 15.50%  crypto/ecdsa.SignASN1
+         0     0%   100%   512.06kB 15.50%  crypto/ecdsa.signFIPS[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.06kB 15.50%  crypto/internal/fips140/ecdsa.Sign[go.shape.*crypto/internal/fips140/nistec.P256Point,go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+         0     0%   100%   512.06kB 15.50%  crypto/internal/fips140/ecdsa.newDRBG[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+         0     0%   100%   512.06kB 15.50%  crypto/x509.CreateCertificate
+         0     0%   100%   512.06kB 15.50%  crypto/x509.signTBS
+         0     0%   100%   512.06kB 15.50%  github.com/dmartsapp/shint/v4/lib/internal/testutil.IssueCert
+         0     0%   100%   512.06kB 15.50%  github.com/dmartsapp/shint/v4/lib/internal/testutil.NewCA
+         0     0%   100%   512.06kB 15.50%  github.com/dmartsapp/shint/v4/lib/tlsconf.TestBuildTLSConfigClientCertAndKey
+         0     0%   100%  1184.27kB 35.84%  main.main
+         0     0%   100%   512.05kB 15.50%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 15.52%  runtime.allocm
+         0     0%   100%   512.05kB 15.50%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 35.84%  runtime.main
+         0     0%   100%      513kB 15.52%  runtime.mstart
+         0     0%   100%      513kB 15.52%  runtime.mstart0
+         0     0%   100%      513kB 15.52%  runtime.mstart1
+         0     0%   100%      513kB 15.52%  runtime.newm
+         0     0%   100%  1025.05kB 31.02%  runtime.newobject
+         0     0%   100%      513kB 15.52%  runtime.resetspinning
+         0     0%   100%      513kB 15.52%  runtime.schedule

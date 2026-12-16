@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-16 14:53:36 CST
+Duration: 2.02s, Total samples = 170ms ( 8.41%)
+Showing nodes accounting for 170ms, 100% of 170ms total
+Showing top 30 nodes out of 62
+      flat  flat%   sum%        cum   cum%
+     140ms 82.35% 82.35%      140ms 82.35%  syscall.rawsyscalln
+      10ms  5.88% 88.24%       10ms  5.88%  runtime.madvise
+      10ms  5.88% 94.12%       10ms  5.88%  runtime.pthread_cond_wait
+      10ms  5.88%   100%       10ms  5.88%  runtime.unlock2
+         0     0%   100%      150ms 88.24%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      150ms 88.24%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%       40ms 23.53%  internal/poll.(*FD).Close
+         0     0%   100%       30ms 17.65%  internal/poll.(*FD).SetsockoptInt
+         0     0%   100%       40ms 23.53%  internal/poll.(*FD).decref
+         0     0%   100%       40ms 23.53%  internal/poll.(*FD).destroy
+         0     0%   100%       40ms 23.53%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%      110ms 64.71%  net.(*Dialer).DialContext
+         0     0%   100%       30ms 17.65%  net.(*TCPConn).SetKeepAliveConfig
+         0     0%   100%       40ms 23.53%  net.(*conn).Close
+         0     0%   100%       40ms 23.53%  net.(*netFD).Close
+         0     0%   100%       60ms 35.29%  net.(*netFD).connect
+         0     0%   100%       70ms 41.18%  net.(*netFD).dial
+         0     0%   100%       10ms  5.88%  net.(*netFD).setAddr (inline)
+         0     0%   100%      110ms 64.71%  net.(*sysDialer).dialParallel
+         0     0%   100%      110ms 64.71%  net.(*sysDialer).dialSerial
+         0     0%   100%      110ms 64.71%  net.(*sysDialer).dialSingle
+         0     0%   100%      110ms 64.71%  net.(*sysDialer).dialTCP
+         0     0%   100%      110ms 64.71%  net.(*sysDialer).doDialTCP (inline)
+         0     0%   100%      110ms 64.71%  net.(*sysDialer).doDialTCPProto
+         0     0%   100%       80ms 47.06%  net.internetSocket
+         0     0%   100%       30ms 17.65%  net.newTCPConn
+         0     0%   100%       10ms  5.88%  net.setKeepAlive
+         0     0%   100%       10ms  5.88%  net.setKeepAliveIdle
+         0     0%   100%       10ms  5.88%  net.setKeepAliveInterval
+         0     0%   100%       80ms 47.06%  net.socket

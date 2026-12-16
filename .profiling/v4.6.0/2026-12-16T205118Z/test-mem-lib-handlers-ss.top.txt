@@ -1,0 +1,27 @@
+File: lib-handlers-ss.test
+Type: alloc_space
+Time: 2026-12-16 14:53:20 CST
+Showing nodes accounting for 3813.13kB, 100% of 3813.13kB total
+      flat  flat%   sum%        cum   cum%
+ 1762.94kB 46.23% 46.23%  1762.94kB 46.23%  runtime/pprof.StartCPUProfile
+ 1025.05kB 26.88% 73.12%  1025.05kB 26.88%  runtime.mallocgc
+  513.12kB 13.46% 86.57%   513.12kB 13.46%  github.com/dmartsapp/shint/v4/lib/handlers/ss.TestOffsetsAreTheMeasuredOnes
+  512.02kB 13.43%   100%   512.02kB 13.43%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%  1762.94kB 46.23%  main.main
+         0     0%   100%   512.05kB 13.43%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 13.45%  runtime.allocm
+         0     0%   100%   512.05kB 13.43%  runtime.bgscavenge
+         0     0%   100%  1762.94kB 46.23%  runtime.main
+         0     0%   100%      513kB 13.45%  runtime.mstart
+         0     0%   100%      513kB 13.45%  runtime.mstart0
+         0     0%   100%      513kB 13.45%  runtime.mstart1
+         0     0%   100%      513kB 13.45%  runtime.newm
+         0     0%   100%  1025.05kB 26.88%  runtime.newobject
+         0     0%   100%      513kB 13.45%  runtime.resetspinning
+         0     0%   100%      513kB 13.45%  runtime.schedule
+         0     0%   100%      513kB 13.45%  runtime.startm
+         0     0%   100%      513kB 13.45%  runtime.wakep
+         0     0%   100%  1762.94kB 46.23%  testing.(*M).Run
+         0     0%   100%  1762.94kB 46.23%  testing.(*M).before
+         0     0%   100%   513.12kB 13.46%  testing.tRunner
+         0     0%   100%  1762.94kB 46.23%  testing/internal/testdeps.TestDeps.StartCPUProfile

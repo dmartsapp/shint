@@ -1,0 +1,36 @@
+File: lib-handlers-wol.test
+Type: alloc_space
+Time: 2026-12-16 14:53:11 CST
+Showing nodes accounting for 6122.90kB, 100% of 6122.90kB total
+Showing top 30 nodes out of 54
+      flat  flat%   sum%        cum   cum%
+ 1537.11kB 25.10% 25.10%  1537.11kB 25.10%  runtime.mallocgc
+ 1184.27kB 19.34% 44.45%  1184.27kB 19.34%  runtime/pprof.StartCPUProfile
+  688.56kB 11.25% 55.69%   688.56kB 11.25%  compress/flate.(*fastGen).addBlock
+  655.29kB 10.70% 66.39%   655.29kB 10.70%  compress/flate.NewWriter (inline)
+  521.05kB  8.51% 74.90%   521.05kB  8.51%  github.com/dmartsapp/shint/v4/lib/handlers/wol.Run
+  512.50kB  8.37% 83.27%   512.50kB  8.37%  bytes.growSlice
+  512.08kB  8.36% 91.64%   512.08kB  8.36%  compress/gzip.NewWriterLevel
+  512.04kB  8.36%   100%   512.04kB  8.36%  context.withCancel (inline)
+         0     0%   100%   512.50kB  8.37%  bytes.(*Buffer).ReadFrom
+         0     0%   100%   512.50kB  8.37%  bytes.(*Buffer).grow
+         0     0%   100%   688.56kB 11.25%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 11.25%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 11.25%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 11.25%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 11.25%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB 10.70%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.04kB  8.36%  context.WithCancel
+         0     0%   100%   512.04kB  8.36%  github.com/dmartsapp/shint/v4/lib/handlers/wol.FuzzParseMAC
+         0     0%   100%   521.05kB  8.51%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON
+         0     0%   100%   521.05kB  8.51%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON.func1
+         0     0%   100%   521.05kB  8.51%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%   512.50kB  8.37%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   521.05kB  8.51%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%   512.50kB  8.37%  io.Copy (inline)
+         0     0%   100%   512.50kB  8.37%  io.copyBuffer
+         0     0%   100%  1184.27kB 19.34%  main.main
+         0     0%   100%   512.50kB  8.37%  os.(*File).WriteTo
+         0     0%   100%   512.50kB  8.37%  os.genericWriteTo
+         0     0%   100%  1024.11kB 16.73%  runtime.acquireSudog
+         0     0%   100%      513kB  8.38%  runtime.allocm

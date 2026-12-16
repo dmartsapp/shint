@@ -1,0 +1,17 @@
+File: lib-handlers-wol.test
+Type: cpu
+Time: 2026-12-16 14:53:09 CST
+Duration: 1.92s, Total samples = 10ms ( 0.52%)
+Showing nodes accounting for 10ms, 100% of 10ms total
+      flat  flat%   sum%        cum   cum%
+      10ms   100%   100%       10ms   100%  encoding/json/jsontext.getBufferedEncoder
+         0     0%   100%       10ms   100%  encoding/json.Marshal (inline)
+         0     0%   100%       10ms   100%  encoding/json.MarshalIndent
+         0     0%   100%       10ms   100%  encoding/json/jsontext.export.GetBufferedEncoder (inline)
+         0     0%   100%       10ms   100%  encoding/json/v2.Marshal
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/handlers/wol.Run
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/handlers/wol.TestWOLHandlerInterruptedJSON.func1
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%       10ms   100%  testing.tRunner

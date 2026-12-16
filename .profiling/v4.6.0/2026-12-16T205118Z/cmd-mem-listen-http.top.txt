@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-16 14:53:55 CST
+Showing nodes accounting for 72.01MB, 95.36% of 75.51MB total
+Showing top 30 nodes out of 152
+      flat  flat%   sum%        cum   cum%
+   17.02MB 22.55% 22.55%    17.02MB 22.55%  runtime.mallocgc
+   11.54MB 15.28% 37.83%    11.54MB 15.28%  runtime/pprof.StartCPUProfile
+    7.50MB  9.93% 47.76%     7.50MB  9.93%  net/textproto.(*Reader).ReadLine (inline)
+    5.50MB  7.28% 55.04%     5.50MB  7.28%  syscall.anyToSockaddr
+    5.50MB  7.28% 62.33%     5.50MB  7.28%  net.IP.String
+    3.50MB  4.64% 66.96%     3.50MB  4.64%  net/textproto.readMIMEHeader
+    2.02MB  2.67% 69.64%     2.02MB  2.67%  compress/flate.(*fastGen).addBlock
+    1.92MB  2.54% 72.18%     1.92MB  2.54%  compress/flate.NewWriter
+    1.50MB  1.99% 74.16%     2.50MB  3.31%  context.withCancel (inline)
+       1MB  1.33% 75.49%        1MB  1.33%  bufio.NewWriterSize
+       1MB  1.32% 76.82%        1MB  1.32%  net/http.Header.Clone
+       1MB  1.32% 78.14%        1MB  1.32%  net/textproto.MIMEHeader.Set
+       1MB  1.32% 79.47%       13MB 17.22%  net/http.readRequestLimit
+       1MB  1.32% 80.79%    16.50MB 21.85%  net/http.(*conn).readRequest
+       1MB  1.32% 82.12%        1MB  1.32%  context.(*cancelCtx).propagateCancel
+       1MB  1.32% 83.44%        1MB  1.32%  net/url.parse
+       1MB  1.32% 84.77%        1MB  1.32%  internal/bytealg.MakeNoZero
+       1MB  1.32% 86.09%        1MB  1.32%  net.(*conn).Read
+       1MB  1.32% 87.42%        1MB  1.32%  time.map.init.0
+       1MB  1.32% 88.74%        1MB  1.32%  github.com/dmartsapp/shint/v4/lib.Escape
+    0.50MB  0.66% 89.40%     0.50MB  0.66%  sync.(*Pool).pinSlow
+    0.50MB  0.66% 90.07%     0.50MB  0.66%  github.com/dmartsapp/go-net/ping.map.init.0
+    0.50MB  0.66% 90.73%     0.50MB  0.66%  runtime/pprof.(*profileBuilder).emitLocation
+    0.50MB  0.66% 91.39%     0.50MB  0.66%  github.com/spf13/pflag.(*FlagSet).AddFlag
+    0.50MB  0.66% 92.05%     0.50MB  0.66%  encoding/json/jsontext.init.func1
+    0.50MB  0.66% 92.72%     0.50MB  0.66%  fmt.Sprintf
+    0.50MB  0.66% 93.38%     0.50MB  0.66%  fmt.init.func1
+    0.50MB  0.66% 94.04%        2MB  2.65%  github.com/dmartsapp/shint/v4/lib.Fields
+    0.50MB  0.66% 94.70%     0.50MB  0.66%  net.newFD
+    0.50MB  0.66% 95.36%     0.50MB  0.66%  context.(*cancelCtx).Done

@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-16 14:53:50 CST
+Showing nodes accounting for 40174.41kB, 100% of 40174.41kB total
+Showing top 30 nodes out of 75
+      flat  flat%   sum%        cum   cum%
+14357.54kB 35.74% 35.74% 14357.54kB 35.74%  runtime.mallocgc
+11815.79kB 29.41% 65.15% 11815.79kB 29.41%  runtime/pprof.StartCPUProfile
+ 2621.17kB  6.52% 71.67%  4331.85kB 10.78%  compress/flate.NewWriter (inline)
+    1634kB  4.07% 75.74%     2147kB  5.34%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+ 1377.12kB  3.43% 79.17%  1377.12kB  3.43%  compress/flate.(*fastGen).addBlock
+ 1166.01kB  2.90% 82.07%  1166.01kB  2.90%  compress/flate.newFastEnc (inline)
+ 1024.16kB  2.55% 84.62%  1024.16kB  2.55%  github.com/spf13/pflag.(*FlagSet).VarPF
+ 1024.11kB  2.55% 87.17%  1024.11kB  2.55%  internal/sync.runtime_SemacquireMutex
+ 1024.02kB  2.55% 89.72%  1024.02kB  2.55%  os/signal.Stop
+  544.67kB  1.36% 91.07%  1710.68kB  4.26%  compress/flate.(*compressor).init
+     513kB  1.28% 92.35%      513kB  1.28%  github.com/dmartsapp/go-net/ping.(*run).finish (inline)
+  512.44kB  1.28% 93.63%   512.44kB  1.28%  golang.org/x/net/dns/dnsmessage.map.init.0
+  512.20kB  1.27% 94.90%   512.20kB  1.27%  text/template/parse.map.init.0
+  512.08kB  1.27% 96.18%   512.08kB  1.27%  compress/gzip.NewWriterLevel
+  512.05kB  1.27% 97.45%  1536.16kB  3.82%  context.(*cancelCtx).Done
+  512.05kB  1.27% 98.73%   512.05kB  1.27%  main.interruptContext.func1
+  512.01kB  1.27%   100%   512.01kB  1.27%  regexp/syntax.(*Regexp).CapNames
+         0     0%   100%  1377.12kB  3.43%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  1377.12kB  3.43%  compress/flate.(*compressor).close
+         0     0%   100%  1377.12kB  3.43%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  1377.12kB  3.43%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  1377.12kB  3.43%  compress/gzip.(*Writer).Close
+         0     0%   100%  4331.85kB 10.78%  compress/gzip.(*Writer).Write
+         0     0%   100%      513kB  1.28%  github.com/dmartsapp/go-net/ping.(*run).loop
+         0     0%   100%      513kB  1.28%  github.com/dmartsapp/go-net/ping.(*run).match
+         0     0%   100%     2147kB  5.34%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%  3171.01kB  7.89%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%  3171.01kB  7.89%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%  3171.01kB  7.89%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%   512.01kB  1.27%  github.com/spf13/cobra.init

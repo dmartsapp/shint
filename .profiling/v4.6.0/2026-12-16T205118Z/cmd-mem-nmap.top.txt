@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-16 14:53:47 CST
+Showing nodes accounting for 105.27MB, 96.76% of 108.79MB total
+Dropped 22 nodes (cum <= 0.54MB)
+Showing top 30 nodes out of 81
+      flat  flat%   sum%        cum   cum%
+   36.05MB 33.14% 33.14%    36.05MB 33.14%  runtime.mallocgc
+   12.10MB 11.13% 44.27%    12.10MB 11.13%  runtime/pprof.StartCPUProfile
+       7MB  6.43% 50.70%        7MB  6.43%  os.NewSyscallError (inline)
+    6.52MB  5.99% 56.70%     6.52MB  5.99%  context.(*cancelCtx).propagateCancel
+       6MB  5.52% 62.21%        6MB  5.52%  net/netip.AddrPort.String
+       5MB  4.60% 66.81%    38.53MB 35.41%  net.(*Dialer).DialContext
+       4MB  3.68% 70.49%        4MB  3.68%  time.newTimer
+       4MB  3.68% 74.16%        4MB  3.68%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+    2.50MB  2.30% 76.46%     2.50MB  2.30%  internal/poll.runtime_pollSetDeadline
+    2.50MB  2.30% 78.76%       22MB 20.23%  net.(*sysDialer).dialSingle
+    2.02MB  1.85% 80.62%     2.02MB  1.85%  compress/flate.(*fastGen).addBlock
+       2MB  1.84% 82.45%        2MB  1.84%  net.newFD (inline)
+    1.92MB  1.76% 84.22%     3.06MB  2.81%  compress/flate.NewWriter
+    1.50MB  1.38% 85.60%     1.50MB  1.38%  context.(*cancelCtx).Done
+    1.50MB  1.38% 86.98%     6.52MB  5.99%  context.WithDeadlineCause
+    1.50MB  1.38% 88.36%     1.50MB  1.38%  main.interruptContext.func1
+    1.50MB  1.38% 89.73%        7MB  6.44%  context.AfterFunc
+    1.50MB  1.38% 91.11%     1.50MB  1.38%  net.(*Resolver).internetAddrList.func1
+    1.14MB  1.05% 92.16%     1.14MB  1.05%  compress/flate.newFastEnc (inline)
+       1MB  0.92% 93.08%        1MB  0.92%  runtime/pprof.(*profileBuilder).stringIndex (inline)
+       1MB  0.92% 94.00%        1MB  0.92%  net.(*Resolver).lookupIPAddr
+       1MB  0.92% 94.92%     7.52MB  6.91%  net.(*Dialer).dialCtx
+       1MB  0.92% 95.84%        1MB  0.92%  os/signal.NotifyContext
+    0.50MB  0.46% 96.30%     1.51MB  1.39%  runtime/pprof.(*profileBuilder).emitLocation
+    0.50MB  0.46% 96.76%       17MB 15.63%  net.(*netFD).connect
+         0     0% 96.76%     2.02MB  1.85%  compress/flate.(*Writer).Close
+         0     0% 96.76%     2.02MB  1.85%  compress/flate.(*compressor).close
+         0     0% 96.76%     2.02MB  1.85%  compress/flate.(*compressor).deflateFast
+         0     0% 96.76%     1.14MB  1.05%  compress/flate.(*compressor).init
+         0     0% 96.76%     2.02MB  1.85%  compress/flate.(*fastEncL1).encode

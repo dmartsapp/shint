@@ -1,0 +1,37 @@
+File: lib-handlers-listen.test
+Type: cpu
+Time: 2026-12-16 14:53:21 CST
+Duration: 7.57s, Total samples = 60ms ( 0.79%)
+Showing nodes accounting for 60ms, 100% of 60ms total
+Showing top 30 nodes out of 53
+      flat  flat%   sum%        cum   cum%
+      30ms 50.00% 50.00%       30ms 50.00%  syscall.rawsyscalln
+      20ms 33.33% 83.33%       20ms 33.33%  runtime.madvise
+      10ms 16.67%   100%       10ms 16.67%  runtime.usleep
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.Listener.Accept
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func5
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TCP.func3
+         0     0%   100%       10ms 16.67%  github.com/dmartsapp/shint/v4/lib/handlers/listen.handleTCPConnection
+         0     0%   100%       10ms 16.67%  internal/poll.(*FD).Accept
+         0     0%   100%       10ms 16.67%  internal/poll.(*FD).Read
+         0     0%   100%       10ms 16.67%  internal/poll.accept
+         0     0%   100%       10ms 16.67%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms 16.67%  net.(*Dialer).DialContext
+         0     0%   100%       10ms 16.67%  net.(*TCPListener).Accept
+         0     0%   100%       10ms 16.67%  net.(*TCPListener).accept
+         0     0%   100%       10ms 16.67%  net.(*conn).Read
+         0     0%   100%       10ms 16.67%  net.(*netFD).Read
+         0     0%   100%       10ms 16.67%  net.(*netFD).accept
+         0     0%   100%       10ms 16.67%  net.(*netFD).connect
+         0     0%   100%       10ms 16.67%  net.(*netFD).dial
+         0     0%   100%       10ms 16.67%  net.(*sysDialer).dialParallel
+         0     0%   100%       10ms 16.67%  net.(*sysDialer).dialSerial
+         0     0%   100%       10ms 16.67%  net.(*sysDialer).dialSingle
+         0     0%   100%       10ms 16.67%  net.(*sysDialer).dialTCP
+         0     0%   100%       10ms 16.67%  net.(*sysDialer).doDialTCP (inline)
+         0     0%   100%       10ms 16.67%  net.(*sysDialer).doDialTCPProto
+         0     0%   100%       10ms 16.67%  net.internetSocket
+         0     0%   100%       10ms 16.67%  net.socket
+         0     0%   100%       10ms 16.67%  net/http.(*Server).Serve
+         0     0%   100%       10ms 16.67%  net/http.(*Transport).dial
+         0     0%   100%       10ms 16.67%  net/http.(*Transport).dialConn

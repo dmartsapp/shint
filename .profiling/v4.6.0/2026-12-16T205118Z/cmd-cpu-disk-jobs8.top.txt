@@ -1,0 +1,28 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-16 14:54:21 CST
+Duration: 22.12s, Total samples = 27.29s (123.37%)
+Showing nodes accounting for 26.75s, 98.02% of 27.29s total
+Dropped 79 nodes (cum <= 0.14s)
+      flat  flat%   sum%        cum   cum%
+    26.72s 97.91% 97.91%     26.72s 97.91%  syscall.rawsyscalln
+     0.01s 0.037% 97.95%     26.91s 98.61%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*worker).io
+     0.01s 0.037% 97.98%     14.08s 51.59%  os.(*File).ReadAt
+     0.01s 0.037% 98.02%     12.66s 46.39%  os.(*File).WriteAt
+         0     0% 98.02%     26.91s 98.61%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).phase.func1
+         0     0% 98.02%     14.07s 51.56%  internal/poll.(*FD).Pread
+         0     0% 98.02%     14.07s 51.56%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 98.02%     12.65s 46.35%  internal/poll.(*FD).Pwrite
+         0     0% 98.02%     14.07s 51.56%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 98.02%     14.07s 51.56%  os.(*File).pread (inline)
+         0     0% 98.02%     12.65s 46.35%  os.(*File).pwrite (inline)
+         0     0% 98.02%      0.18s  0.66%  runtime.gopreempt_m (inline)
+         0     0% 98.02%      0.18s  0.66%  runtime.goschedImpl
+         0     0% 98.02%      0.18s  0.66%  runtime.morestack
+         0     0% 98.02%      0.18s  0.66%  runtime.newstack
+         0     0% 98.02%     14.07s 51.56%  syscall.Pread (inline)
+         0     0% 98.02%     12.63s 46.28%  syscall.Pwrite (inline)
+         0     0% 98.02%     14.07s 51.56%  syscall.pread
+         0     0% 98.02%     12.63s 46.28%  syscall.pwrite
+         0     0% 98.02%     26.70s 97.84%  syscall.syscall6
+         0     0% 98.02%     26.74s 97.98%  syscall.syscalln

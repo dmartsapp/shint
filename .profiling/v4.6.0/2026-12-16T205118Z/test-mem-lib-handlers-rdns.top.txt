@@ -1,0 +1,36 @@
+File: lib-handlers-rdns.test
+Type: alloc_space
+Time: 2026-12-16 14:53:13 CST
+Showing nodes accounting for 3954.63kB, 100% of 3954.63kB total
+Showing top 30 nodes out of 41
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 29.95% 29.95%  1184.27kB 29.95%  runtime/pprof.StartCPUProfile
+ 1025.05kB 25.92% 55.87%  1025.05kB 25.92%  runtime.mallocgc
+  688.56kB 17.41% 73.28%   688.56kB 17.41%  compress/flate.(*fastGen).addBlock
+  544.67kB 13.77% 87.05%   544.67kB 13.77%  compress/flate.(*compressor).init
+  512.09kB 12.95%   100%   512.09kB 12.95%  fmt.init.func1
+         0     0%   100%   688.56kB 17.41%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 17.41%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 17.41%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 17.41%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   544.67kB 13.77%  compress/flate.NewWriter (inline)
+         0     0%   100%   688.56kB 17.41%  compress/gzip.(*Writer).Close
+         0     0%   100%   544.67kB 13.77%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.09kB 12.95%  fmt.Sprintf
+         0     0%   100%   512.09kB 12.95%  fmt.newPrinter
+         0     0%   100%   512.09kB 12.95%  github.com/dmartsapp/shint/v4/lib/handlers/dns.ReverseName
+         0     0%   100%   512.09kB 12.95%  github.com/dmartsapp/shint/v4/lib/handlers/rdns.Run
+         0     0%   100%   512.09kB 12.95%  github.com/dmartsapp/shint/v4/lib/handlers/rdns.TestRDNSHandlerInterrupted
+         0     0%   100%   512.09kB 12.95%  github.com/dmartsapp/shint/v4/lib/handlers/rdns.TestRDNSHandlerInterrupted.func2
+         0     0%   100%   512.09kB 12.95%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%   512.09kB 12.95%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%  1184.27kB 29.95%  main.main
+         0     0%   100%   512.05kB 12.95%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 12.97%  runtime.allocm
+         0     0%   100%   512.05kB 12.95%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 29.95%  runtime.main
+         0     0%   100%      513kB 12.97%  runtime.mstart
+         0     0%   100%      513kB 12.97%  runtime.mstart0
+         0     0%   100%      513kB 12.97%  runtime.mstart1
+         0     0%   100%      513kB 12.97%  runtime.newm
+         0     0%   100%  1025.05kB 25.92%  runtime.newobject

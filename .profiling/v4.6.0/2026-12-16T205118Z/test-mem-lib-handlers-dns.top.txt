@@ -1,0 +1,36 @@
+File: lib-handlers-dns.test
+Type: alloc_space
+Time: 2026-12-16 14:53:17 CST
+Showing nodes accounting for 11722.25kB, 100% of 11722.25kB total
+Showing top 30 nodes out of 47
+      flat  flat%   sum%        cum   cum%
+ 2723.33kB 23.23% 23.23%  2723.33kB 23.23%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+ 2178.67kB 18.59% 41.82%  2178.67kB 18.59%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS.func3
+    1539kB 13.13% 54.95%     1539kB 13.13%  runtime.mallocgc
+ 1184.27kB 10.10% 65.05%  1184.27kB 10.10%  runtime/pprof.StartCPUProfile
+ 1024.20kB  8.74% 73.79%  1536.20kB 13.11%  github.com/dmartsapp/shint/v4/lib/handlers/dns.printDNSStat
+  512.28kB  4.37% 78.16%   512.28kB  4.37%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS.func2
+  512.25kB  4.37% 82.53%   512.25kB  4.37%  golang.org/x/net/dns/dnsmessage.(*Message).Pack (inline)
+  512.12kB  4.37% 86.90%   512.12kB  4.37%  github.com/dmartsapp/shint/v4/lib/handlers/dns.nsRR
+  512.08kB  4.37% 91.26%   512.08kB  4.37%  compress/gzip.NewWriterLevel
+  512.05kB  4.37% 95.63%   512.05kB  4.37%  runtime/pprof.(*profileBuilder).emitLocation
+  512.01kB  4.37%   100%   512.01kB  4.37%  fmt.Sprint
+         0     0%   100%  3235.58kB 27.60%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%  3235.58kB 27.60%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%   512.01kB  4.37%  github.com/dmartsapp/shint/v4/lib.Fields
+         0     0%   100%  1056.92kB  9.02%  github.com/dmartsapp/shint/v4/lib/handlers/dns.FindAuthoritative.func2
+         0     0%   100%  3714.87kB 31.69%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%   544.67kB  4.65%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSIgnoresRepliesThatAreNotTheAnswer
+         0     0%   100%   512.07kB  4.37%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSLocalhostSucceedsEvenWhenNoSystemDNSServers
+         0     0%   100%  2113.46kB 18.03%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSRecordFormats.func1
+         0     0%   100%   544.67kB  4.65%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSWithoutATypeAsksForBothFamiliesUnlessOneIsChosen
+         0     0%   100%  1056.92kB  9.02%  github.com/dmartsapp/shint/v4/lib/handlers/dns.init.func3
+         0     0%   100%  3235.58kB 27.60%  github.com/dmartsapp/shint/v4/lib/handlers/dns.queryServers
+         0     0%   100%  3714.87kB 31.69%  github.com/dmartsapp/shint/v4/lib/handlers/dns.runDNS
+         0     0%   100%  3714.87kB 31.69%  github.com/dmartsapp/shint/v4/lib/handlers/dns.runDNS.func1
+         0     0%   100%  1024.41kB  8.74%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS.func3.1
+         0     0%   100%   512.12kB  4.37%  github.com/dmartsapp/shint/v4/lib/handlers/dns.zonesServer.start.func1
+         0     0%   100%  3714.87kB 31.69%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1184.27kB 10.10%  main.main
+         0     0%   100%     1539kB 13.13%  runtime.allocm
+         0     0%   100%  1184.27kB 10.10%  runtime.main

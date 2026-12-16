@@ -1,0 +1,36 @@
+File: lib-handlers-telnet.test
+Type: alloc_space
+Time: 2026-12-16 14:52:46 CST
+Showing nodes accounting for 7684.62kB, 100% of 7684.62kB total
+Showing top 30 nodes out of 71
+      flat  flat%   sum%        cum   cum%
+    1539kB 20.03% 20.03%     1539kB 20.03%  runtime.mallocgc
+ 1184.27kB 15.41% 35.44%  1184.27kB 15.41%  runtime/pprof.StartCPUProfile
+ 1024.03kB 13.33% 48.76%  1024.03kB 13.33%  syscall.anyToSockaddr
+  688.56kB  8.96% 57.72%   688.56kB  8.96%  compress/flate.(*fastGen).addBlock
+  655.29kB  8.53% 66.25%   655.29kB  8.53%  compress/flate.NewWriter (inline)
+  544.67kB  7.09% 73.34%   544.67kB  7.09%  github.com/dmartsapp/go-net/telnet.(*Checker).Run
+  512.69kB  6.67% 80.01%   512.69kB  6.67%  sync.(*Pool).pinSlow
+  512.08kB  6.66% 86.67%   512.08kB  6.66%  compress/gzip.NewWriterLevel
+  512.02kB  6.66% 93.34%   512.02kB  6.66%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  512.01kB  6.66%   100%   512.01kB  6.66%  context.WithDeadlineCause
+         0     0%   100%   688.56kB  8.96%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  8.96%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  8.96%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  8.96%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  8.96%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB  8.53%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.01kB  6.66%  context.WithDeadline (inline)
+         0     0%   100%  1024.02kB 13.33%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%  1024.02kB 13.33%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%   544.67kB  7.09%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+         0     0%   100%   512.69kB  6.67%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerInterruptedJSONIsOneCompleteDocument
+         0     0%   100%   544.67kB  7.09%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerSuccessJSON
+         0     0%   100%   544.67kB  7.09%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerSuccessJSON.func1
+         0     0%   100%   544.67kB  7.09%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%   512.02kB  6.66%  github.com/dmartsapp/shint/v4/lib/internal/testutil.EchoListener.func1
+         0     0%   100%   512.02kB  6.66%  internal/poll.(*FD).Accept
+         0     0%   100%   512.02kB  6.66%  internal/poll.accept
+         0     0%   100%  1184.27kB 15.41%  main.main
+         0     0%   100%  1024.02kB 13.33%  net.(*Dialer).DialContext
+         0     0%   100%   512.01kB  6.66%  net.(*Dialer).dialCtx

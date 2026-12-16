@@ -1,0 +1,36 @@
+File: lib-handlers-ip.test
+Type: alloc_space
+Time: 2026-12-16 14:53:19 CST
+Showing nodes accounting for 3755.22kB, 100% of 3755.22kB total
+Showing top 30 nodes out of 41
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 31.54% 31.54%  1184.27kB 31.54%  runtime/pprof.StartCPUProfile
+  518.65kB 13.81% 45.35%   518.65kB 13.81%  reflect.compiledTypelinks
+  515.19kB 13.72% 59.07%   515.19kB 13.72%  bytes.(*Buffer).String (inline)
+     513kB 13.66% 72.73%      513kB 13.66%  runtime.mallocgc
+  512.08kB 13.64% 86.37%   512.08kB 13.64%  compress/gzip.NewWriterLevel
+  512.02kB 13.63%   100%  1027.22kB 27.35%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   518.65kB 13.81%  encoding/json.Marshal (inline)
+         0     0%   100%   518.65kB 13.81%  encoding/json.MarshalIndent
+         0     0%   100%   518.65kB 13.81%  encoding/json/v2.Marshal
+         0     0%   100%   518.65kB 13.81%  encoding/json/v2.makeStructArshaler.func1
+         0     0%   100%   518.65kB 13.81%  encoding/json/v2.makeStructArshaler.func2
+         0     0%   100%   518.65kB 13.81%  encoding/json/v2.makeStructFields
+         0     0%   100%   518.65kB 13.81%  encoding/json/v2.makeStructFields.func3
+         0     0%   100%   518.65kB 13.81%  encoding/json/v2.marshalEncode
+         0     0%   100%   518.65kB 13.81%  github.com/dmartsapp/shint/v4/lib/handlers/ip.Interfaces
+         0     0%   100%   518.65kB 13.81%  github.com/dmartsapp/shint/v4/lib/handlers/ip.TestIPJSONIsOneDocumentWithTheUsualSkeleton
+         0     0%   100%   518.65kB 13.81%  github.com/dmartsapp/shint/v4/lib/handlers/ip.TestIPJSONIsOneDocumentWithTheUsualSkeleton.func1
+         0     0%   100%   518.65kB 13.81%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1184.27kB 31.54%  main.main
+         0     0%   100%   518.65kB 13.81%  reflect.(*rtype).ptrTo
+         0     0%   100%   518.65kB 13.81%  reflect.PointerTo (inline)
+         0     0%   100%   518.65kB 13.81%  reflect.typesByString
+         0     0%   100%      513kB 13.66%  runtime.allocm
+         0     0%   100%  1184.27kB 31.54%  runtime.main
+         0     0%   100%      513kB 13.66%  runtime.mstart
+         0     0%   100%      513kB 13.66%  runtime.mstart0
+         0     0%   100%      513kB 13.66%  runtime.mstart1
+         0     0%   100%      513kB 13.66%  runtime.newm
+         0     0%   100%      513kB 13.66%  runtime.newobject
+         0     0%   100%      513kB 13.66%  runtime.resetspinning

@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-16 14:53:47 CST
+Duration: 2.02s, Total samples = 1.98s (97.83%)
+Showing nodes accounting for 1.98s, 100% of 1.98s total
+Showing top 30 nodes out of 122
+      flat  flat%   sum%        cum   cum%
+     1.65s 83.33% 83.33%      1.65s 83.33%  syscall.rawsyscalln
+     0.18s  9.09% 92.42%      0.18s  9.09%  runtime.kevent
+     0.03s  1.52% 93.94%      0.03s  1.52%  runtime.madvise
+     0.02s  1.01% 94.95%      0.02s  1.01%  runtime.mmap
+     0.02s  1.01% 95.96%      0.02s  1.01%  runtime.pthread_cond_wait
+     0.02s  1.01% 96.97%      0.05s  2.53%  runtime.stackpoolalloc
+     0.01s  0.51% 97.47%      0.01s  0.51%  internal/runtime/atomic.(*UnsafePointer).StoreNoWB (inline)
+     0.01s  0.51% 97.98%      0.01s  0.51%  internal/runtime/maps.(*groupReference).elem (inline)
+     0.01s  0.51% 98.48%      0.01s  0.51%  runtime.pcvalue
+     0.01s  0.51% 98.99%      0.01s  0.51%  runtime.pthread_cond_signal
+     0.01s  0.51% 99.49%      0.01s  0.51%  runtime.pthread_kill
+     0.01s  0.51%   100%      0.02s  1.01%  runtime.scanObjectsSmall
+         0     0%   100%      0.01s  0.51%  context.(*afterFuncCtx).cancel
+         0     0%   100%      0.01s  0.51%  context.AfterFunc.func1
+         0     0%   100%      0.01s  0.51%  context.removeChild
+         0     0%   100%      1.80s 90.91%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      1.80s 90.91%  github.com/dmartsapp/shint/v4/lib.IsPortUp
+         0     0%   100%      1.80s 90.91%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+         0     0%   100%      0.26s 13.13%  internal/poll.(*FD).Close
+         0     0%   100%      0.12s  6.06%  internal/poll.(*FD).Init
+         0     0%   100%      0.26s 13.13%  internal/poll.(*FD).decref
+         0     0%   100%      0.26s 13.13%  internal/poll.(*FD).destroy
+         0     0%   100%      0.26s 13.13%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%      0.12s  6.06%  internal/poll.(*pollDesc).init
+         0     0%   100%      0.12s  6.06%  internal/poll.runtime_pollOpen
+         0     0%   100%      0.01s  0.51%  internal/runtime/atomic.(*Pointer[go.shape.struct { runtime.spanSetBlockHeader2; runtime.spans [512]runtime.atomicMSpanPointer }]).StoreNoWB
+         0     0%   100%      0.01s  0.51%  internal/runtime/maps.(*Map).Delete
+         0     0%   100%      0.01s  0.51%  internal/runtime/maps.(*Map).deleteSmall
+         0     0%   100%      1.78s 89.90%  net.(*Dialer).DialContext
+         0     0%   100%      0.26s 13.13%  net.(*netFD).Close

@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-16 14:53:42 CST
+Showing nodes accounting for 45936.38kB, 100% of 45936.38kB total
+Showing top 30 nodes out of 77
+      flat  flat%   sum%        cum   cum%
+13578.72kB 29.56% 29.56% 13578.72kB 29.56%  runtime/pprof.StartCPUProfile
+12816.62kB 27.90% 57.46% 12816.62kB 27.90%  runtime.mallocgc
+ 3442.79kB  7.49% 64.96%  3442.79kB  7.49%  compress/flate.(*fastGen).addBlock
+ 2915.03kB  6.35% 71.30%  2915.03kB  6.35%  compress/flate.newFastEnc (inline)
+ 2621.17kB  5.71% 77.01%  7682.83kB 16.72%  compress/flate.NewWriter (inline)
+ 1710.12kB  3.72% 80.73%  1710.12kB  3.72%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    1634kB  3.56% 84.29%  5061.66kB 11.02%  compress/flate.(*compressor).init
+ 1584.50kB  3.45% 87.74%  1584.50kB  3.45%  regexp.(*bitState).reset
+ 1024.16kB  2.23% 89.97%  1024.16kB  2.23%  compress/gzip.NewWriterLevel
+ 1024.11kB  2.23% 92.20%  1024.11kB  2.23%  context.(*cancelCtx).Done
+  512.62kB  1.12% 93.31%   512.62kB  1.12%  compress/flate.newHuffmanEncoder (inline)
+  512.25kB  1.12% 94.43%   512.25kB  1.12%  runtime/pprof.(*profileBuilder).stringIndex
+  512.12kB  1.11% 95.54%   512.12kB  1.11%  github.com/spf13/pflag.NewFlagSet (inline)
+  512.06kB  1.11% 96.66%   512.06kB  1.11%  github.com/dmartsapp/go-net/web.(*attempt).trace
+  512.05kB  1.11% 97.77%   512.05kB  1.11%  main.interruptContext.func1
+  512.02kB  1.11% 98.89%   512.02kB  1.11%  time.map.init.0
+  512.01kB  1.11%   100%   512.01kB  1.11%  os/signal.NotifyContext
+         0     0%   100%  3442.79kB  7.49%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  3442.79kB  7.49%  compress/flate.(*compressor).close
+         0     0%   100%  3442.79kB  7.49%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  3442.79kB  7.49%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   512.62kB  1.12%  compress/flate.newHuffmanBitWriter
+         0     0%   100%  3442.79kB  7.49%  compress/gzip.(*Writer).Close
+         0     0%   100%  7682.83kB 16.72%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.06kB  1.11%  github.com/dmartsapp/go-net/web.(*Checker).Run.func3
+         0     0%   100%   512.06kB  1.11%  github.com/dmartsapp/go-net/web.(*Checker).do
+         0     0%   100%  1710.12kB  3.72%  github.com/dmartsapp/shint/v4/lib/handlers/web.Run
+         0     0%   100%  4318.75kB  9.40%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%  4318.75kB  9.40%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%   512.12kB  1.11%  github.com/spf13/cobra.(*Command).Find

@@ -1,0 +1,36 @@
+File: lib-handlers-listen.test
+Type: alloc_space
+Time: 2026-12-16 14:53:28 CST
+Showing nodes accounting for 17508.29kB, 100% of 17508.29kB total
+Showing top 30 nodes out of 58
+      flat  flat%   sum%        cum   cum%
+ 6164.53kB 35.21% 35.21%  6164.53kB 35.21%  github.com/dmartsapp/shint/v4/lib/handlers/internal/term.Preview
+ 4888.35kB 27.92% 63.13%  4888.35kB 27.92%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerLogsABulkTransferAsAFewLines.func1
+ 1184.27kB  6.76% 69.89%  1184.27kB  6.76%  runtime/pprof.StartCPUProfile
+ 1025.05kB  5.85% 75.75%  1025.05kB  5.85%  runtime.mallocgc
+  655.29kB  3.74% 79.49%   655.29kB  3.74%  compress/flate.NewWriter (inline)
+  516.01kB  2.95% 82.44%   516.01kB  2.95%  bytes.growSlice
+     514kB  2.94% 85.37%  6678.53kB 38.14%  github.com/dmartsapp/shint/v4/lib/handlers/listen.handleTCPConnection
+  512.44kB  2.93% 88.30%   512.44kB  2.93%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerJSONStaysPerRead
+  512.22kB  2.93% 91.23%   512.22kB  2.93%  bytes.(*Buffer).String (inline)
+  512.07kB  2.92% 94.15%   512.07kB  2.92%  net/http.ReadResponse
+  512.06kB  2.92% 97.08%   512.06kB  2.92%  net.newFD (inline)
+     512kB  2.92%   100%      512kB  2.92%  os.newFile
+         0     0%   100%   516.01kB  2.95%  bytes.(*Buffer).ReadFrom
+         0     0%   100%   516.01kB  2.95%  bytes.(*Buffer).grow
+         0     0%   100%   655.29kB  3.74%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.06kB  2.92%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP
+         0     0%   100%  6678.53kB 38.14%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TCP.func3
+         0     0%   100%   512.06kB  2.92%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenHandlerIPv6Bind.func1
+         0     0%   100%   512.06kB  2.92%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestHTTPListenHandlerIPv6Bind.func1.1
+         0     0%   100%  4888.35kB 27.92%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerLogsABulkTransferAsAFewLines
+         0     0%   100%      512kB  2.92%  github.com/dmartsapp/shint/v4/lib/handlers/listen.runHTTPListener.func1
+         0     0%   100%  4888.35kB 27.92%  github.com/dmartsapp/shint/v4/lib/handlers/listen.runTCPListener
+         0     0%   100%  1024.07kB  5.85%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1028.23kB  5.87%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   516.01kB  2.95%  io.Copy (inline)
+         0     0%   100%   516.01kB  2.95%  io.copyBuffer
+         0     0%   100%  1184.27kB  6.76%  main.main
+         0     0%   100%   512.06kB  2.92%  net.(*ListenConfig).Listen
+         0     0%   100%   512.06kB  2.92%  net.(*sysListener).listenMPTCP
+         0     0%   100%   512.06kB  2.92%  net.(*sysListener).listenTCP (inline)

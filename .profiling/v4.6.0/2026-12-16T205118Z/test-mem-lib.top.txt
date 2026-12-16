@@ -1,0 +1,36 @@
+File: lib.test
+Type: alloc_space
+Time: 2026-12-16 14:53:32 CST
+Showing nodes accounting for 25456.60kB, 100% of 25456.60kB total
+Showing top 30 nodes out of 41
+      flat  flat%   sum%        cum   cum%
+20341.92kB 79.91% 79.91% 20341.92kB 79.91%  github.com/dmartsapp/shint/v4/lib.ParsePorts
+ 1184.27kB  4.65% 84.56%  1184.27kB  4.65%  runtime/pprof.StartCPUProfile
+ 1000.34kB  3.93% 88.49%  1000.34kB  3.93%  internal/bytealg.MakeNoZero
+  809.97kB  3.18% 91.67%   809.97kB  3.18%  github.com/dmartsapp/shint/v4/lib.PortRange (inline)
+  583.01kB  2.29% 93.96%   583.01kB  2.29%  compress/flate.newFastEnc (inline)
+     513kB  2.02% 95.98%      513kB  2.02%  runtime.mallocgc
+  512.08kB  2.01% 97.99%   512.08kB  2.01%  compress/gzip.NewWriterLevel
+  512.01kB  2.01%   100%   512.01kB  2.01%  testing.pcToName
+         0     0%   100%   583.01kB  2.29%  compress/flate.(*compressor).init
+         0     0%   100%   583.01kB  2.29%  compress/flate.NewWriter (inline)
+         0     0%   100%   583.01kB  2.29%  compress/gzip.(*Writer).Write
+         0     0%   100% 12031.96kB 47.26%  github.com/dmartsapp/shint/v4/lib.FuzzParsePorts.func1
+         0     0%   100%  8309.96kB 32.64%  github.com/dmartsapp/shint/v4/lib.TestParsePorts
+         0     0%   100%  1000.34kB  3.93%  github.com/dmartsapp/shint/v4/lib.TestParsePortsRefuses
+         0     0%   100%   809.97kB  3.18%  github.com/dmartsapp/shint/v4/lib.TestPortsText
+         0     0%   100%  1184.27kB  4.65%  main.main
+         0     0%   100% 12031.96kB 47.26%  reflect.Value.Call
+         0     0%   100% 12031.96kB 47.26%  reflect.Value.call
+         0     0%   100%      513kB  2.02%  runtime.allocm
+         0     0%   100%  1184.27kB  4.65%  runtime.main
+         0     0%   100%      513kB  2.02%  runtime.mstart
+         0     0%   100%      513kB  2.02%  runtime.mstart0
+         0     0%   100%      513kB  2.02%  runtime.mstart1
+         0     0%   100%      513kB  2.02%  runtime.newm
+         0     0%   100%      513kB  2.02%  runtime.newobject
+         0     0%   100%      513kB  2.02%  runtime.resetspinning
+         0     0%   100%      513kB  2.02%  runtime.schedule
+         0     0%   100%      513kB  2.02%  runtime.startm
+         0     0%   100%      513kB  2.02%  runtime.wakep
+         0     0%   100%   583.01kB  2.29%  runtime/pprof.(*profileBuilder).build

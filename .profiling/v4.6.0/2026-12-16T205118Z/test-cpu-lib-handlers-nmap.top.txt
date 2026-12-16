@@ -1,0 +1,37 @@
+File: lib-handlers-nmap.test
+Type: cpu
+Time: 2026-12-16 14:52:57 CST
+Duration: 4.54s, Total samples = 450ms ( 9.90%)
+Showing nodes accounting for 450ms, 100% of 450ms total
+Showing top 30 nodes out of 127
+      flat  flat%   sum%        cum   cum%
+     290ms 64.44% 64.44%      290ms 64.44%  syscall.rawsyscalln
+      70ms 15.56% 80.00%       70ms 15.56%  runtime.kevent
+      10ms  2.22% 82.22%       10ms  2.22%  encoding/json/jsontext.(*decoderState).PeekKind
+      10ms  2.22% 84.44%       10ms  2.22%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      10ms  2.22% 86.67%       10ms  2.22%  internal/runtime/atomic.(*UnsafePointer).StoreNoWB
+      10ms  2.22% 88.89%       10ms  2.22%  runtime.lock2
+      10ms  2.22% 91.11%       10ms  2.22%  runtime.madvise
+      10ms  2.22% 93.33%       10ms  2.22%  runtime.pthread_cond_signal
+      10ms  2.22% 95.56%       10ms  2.22%  runtime.pthread_cond_timedwait_relative_np
+      10ms  2.22% 97.78%       10ms  2.22%  runtime.pthread_cond_wait
+      10ms  2.22%   100%       10ms  2.22%  runtime.usleep
+         0     0%   100%       10ms  2.22%  _.goready.func1
+         0     0%   100%       10ms  2.22%  encoding/json.Unmarshal (inline)
+         0     0%   100%       10ms  2.22%  encoding/json/jsontext.(*Decoder).PeekKind (inline)
+         0     0%   100%       10ms  2.22%  encoding/json/v2.Unmarshal
+         0     0%   100%       10ms  2.22%  encoding/json/v2.makeInterfaceArshaler.func2
+         0     0%   100%       10ms  2.22%  encoding/json/v2.makeMapArshaler.func3
+         0     0%   100%       10ms  2.22%  encoding/json/v2.makeSliceArshaler.func3
+         0     0%   100%       10ms  2.22%  encoding/json/v2.makeStructArshaler.func3
+         0     0%   100%       10ms  2.22%  encoding/json/v2.unmarshalDecode
+         0     0%   100%       20ms  4.44%  fmt.Fprintln
+         0     0%   100%       20ms  4.44%  fmt.Println (inline)
+         0     0%   100%      320ms 71.11%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      320ms 71.11%  github.com/dmartsapp/shint/v4/lib.IsPortUp
+         0     0%   100%       10ms  2.22%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+         0     0%   100%      330ms 73.33%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6
+         0     0%   100%       10ms  2.22%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.TestNmapEveryLookupFails
+         0     0%   100%       10ms  2.22%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.TestNmapHandlerCoversWholeRangeEvenWhenItOutlastsPerPortTimeout
+         0     0%   100%       10ms  2.22%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.TestSweepAddresses
+         0     0%   100%       10ms  2.22%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.nmapRun

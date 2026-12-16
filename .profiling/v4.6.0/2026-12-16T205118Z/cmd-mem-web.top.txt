@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-16 14:53:39 CST
+Showing nodes accounting for 79.28MB, 96.35% of 82.28MB total
+Showing top 30 nodes out of 139
+      flat  flat%   sum%        cum   cum%
+   33.56MB 40.79% 40.79%    33.56MB 40.79%  runtime.mallocgc
+   14.39MB 17.49% 58.28%    14.39MB 17.49%  runtime/pprof.StartCPUProfile
+    3.61MB  4.39% 62.66%     3.61MB  4.39%  net/http.init.func2
+    3.50MB  4.25% 66.92%     3.50MB  4.25%  internal/bytealg.MakeNoZero
+    2.50MB  3.04% 69.96%     2.50MB  3.04%  compress/gzip.NewWriterLevel
+    2.28MB  2.77% 72.72%     2.28MB  2.77%  compress/flate.newFastEnc (inline)
+       2MB  2.43% 75.15%        2MB  2.43%  context.(*cancelCtx).Done
+    1.92MB  2.33% 77.49%     5.79MB  7.04%  compress/flate.NewWriter
+    1.60MB  1.94% 79.43%     3.87MB  4.71%  compress/flate.(*compressor).init
+    1.51MB  1.83% 81.26%     1.51MB  1.83%  bufio.NewWriterSize (inline)
+    1.34MB  1.63% 82.89%     1.34MB  1.63%  compress/flate.(*fastGen).addBlock
+       1MB  1.22% 84.11%     5.51MB  6.69%  net/http.(*Transport).dialConn
+       1MB  1.22% 85.32%        1MB  1.22%  context.AfterFunc
+       1MB  1.22% 86.54%        1MB  1.22%  net/http.(*Transport).startDialConnForLocked
+    0.56MB  0.68% 87.21%     1.56MB  1.89%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    0.52MB  0.63% 87.84%     0.52MB  0.63%  regexp.(*bitState).reset
+    0.50MB  0.61% 88.45%     0.50MB  0.61%  bufio.NewReaderSize (inline)
+    0.50MB  0.61% 89.06%     0.50MB  0.61%  net/textproto.initCommonHeader
+    0.50MB  0.61% 89.67%     1.50MB  1.82%  github.com/spf13/cobra.(*Command).InitDefaultCompletionCmd
+    0.50MB  0.61% 90.28%     0.50MB  0.61%  fmt.(*buffer).writeString (inline)
+    0.50MB  0.61% 90.88%     2.06MB  2.50%  github.com/dmartsapp/shint/v4/lib/handlers/web.Run
+    0.50MB  0.61% 91.49%     0.50MB  0.61%  github.com/spf13/pflag.NewFlagSet (inline)
+    0.50MB  0.61% 92.10%     0.50MB  0.61%  github.com/spf13/pflag.(*FlagSet).VarPF
+    0.50MB  0.61% 92.71%     0.50MB  0.61%  net/http.newTransferWriter
+    0.50MB  0.61% 93.32%     0.50MB  0.61%  net.newFD (inline)
+    0.50MB  0.61% 93.92%     0.50MB  0.61%  main.interruptContext.func1
+    0.50MB  0.61% 94.53%     0.50MB  0.61%  net/http.(*persistConn).roundTrip
+    0.50MB  0.61% 95.14%     4.61MB  5.60%  net/http.(*persistConn).writeLoop
+    0.50MB  0.61% 95.75%     0.50MB  0.61%  time.newTimer
+    0.50MB  0.61% 96.35%     0.50MB  0.61%  net.sockaddrToTCP

@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-16 14:53:52 CST
+Showing nodes accounting for 58.40MB, 100% of 58.40MB total
+Showing top 30 nodes out of 101
+      flat  flat%   sum%        cum   cum%
+   15.96MB 27.32% 27.32%    16.46MB 28.18%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+   14.02MB 24.00% 51.32%    14.02MB 24.00%  runtime.mallocgc
+   11.51MB 19.71% 71.04%    11.51MB 19.71%  runtime/pprof.StartCPUProfile
+    4.48MB  7.67% 78.71%     7.72MB 13.22%  compress/flate.NewWriter (inline)
+    2.69MB  4.61% 83.31%     2.69MB  4.61%  compress/flate.(*fastGen).addBlock
+    1.71MB  2.92% 86.24%     1.71MB  2.92%  compress/flate.newFastEnc (inline)
+    1.50MB  2.57% 88.80%     1.50MB  2.57%  context.(*cancelCtx).Done
+       1MB  1.71% 90.52%        1MB  1.71%  compress/flate.newHuffmanEncoder (inline)
+       1MB  1.71% 92.23%        1MB  1.71%  compress/gzip.NewWriterLevel
+       1MB  1.71% 93.94%        1MB  1.71%  github.com/spf13/pflag.(*FlagSet).VarPF
+    0.53MB  0.91% 94.86%     3.24MB  5.55%  compress/flate.(*compressor).init
+    0.50MB  0.86% 95.72%     0.50MB  0.86%  vendor/golang.org/x/net/http2/hpack.init
+    0.50MB  0.86% 96.57%     0.50MB  0.86%  time.readFile
+    0.50MB  0.86% 97.43%     0.50MB  0.86%  sync.(*Pool).pinSlow
+    0.50MB  0.86% 98.29%     0.50MB  0.86%  golang.org/x/net/dns/dnsmessage.(*Parser).AllAnswers
+    0.50MB  0.86% 99.14%     0.50MB  0.86%  regexp/syntax.(*parser).newRegexp
+    0.50MB  0.86%   100%     0.50MB  0.86%  os/signal.Stop
+         0     0%   100%     2.69MB  4.61%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%     2.69MB  4.61%  compress/flate.(*compressor).close
+         0     0%   100%     2.69MB  4.61%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     2.69MB  4.61%  compress/flate.(*fastEncL1).encode
+         0     0%   100%        1MB  1.71%  compress/flate.newHuffmanBitWriter
+         0     0%   100%     2.69MB  4.61%  compress/gzip.(*Writer).Close
+         0     0%   100%     7.72MB 13.22%  compress/gzip.(*Writer).Write
+         0     0%   100%     0.50MB  0.86%  fmt.Errorf (inline)
+         0     0%   100%     0.50MB  0.86%  fmt.errorf
+         0     0%   100%     0.50MB  0.86%  fmt.newPrinter
+         0     0%   100%    16.46MB 28.18%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%    16.46MB 28.18%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%     0.50MB  0.86%  github.com/dmartsapp/go-net/netlink.init

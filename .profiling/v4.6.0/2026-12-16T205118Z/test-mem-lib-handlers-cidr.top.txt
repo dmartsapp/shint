@@ -1,0 +1,36 @@
+File: lib-handlers-cidr.test
+Type: alloc_space
+Time: 2026-12-16 14:53:18 CST
+Showing nodes accounting for 4571.59kB, 100% of 4571.59kB total
+Showing top 30 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+ 1762.94kB 38.56% 38.56%  1762.94kB 38.56%  runtime/pprof.StartCPUProfile
+  688.56kB 15.06% 53.62%   688.56kB 15.06%  compress/flate.(*fastGen).addBlock
+  583.01kB 12.75% 66.38%   583.01kB 12.75%  compress/flate.newFastEnc (inline)
+     513kB 11.22% 77.60%      513kB 11.22%  runtime.mallocgc
+  512.08kB 11.20% 88.80%   512.08kB 11.20%  compress/gzip.NewWriterLevel
+  512.01kB 11.20%   100%   512.01kB 11.20%  math/big.(*Int).Text (inline)
+         0     0%   100%   688.56kB 15.06%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 15.06%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 15.06%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB 12.75%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB 15.06%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   583.01kB 12.75%  compress/flate.NewWriter (inline)
+         0     0%   100%   688.56kB 15.06%  compress/gzip.(*Writer).Close
+         0     0%   100%   583.01kB 12.75%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.01kB 11.20%  github.com/dmartsapp/shint/v4/lib/handlers/cidr.TestSubnetStatsAgreeWithNetParseCIDR
+         0     0%   100%   512.01kB 11.20%  github.com/dmartsapp/shint/v4/lib/handlers/cidr.mustSubnet
+         0     0%   100%   512.01kB 11.20%  github.com/dmartsapp/shint/v4/lib/handlers/cidr.subnetStats
+         0     0%   100%  1762.94kB 38.56%  main.main
+         0     0%   100%   512.01kB 11.20%  math/big.(*Int).String (inline)
+         0     0%   100%      513kB 11.22%  runtime.allocm
+         0     0%   100%  1762.94kB 38.56%  runtime.main
+         0     0%   100%      513kB 11.22%  runtime.mstart
+         0     0%   100%      513kB 11.22%  runtime.mstart0
+         0     0%   100%      513kB 11.22%  runtime.mstart1
+         0     0%   100%      513kB 11.22%  runtime.newm
+         0     0%   100%      513kB 11.22%  runtime.newobject
+         0     0%   100%      513kB 11.22%  runtime.resetspinning
+         0     0%   100%      513kB 11.22%  runtime.schedule
+         0     0%   100%      513kB 11.22%  runtime.startm
+         0     0%   100%      513kB 11.22%  runtime.wakep

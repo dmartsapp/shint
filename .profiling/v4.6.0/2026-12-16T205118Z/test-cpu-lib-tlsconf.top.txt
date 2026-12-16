@@ -1,0 +1,31 @@
+File: lib-tlsconf.test
+Type: cpu
+Time: 2026-12-16 14:53:32 CST
+Duration: 202.37ms, Total samples = 20ms ( 9.88%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      20ms   100%   100%       20ms   100%  syscall.rawsyscalln
+         0     0%   100%       10ms 50.00%  crypto/tls.LoadX509KeyPair
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/tlsconf.Build
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/tlsconf.TestBuildTLSConfigClientCertAndKey
+         0     0%   100%       10ms 50.00%  os.Open (inline)
+         0     0%   100%       10ms 50.00%  os.OpenFile
+         0     0%   100%       10ms 50.00%  os.ReadFile
+         0     0%   100%       10ms 50.00%  os.Remove
+         0     0%   100%       10ms 50.00%  os.Remove.func2 (inline)
+         0     0%   100%       10ms 50.00%  os.RemoveAll (inline)
+         0     0%   100%       20ms   100%  os.ignoringEINTR (inline)
+         0     0%   100%       10ms 50.00%  os.open (inline)
+         0     0%   100%       10ms 50.00%  os.openFileNolog
+         0     0%   100%       10ms 50.00%  os.openFileNolog.func1 (inline)
+         0     0%   100%       10ms 50.00%  os.removeAll
+         0     0%   100%       10ms 50.00%  syscall.Open
+         0     0%   100%       10ms 50.00%  syscall.Rmdir
+         0     0%   100%       20ms   100%  syscall.syscall
+         0     0%   100%       20ms   100%  syscall.syscalln
+         0     0%   100%       10ms 50.00%  testing.(*common).Cleanup.func1
+         0     0%   100%       10ms 50.00%  testing.(*common).makeTempDir.func1
+         0     0%   100%       10ms 50.00%  testing.(*common).runCleanup
+         0     0%   100%       10ms 50.00%  testing.removeAll
+         0     0%   100%       20ms   100%  testing.tRunner
+         0     0%   100%       10ms 50.00%  testing.tRunner.func2

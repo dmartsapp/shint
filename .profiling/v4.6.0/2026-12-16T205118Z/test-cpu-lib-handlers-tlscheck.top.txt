@@ -1,0 +1,37 @@
+File: lib-handlers-tlscheck.test
+Type: cpu
+Time: 2026-12-16 14:52:56 CST
+Duration: 201.39ms, Total samples = 40ms (19.86%)
+Showing nodes accounting for 40ms, 100% of 40ms total
+Showing top 30 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+      30ms 75.00% 75.00%       30ms 75.00%  syscall.rawsyscalln
+      10ms 25.00%   100%       10ms 25.00%  runtime.madvise
+         0     0%   100%       20ms 50.00%  crypto/tls.(*Conn).Handshake (inline)
+         0     0%   100%       20ms 50.00%  crypto/tls.(*Conn).HandshakeContext (inline)
+         0     0%   100%       20ms 50.00%  crypto/tls.(*Conn).flush
+         0     0%   100%       20ms 50.00%  crypto/tls.(*Conn).handshakeContext
+         0     0%   100%       20ms 50.00%  crypto/tls.(*Conn).serverHandshake
+         0     0%   100%       10ms 25.00%  crypto/tls.(*listener).Accept
+         0     0%   100%       20ms 50.00%  crypto/tls.(*serverHandshakeStateTLS13).handshake
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.tlsServerWith.func2
+         0     0%   100%       20ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/tlscheck.tlsServerWith.func2.1
+         0     0%   100%       10ms 25.00%  internal/poll.(*FD).SetsockoptInt
+         0     0%   100%       20ms 50.00%  internal/poll.(*FD).Write
+         0     0%   100%       20ms 50.00%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms 25.00%  net.(*TCPConn).SetKeepAliveConfig
+         0     0%   100%       10ms 25.00%  net.(*TCPListener).Accept
+         0     0%   100%       10ms 25.00%  net.(*TCPListener).accept
+         0     0%   100%       20ms 50.00%  net.(*conn).Write
+         0     0%   100%       20ms 50.00%  net.(*netFD).Write
+         0     0%   100%       10ms 25.00%  net.newTCPConn
+         0     0%   100%       10ms 25.00%  net.setKeepAliveIdle
+         0     0%   100%       10ms 25.00%  runtime.(*mheap).allocManual
+         0     0%   100%       10ms 25.00%  runtime.(*mheap).allocSpan
+         0     0%   100%       10ms 25.00%  runtime.copystack
+         0     0%   100%       10ms 25.00%  runtime.morestack
+         0     0%   100%       10ms 25.00%  runtime.newstack
+         0     0%   100%       10ms 25.00%  runtime.stackalloc
+         0     0%   100%       10ms 25.00%  runtime.stackcacherefill
+         0     0%   100%       10ms 25.00%  runtime.stackpoolalloc
+         0     0%   100%       10ms 25.00%  runtime.sysUsed (inline)
