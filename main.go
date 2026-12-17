@@ -825,7 +825,7 @@ func checkListenFlags() bool {
 
 var listenTCPCmd = &cobra.Command{
 	Use:   "tcp [port]",
-	Short: "Start a TCP listener on the given port",
+	Short: "Start a TCP listener on the given port (v4.8.0 is the last release with it: use listen http)",
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		port, err := lib.ValidatePort(args[0])

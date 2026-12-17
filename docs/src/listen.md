@@ -24,6 +24,12 @@ There are four modes:
 
 **v4.8.0 is the last release in which `listen tcp` is a TCP listener of its own** ([#48](https://github.com/dmartsapp/shint/issues/48)). From v5.0.0, `shint listen tcp <port>` runs [`listen http`](#http) on that port, with the same `--bind`, `--count`, `--timeout` and `--json`, and says so on stderr - so a script or CI job that only needs a port that accepts connections (`telnet`, `nmap`, a health check) keeps working. What changes is what comes back: HTTP answers instead of an echo of the bytes received, and JSON lines of `listen http`'s shape. Use `listen http` in anything new; for a raw echo of TCP bytes, `nc -l <port>`. `listen udp` and its `--echo` stay.
 
+Until then, from v4.6.0, `listen tcp` says so each time it starts: one `WARN` line on **stderr**, in text and `--json` mode alike, so stdout - the lines and the JSON a script reads - is exactly what it was. Its help line says it too.
+
+```text
+Wed Dec 16 20:08:17 CST 2026: [listen-tcp] WARN v4.8.0 is the last release with listen tcp use="shint listen http 9000" note="from v5.0.0 listen tcp runs listen http on its port" see=https://shint.dmarts.app/docs/listen.html#listen-tcp-after-v4-8-0
+```
+
 ## Syntax
 
 ```bash

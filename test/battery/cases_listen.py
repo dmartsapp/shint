@@ -67,9 +67,10 @@ def finish(p, read, wait=5):
 
 
 def listen_case(cid, proto, client, expect_in, expect_absent=(), extra=(), count=1,
-                must_end=True, note="", max_lines=None):
+                must_end=True, note="", max_lines=None, expect_err=(), err_lines=None):
     """Start `listen <proto>` with --count, run client(port), and check the listener's log
-    for expect_in (substrings) and that it ended by itself (unless must_end is False)."""
+    for expect_in (substrings) and that it ended by itself (unless must_end is False);
+    expect_err and err_lines are what its stderr must hold and how many lines it has."""
     def run():
         # free_port() picks a port and gives it back, so another case running in parallel can take it
         # before the listener binds; that is the harness's race, not the listener's. Try another port.
@@ -97,6 +98,11 @@ def listen_case(cid, proto, client, expect_in, expect_absent=(), extra=(), count
                 problems.append("log has %r" % s)
         if max_lines is not None and len(out.splitlines()) > max_lines:
             problems.append("the listener logged %d lines, want at most %d" % (len(out.splitlines()), max_lines))
+        for s in expect_err:
+            if s not in err:
+                problems.append("stderr lacks %r" % s)
+        if err_lines is not None and len(err.splitlines()) != err_lines:
+            problems.append("stderr has %d lines, want %d: %r" % (len(err.splitlines()), err_lines, err[:200]))
         return problems
     add_func(cid, run, group="J listen", note=note)
 
@@ -174,6 +180,12 @@ def many_clients(port):
 
 
 listen_case("J.tcp-150-concurrent-connections", "tcp", many_clients, ["connections=150", "bytes_received=490"], count=150)
+# v4.8.0 is the last release with listen tcp (#48): it says so on stderr, once, and stdout stays its own
+TCP_ENDS = ["WARN v4.8.0 is the last release with listen tcp ", 'use="shint listen http ']
+listen_case("J.tcp-says-v4.8.0-is-its-last-on-stderr", "tcp", tcp_client(b"hi"), ["bytes_received=2"], expect_absent=["v4.8.0"],
+            expect_err=TCP_ENDS, err_lines=1)
+listen_case("J.tcp-json-says-v4.8.0-is-its-last-on-stderr", "tcp", tcp_client(b"hi"), ['"preview":"hi"'], expect_absent=["v4.8.0"],
+            extra=["--json"], expect_err=TCP_ENDS, err_lines=1)
 
 
 # ---------------- J: listen udp
@@ -194,6 +206,7 @@ listen_case("J.http-100KB-header", "http", raw_http(b"GET / HTTP/1.1\r\nHost: x\
 listen_case("J.http-1MB-url", "http", raw_http(b"GET /" + b"a" * 1_000_000 + b" HTTP/1.1\r\nHost: x\r\n\r\n"), ["status=404", "bytes_received=1000027"])
 listen_case("J.http-post-20MB", "http", raw_http(lambda s: (s.sendall(b"POST /up HTTP/1.1\r\nHost: x\r\nContent-Length: 20000000\r\n\r\n"), s.sendall(b"b" * 20_000_000))),
             ["method=POST", "bytes_received=20000056"])
+listen_case("J.http-says-nothing-on-stderr", "http", raw_http(b"GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"), ["status=200"], err_lines=0)
 listen_case("J.http-chunked-upload", "http", raw_http(b"POST /c HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n"), ["method=POST", "bytes_received=72"])
 listen_case("J.http-unusual-method", "http", raw_http(b"FROB /x HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"), ["method=FROB"])
 listen_case("J.http-head", "http", raw_http(b"HEAD /h HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"), ["method=HEAD", "status=404"])

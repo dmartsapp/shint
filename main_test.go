@@ -682,6 +682,69 @@ func TestListenExitsZeroWhenDone(t *testing.T) {
 	}
 }
 
+// listenOnce runs `listen <proto>` on a free loopback port until it has served
+// one connection (tcp) or one request (http), and returns what it printed.
+func listenOnce(t *testing.T, proto string, extra ...string) (stdout, stderr string) {
+	t.Helper()
+	port := strconv.Itoa(closedTCPPort(t))
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], append([]string{"listen", proto, port, "--bind", "127.0.0.1", "--count", "1", "--timeout", "5"}, extra...)...)
+	cmd.Env = append(os.Environ(), "SHINT_TEST_RUN_MAIN=1")
+	var out, errb bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, &errb
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	for {
+		var err error
+		if proto == "http" {
+			var resp *http.Response
+			if resp, err = http.Get("http://127.0.0.1:" + port + "/"); err == nil {
+				_ = resp.Body.Close()
+			}
+		} else {
+			var c net.Conn
+			if c, err = net.Dial("tcp", "127.0.0.1:"+port); err == nil {
+				_, _ = c.Write([]byte("hi"))
+				_ = c.Close()
+			}
+		}
+		if err == nil {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if err := cmd.Wait(); err != nil {
+		t.Fatalf("listen %s: %v\nstdout:\n%s\nstderr:\n%s", proto, err, out.String(), errb.String())
+	}
+	return out.String(), errb.String()
+}
+
+// listen tcp says that v4.8.0 is the last release with it (#48) - on stderr,
+// once, with --json too - and stdout, what a script reads, carries none of it.
+// listen http, what it becomes, says nothing of the kind.
+func TestListenTCPSaysV480IsItsLastRelease(t *testing.T) {
+	const notice = "WARN v4.8.0 is the last release with listen tcp "
+	for _, extra := range [][]string{nil, {"--json"}} {
+		stdout, stderr := listenOnce(t, "tcp", extra...)
+		if n := strings.Count(stderr, notice); n != 1 || strings.Count(stderr, "\n") != 1 || !strings.Contains(stderr, "listen http") {
+			t.Errorf("listen tcp %v: want the notice once, alone, on stderr; stderr:\n%s", extra, stderr)
+		}
+		if strings.Contains(stdout, "v4.8.0") || !strings.Contains(stdout, "hi") {
+			t.Errorf("listen tcp %v: stdout is not just the listener's own:\n%s", extra, stdout)
+		}
+		for _, line := range strings.Split(strings.TrimSpace(stdout), "\n") {
+			if extra != nil && !json.Valid([]byte(line)) {
+				t.Errorf("listen tcp --json: a line on stdout is not JSON: %q", line)
+			}
+		}
+	}
+	if _, stderr := listenOnce(t, "http"); stderr != "" {
+		t.Errorf("listen http printed on stderr:\n%s", stderr)
+	}
+}
+
 // TestScanContextHasNoDeadline pins the fix for nmap scans being cut short:
 // the scan's context may be cancelled (Ctrl+C) but must never carry a
 // deadline, in particular not one derived from --timeout, which is only the

@@ -27,7 +27,7 @@ Every command's text output follows one grammar, so it is easy to read, `grep` a
 | `<message>` | A short lowercase description of the event. |
 | `key=value` | Details. Durations print like `1.3ms`; values containing spaces are quoted (`error="dial tcp ..."`). |
 
-Results and their `ERROR` lines go to **stdout**. Usage errors (a bad flag or value) go to **stderr**.
+Results and their `ERROR` lines go to **stdout**. Usage errors (a bad flag or value) go to **stderr**, and so does the one line `listen tcp` prints as it starts to say that [v4.8.0 is its last release](listen.md#listen-tcp-after-v4-8-0).
 
 ### The statistics block
 

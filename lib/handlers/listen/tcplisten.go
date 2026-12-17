@@ -25,8 +25,10 @@ const listenTCPModule = "listen-tcp"
 // (telnet, nmap) or third-party tools can be exercised against a local
 // endpoint when no real server is available. It accepts up to maxConnections
 // connections (0 = unlimited, run until Ctrl+C), logging each byte chunk
-// received and optionally echoing it back to the client.
+// received and optionally echoing it back to the client. It starts by saying,
+// on stderr, that v4.8.0 is the last release with it (#48).
 func TCP(bind string, port int, echo bool, maxConnections int, idleTimeout int, jsonoutput *bool) {
+	tcpEndsNotice(port)
 	addr := net.JoinHostPort(bind, strconv.Itoa(port))
 	listener, err := net.Listen("tcp", addr)
 	if err != nil {
