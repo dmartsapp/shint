@@ -288,7 +288,7 @@ What counts as a failure, per command:
 | `speed` | the lookup failed, nothing answered on the port, the listener refused the test (too long, too many streams, too fast, or another test running), the test failed part-way, or it was stopped with `Ctrl+C` |
 | `listen` | the port could not be bound |
 
-Results, including `ERROR` lines about failed checks, go to **stdout**; usage errors go to **stderr**. So `shint ... --json | jq` only ever sees JSON.
+Results, including `ERROR` lines about failed checks, go to **stdout**; usage errors go to **stderr**, as does `listen tcp`'s line saying that [v4.8.0 is its last release](listen.md#listen-tcp-after-v4-8-0). So `shint ... --json | jq` only ever sees JSON.
 
 ## Stopping early
 

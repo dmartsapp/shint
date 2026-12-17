@@ -161,8 +161,8 @@ Tags: `latest`, the full version (`{{version}}` and `v{{version}}`), and rolling
 The listen commands need their port published so you can reach them from outside the container:
 
 ```bash
-docker run --rm -p 9000:9000/tcp farhansabbir/shint:latest listen tcp 9000
 docker run --rm -p 8080:8080/tcp farhansabbir/shint:latest listen http 8080
+docker run --rm -p 9000:9000/udp farhansabbir/shint:latest listen udp 9000
 ```
 
 From v4.3.0 each image - each registry and platform - has a software bill of materials and a vulnerability report on its release page, and an attestation tying the SBOM to the image: see [Docker images](security.md#docker-images).

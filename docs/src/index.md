@@ -115,7 +115,7 @@ Sun Sep 20 01:50:37 MDT 2026: [nmap] OK done total_time=15.9805ms
 | `openssl s_client -connect host:443 -servername host`, `openssl x509 -noout -dates` | `shint tls host` |
 | `nmap -p 20-9000 host`, `nmap -p 22,443 192.168.1.0/24` | `shint nmap host --from 20 --to 9000`, `shint nmap 192.168.1.0/24 -p 22,443` |
 | `nc -u host port` | `shint udp host port` |
-| `nc -l 9000`, `python3 -m http.server` | `shint listen tcp 9000`, `shint listen http 8080` |
+| `nc -l 9000`, `python3 -m http.server` | `shint listen http 9000` |
 | `sntp pool.ntp.org`, `ntpdate -q pool.ntp.org` | `shint ntp pool.ntp.org` |
 | `wakeonlan aa:bb:cc:dd:ee:ff`, `etherwake` | `shint wol aa:bb:cc:dd:ee:ff` |
 | `dig -x 8.8.8.8`, `host 8.8.8.8` | `shint rdns 8.8.8.8` |
