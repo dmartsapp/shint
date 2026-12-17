@@ -532,18 +532,23 @@ A vulnerability counts when shint's code calls the vulnerable function; one only
 
 **Scorecard's API refuses a result from a workflow that breaks its rules**, so keep the file as it is: no top-level `env:` or `defaults:`, no write permission at the top, `id-token: write` only in the job that runs `scorecard-action`, an Ubuntu runner, and no step but `actions/checkout`, `actions/upload-artifact`, `github/codeql-action/upload-sarif`, `step-security/harden-runner` and `ossf/scorecard-action`.
 
-What moves the score, and what does not:
+**Where it stands.** Measured on 2026-12-17, before the workflow's first run on `main`: Scorecard v5.7.0 on a throwaway public copy of v4.6.0's files, for the checks that read the files, and on `dmartsapp/shint` itself for the checks that read the repository - its age, rules, releases and history. Together, about **7.2 of 10**. From v4.6.0's release the badge shows the live score, and the [viewer](https://scorecard.dev/viewer/?uri=github.com/dmartsapp/shint) every check's findings.
 
-| Check | Where shint stands |
-|---|---|
-| Pinned-Dependencies, Token-Permissions, Dangerous-Workflow, Binary-Artifacts, Security-Policy, License, Packaging, Vulnerabilities, Maintained | Met: every action by SHA, every image by digest, every `go install` by version; nothing granted at the top of a workflow |
-| Fuzzing | Met by the [fuzz tests](tech-testing.md#fuzz-tests) |
-| Dependency-Update-Tool | Met by `.github/dependabot.yml` |
-| Signed-Releases | Counts the last five releases with a `*.intoto.jsonl` file: from v4.6.0 every one has `shint.intoto.jsonl`, so it rises with each release |
-| SAST | Looks for a code-scanning workflow file or checks on pull requests; CodeQL runs as GitHub's default setup, with neither, so it scores 0 |
-| Code-Review, Branch-Protection | Want every change approved by a second person before `main`; with one maintainer they stay low |
-| CII-Best-Practices | The [OpenSSF Best Practices](https://www.bestpractices.dev) badge, a questionnaire the maintainer fills in |
-| Contributors, CI-Tests | Count contributing organisations and checks on pull requests: not something to change |
+| Check | Score | Why | Next |
+|---|:-:|---|---|
+| Dangerous-Workflow, Token-Permissions, Pinned-Dependencies, Binary-Artifacts | 10 | Every action by SHA, every image by digest, every `go install` by version; nothing granted at the top of a workflow; no binaries in the repository | - |
+| Vulnerabilities, Security-Policy, License, Dependency-Update-Tool | 10 | No open advisories; `SECURITY.md`; MIT; `.github/dependabot.yml` | - |
+| Fuzzing | 10 | The [fuzz tests](tech-testing.md#fuzz-tests) | - |
+| Maintained, Packaging | 10 | Commits and issues every week; the release workflow publishes packages and images | - |
+| Signed-Releases | 2 | Of the last five releases, pre-releases included, only v4.6.0-rc.4 has provenance (`shint.intoto.jsonl`); from v4.6.0 every release has it, so it rises with each one | [#144](https://github.com/dmartsapp/shint/issues/144), v4.7.0: confirm, and immutable releases |
+| SAST | 0 | CodeQL runs as GitHub's default setup, which Scorecard cannot see: it looks for a code-scanning workflow file, or checks on merged pull requests | [#143](https://github.com/dmartsapp/shint/issues/143), v4.7.0: CodeQL from a workflow file |
+| CII-Best-Practices | 0 | No [OpenSSF Best Practices](https://www.bestpractices.dev) badge yet - a questionnaire the maintainer fills in | [#145](https://github.com/dmartsapp/shint/issues/145), v4.7.0: the passing level |
+| Branch-Protection | 3 | `main` refuses force-pushes and deletion; the next tier wants every change approved in a pull request | None: one maintainer |
+| Code-Review | 0 | Changes reach `main` without a second person's approval | None: one maintainer |
+| Contributors | 0 | Counts the organisations contributors come from | None |
+| CI-Tests | - | Not scored: there are no pull requests to look at | - |
+
+The three v4.7.0 issues would add about 1.2 together, to about 8.4; Branch-Protection and Code-Review stay where they are while the project has one maintainer.
 
 ## Automation GitHub manages
 
