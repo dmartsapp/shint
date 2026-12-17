@@ -1,7 +1,8 @@
 name: Daily vulnerability check
 
 # govulncheck over main, every release branch newer than the latest tag, and the
-# latest release's shint.linux.amd64, once a day and whenever started by hand, with
+# shint.linux.amd64 of the latest release (GitHub's Latest, what people install) and
+# of a newer release candidate, once a day and whenever started by hand, with
 # go-net's own daily check (half an hour earlier) in the same report. Each
 # vulnerability shint calls gets an issue assigned to the owner (bug, security,
 # priority-HIGH, on the open milestone due soonest; one per vulnerability, not

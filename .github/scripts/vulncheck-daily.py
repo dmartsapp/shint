@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""The daily vulnerability check: shint's main, its release branches, its latest release binary, and go-net's latest check.
+"""The daily vulnerability check: shint's main, its release branches, its latest release binary (and a newer rc's), and go-net's latest check.
 
     python3 .github/scripts/vulncheck-daily.py
 
 Run by .github/workflows/vulncheck-daily.yaml once a day and whenever started by hand.
 
   * govulncheck scans main's code, each release branch newer than the latest tag
-    (where the next release is being built), and the latest release's shint.linux.amd64
+    (where the next release is being built), and the shint.linux.amd64 of the latest
+    release - the one GitHub marks Latest, what people install - and of the newest
+    release candidate when one is out after it (its files become the next release)
     (-mode=binary: the dependencies and the Go actually built into what people run).
     A vulnerability counts when the code calls the vulnerable function; one only
     imported is listed but needs nothing.
@@ -119,12 +121,21 @@ def scan(args, cwd):
     return result
 
 
-def latest_release():
-    """The newest published release: its tag, or None."""
-    p = run(["gh", "release", "list", "--limit", "20", "--json", "tagName,isDraft,publishedAt"])
+def releases_to_scan():
+    """The published releases whose binary is scanned, as [(tag, label)]: the latest release - the one
+    GitHub marks Latest (else the newest that is not a pre-release), what people install - and the
+    newest pre-release when it was published after it: a release candidate, whose files become the
+    next release. Picking only the newest release scanned the rc and skipped what people run."""
+    p = run(["gh", "release", "list", "--limit", "50", "--json", "tagName,isDraft,isPrerelease,isLatest,publishedAt"])
     rels = [r for r in json.loads(p.stdout or "[]") if not r.get("isDraft")]
     rels.sort(key=lambda r: r.get("publishedAt") or "", reverse=True)
-    return rels[0]["tagName"] if rels else None
+    finals = [r for r in rels if not r.get("isPrerelease")]
+    latest = next((r for r in finals if r.get("isLatest")), finals[0] if finals else None)
+    out = [(latest["tagName"], "%s (shint.linux.amd64)" % latest["tagName"])] if latest else []
+    newest = rels[0] if rels else None
+    if newest and newest.get("isPrerelease") and (not latest or (newest.get("publishedAt") or "") > (latest.get("publishedAt") or "")):
+        out.append((newest["tagName"], "%s (pre-release, shint.linux.amd64)" % newest["tagName"]))
+    return out
 
 
 def release_branches():
@@ -143,7 +154,8 @@ def release_branches():
 
 
 def check_shint(work):
-    """Scan main, the untagged release branches and the latest release's binary. Returns (targets, vulns, imported, errors)."""
+    """Scan main, the untagged release branches and the binaries of the latest release and a newer
+    release candidate. Returns (targets, vulns, imported, errors)."""
     places = [("main", ["./..."], ROOT)]
     errors = []
     try:
@@ -154,17 +166,17 @@ def check_shint(work):
     except RuntimeError as e:
         errors.append(("the release branches", str(e)))
     try:
-        tag = latest_release()
+        releases = releases_to_scan()
     except RuntimeError as e:
-        tag = None
+        releases = []
         errors.append(("the latest release", str(e)))
-    if tag:
-        d = os.path.join(work, "release")
+    name = "shint.linux.amd64"
+    for tag, label in releases:
+        d = os.path.join(work, "release", tag)
         os.makedirs(d, exist_ok=True)
-        name = "shint.linux.amd64"
         try:
             run(["gh", "release", "download", tag, "--pattern", name, "--dir", d, "--clobber"])
-            places.append(("%s (shint.linux.amd64)" % tag, ["-mode", "binary", os.path.join(d, name)], ROOT))
+            places.append((label, ["-mode", "binary", os.path.join(d, name)], ROOT))
         except RuntimeError as e:
             errors.append(("%s binary" % tag, str(e)))
     targets, vulns, imported = [], {}, {}
@@ -386,7 +398,7 @@ def gql(query, **variables):
 
 def intro(repo):
     return ("The daily [vulnerability check](https://github.com/%s/actions/workflows/vulncheck-daily.yaml) posts its report "
-            "below after every run: govulncheck over shint's `main`, the release branches being built and the latest release's binary, and go-net's own daily check. "
+            "below after every run: govulncheck over shint's `main`, the release branches being built, the latest release's binary and a newer release candidate's, and go-net's own daily check. "
             "A comment that opens with **Status changed** marks a change. Watch this discussion to be told of each report; "
             "a vulnerability shint calls also opens an issue.\n" % repo)
 
@@ -441,6 +453,7 @@ def main():
         g = gonet_report(work)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+        run(["git", "worktree", "prune"], cwd=ROOT, check=False)   # now that their folders are gone
 
     issues, stale, problems = {}, [], []
     if dry:
