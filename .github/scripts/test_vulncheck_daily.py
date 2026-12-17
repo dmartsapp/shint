@@ -34,6 +34,8 @@ if sys.argv[1:] == ["-version"]:
     print("Go: go1.27.4\nScanner: govulncheck@v1.11.0"); sys.exit(0)
 fx = json.load(open(os.environ["FIXTURES"]))
 key = "binary" if "binary" in sys.argv else "source"
+if key == "binary":   # "binary:<tag>" answers for that release's binary alone (the script keeps each in a folder named by its tag)
+    key = next((k for k in fx if k.startswith("binary:") and os.sep + k[7:] + os.sep in sys.argv[-1]), key)
 if fx.get("fail") == key:
     sys.stderr.write("govulncheck: boom\n"); sys.exit(1)
 for obj in fx.get(key, []):
@@ -96,9 +98,12 @@ def now_utc():
 
 GONET_CLEAN = {"schema": 1, "status": "clean", "generated_at": None, "vulns": [], "errors": [], "targets": ["ping (main)"]}
 RUNS = [{"databaseId": 5, "conclusion": "success", "url": "https://github.com/dmartsapp/go-net/actions/runs/5"}]
-RELEASES = [{"tagName": "v4.5.1", "isDraft": False, "publishedAt": "2026-12-12T17:00:00Z"},
-            {"tagName": "v4.5.2", "isDraft": False, "publishedAt": "2026-12-12T19:00:00Z"},
-            {"tagName": "v4.6.0", "isDraft": True, "publishedAt": ""}]
+RELEASES = [{"tagName": "v4.5.1", "isDraft": False, "isPrerelease": False, "isLatest": False, "publishedAt": "2026-12-12T17:00:00Z"},
+            {"tagName": "v4.5.2", "isDraft": False, "isPrerelease": False, "isLatest": True, "publishedAt": "2026-12-12T19:00:00Z"},
+            {"tagName": "v4.6.0", "isDraft": True, "isPrerelease": False, "isLatest": False, "publishedAt": ""}]
+RC_OLD = {"tagName": "v4.5.2-rc.1", "isDraft": False, "isPrerelease": True, "isLatest": False, "publishedAt": "2026-12-12T18:00:00Z"}
+RC_NEW = {"tagName": "v4.6.0-rc.4", "isDraft": False, "isPrerelease": True, "isLatest": False, "publishedAt": "2026-12-16T05:00:00Z"}
+RC_DRAFT = {"tagName": "v4.6.0-rc.5", "isDraft": True, "isPrerelease": True, "isLatest": False, "publishedAt": ""}
 MILESTONES = [{"title": "v5.0.0", "due_on": None}, {"title": "v4.6.0", "due_on": "2027-01-03T00:00:00Z"},
               {"title": "v4.7.0", "due_on": "2027-01-17T00:00:00Z"}]
 
@@ -227,6 +232,45 @@ class VulncheckDaily(unittest.TestCase):
         self.assertIn("2 vulnerabilities called", text)
         self.assertIn("go-net: clean", text)
         self.assertIn("go-net: clean", summary)
+
+    def downloads(self, calls):
+        return [c[2] for c in calls if c[:2] == ["release", "download"]]
+
+    def test_a_newer_release_candidate_is_scanned_with_the_latest_release(self):
+        # The newest release is rc.4, a pre-release: v4.5.2 - what people install - is still scanned,
+        # and rc.4 with it, as its files become v4.6.0. Not the rc older than v4.5.2, nor a draft.
+        p, calls, summary = self.go({}, self.state(releases=RELEASES + [RC_OLD, RC_NEW, RC_DRAFT]))
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(self.downloads(calls), ["v4.5.2", "v4.6.0-rc.4"])
+        self.assertIn("Scanned: main, release/v4.6.0, v4.5.2 (shint.linux.amd64), v4.6.0-rc.4 (pre-release, shint.linux.amd64)", summary)
+
+    def test_a_finding_in_the_release_candidate_alone_fails_and_names_it(self):
+        p, calls, summary = self.go({"binary:v4.6.0-rc.4": [STDLIB, STDLIB_CALLED]}, self.state(releases=RELEASES + [RC_NEW]))
+        self.assertEqual(p.returncode, 1)
+        creates = [c for c in calls if c[:2] == ["issue", "create"]]
+        self.assertEqual(len(creates), 1)
+        self.assertIn("- **Found in**: v4.6.0-rc.4 (pre-release, shint.linux.amd64)\n", creates[0][creates[0].index("--body") + 1])
+
+    def test_no_worktree_is_left_behind(self):
+        self.go({}, self.state())
+        out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=self.repo, capture_output=True, text=True).stdout
+        self.assertEqual(out.count("worktree "), 1, out)                      # the repository itself, nothing prunable
+
+    def test_an_older_release_candidate_is_not_scanned(self):
+        _, calls, summary = self.go({}, self.state(releases=RELEASES + [RC_OLD]))
+        self.assertEqual(self.downloads(calls), ["v4.5.2"])
+        self.assertIn("Scanned: main, release/v4.6.0, v4.5.2 (shint.linux.amd64) - ", summary)
+
+    def test_the_release_marked_latest_wins_and_only_candidates_is_still_a_scan(self):
+        # GitHub's Latest is what install scripts download, even when a newer release is not marked so.
+        marked = [dict(RELEASES[0], isLatest=True), dict(RELEASES[1], isLatest=False)]
+        _, calls, _ = self.go({}, self.state(releases=marked))
+        self.assertEqual(self.downloads(calls), ["v4.5.1"])
+        # Older data without isLatest: the newest release that is not a pre-release.
+        _, calls, _ = self.go({}, self.state(releases=[{k: v for k, v in r.items() if k != "isLatest"} for r in RELEASES]))
+        self.assertEqual(self.downloads(calls), ["v4.5.2"])
+        _, calls, _ = self.go({}, self.state(releases=[RC_OLD, RC_NEW]))
+        self.assertEqual(self.downloads(calls), ["v4.6.0-rc.4"])
 
     def test_gonet_findings_make_it_amber_but_not_failed(self):
         report = dict(GONET_CLEAN, generated_at=now_utc(), status="findings",
