@@ -512,7 +512,8 @@ A release that was not published is never announced. The body goes to `gh` as a 
 
 - **`main`**, with the Go of `go.mod`;
 - **each release branch newer than the latest tag** (`release/vX.Y.Z`) - the next release, before it ships;
-- **the latest release's `shint.linux.amd64`**, in binary mode: the dependencies and the Go actually built into what people run.
+- **the latest release's `shint.linux.amd64`** - the release GitHub marks *Latest*, what people install - in binary mode: the dependencies and the Go actually built into what people run;
+- **the newest release candidate's `shint.linux.amd64`**, when one is out after that release (`vX.Y.Z-rc.N`, a pre-release): its files become the next release.
 
 And it reads **go-net's own daily check** (in [dmartsapp/go-net](https://github.com/dmartsapp/go-net), half an hour earlier), from the report that run keeps as its artifact, into the same report - saying so if that report is missing or more than 36 hours old.
 
