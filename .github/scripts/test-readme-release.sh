@@ -91,8 +91,8 @@ check "the tag is marked released on its date" 'grep -q "| \*\*v1.1.0\*\* | Rele
 check "the expansion, donate button and support line are back" 'grep -q "Simple Host INspection Toolkit" readme.md && grep -q "\[!\[Donate\]" readme.md && grep -q "support its development" readme.md'
 check "a command the binary has and the README lacks gets a row" 'grep -q "^| `shint wol` | Send a Wake-on-LAN magic packet |" readme.md && ! grep -q "shint help" readme.md'
 check "the milestone moves the planned window" 'grep -q "| \*\*v1.3.0\*\* | Dec 7 - Dec 20 | Fourth |" readme.md'
-check "the commit message carries the changes" 'git log -1 --format=%B | grep -q "marked Released Feb 3"'
-check "no attribution trailers" '! git log -1 --format=%B | grep -Eiq "co-authored-by|generated with"'
+check "the commit message carries the changes" 'grep -q "marked Released Feb 3" <<<"$(git log -1 --format=%B)"'
+check "no attribution trailers" '! grep -Eiq "co-authored-by|generated with" <<<"$(git log -1 --format=%B)"'
 check "nothing was pushed or opened without PUSH=1" '! grep -Eq "pr create|issue create" "$GH_LOG" && ! git ls-remote --exit-code --heads origin readme/main-v1.1.0 >/dev/null 2>&1'
 
 new_repo; out="$(TAG=v1.1.0 run)"; git switch -q main

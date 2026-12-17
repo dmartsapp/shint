@@ -67,7 +67,8 @@ fi
 tip_message="$(git log -1 --format=%B)"   # read whole: grep -q stops early, and pipefail would count the writer's failure
 if grep -q "Full changelog for v${version}" <<<"$tip_message"; then pass "the tip commit carries the full changelog"; else fail "the tip commit's message lacks 'Full changelog for v$version' - it becomes the release notes"; fi
 
-if git log "$base..HEAD" --format=%B | grep -Eiq '^co-authored-by:|generated with|noreply@anthropic\.com'; then fail "a commit on the branch has a Co-Authored-By trailer or a 'Generated with' line"; else pass "no attribution trailers in the branch's commits"; fi
+branch_messages="$(git log "$base..HEAD" --format=%B)"   # read whole, as above: piped into grep -q, a match could read as none
+if grep -Eiq '^co-authored-by:|generated with|noreply@anthropic\.com' <<<"$branch_messages"; then fail "a commit on the branch has a Co-Authored-By trailer or a 'Generated with' line"; else pass "no attribution trailers in the branch's commits"; fi
 
 if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
   fail "the tag v$version already exists"
