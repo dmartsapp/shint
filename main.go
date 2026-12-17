@@ -74,7 +74,7 @@ func userAgent() string {
 // `go version`'s own words - "v4.2.3/<commit>/<time> (go1.27.1 linux/amd64)".
 // The version stays the first word, so anything that reads only that still works.
 func versionLine() string {
-	return fmt.Sprintf("%s (%s %s/%s)", Version, runtime.Version(), runtime.GOOS, runtime.GOARCH)
+	return fmt.Sprintf("%s (%s %s/%s) %s", Version, runtime.Version(), runtime.GOOS, runtime.GOARCH, "https://github.com/dmartsapp/shint")
 }
 
 // Flag values, bound in init(). cobra parses the command line into these
