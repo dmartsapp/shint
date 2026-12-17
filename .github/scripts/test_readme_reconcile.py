@@ -529,6 +529,46 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(self.main("--tag", "4.2.0")[0], 2)
         self.assertEqual(rr.main(["--readme", os.path.join(self.dir, "missing.md"), "--tags-file", self.tags]), 2)
 
+    def split(self):
+        """The layout since v4.6.0: readme.md without a Roadmap, ROADMAP.md with it under '# Roadmap'."""
+        lines = OLD.split("\n")
+        s, e = lines.index("## Roadmap"), lines.index("## License")
+        readme = "\n".join(lines[:s] + lines[e:])
+        roadmap = "\n".join(["# Roadmap", ""] + lines[s + 2:e])
+        put(self.readme, readme)
+        path = os.path.join(self.dir, "ROADMAP.md")
+        put(path, roadmap)
+        return readme, roadmap, path
+
+    def test_the_roadmap_in_its_own_file_is_reconciled_there(self):
+        readme, roadmap, path = self.split()
+        rc, out, err = self.main("--tag", "v4.2.0", "--summary", "ip and dns shipped.")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("| **v4.2.0** | Released Sep 21 | ip and dns shipped. |", get(path))
+        self.assertTrue(get(path).startswith("# Roadmap\n\nIntro text that must not change.\n"))
+        self.assertNotIn("Released Sep 21", get(self.readme))
+        # the README's own parts are still looked after - and only in the README
+        self.assertIn("Simple Host INspection Toolkit", get(self.readme))
+        self.assertIn("support its development", get(self.readme))
+        self.assertNotIn("support its development", get(path))
+        self.assertNotIn("[![", get(path))
+        # idempotent, and --check looks at both files
+        self.assertEqual(self.main("--check", "--tag", "v4.2.0", "--summary", "ip and dns shipped.")[0], 0)
+        put(path, roadmap)
+        self.assertEqual(self.main("--check", "--tag", "v4.2.0", "--summary", "ip and dns shipped.")[0], 1)
+        self.assertEqual(get(path), roadmap)
+
+    def test_roadmap_names_the_file_and_a_missing_one_is_refused(self):
+        readme, roadmap, path = self.split()
+        other = os.path.join(self.dir, "plans.md")
+        os.rename(path, other)
+        self.assertEqual(self.main()[0], 2)                                   # no ROADMAP.md: the README has no Roadmap
+        self.assertEqual(get(self.readme), readme)
+        rc, _, err = self.main("--roadmap", other)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("Released Sep 21", get(other))
+        self.assertEqual(self.main("--roadmap", os.path.join(self.dir, "missing.md"))[0], 2)
+
     def test_an_unknown_tag_is_refused(self):
         rc, _, err = self.main("--tag", "v9.9.9")
         self.assertEqual(rc, 2)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for release.py, end to end, in throw-away repositories: a bare "origin", a clone
-of it, the real readme-reconcile.py and release-check.sh, main's real README, and a fake gh.
+of it, the real readme-reconcile.py and release-check.sh, main's real README and roadmap, and a fake gh.
 
     python3 .github/scripts/test_release.py
 """
@@ -110,9 +110,9 @@ ENV = {
 }
 
 
-# The Roadmap rows the tests start from. The rest of the README - tagline, badges, support
-# line, which readme-reconcile.py puts back if they are missing - is main's real one, but the
-# table is fixed, so the tests do not depend on how far the real roadmap has got.
+# The Roadmap rows the tests start from. The README - tagline, badges, support line, which
+# readme-reconcile.py puts back if they are missing - is main's real one, and so is the rest of
+# ROADMAP.md, but the table is fixed, so the tests do not depend on how far the real roadmap has got.
 ROADMAP = """| Release | Sprint | What it brings |
 |---|---|---|
 | **v4.2.1** | Released Sep 23 | Fixes |
@@ -123,10 +123,10 @@ ROADMAP = """| Release | Sprint | What it brings |
 | **v5.0.0** | Not scheduled | The next major release |"""
 
 
-def fixture_readme():
-    with open(os.path.join(TOP, "readme.md")) as f:
+def fixture_roadmap():
+    with open(os.path.join(TOP, "ROADMAP.md")) as f:
         lines = f.read().split("\n")
-    h = lines.index("## Roadmap")
+    h = lines.index("# Roadmap")
     start = next(i for i in range(h, len(lines)) if lines[i].startswith("|"))
     end = next(i for i in range(start, len(lines)) if not lines[i].startswith("|"))
     return "\n".join(lines[:start] + ROADMAP.split("\n") + lines[end:])
@@ -153,7 +153,9 @@ class Fixture(unittest.TestCase):
         os.makedirs(os.path.join(seed, ".github", "scripts"))
         self.put(seed, "main.go", 'package main\n\nvar (\n\tVersion string = "4.2.2"\n)\n')
         self.put(seed, "CHANGELOG.md", "# Changelog\n\nThe intro.\n\n## v4.2.2 - 2026-09-26\n\n- **An old fix.** Text.\n")
-        self.put(seed, "readme.md", fixture_readme())
+        with open(os.path.join(TOP, "readme.md")) as f:
+            self.put(seed, "readme.md", f.read())
+        self.put(seed, "ROADMAP.md", fixture_roadmap())
         for s in ("readme-reconcile.py", "release-check.sh"):
             shutil.copy(os.path.join(HERE, s), os.path.join(seed, ".github", "scripts", s))
         self.git(seed, "init", "-q", "-b", "main")
@@ -225,19 +227,20 @@ class Start(Fixture):
         self.assertIn("after the v4.2.2 tag", page)
         self.assertFalse(os.path.exists(os.path.join(self.work, "releases", "v4.3.0.md")))
         self.assertEqual(self.git(self.work, "log", "-1", "--format=%s"), "release: start v4.3.0")
-        # main's README on origin: the row links to the branch's page, and the branch has it too
+        # main's roadmap on origin: the row links to the branch's page, and the branch has it too
         link = "| [**v4.3.0**](https://github.com/dmartsapp/shint/blob/release/v4.3.0/branch_readme.md) | Nov 2 - Nov 15 |"
-        main_readme = subprocess.run(["git", "show", "main:readme.md"], cwd=self.origin, capture_output=True, text=True).stdout
-        self.assertIn(link, main_readme)
-        self.assertIn(link, self.read("readme.md"))
+        main_roadmap = subprocess.run(["git", "show", "main:ROADMAP.md"], cwd=self.origin, capture_output=True, text=True).stdout
+        self.assertIn(link, main_roadmap)
+        self.assertIn(link, self.read("ROADMAP.md"))
+        self.assertEqual(self.git(self.work, "log", "-1", "--format=%s", "HEAD~1"), "docs: roadmap - v4.3.0's row links to its working page")
         self.assertEqual(self.origin_ref("refs/heads/main"), self.git(self.work, "rev-parse", "HEAD~1"))
 
     def test_a_release_with_no_roadmap_row_gets_an_in_progress_one(self):
         rc, out = self.release("start", "4.2.3")
         self.assertEqual(rc, 0, out)
         self.assertIn("| [**v4.2.3**](https://github.com/dmartsapp/shint/blob/release/v4.2.3/branch_readme.md) | In progress | In progress - see its working page. |",
-                      self.read("readme.md"))
-        lines = self.read("readme.md").split("\n")
+                      self.read("ROADMAP.md"))
+        lines = self.read("ROADMAP.md").split("\n")
         at = lambda v: next(i for i, l in enumerate(lines) if "**%s**" % v in l)
         self.assertLess(at("v4.2.2"), at("v4.2.3"))
         self.assertLess(at("v4.2.3"), at("v4.3.0"))
@@ -321,9 +324,10 @@ class Release(Fixture):
         self.assertIn("- [x] every target and bug below is done", self.read("releases/v4.3.0.md"))
         # the profile of the stamped tree is in the release commit
         self.assertEqual(self.git(self.work, "ls-files", ".profiling"), ".profiling/v4.3.0/2026-11-15T000000Z/summary.json")
-        # main's README: only the roadmap row, from the Summary, linking to the record
-        self.assertIn("| [**v4.3.0**](releases/v4.3.0.md) | Released Nov 15 | `tls` checks certificates |", self.read("readme.md"))
-        diff = self.git(self.work, "diff", "-U0", before_main, "HEAD", "--", "readme.md")
+        # main's roadmap: only the row, from the Summary, linking to the record; the README untouched
+        self.assertIn("| [**v4.3.0**](releases/v4.3.0.md) | Released Nov 15 | `tls` checks certificates |", self.read("ROADMAP.md"))
+        self.assertEqual(self.git(self.work, "diff", before_main, "HEAD", "--", "readme.md"), "")
+        diff = self.git(self.work, "diff", "-U0", before_main, "HEAD", "--", "ROADMAP.md")
         changed = [l for l in diff.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
         self.assertTrue(changed and all(re.match(r"^[-+]\| \[?\*\*v\d+\.\d+\.(\d+|x)\*\*(\]\([^)]*\))? \|", l) for l in changed), changed)
         # the messages
@@ -342,7 +346,7 @@ class Release(Fixture):
         self.assertNotRegex(calls, r"(?m)^push|tag -a")
         self.assertEqual(self.git(self.work, "tag", "-l", "--format=%(contents:subject)", "v4.3.0"), "v4.3.0: made by the run")
         self.assertIn("v4.3.0 is released", out)
-        self.assertIn("README    | [**v4.3.0**](releases/v4.3.0.md) | Released Nov 15 |", out)   # the summary card shows the row
+        self.assertIn("roadmap   | [**v4.3.0**](releases/v4.3.0.md) | Released Nov 15 |", out)   # the summary card shows the row
         self.assertIn("every binary and package has its checksum; SHA256SUMS, shint.intoto.jsonl, shint.sboms.zip and shint.reports.zip are there", out)
         self.assertIn("release https://example/release: 1 binaries, 22 assets", out)
         self.assertRegex(out, r"Docker Hub image +success")                 # the Release run's jobs, one line each
@@ -459,7 +463,7 @@ class Release(Fixture):
 
     def test_main_that_moved_is_merged_in(self):
         self.ready()
-        self.git(self.seed, "pull", "-q", "--ff-only", "origin", "main")   # release-start pushed the README link
+        self.git(self.seed, "pull", "-q", "--ff-only", "origin", "main")   # release-start pushed the roadmap link
         self.put(self.seed, "other.txt", "main moved\n")
         self.git(self.seed, "add", "other.txt")
         self.git(self.seed, "commit", "-q", "-m", "docs: something on main")
@@ -556,7 +560,7 @@ class Release(Fixture):
         self.ready(includes="v4.4.0")
         rc, out = self.release()
         self.assertEqual(rc, 0, out)
-        self.assertRegex(self.read("readme.md"), r"(?m)^\| \*\*v4\.4\.0\*\* \| Shipped in v4\.3\.0 \|")
+        self.assertRegex(self.read("ROADMAP.md"), r"(?m)^\| \*\*v4\.4\.0\*\* \| Shipped in v4\.3\.0 \|")
         self.assertIn("Includes v4.4.0", self.git(self.work, "log", "-1", "--format=%B"))
 
     def test_a_rehearsal_reports_open_to_dos_instead_of_stopping(self):
@@ -580,7 +584,7 @@ class Release(Fixture):
         self.git(self.work, "commit", "-q", "-m", "the old layout")
         rc, out = self.release()
         self.assertEqual(rc, 0, out)
-        self.assertIn("| [**v4.3.0**](releases/v4.3.0.md) | Released Nov 15 |", self.read("readme.md"))
+        self.assertIn("| [**v4.3.0**](releases/v4.3.0.md) | Released Nov 15 |", self.read("ROADMAP.md"))
 
     def test_a_dry_run_pushes_nothing_and_leaves_the_branch_alone(self):
         head = self.ready()

@@ -42,7 +42,7 @@ git push origin main
 
 That triggers `Check` - the whole `make check`, or `make check-quick` if `make attest` ran first - and nothing else: no binaries, no release, no tag.
 
-`--check` exits non-zero if a generated page is stale, an internal link or `#anchor` is broken, **or a published-site URL** (`https://shint.dmarts.app/...`) in `readme.md`, `CHANGELOG.md` or a page source does not name a page that exists (and an anchor that exists on it). The last rule runs offline: the site is the repository root served as-is, so `.../shint/docs/install.html` must be `docs/install.html` in the repo. It was added after the README linked to `.../shint/install.html` (missing `/docs/`) and every link in that section returned 404 for a release without anything noticing. Use it as a pre-commit or release check.
+`--check` exits non-zero if a generated page is stale, an internal link or `#anchor` is broken, **or a published-site URL** (`https://shint.dmarts.app/...`) in `readme.md`, `ROADMAP.md`, `LIMITATIONS.md`, `SECURITY.md`, `CHANGELOG.md` or a page source does not name a page that exists (and an anchor that exists on it). The last rule runs offline: the site is the repository root served as-is, so `.../shint/docs/install.html` must be `docs/install.html` in the repo. It was added after the README linked to `.../shint/install.html` (missing `/docs/`) and every link in that section returned 404 for a release without anything noticing. Use it as a pre-commit or release check.
 
 The generator has its own tests, also standard-library only: `python3 docs/test_build.py`. They cover the URL check (including a regression test for exactly that README bug) and a few renderer rules.
 
@@ -98,7 +98,7 @@ The page title is drawn from the header, so the body starts at `##`. The Markdow
 - **Real output only.** Examples show output from the real binary, copied verbatim - never typed by hand. If behaviour changes, regenerate the example.
 - **Plain language first.** The user-facing pages explain what and why before how; technical detail lives in the Technical section.
 - **Every claim checkable.** State versions, defaults and limits exactly as the code has them, and link to the page that goes deeper.
-- **The README stays short.** It introduces shint and links here; detail belongs on this site.
+- **The README stays short.** What shint is, why it exists and how to get it, then links: here, `LIMITATIONS.md`, `ROADMAP.md`, `SECURITY.md`, the changelog. Detail belongs on this site.
 
 ## Hosting
 

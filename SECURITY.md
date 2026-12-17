@@ -1,5 +1,7 @@
 # Security policy
 
+shint sends only what a check needs, to the addresses you name, and collects nothing. Every release binary comes with a checksum, a signed build attestation and SBOMs; every Docker image with SBOMs and vulnerability reports. Below: which releases get fixes, how to report a vulnerability, how dependencies are handled, and how shint is watched every day. Back to the [README](readme.md).
+
 ## Supported versions
 
 Security fixes go into **the newest release only**. Use the [latest release](https://github.com/dmartsapp/shint/releases/latest) - the Docker tags `latest`, `4` and `4.x` follow it.

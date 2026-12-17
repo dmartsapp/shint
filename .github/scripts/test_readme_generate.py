@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for readme-generate.py: the README's platform grid, the Limitations page's
+"""Tests for readme-generate.py: LIMITATIONS.md's platform grid, the Limitations page's
 "Last run" column and open bugs, the plans for the Roadmap, and the install check.
 
     python3 .github/scripts/test_readme_generate.py
@@ -52,7 +52,7 @@ LIMITATIONS = "# Limitations\n\n" + TESTED + "\n\n## Bugs still open\n\n<!-- gen
 
 README = """# shint
 
-## Install
+## How is shint?
 
 ```bash
 brew install dmartsapp/tap/shint
@@ -60,14 +60,15 @@ sudo apt install shint      # or: sudo dnf install shint
 docker run --rm farhansabbir/shint telnet example.com 443
 ```
 
-## Limitations
+## More
+"""
+
+LIMITS = """# Limitations
 
 <!-- generated: platforms - z -->
 old
 <!-- end generated: platforms -->
 Everything else.
-
-## Roadmap
 """
 
 WORKFLOW = "jobs:\n  homebrew:\n    x: 1\n  package-repo:\n    x: 1\n  docker-hub:\n    x: 1\n  winget:\n    x: 1\n"
@@ -182,7 +183,7 @@ class Install(unittest.TestCase):
 
     def test_a_missing_channel_is_a_problem(self):
         problems = rg.install_problems(README.replace("brew install dmartsapp/tap/shint\n", ""), WORKFLOW)
-        self.assertEqual(problems, ["the release publishes to Homebrew (job `homebrew`), but the README's Install section lacks `brew install dmartsapp/tap/shint`"])
+        self.assertEqual(problems, ["the release publishes to Homebrew (job `homebrew`), but the README's install section lacks `brew install dmartsapp/tap/shint`"])
 
     def test_a_channel_not_published_is_not_required(self):
         self.assertEqual(rg.install_problems(README.replace("brew install dmartsapp/tap/shint\n", ""),
@@ -207,21 +208,25 @@ class Regions(unittest.TestCase):
             rg.replace_region(twice, "bugs", "x")
 
     def test_generate_touches_only_the_regions(self):
-        readme, limitations, problems = rg.generate(README, LIMITATIONS, RUNS, [], WORKFLOW)
+        limits, limitations, problems = rg.generate(README, LIMITS, LIMITATIONS, RUNS, [], WORKFLOW)
         self.assertEqual(problems, [])
-        self.assertEqual(readme.replace(body(readme, "platforms"), "old\n"), README)
+        self.assertEqual(limits.replace(body(limits, "platforms"), "old\n"), LIMITS)
         self.assertEqual(body(limitations, "bugs"), "None known.\n")
-        self.assertEqual(rg.generate(readme, limitations, RUNS, [], WORKFLOW)[:2], (readme, limitations))
+        self.assertEqual(rg.generate(README, limits, limitations, RUNS, [], WORKFLOW)[:2], (limits, limitations))
+
+    def test_the_readme_is_only_checked(self):
+        self.assertEqual(rg.generate(README.replace("## How is shint?", "## Install"), LIMITS, LIMITATIONS, RUNS, [], WORKFLOW)[2],
+                         ["the README has no '## How is shint?' section, where it says how to install shint"])
 
     def test_offline_leaves_the_bugs_alone(self):
-        _, limitations, _ = rg.generate(README, LIMITATIONS, RUNS, None, WORKFLOW)
+        _, limitations, _ = rg.generate(README, LIMITS, LIMITATIONS, RUNS, None, WORKFLOW)
         self.assertEqual(body(limitations, "bugs"), "old bugs\n")
 
 
 class CommandLine(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
-        for name, text in (("readme.md", README), ("limitations.md", LIMITATIONS), ("release.yaml", WORKFLOW)):
+        for name, text in (("readme.md", README), ("LIMITATIONS.md", LIMITS), ("limitations-page.md", LIMITATIONS), ("release.yaml", WORKFLOW)):
             with open(os.path.join(self.tmp, name), "w") as f:
                 f.write(text)
 
@@ -229,7 +234,8 @@ class CommandLine(unittest.TestCase):
         shutil.rmtree(self.tmp)
 
     def main(self, *extra):
-        args = ["--readme", os.path.join(self.tmp, "readme.md"), "--limitations", os.path.join(self.tmp, "limitations.md"),
+        args = ["--readme", os.path.join(self.tmp, "readme.md"), "--limitations-md", os.path.join(self.tmp, "LIMITATIONS.md"),
+                "--limitations", os.path.join(self.tmp, "limitations-page.md"), "--roadmap", os.path.join(self.tmp, "missing.md"),
                 "--workflow", os.path.join(self.tmp, "release.yaml"), "--offline"] + list(extra)
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -239,12 +245,14 @@ class CommandLine(unittest.TestCase):
     def test_check_finds_drift_then_make_readme_fixes_it(self):
         code, out = self.main("--check")
         self.assertEqual(code, 1)
-        self.assertIn("is not what make readme writes - run make readme", out)
+        self.assertIn("LIMITATIONS.md is not what make readme writes - run make readme", out)
         self.assertEqual(self.main()[0], 0)
         self.assertEqual(self.main("--check")[0], 0)
+        with open(os.path.join(self.tmp, "readme.md")) as f:
+            self.assertEqual(f.read(), README)                              # the README is only checked
 
     def test_a_missing_region_exits_2(self):
-        with open(os.path.join(self.tmp, "limitations.md"), "w") as f:
+        with open(os.path.join(self.tmp, "limitations-page.md"), "w") as f:   # not limitations.md: macOS ignores case
             f.write("no regions here\n")
         code, out = self.main()
         self.assertEqual(code, 2)

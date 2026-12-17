@@ -4,7 +4,8 @@
     python3 docs/build.py            # render docs/src/*.md (+ ../CHANGELOG.md) -> docs/*.html
     python3 docs/build.py --check    # build in memory; fail if committed pages are stale or a link is broken
                                      # (links between pages, AND published-site URLs in readme.md,
-                                     # CHANGELOG.md and the page sources - see check_site_urls)
+                                     # ROADMAP.md, LIMITATIONS.md, SECURITY.md, CHANGELOG.md and the
+                                     # page sources - see check_site_urls)
 
 Standard library only, on purpose: the site is plain static files served by
 GitHub Pages, and the project has no Node/Ruby/pip toolchain to maintain.
@@ -661,7 +662,7 @@ def check_links(rendered):
 def site_url_sources():
     """Texts that link to the published site by absolute URL: name -> text."""
     sources = {}
-    for name in ("readme.md", "CHANGELOG.md"):
+    for name in ("readme.md", "LIMITATIONS.md", "ROADMAP.md", "SECURITY.md", "CHANGELOG.md"):
         f = ROOT / name
         if f.exists():
             sources[name] = f.read_text()

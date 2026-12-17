@@ -9,9 +9,9 @@
 #   * the branch is release/vX.Y.Z and main.go's Version is X.Y.Z
 #   * the working tree is clean and the branch sits on top of main (so the merge
 #     is a fast-forward, which the repository ruleset requires)
-#   * readme.md's Roadmap says this release is Released. The README is otherwise the
-#     branch's to change, like any file: being on top of main means main's own README
-#     commits are merged in, and the README reaches main with the release (see
+#   * ROADMAP.md says this release is Released. The README and the roadmap are otherwise the
+#     branch's to change, like any file: being on top of main means main's own README and roadmap
+#     commits are merged in, and they reach main with the release (see
 #     docs/src/tech-release.md)
 #   * releases/vX.Y.Z.md exists and branch_readme.md does not: the release commit moves
 #     the branch's working page there, and it merges into main as the release's record
@@ -51,7 +51,7 @@ if [ -z "$(git status --porcelain)" ]; then pass "working tree is clean"; else f
 
 if git merge-base --is-ancestor "$base" HEAD; then pass "the branch is on top of $base (a fast-forward merge is possible)"; else fail "the branch is not on top of $base - rebase it: git rebase $base"; fi
 
-if grep -q -E "^\| \[?\*\*v${version//./\\.}\*\*(\]\([^)]*\))? \| Released " readme.md; then pass "readme.md's Roadmap says v$version is Released"; else fail "readme.md's Roadmap has no 'Released' row for v$version - make release writes it from releases/v$version.md's Summary"; fi
+if grep -q -E "^\| \[?\*\*v${version//./\\.}\*\*(\]\([^)]*\))? \| Released " ROADMAP.md 2>/dev/null; then pass "ROADMAP.md says v$version is Released"; else fail "ROADMAP.md has no 'Released' row for v$version - make release writes it from releases/v$version.md's Summary"; fi
 if [ -f "releases/v$version.md" ]; then pass "releases/v$version.md exists"; else fail "releases/v$version.md is missing - the release commit moves branch_readme.md there"; fi
 profiles="$(git ls-files ".profiling/v$version" | grep -c '/summary\.json$' || true)"
 if [ "${profiles:-0}" -gt 0 ]; then pass ".profiling/v$version/ has a profiling run"; else fail ".profiling/v$version/ has no profiling run - make release runs make profile TAG=v$version before the release commit"; fi

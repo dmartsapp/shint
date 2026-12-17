@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the parts of main's README and the Limitations page that have a source of truth (#134).
+"""Write the parts of LIMITATIONS.md, ROADMAP.md and the Limitations page that have a source of truth (#134).
 
     python3 .github/scripts/readme-generate.py                     # make readme: all of it
     python3 .github/scripts/readme-generate.py --offline           # only what needs no network
@@ -10,19 +10,22 @@ table still said v4.4.0, the planned rows described old plans, the Limitations p
 listed bugs v4.5.0 had fixed. So these parts are written from where the facts live,
 and `make check` fails when the offline ones drift:
 
-  readme.md, region "platforms"      the platform grid, and how many builds have been run:
+  LIMITATIONS.md, region "platforms" the platform grid, and how many builds have been run:
                                      from test/platforms/results/ (a run as a normal user,
                                      <os>-<arch>.txt, and as root, <os>-<arch>.root.txt)
   limitations.md, region "tested"    the "Last run" column of the table - each row's
                                      platforms named by the binaries in its "Binaries"
                                      column; the other columns are written by hand
   limitations.md, region "bugs"      the open issues labelled `bug` (network)
-  readme.md, Roadmap                 the planned rows, from the open milestones: the
+  ROADMAP.md                         the planned rows, from the open milestones: the
                                      working page's Summary: while the release branch
                                      exists, else a `Summary:` line in the milestone's
                                      description (network; readme-reconcile.py writes them)
-  readme.md, Install                 checked, not written: every channel the release
-                                     workflow publishes must be there
+  readme.md, "## How is shint?"     checked, not written: every channel the release
+                                     workflow publishes must be in the README's install lines
+
+(Until v4.6.0 the platform grid and the Roadmap were sections of readme.md; the README is
+now short and links to LIMITATIONS.md and ROADMAP.md.)
 
 A region is the text between `<!-- generated: NAME ... -->` and `<!-- end generated: NAME -->`;
 nothing outside the regions and the Roadmap rows is touched. Exit status: 0 done (with
@@ -60,8 +63,12 @@ SYSTEMS = [("darwin", "macOS"), ("linux", "Linux"), ("windows", "Windows"), ("fr
            ("netbsd", "NetBSD"), ("openbsd", "OpenBSD"), ("solaris", "Solaris"), ("illumos", "illumos"),
            ("android", "Android"), ("aix", "AIX")]
 
+# The README's section that says how to install shint. The wording is on purpose - Drax's
+# way of asking: "What is shint?", "Why is shint?", "How is shint?".
+INSTALL_HEADING = "## How is shint?"
+
 # What a user types for each channel the release workflow publishes: (its job in
-# release.yaml, what the README's Install section must show, the channel's name).
+# release.yaml, what the README's install section must show, the channel's name).
 CHANNELS = [("homebrew", "brew install dmartsapp/tap/shint", "Homebrew"),
             ("package-repo", "apt install shint", "apt"),
             ("package-repo", "dnf install shint", "dnf"),
@@ -142,7 +149,7 @@ def run_text(run):
 
 
 def platforms_region(runs):
-    """The README's region "platforms": the grid, and the line above and the key below it."""
+    """LIMITATIONS.md's region "platforms": the grid, and the line above and the key below it."""
     by_os = {}
     for p in P.platforms():
         by_os.setdefault(p.goos, []).append(p)
@@ -283,9 +290,9 @@ def plans(milestones):
 # --- install channels ---------------------------------------------------------------------
 
 def install_problems(readme, workflow):
-    install = re.search(r"^## Install\n(.*?)^## ", readme, re.S | re.M)
+    install = re.search(r"^%s\n(.*?)^## " % re.escape(INSTALL_HEADING), readme, re.S | re.M)
     if not install:
-        return ["the README has no '## Install' section"]
+        return ["the README has no '%s' section, where it says how to install shint" % INSTALL_HEADING]
     jobs = set(re.findall(r"^  ([a-z0-9-]+):\s*$", workflow, re.M))
     problems = []
     for job, shown, name in CHANNELS:
@@ -294,63 +301,65 @@ def install_problems(readme, workflow):
                 problems.append("the README tells people to `%s`, but winget has not listed shint yet (WINGET_LISTED)" % shown)
             continue
         if job in jobs and shown not in install.group(1):
-            problems.append("the release publishes to %s (job `%s`), but the README's Install section lacks `%s`" % (name, job, shown))
+            problems.append("the release publishes to %s (job `%s`), but the README's install section lacks `%s`" % (name, job, shown))
     return problems
 
 
 # --- the whole thing ----------------------------------------------------------------------
 
-def generate(readme, limitations, runs, issues=None, workflow=""):
-    """(new readme, new limitations, problems): the regions written; issues None leaves "bugs" as it is."""
-    readme = replace_region(readme, "platforms", platforms_region(runs))
+def generate(readme, limits, limitations, runs, issues=None, workflow=""):
+    """(new LIMITATIONS.md, new Limitations page, problems): the regions written - the README is
+    only checked; issues None leaves "bugs" as it is."""
+    limits = replace_region(limits, "platforms", platforms_region(runs))
     limitations = replace_region(limitations, "tested", tested_region(regions(limitations).get("tested", ""), runs))
     if issues is not None:
         limitations = replace_region(limitations, "bugs", bugs_region(issues))
-    return readme, limitations, install_problems(readme, workflow)
+    return limits, limitations, install_problems(readme, workflow)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--readme", default=os.path.join(TOP, "readme.md"))
-    ap.add_argument("--limitations", default=os.path.join(TOP, "docs", "src", "limitations.md"))
+    ap.add_argument("--readme", default=os.path.join(TOP, "readme.md"), help="checked for the install channels")
+    ap.add_argument("--limitations-md", default=os.path.join(TOP, "LIMITATIONS.md"), help="its platform grid")
+    ap.add_argument("--roadmap", default=os.path.join(TOP, "ROADMAP.md"), help="its planned rows")
+    ap.add_argument("--limitations", default=os.path.join(TOP, "docs", "src", "limitations.md"), help="the Limitations page")
     ap.add_argument("--workflow", default=os.path.join(TOP, ".github", "workflows", "release.yaml"))
     ap.add_argument("--results", default=P.HERE, help="the test/platforms directory")
-    ap.add_argument("--offline", action="store_true", help="no GitHub: leave the bugs and the Roadmap's plans alone")
+    ap.add_argument("--offline", action="store_true", help="no GitHub: leave the bugs and the roadmap's plans alone")
     ap.add_argument("--check", action="store_true", help="change nothing; exit 1 if anything would change")
     a = ap.parse_args(argv)
     try:
-        readme, limitations, workflow = read(a.readme), read(a.limitations), read(a.workflow)
+        readme, limits, limitations, workflow = read(a.readme), read(a.limitations_md), read(a.limitations), read(a.workflow)
+        road = new_road = read(a.roadmap) if not a.offline else None
         issues = None
         if not a.offline:
             issues = gh_json("issue", "list", "--repo", REPO, "--label", "bug", "--state", "open",
                              "--limit", "200", "--json", "number,title,url")
-        new_readme, new_limitations, problems = generate(readme, limitations, P.runs(a.results), issues, workflow)
+        new_limits, new_limitations, problems = generate(readme, limits, limitations, P.runs(a.results), issues, workflow)
         if not a.offline:
             milestones = gh_json("api", "repos/%s/milestones?state=open&per_page=100" % REPO)
-            new_readme = roadmap(new_readme, milestones)
+            new_road = roadmap(road, milestones)
     except (Unreadable, OSError, ValueError) as e:
         print("readme-generate: %s" % e, file=sys.stderr)
         return 2
     for p in problems:
         print("readme-generate: %s" % p, file=sys.stderr)
-    drift = [path for path, old, new in ((a.readme, readme, new_readme), (a.limitations, limitations, new_limitations)) if old != new]
+    files = [(a.limitations_md, limits, new_limits), (a.limitations, limitations, new_limitations), (a.roadmap, road, new_road)]
+    drift = [(path, new) for path, old, new in files if old is not None and old != new]
     if a.check:
-        for path in drift:
+        for path, _ in drift:
             print("readme-generate: %s is not what make readme writes - run make readme" % os.path.relpath(path, TOP), file=sys.stderr)
         if not drift and not problems:
-            print("readme-generate: the README's and the Limitations page's generated parts are current")
+            print("readme-generate: the generated parts of LIMITATIONS.md, ROADMAP.md and the Limitations page are current")
         return 1 if drift or problems else 0
-    if new_readme != readme:
-        write(a.readme, new_readme)
-    if new_limitations != limitations:
-        write(a.limitations, new_limitations)
-    for path in drift:
+    for path, new in drift:
+        write(path, new)
         print("wrote %s" % os.path.relpath(path, TOP))
     return 1 if problems else 0
 
 
 def roadmap(text, milestones):
-    """The Roadmap's planned rows, through readme-reconcile.py with the open milestones' plans."""
+    """ROADMAP.md's planned rows, through readme-reconcile.py with the open milestones' plans."""
     spec = importlib.util.spec_from_file_location("readme_reconcile", os.path.join(HERE, "readme-reconcile.py"))
     rr = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rr)
@@ -365,7 +374,8 @@ def roadmap(text, milestones):
             if len(releasing) == 2 and rr.TAG.match(releasing[0]):
                 tags.setdefault(releasing[0], rr.parse_day(releasing[1]))
             new, changes, warnings = rr.reconcile(text, tags, rr.read_changelog("CHANGELOG.md"),
-                                                  rr.read_milestones_data(milestones), None, None, None, (), rr.read_plans(f.name))
+                                                  rr.read_milestones_data(milestones), None, None, None, (), rr.read_plans(f.name),
+                                                  parts=("roadmap",))
         finally:
             os.chdir(cwd)
     except rr.Unreadable as e:

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Propose main's README for the releases that have shipped: a branch off main with
-# the README reconciled (see readme-reconcile.py), never a commit on main itself.
+# Propose main's README and roadmap (ROADMAP.md, or the README's own Roadmap before v4.6.0)
+# for the releases that have shipped: a branch off main with them reconciled (see
+# readme-reconcile.py), never a commit on main itself.
 #
 #   make readme-reconcile [TAG=v4.2.0] [PUSH=1]
 #   TAG=v4.2.0 PUSH=1 bash .github/scripts/readme-release.sh
@@ -20,7 +21,7 @@
 # The one exception, and only when asked (AUTO_COMMIT=1): a CLEAN reconcile is committed
 # straight to main, with "[skip ci]" (a README needs no test run). Clean means all of
 #   * no warnings - nothing for a person to look at,
-#   * the commit changes readme.md and nothing else,
+#   * the commit changes readme.md and ROADMAP.md and nothing else,
 #   * the README link check (docs/build.py --check, where the repository has it) passes,
 #   * and the push is a fast-forward (main did not move meanwhile).
 # If any of them is not so, it says which and takes the branch-and-pull-request path above.
@@ -106,6 +107,7 @@ fi
 
 subject="docs: README - reconciled with the releases up to $tag"
 git add readme.md
+[ -f ROADMAP.md ] && git add ROADMAP.md
 { echo "$subject"; echo; cat "$tmp/report.md"; } > "$tmp/message.txt"
 git commit -q -F "$tmp/message.txt" || die "could not commit"
 echo "readme-release: committed the README on $branch:"
@@ -115,7 +117,7 @@ echo; cat "$tmp/report.md"
 if [ "${AUTO_COMMIT:-0}" = 1 ]; then
   reason=""
   grep -q "Needs a human look" "$tmp/report.md" && reason="the reconcile has warnings for a person to read"
-  if [ -z "$reason" ] && [ "$(git diff --name-only "$base"..HEAD | tr '\n' ' ')" != "readme.md " ]; then reason="it changes more than readme.md"; fi
+  if [ -z "$reason" ] && git diff --name-only "$base"..HEAD | grep -q -v -x -E 'readme\.md|ROADMAP\.md'; then reason="it changes more than readme.md and ROADMAP.md"; fi
   if [ -z "$reason" ] && [ -f docs/build.py ] && ! python3 docs/build.py --check >"$tmp/docs.out" 2>&1; then reason="the README link check failed"; fi
   if [ -z "$reason" ]; then
     { echo "$subject [skip ci]"; echo; cat "$tmp/report.md"; } > "$tmp/message-skip.txt"

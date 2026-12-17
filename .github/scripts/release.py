@@ -6,12 +6,12 @@
     make release                        python3 .github/scripts/release.py      (on release/v4.4.0)
     make release DRY_RUN=1              python3 .github/scripts/release.py --dry-run [4.4.0]
 
-`start` (on a clean checkout): points main's README roadmap row for the release at the
+`start` (on a clean checkout): points main's roadmap row (ROADMAP.md) for the release at the
 branch's working page (adding an "In progress" row if it has none) and pushes main; then
 creates release/vX.Y.Z from it with "## vX.Y.Z - unreleased" in CHANGELOG.md and the working
 page branch_readme.md, commits and pushes. The working page is where the release's scope,
-bugs, changes and to-dos are kept; its "Summary:" line is what main's README roadmap will
-say about the release.
+bugs, changes and to-dos are kept; its "Summary:" line is what main's roadmap will say about
+the release.
 
 Without a subcommand, on release day: with a version (VERSION=X.Y.Z, or vX.Y.Z), from any
 branch of a clean checkout - it switches to release/vX.Y.Z (made from origin's if this clone
@@ -25,10 +25,10 @@ one, on release/vX.Y.Z. Then:
     2. origin/main merged in if it moved (a conflict stops here)
     3. stamped: branch_readme.md moved to releases/vX.Y.Z.md (the record on main); the
        version from the branch name and today's date from the clock - never typed - into
-       main.go, the changelog heading and the page's title; main's README roadmap row from
-       the Summary (readme-reconcile.py --summary), linking to the record; then the README's and
-       the Limitations page's generated parts (readme-generate.py: the platform grid and "Last run"
-       from test/platforms/results/, the open bugs, the planned rows)
+       main.go, the changelog heading and the page's title; main's roadmap row (ROADMAP.md) from
+       the Summary (readme-reconcile.py --summary), linking to the record; then the generated
+       parts of LIMITATIONS.md, ROADMAP.md and the Limitations page (readme-generate.py: the
+       platform grid and "Last run" from test/platforms/results/, the open bugs, the planned rows)
     4. make profile TAG=vX.Y.Z on the stamped tree: the release's runtime stats and profiles,
        and the machine they were measured on, in .profiling/vX.Y.Z/<time>/ (test/profile); then
        the site rebuilt, its Performance page drawing .profiling/ with this release in it
@@ -197,13 +197,13 @@ def working_page(version):
         path = "releases/v%s.md" % version
     if not os.path.exists(path):
         raise Stop("branch_readme.md is missing: it is the branch's working page, and its Summary line is main's "
-                   "README roadmap row (make release-start creates it)")
+                   "roadmap row in ROADMAP.md (make release-start creates it)")
     text = read(path)
     m = re.search(r"^Summary:[ \t]*(.*)$", text, re.M)
     summary = m.group(1).strip() if m else ""
     if not summary:
-        raise Stop("%s has no 'Summary:' line - one plain-language sentence for main's README "
-                   "roadmap, like: Summary: `tls` checks certificates, and `nmap` takes port lists" % path)
+        raise Stop("%s has no 'Summary:' line - one plain-language sentence for main's "
+                   "roadmap (ROADMAP.md), like: Summary: `tls` checks certificates, and `nmap` takes port lists" % path)
     m = re.search(r"^Includes:[ \t]*(.*)$", text, re.M)
     includes = [t for t in re.split(r"[,\s]+", m.group(1).strip()) if t] if m else []
     for t in includes:
@@ -246,7 +246,7 @@ PAGE = """# shint {tag} - work in progress
 Summary:
 Includes:
 
-> The working page for `release/{tag}`: what the release is meant to deliver, the bugs it fixes, what changed, and what is left to do - kept up to date as the branch moves. **`Summary:`** is the one plain-language line main's README roadmap will show for this release; **`Includes:`** names releases folded into this one (like `v4.4.0`), if any. `make release` reads both, refuses to publish while anything under **To do** is unchecked, and moves this file to `releases/{tag}.md` in the release commit, where it stays on `main` as the release's record. Main's roadmap row links here in the meantime.
+> The working page for `release/{tag}`: what the release is meant to deliver, the bugs it fixes, what changed, and what is left to do - kept up to date as the branch moves. **`Summary:`** is the one plain-language line main's roadmap (`ROADMAP.md`) will show for this release; **`Includes:`** names releases folded into this one (like `v4.4.0`), if any. `make release` reads both, refuses to publish while anything under **To do** is unchecked, and moves this file to `releases/{tag}.md` in the release commit, where it stays on `main` as the release's record. Main's roadmap row links here in the meantime.
 
 | | |
 |---|---|
@@ -259,7 +259,7 @@ Includes:
 - [ ] every target and bug below is done, or moved to a later milestone
 - [ ] the changelog has an entry for every change a user would notice
 - [ ] `Summary:` above says what this release is, in plain language
-- [ ] every platform test run for this release has its results file committed in `test/platforms/results/` (`.root.txt` for a run as root), and `make readme` has written the README and the Limitations page from them
+- [ ] every platform test run for this release has its results file committed in `test/platforms/results/` (`.root.txt` for a run as root), and `make readme` has written `LIMITATIONS.md` and the Limitations page from them
 
 ## Targets
 
@@ -276,6 +276,7 @@ Includes:
 
 
 BRANCH_PAGE = "branch_readme.md"
+ROADMAP = "ROADMAP.md"   # main's roadmap; until v4.6.0 a section of readme.md
 
 
 def reconcile_module():
@@ -290,11 +291,11 @@ def reconcile_module():
 def link_row(tag, target, new_text=None):
     """Point main's roadmap row for tag at target: [**vX.Y.Z**](target). With new_text, a
     release that has no row gets one ('In progress'), in version order. Returns True if
-    readme.md changed."""
+    ROADMAP.md changed."""
     rr = reconcile_module()
-    text = read("readme.md")
+    text = read(ROADMAP)
     lines = text.split("\n")
-    table = rr.Table(lines, "## Roadmap")
+    table = rr.Table(lines, rr.ROADMAP_HEADINGS)
     version = tuple(int(x) for x in tag[1:].split("."))
     cell = "[**%s**](%s)" % (tag, target)
     row = next((r for r in table.rows if rr.version_of(r[0]) == version), None)
@@ -308,7 +309,7 @@ def link_row(tag, target, new_text=None):
         return False
     else:
         row[0] = cell
-    write("readme.md", "\n".join(table.render(lines)))
+    write(ROADMAP, "\n".join(table.render(lines)))
     return True
 
 
@@ -326,16 +327,16 @@ def start(version):
     if local_tag(tag) or remote_tag(tag):
         raise Stop("the tag %s already exists" % tag)
 
-    # main's README: the release's roadmap row links to the branch's working page
+    # main's roadmap: the release's row links to the branch's working page
     git("switch", "-q", "--detach", "origin/main")
     page_url = "https://github.com/%s/blob/%s/%s" % (REPO, branch, BRANCH_PAGE)
     if link_row(tag, page_url, new_text="In progress - see its working page."):
-        git("add", "readme.md")
-        git("commit", "-q", "-m", "docs: README - %s's roadmap row links to its working page" % tag)
+        git("add", ROADMAP)
+        git("commit", "-q", "-m", "docs: roadmap - %s's row links to its working page" % tag)
         git("push", "-q", "origin", "HEAD:refs/heads/main")
         if ok("git", "merge-base", "--is-ancestor", "refs/heads/main", "HEAD"):
             git("update-ref", "refs/heads/main", git("rev-parse", "HEAD"))
-        say("main's README: the %s row links to %s" % (tag, page_url))
+        say("main's %s: the %s row links to %s" % (ROADMAP, tag, page_url))
     git("switch", "-q", "-c", branch)
 
     text = read("CHANGELOG.md")
@@ -440,11 +441,11 @@ def prepare(version, summary, includes, page, day):
         shutil.rmtree(work, ignore_errors=True)
     for line in report.splitlines():
         if line.startswith("- "):
-            say("readme.md " + line)
+            say("README/%s " % ROADMAP + line)
     if link_row(tag, "releases/%s.md" % tag):
-        say("readme.md: the %s row links to releases/%s.md" % (tag, tag))
-    # the README's and the Limitations page's generated parts (#134): the platform grid and
-    # "Last run" from the committed platform results, the open bugs, the planned rows
+        say("%s: the %s row links to releases/%s.md" % (ROADMAP, tag, tag))
+    # the generated parts of LIMITATIONS.md, ROADMAP.md and the Limitations page (#134): the
+    # platform grid and "Last run" from the committed platform results, the open bugs, the planned rows
     generate = os.environ.get("RELEASE_README_CMD", "python3 .github/scripts/readme-generate.py")
     # The tag is made by the release run after the approval: tell the Roadmap this one is coming,
     # or it warns that a row marked Released has no tag.
@@ -454,7 +455,7 @@ def prepare(version, summary, includes, page, day):
     finally:
         os.environ.pop("SHINT_RELEASING", None)
     if not generated:
-        raise Stop("writing the README's and the Limitations page's generated parts failed (%s) - it says why above; "
+        raise Stop("writing the generated parts of LIMITATIONS.md, ROADMAP.md and the Limitations page failed (%s) - it says why above; "
                    "make readme runs it on its own. Fix it, then run make release again." % generate)
 
     profile(tag, base)                         # before the site: its Performance page draws .profiling/
@@ -627,9 +628,9 @@ def summary_card(version, summary, includes, issues):
     say("summary   %s" % summary)
     if includes:
         say("includes  %s (their roadmap rows say 'Shipped in %s')" % (", ".join(includes), tag))
-    row = next((l for l in read("readme.md").splitlines()
+    row = next((l for l in read(ROADMAP).splitlines()
                 if re.match(r"^\| \[?\*\*%s\*\*(\]\([^)]*\))? \|" % re.escape(tag), l)), "(none)")
-    say("README    %s" % row)
+    say("roadmap   %s" % row)
     say("changes   %s" % git("diff", "--shortstat", "origin/main", "HEAD"))
     for b in bullets(body):
         say("  - " + b)

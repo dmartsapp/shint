@@ -161,6 +161,21 @@ clean_repo; out="$(TAG=v1.1.0 AUTO_COMMIT=1 run)"; rc=$?
 check "a clean reconcile is committed straight to main, with [skip ci]" '[ $rc = 0 ] && grep -q "committed straight to main" <<<"$out" && git --git-dir="$tmp/origin.git" log -1 --format=%s main | grep -q "\[skip ci\]" && git --git-dir="$tmp/origin.git" show main:readme.md | grep -q "Released Feb 3" && [ "$(git branch --show-current)" = main ] && ! git rev-parse -q --verify refs/heads/readme/main-v1.1.0 >/dev/null'
 check "a direct commit touches readme.md and nothing else, and no branch is left on origin" '[ "$(git --git-dir="$tmp/origin.git" show --name-only --format= main | tr "\n" " ")" = "readme.md " ] && ! git ls-remote --exit-code --heads origin readme/main-v1.1.0 >/dev/null 2>&1'
 
+# the layout since v4.6.0: the Roadmap in ROADMAP.md, the README without one
+split_repo() {
+  clean_repo
+  python3 - <<'INNER'
+lines = open("readme.md").read().split("\n")
+s = lines.index("## Roadmap")
+e = next(i for i in range(s + 1, len(lines)) if lines[i].startswith("## ")) if any(l.startswith("## ") for l in lines[s + 1:]) else len(lines)
+open("ROADMAP.md", "w").write("\n".join(["# Roadmap", ""] + lines[s + 2:e]))
+open("readme.md", "w").write("\n".join(lines[:s] + lines[e:]))
+INNER
+  git add -A; git commit -qm "the roadmap in its own file"; git push -q origin main 2>/dev/null; git fetch -q origin
+}
+split_repo; out="$(TAG=v1.1.0 AUTO_COMMIT=1 run)"; rc=$?
+check "with ROADMAP.md the row is written there, and a clean reconcile still goes to main" '[ $rc = 0 ] && grep -q "committed straight to main" <<<"$out" && git --git-dir="$tmp/origin.git" show main:ROADMAP.md | grep -q "| \*\*v1.1.0\*\* | Released Feb 3 |" && ! git --git-dir="$tmp/origin.git" show main:readme.md | grep -q "Released Feb 3" && [ "$(git --git-dir="$tmp/origin.git" show --name-only --format= main | tr "\n" " ")" = "ROADMAP.md readme.md " ]'
+
 new_repo; out="$(TAG=v1.1.0 AUTO_COMMIT=1 run)"; rc=$?
 check "warnings for a person keep it off main: a branch is proposed instead" '[ $rc = 0 ] && grep -q "not committing to main: the reconcile has warnings" <<<"$out" && [ "$(git branch --show-current)" = readme/main-v1.1.0 ] && [ "$(git --git-dir="$tmp/origin.git" rev-parse main)" = "$(git rev-parse origin/main)" ]'
 

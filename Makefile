@@ -154,9 +154,9 @@ help:
 	echo "make profile-machines  every machine that has profiling runs, and what it is"
 	echo "make profile-ab A=v4.2.3 B=HEAD   two builds head to head, now, interleaved on this machine - the fairest comparison (ONLY=startup,web to pick scenarios)"
 	echo "make profile-import RUN=<dir> TAG=vX.Y.Z   file a run made on another platform (profile.py --binary) under the release, for the Performance page"
-	echo "make readme             the README's and Limitations page's generated parts: platform results, open bugs, planned rows (#134)"
+	echo "make readme             the generated parts of LIMITATIONS.md, ROADMAP.md and the Limitations page: platform results, open bugs, planned rows (#134)"
 	echo "make coverage           measure the Go tests' coverage: the Test coverage page and the README's coverage badge"
-	echo "make readme-reconcile   after a release: a branch readme/main-<tag> with main's README brought up to date (TAG=vX.Y.Z, PUSH=1 to push and open the pull request)"
+	echo "make readme-reconcile   after a release: a branch readme/main-<tag> with main's README and ROADMAP.md brought up to date (TAG=vX.Y.Z, PUSH=1 to push and open the pull request)"
 	echo "make test        the Go tests (race detector), then the black-box battery in test/battery"
 	echo "make test-go     just the Go tests, with the race detector"
 	echo "make test-battery  just the black-box battery (BATTERY_ARGS=\"--group F\" to pick, --list to see the cases)"
@@ -375,7 +375,7 @@ profile-ab:
 profile-import:
 	python3 test/profile/profile.py --import "$(RUN)" --tag "$(TAG)"
 
-# After a release: a branch off main with its README reconciled with the release tags,
+# After a release: a branch off main with its README and ROADMAP.md reconciled with the release tags,
 # the changelog, the milestones and the binary's --help (see docs: Releases and tagging).
 # Nothing is merged. The release workflow "README Reconcile" does the same after every tag.
 #   make readme-reconcile TAG=v4.2.0            branch + commit, for you to read and push
@@ -388,9 +388,10 @@ vulncheck-daily:
 readme-reconcile:
 	TAG="$(TAG)" PUSH="$(PUSH)" bash .github/scripts/readme-release.sh
 
-# The README's and the Limitations page's generated parts, from their sources (#134): the
-# platform grid and "Last run" column from test/platforms/results/, the open bugs labelled
-# bug, the Roadmap's planned rows from the open milestones. make check (docs-check) fails
+# The generated parts of LIMITATIONS.md, ROADMAP.md and the Limitations page, from their
+# sources (#134): the platform grid (LIMITATIONS.md) and "Last run" column from
+# test/platforms/results/, the open bugs labelled bug, ROADMAP.md's planned rows from the open
+# milestones; the README is checked for every install channel. make check (docs-check) fails
 # when the offline parts drift; make release writes all of it into the release commit.
 readme:
 	python3 .github/scripts/readme-generate.py

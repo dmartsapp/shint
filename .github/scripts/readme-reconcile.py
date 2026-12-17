@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Reconcile main's README with what has actually been released.
+"""Reconcile main's README and roadmap with what has actually been released.
 
     python3 .github/scripts/readme-reconcile.py [options]
 
-main's README is written by hand, and after a release nobody remembered to update
-it (it still said v4.0.4 was the newest release after v4.2.0 shipped, and a
-"donate" line queued on a branch never landed). This reads the README as it is and
-brings it in line with three sources of truth, changing nothing else:
+main's README and roadmap are written by hand, and after a release nobody remembered to
+update them (the README still said v4.0.4 was the newest release after v4.2.0 shipped, and a
+"donate" line queued on a branch never landed). This reads them as they are and brings them
+in line with these sources of truth, changing nothing else:
 
   * the release TAGS in git      - a version with a tag is Released, on the tag's date
                                    (the date in the tagger's own timezone), and a version
@@ -31,10 +31,16 @@ ahead of its sprint window. A release that never came out on its own is written
 a finished row, and the script only checks that the tag it names exists.
 
 Running it again changes nothing (it is idempotent), and it touches only the
-Roadmap table, the Commands table, the tagline and the badges, and the last line.
+Roadmap table, the Commands table (if the README has one), the tagline and the badges, and
+the README's last line.
+
+The Roadmap table is in ROADMAP.md since v4.6.0 (its heading "# Roadmap"); a README that
+still has its own "## Roadmap" - main's before v4.6.0, or a test's - is read as both files.
 
 Options:
-  --readme FILE      the README to reconcile (default: readme.md)
+  --readme FILE      the README to reconcile (default: readme.md): tagline, badges, Commands, last line
+  --roadmap FILE     the file with the Roadmap table (default: ROADMAP.md next to the README,
+                     or the README itself when there is no such file)
   --changelog FILE   default: CHANGELOG.md
   --tags-file FILE   lines of "vX.Y.Z YYYY-MM-DD" instead of asking git
   --tag vX.Y.Z       reconcile only this tag (default: every tag newer than the table's oldest row)
@@ -56,6 +62,7 @@ Standard library only, like docs/build.py.
 import argparse
 import datetime
 import json
+import os
 import re
 import subprocess
 import sys
@@ -77,6 +84,10 @@ BADGES = [
     ("workflows/check.yaml/badge.svg", "[![Check](https://github.com/dmartsapp/shint/actions/workflows/check.yaml/badge.svg?branch=main)](https://github.com/dmartsapp/shint/actions/workflows/check.yaml)"),
     ("img.shields.io/badge/Donate", "[![Donate](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](%s)" % SUPPORT_URL),
 ]
+
+# The Roadmap table's heading: in ROADMAP.md, or a section of an older README.
+ROADMAP_HEADINGS = ("# Roadmap", "## Roadmap")
+ROADMAP_FILE = "ROADMAP.md"
 
 SPRINT_DAYS = 14          # a sprint window is the two weeks that end on the milestone's due date
 LATER = 10 ** 9
@@ -140,10 +151,12 @@ class Table:
     """A Markdown table inside a README: the lines it occupies and its rows."""
 
     def __init__(self, lines, heading):
+        headings = (heading,) if isinstance(heading, str) else tuple(heading)
         try:
-            h = next(i for i, l in enumerate(lines) if l.strip() == heading)
+            h = next(i for i, l in enumerate(lines) if l.strip() in headings)
         except StopIteration:
-            raise Unreadable("the README has no '%s' heading" % heading)
+            raise Unreadable("there is no '%s' heading" % "' or '".join(headings))
+        heading = lines[h].strip()
         start = next((i for i in range(h + 1, len(lines)) if lines[i].startswith("|")), None)
         if start is None or (h + 1 < len(lines) and any(l.startswith("## ") for l in lines[h + 1:start])):
             raise Unreadable("no table under '%s'" % heading)
@@ -267,18 +280,23 @@ def read_commands(path):
 
 # --- the reconciliation ---------------------------------------------------------------
 
-def reconcile(text, tags, changelog, milestones=None, commands=None, only_tag=None, summary=None, folded=(), plans=None):
+def reconcile(text, tags, changelog, milestones=None, commands=None, only_tag=None, summary=None, folded=(), plans=None,
+              parts=("readme", "roadmap")):
     """Return (new text, changes, warnings). summary and folded apply to only_tag's release;
-    plans, the open milestones' (read_plans), write the planned rows."""
+    plans, the open milestones' (read_plans), write the planned rows. parts: what text holds -
+    "readme" (tagline, badges, Commands, support line) and/or "roadmap" (the Roadmap table)."""
     changes, warnings = [], []
     lines = text.split("\n")
 
-    ensure_tagline(lines, changes, warnings)
-    ensure_badges(lines, changes)
-    lines = reconcile_roadmap(lines, tags, changelog, milestones or {}, only_tag, changes, warnings, summary, folded, plans)
-    if commands:
-        lines = reconcile_commands(lines, commands, changes)
-    ensure_support_line(lines, changes)
+    if "readme" in parts:
+        ensure_tagline(lines, changes, warnings)
+        ensure_badges(lines, changes)
+    if "roadmap" in parts:
+        lines = reconcile_roadmap(lines, tags, changelog, milestones or {}, only_tag, changes, warnings, summary, folded, plans)
+    if "readme" in parts:
+        if commands:
+            lines = reconcile_commands(lines, commands, changes)
+        ensure_support_line(lines, changes)
     return "\n".join(lines), changes, warnings
 
 
@@ -327,7 +345,7 @@ def sprint_text(due):
 
 
 def reconcile_roadmap(lines, tags, changelog, milestones, only_tag, changes, warnings, summary=None, folded=(), plans=None):
-    table = Table(lines, "## Roadmap")
+    table = Table(lines, ROADMAP_HEADINGS)
     if len(table.header) != 3:
         raise Unreadable("the Roadmap table should have three columns (Release, Sprint, What it brings)")
     numbered = [version_of(r[0]) for r in table.rows if version_of(r[0])]
@@ -503,13 +521,14 @@ def report_markdown(changes, warnings):
     if warnings:
         out += ["## Needs a human look", ""] + ["- " + w for w in warnings] + [""]
     if not changes and not warnings:
-        out += ["The README is already reconciled.", ""]
+        out += ["The README and the roadmap are already reconciled.", ""]
     return "\n".join(out)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--readme", default="readme.md")
+    ap.add_argument("--roadmap")
     ap.add_argument("--changelog", default="CHANGELOG.md")
     ap.add_argument("--tags-file")
     ap.add_argument("--tag")
@@ -532,14 +551,23 @@ def main(argv=None):
         for f in folded:
             if not TAG.match(f) or f == a.tag:
                 raise Unreadable("--folded takes other releases' tags, like v4.4.0; got %r" % f)
-        text = read_text(a.readme)
+        roadmap = a.roadmap or roadmap_next_to(a.readme)
         tags = read_tags_file(a.tags_file) if a.tags_file else read_git_tags()
-        new, changes, warnings = reconcile(
-            text, tags, read_changelog(a.changelog),
-            read_milestones(a.milestones) if a.milestones else None,
-            read_commands(a.help_file) if a.help_file else None,
-            a.tag, a.summary.strip() if a.summary else None, folded,
-            read_plans(a.plans) if a.plans else None)
+        args = (tags, read_changelog(a.changelog),
+                read_milestones(a.milestones) if a.milestones else None,
+                read_commands(a.help_file) if a.help_file else None,
+                a.tag, a.summary.strip() if a.summary else None, folded,
+                read_plans(a.plans) if a.plans else None)
+        # one file holding both (an older README), or the README and ROADMAP.md
+        files = [(a.readme, ("readme", "roadmap"))] if same_file(roadmap, a.readme) else \
+                [(a.readme, ("readme",)), (roadmap, ("roadmap",))]
+        results, changes, warnings = [], [], []
+        for path, parts in files:
+            text = read_text(path)
+            new, c, w = reconcile(text, *args, parts=parts)
+            results.append((path, text, new))
+            changes += c
+            warnings += w
     except (Unreadable, OSError) as e:
         print("readme-reconcile: %s" % e, file=sys.stderr)
         return 2
@@ -548,10 +576,21 @@ def main(argv=None):
         write_text(a.report, md)
     print(md, end="")
     if a.check:
-        return 1 if new != text else 0
-    if new != text:
-        write_text(a.readme, new)
+        return 1 if any(new != text for _, text, new in results) else 0
+    for path, text, new in results:
+        if new != text:
+            write_text(path, new)
     return 0
+
+
+def roadmap_next_to(readme):
+    """ROADMAP.md in the README's folder, or the README itself when there is none (before v4.6.0)."""
+    path = os.path.join(os.path.dirname(readme), ROADMAP_FILE)
+    return path if os.path.exists(path) else readme
+
+
+def same_file(a, b):
+    return os.path.abspath(a) == os.path.abspath(b)
 
 
 if __name__ == "__main__":
