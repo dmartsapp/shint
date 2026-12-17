@@ -45,6 +45,9 @@ shint/
 ├── Makefile                cross-compilation for every platform, and every check (make check)
 ├── Dockerfile              multi-arch container image
 ├── CHANGELOG.md            release history
+├── ROADMAP.md              every milestone and release
+├── LIMITATIONS.md          what shint does not do, and which builds have been run
+├── SECURITY.md             the security policy
 ├── branch_readme.md        the release branch's working page (only on release/vX.Y.Z)
 ├── index.html              the site's front door: sends visitors to docs/
 └── readme.md               the short introduction

@@ -22,7 +22,10 @@ nav: Source reference
 | `test/live/basic_module_test.sh` | Live-internet smoke test: builds the binary and runs one check per command against real hosts. Run it with `make test-live`. |
 | `test/platforms/` | Platform tests: `template.sh` and `template.ps1`, the script of each release binary that `platforms.py` makes from them (`make platform-tests`; never edited by hand), and `results/`, the latest results from each platform (`make platform-summary`). `test_platforms.py` tests `platforms.py`; `make check` checks the scripts are current and the results add up. See [Platform tests](tech-testing.md#platform-tests). |
 | `CHANGELOG.md` | The release history; also rendered as the [Changelog](changelog.md) page. |
-| `readme.md` | The short introduction that GitHub shows on the front page. On `main` it is the project README (all milestones and releases); a release branch's copy is `main`'s (release branches up to v4.2.2 kept a working page of their own here) - see [Releases and tagging](tech-release.md#branches-and-cadence). |
+| `readme.md` | The short introduction that GitHub shows on the front page: what shint is, why, how to get it, and links to the rest; a release branch's copy is `main`'s (release branches up to v4.2.2 kept a working page of their own here) - see [Releases and tagging](tech-release.md#branches-and-cadence). |
+| `ROADMAP.md` | Every milestone and release, one row each, and the next break: its rows are written by `make release-start`, `make release` and `make readme` ([README after a release](tech-release.md#readme-after-a-release)). A section of the README until v4.6.0. |
+| `LIMITATIONS.md` | What shint deliberately does not do, what differs by platform, and which builds have been run - that grid written by `make readme` from the platform results. A section of the README until v4.6.0. |
+| `SECURITY.md` | The security policy GitHub shows on the Security tab: privacy, supported versions, reporting a vulnerability, dependencies, the daily check, SBOMs and advisories. |
 | `LICENSE` | MIT. |
 | `index.html`, `.nojekyll` | Make GitHub Pages serve the site under `docs/` as plain static files (see [This documentation](tech-docs.md)). |
 
@@ -129,12 +132,12 @@ Each command is a package of its own under `lib/handlers/`, holding its code, it
 | `.github/scripts/test-attest.sh` | Tests for `attest.sh`, the verifier and the hook, in throw-away repositories. |
 | `.githooks/pre-push` | Installed by `make hooks`: pushing `main` or a release tag with no valid signed report runs `make attest` first. |
 | `.github/allowed_signers` | The public keys whose signed reports CI accepts (namespace `shint-check`). |
-| `.github/scripts/readme-reconcile.py` | Brings a README in line with the release tags, the changelog, the milestones and the binary's `--help`, puts back what it must always have (expansion, badges with the donate button, support line), warns about what it cannot know; idempotent, fails closed. |
-| `.github/scripts/test_readme_reconcile.py` | Its tests, on README fixtures (35 of them). |
-| `.github/scripts/readme-generate.py` | `make readme`: writes the README's and the Limitations page's [generated parts](tech-release.md#generated-parts-of-the-readme) - the platform grid and "Last run" column from the committed platform results, the open bugs, the Roadmap's planned rows from the open milestones - and checks the install channels; `--offline --check` is the `make check` drift test. Tests: `test_readme_generate.py`. |
+| `.github/scripts/readme-reconcile.py` | Brings the README and `ROADMAP.md` in line with the release tags, the changelog, the milestones and the binary's `--help`, puts back what it must always have (expansion, badges with the donate button, support line), warns about what it cannot know; idempotent, fails closed. |
+| `.github/scripts/test_readme_reconcile.py` | Its tests, on README and roadmap fixtures. |
+| `.github/scripts/readme-generate.py` | `make readme`: writes the [generated parts](tech-release.md#generated-parts-of-the-readme) of `LIMITATIONS.md`, `ROADMAP.md` and the Limitations page - the platform grid and "Last run" column from the committed platform results, the open bugs, the roadmap's planned rows from the open milestones - and checks the README's install channels; `--offline --check` is the `make check` drift test. Tests: `test_readme_generate.py`. |
 | `.github/scripts/readme-release.sh` | `make readme-reconcile`: branches `readme/main-<tag>` off `main`, runs the script, commits, and with `PUSH=1` pushes and opens the pull request. |
 | `.github/scripts/test-readme-release.sh` | Tests for it, in throw-away git repositories with a fake `gh`. |
-| `.github/scripts/release-check.sh` | `make release-check`, run by `make release` after the release commit: on top of `main`, `readme.md`'s Roadmap row for this release Released, `releases/vX.Y.Z.md` present, the version, dated changelog and release-commit message agreeing, no attribution trailers, the tag free. |
+| `.github/scripts/release-check.sh` | `make release-check`, run by `make release` after the release commit: on top of `main`, `ROADMAP.md`'s row for this release Released, `releases/vX.Y.Z.md` present, the version, dated changelog and release-commit message agreeing, no attribution trailers, the tag free. |
 | `.github/scripts/test-release-check.sh` | Tests for it, in throw-away git repositories. |
 | `.github/scripts/release.py` | `make release-start` and `make release`: starts a release branch with its changelog heading and working page, and on release day stamps, checks, commits and - after one confirmation - pushes `main`, waits for Check, tags and verifies the release; resumable ([Making a release](tech-release.md#making-a-release)). |
 | `.github/scripts/test_release.py` | Tests for it, end to end: a bare origin, a clone, the real reconcile and release-check scripts, and a fake `gh`. |
@@ -152,7 +155,7 @@ Each workflow is explained in [CI/CD workflows](tech-ci.md).
 | File | Purpose |
 |---|---|
 | `docs/src/*.md` | The page sources (Markdown with a small front-matter header). |
-| `docs/build.py` | The site generator: renders the sources and `CHANGELOG.md` into HTML, checks internal links and the published-site URLs in the README, changelog and sources, and can verify the committed pages are current. |
+| `docs/build.py` | The site generator: renders the sources and `CHANGELOG.md` into HTML, checks internal links and the published-site URLs in the README, `ROADMAP.md`, `LIMITATIONS.md`, `SECURITY.md`, the changelog and the sources, and can verify the committed pages are current. |
 | `docs/test_build.py` | Tests for the generator (`python3 docs/test_build.py`): the published-site URL check and a few renderer rules. |
 | `docs/*.html` | The generated pages that GitHub Pages serves. **Do not edit these by hand.** |
 | `docs/assets/style.css`, `site.js`, `favicon.svg` | The site's design, its small progressive-enhancement script, and its icon. |

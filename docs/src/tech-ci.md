@@ -410,7 +410,7 @@ Image names: `docker.io/<DOCKERHUB_USERNAME>/shint` and `ghcr.io/dmartsapp/shint
 
 ### The README
 
-No job touches the README. The release commit carries `main`'s README as the release branch left it - the branch updates it as it goes ([README after a release](tech-release.md#readme-after-a-release)) - and `make release` moves `main` to that commit once the release is out. Until v4.6.0 a `readme` job proposed a README change after every release; it is gone, and `make readme-reconcile TAG=vX.Y.Z` still brings a README in line with the tags, the changelog and the milestones by hand, on a branch of its own.
+No job touches the README or `ROADMAP.md`. The release commit carries them as the release branch left them - the branch updates them as it goes ([README after a release](tech-release.md#readme-after-a-release)) - and `make release` moves `main` to that commit once the release is out. Until v4.6.0 a `readme` job proposed a README change after every release; it is gone, and `make readme-reconcile TAG=vX.Y.Z` still brings a README in line with the tags, the changelog and the milestones by hand, on a branch of its own.
 
 ### The Homebrew tap
 
