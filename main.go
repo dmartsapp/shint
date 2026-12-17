@@ -63,18 +63,24 @@ func releaseVersion(v string) string {
 
 var releaseVersionRE = regexp.MustCompile(`^v?(\d+\.\d+\.\d+)`)
 
+// projectURL is where to read about shint: in web's User-Agent and in
+// --version.
+const projectURL = "https://github.com/dmartsapp/shint"
+
 // userAgent is what web sends as its User-Agent: shint, its release, and
 // where to read about it (#106).
 func userAgent() string {
-	return "shint/" + releaseVersion(Version) + " (+https://github.com/dmartsapp/shint)"
+	return "shint/" + releaseVersion(Version) + " (+" + projectURL + ")"
 }
 
 // versionLine is what `shint --version` and `-v` print: the version, then the
 // Go toolchain the binary was built with and the platform it was built for, in
-// `go version`'s own words - "v4.2.3/<commit>/<time> (go1.27.1 linux/amd64)".
-// The version stays the first word, so anything that reads only that still works.
+// `go version`'s own words, then the project's page - "v4.2.3/<commit>/<time>
+// (go1.27.1 linux/amd64) https://github.com/dmartsapp/shint". It stays one
+// line with the version as its first word, so anything that reads only that
+// still works.
 func versionLine() string {
-	return fmt.Sprintf("%s (%s %s/%s) %s", Version, runtime.Version(), runtime.GOOS, runtime.GOARCH, "https://github.com/dmartsapp/shint")
+	return fmt.Sprintf("%s (%s %s/%s) %s", Version, runtime.Version(), runtime.GOOS, runtime.GOARCH, projectURL)
 }
 
 // Flag values, bound in init(). cobra parses the command line into these

@@ -63,7 +63,8 @@ fi
 case $bin in */*) ;; *) bin=./$bin ;; esac
 
 # Which release, and for which platform: "v4.4.0/<commit>/<built> (go1.27.4 linux/amd64)",
-# or "4.4.0 (go1.27.4 linux/amd64)" for a build made without the release's stamp.
+# or "4.4.0 (go1.27.4 linux/amd64)" for a build made without the release's stamp; since
+# v4.6.0 the project's page follows on the same line, and nothing here reads it.
 version=$("$bin" --version 2>&1) || true
 binplat=$(printf '%s\n' "$version" | sed -n 's/.*(go[^ ]* \([^)]*\)).*/\1/p')
 goversion=$(printf '%s\n' "$version" | sed -n 's/.*(\(go[^ ]*\) .*/\1/p')

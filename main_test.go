@@ -98,11 +98,11 @@ func TestProfilesOnlyFromAProfilingBuild(t *testing.T) {
 }
 
 // --version and -v print the version, then the Go toolchain and the platform
-// the binary was built for, in go version's own words (issue #77). The version
-// stays the first word: the battery and make release's check of a downloaded
-// binary read only that.
+// the binary was built for, in go version's own words (issue #77), then the
+// project's page, on one line. The version stays the first word: the battery
+// and make release's check of a downloaded binary read only that.
 func TestVersionShowsTheGoToolchainAndPlatform(t *testing.T) {
-	want := Version + " (" + runtime.Version() + " " + runtime.GOOS + "/" + runtime.GOARCH + ")\n"
+	want := Version + " (" + runtime.Version() + " " + runtime.GOOS + "/" + runtime.GOARCH + ") https://github.com/dmartsapp/shint\n"
 	for _, flag := range []string{"--version", "-v"} {
 		code, stdout, stderr := runShint(t, flag)
 		if code != 0 || stdout != want || stderr != "" {

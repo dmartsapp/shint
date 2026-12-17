@@ -55,7 +55,8 @@ if (-not $bin -or -not (Test-Path -LiteralPath $bin -PathType Leaf)) {
 $bin = (Resolve-Path -LiteralPath $bin).Path
 
 # Which release, and for which platform: "v4.4.0/<commit>/<built> (go1.27.4 windows/amd64)",
-# or "4.4.0 (go1.27.4 windows/amd64)" for a build made without the release's stamp.
+# or "4.4.0 (go1.27.4 windows/amd64)" for a build made without the release's stamp; since
+# v4.6.0 the project's page follows on the same line, and nothing here reads it.
 $version = ((& $bin --version 2>&1) | Out-String).Trim()
 $binplat = ''
 $goversion = ''
