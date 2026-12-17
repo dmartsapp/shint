@@ -11,8 +11,8 @@ github.com/dmartsapp/go-net/ping v0.3.2 h1:OMtVr+QIYzJgrjAXfVsMwMeopQsNRG5hgeRRH
 github.com/dmartsapp/go-net/ping v0.3.2/go.mod h1:JDdN4RHvkdlbq7amtibVMdGkc+q9+5IULe5jw8CGm9Y=
 github.com/dmartsapp/go-net/route v0.3.2 h1:OOsKgupbJQJTN+5NNspVp6+oyYU9IVKpSoibDbFYZ7Y=
 github.com/dmartsapp/go-net/route v0.3.2/go.mod h1:S48BeaAVBrgl5tdEODpFWzYXTluFf1iDaYFUNJiE8zM=
-github.com/dmartsapp/go-net/speed v0.3.1 h1:MDe9Gze5UkQOKgXGg1ynDe7yBlX23z3V7xBvgnSkVZw=
-github.com/dmartsapp/go-net/speed v0.3.1/go.mod h1:bbJQX7OyRZoXX5ioCTxUBfxBWZ/cFko/Fz4EK0p6tvU=
+github.com/dmartsapp/go-net/speed v0.3.2 h1:2yrAOAsIbHvQxtA4CApc5QNtzuUFs3LCv601ma8JfuQ=
+github.com/dmartsapp/go-net/speed v0.3.2/go.mod h1:bbJQX7OyRZoXX5ioCTxUBfxBWZ/cFko/Fz4EK0p6tvU=
 github.com/dmartsapp/go-net/telnet v0.3.1 h1:yTaA7ij65NOGyEP0+T/D8QJQsivt/zXvYueCLiqo92Q=
 github.com/dmartsapp/go-net/telnet v0.3.1/go.mod h1:Ot5ePXseH/Fp8wmGc9IeTlZqDJVJ1/f+Ou/PfPnG5hQ=
 github.com/dmartsapp/go-net/udp v0.3.1 h1:rSDjrMkxwn68ehpYr4jukfcbknPEVrW7FVeLzQxE6bc=

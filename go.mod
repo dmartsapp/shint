@@ -8,7 +8,7 @@ require (
 	github.com/dmartsapp/go-net/neigh v0.3.2
 	github.com/dmartsapp/go-net/ping v0.3.2
 	github.com/dmartsapp/go-net/route v0.3.2
-	github.com/dmartsapp/go-net/speed v0.3.1
+	github.com/dmartsapp/go-net/speed v0.3.2
 	github.com/dmartsapp/go-net/telnet v0.3.1
 	github.com/dmartsapp/go-net/udp v0.3.1
 	github.com/dmartsapp/go-net/web v0.3.1
