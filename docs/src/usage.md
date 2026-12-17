@@ -55,7 +55,7 @@ Flags:
 
 Use "shint [command] --help" for more information about a command.
 ```
-`shint <command> --help` shows the details for one command, and `shint --version` prints the version, with the Go version and the platform it was built for.
+`shint <command> --help` shows the details for one command, and `shint --version` prints the version, with the Go version and the platform it was built for, and the project's page.
 
 ## Flags shared by every command
 

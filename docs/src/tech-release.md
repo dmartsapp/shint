@@ -218,7 +218,7 @@ So `make release` starts the release run by pushing an rc tag - the build, then 
 | Docker image (released) | `v{{version}}/<full commit sha>/<UTC build time>`, as the release binary: it is that binary (since v4.6.0) | `release.yaml`'s `binaries` job; the `Dockerfile`'s `release` stage copies the binary in |
 | Docker image built from a clone | `dev`, or what `--build-arg VERSION=` gives | `Dockerfile` (`ARG VERSION`) |
 
-`--version` prints that string, then the Go toolchain the binary was built with and its platform, in brackets, as `go version` writes them: `v{{version}}/<full commit sha>/<UTC build time> (go{{go}} linux/amd64)` (since v4.2.3). So a release binary is traceable to an exact commit, moment and toolchain, and a source build tells you which release it descends from.
+`--version` prints that string, then the Go toolchain the binary was built with and its platform, in brackets, as `go version` writes them (since v4.2.3), then the project's page (since v4.6.0): `v{{version}}/<full commit sha>/<UTC build time> (go{{go}} linux/amd64) https://github.com/dmartsapp/shint`, on one line. So a release binary is traceable to an exact commit, moment and toolchain, and a source build tells you which release it descends from.
 
 **The documentation never hard-codes the current version.** A page that shows it - an install example, a tag list - writes `\{{version}}` (`{{version}}`), `\{{minor}}` (`{{minor}}`) or `\{{major}}` (`{{major}}`), and `docs/build.py` fills them in from `main.go`, so a release edits no page. The Go release shint is built with is the same: `\{{go}}` (`{{go}}`), from `go.mod`'s `go` line, so moving to a new Go edits no page either. A backslash keeps one literally: `\\{{version}}`.
 

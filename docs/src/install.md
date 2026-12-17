@@ -83,10 +83,10 @@ Move `shint.exe` into a folder that is on your `PATH` to run it as `shint` from 
 shint --version
 ```
 
-A release binary prints the tag, the commit it was built from and the build time, then - in brackets, the way `go version` writes them - the Go version it was built with and the platform it was built for; a build from source prints the version number and the same brackets:
+A release binary prints the tag, the commit it was built from and the build time, then - in brackets, the way `go version` writes them - the Go version it was built with and the platform it was built for, then the project's page; a build from source prints the version number and the rest the same:
 
 ```text
-v{{version}}/1c4421137f2609ad420af60415c8e6fa1756da46/2026-09-20T05:34:40+0000 (go{{go}} darwin/arm64)
+v{{version}}/1c4421137f2609ad420af60415c8e6fa1756da46/2026-09-20T05:34:40+0000 (go{{go}} darwin/arm64) https://github.com/dmartsapp/shint
 ```
 
 (Before v4.2.3 there were no brackets.)
