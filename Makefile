@@ -144,7 +144,7 @@ help:
 	echo "make test-full   check + test-live"
 	echo "make platform-tests     write test/platforms/<os>-<arch>.sh|.ps1 from the templates, and a blank results file for any platform without one"
 	echo "make platform-summary   every platform's results: release, passed/failed/skipped, when (VERIFY=1 checks each binary against its release's SHA-256)"
-	echo "make vulncheck-daily  the daily vulnerability check here: main, release branches, the latest release binary, go-net's report - prints the report, changes nothing on GitHub"
+	echo "make vulncheck-daily  the daily vulnerability check here: main, release branches, the latest release binary and a newer rc's, go-net's report - prints the report, changes nothing on GitHub"
 	echo "make release-start VERSION=X.Y.Z   start release/vX.Y.Z from main: its changelog heading and its working page releases/vX.Y.Z.md"
 	echo "make release VERSION=X.Y.Z   release day, from any branch (it switches to release/vX.Y.Z; on it, VERSION may be left out): stamp, check, commit, then (after one yes) push the rc tag, follow the run through both gates, push main, verify (DRY_RUN=1 rehearses)"
 	echo "make release-check   on a release branch, after the release commit: is it safe to fast-forward main and tag?"
