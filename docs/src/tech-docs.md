@@ -15,7 +15,7 @@ The site is plain static HTML served by GitHub Pages. There is no framework and 
 docs/
 ├── build.py           the generator (Python 3, standard library only)
 ├── src/*.md           one Markdown source per page
-├── assets/            style.css, site.js, favicon.svg
+├── assets/            style.css, site.js, the logo, icons and social card
 └── *.html             generated pages - committed, never edited by hand
 CHANGELOG.md           at the repo root; rendered as the Changelog page
 index.html, .nojekyll  at the repo root; see Hosting

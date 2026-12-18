@@ -158,7 +158,9 @@ Each workflow is explained in [CI/CD workflows](tech-ci.md).
 | `docs/build.py` | The site generator: renders the sources and `CHANGELOG.md` into HTML, checks internal links and the published-site URLs in the README, `ROADMAP.md`, `LIMITATIONS.md`, `SECURITY.md`, the changelog and the sources, and can verify the committed pages are current. |
 | `docs/test_build.py` | Tests for the generator (`python3 docs/test_build.py`): the published-site URL check and a few renderer rules. |
 | `docs/*.html` | The generated pages that GitHub Pages serves. **Do not edit these by hand.** |
-| `docs/assets/style.css`, `site.js`, `favicon.svg` | The site's design, its small progressive-enhancement script, and its icon. |
+| `docs/assets/style.css`, `site.js` | The site's design and its small progressive-enhancement script. |
+| `docs/assets/shint-logo.svg`, `shint-mark.svg`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | The logo (the README shows it), the mark without the name, and the icons made from the mark: the browser tab and the top bar (`favicon.svg`, with a heavier outline so the hexagon holds at 16 pixels), older browsers (`favicon.ico`, 16 to 48 pixels) and the iPhone home screen. The name and logo are not covered by the MIT license. |
+| `docs/assets/social-card.html`, `social-card.png` | The picture a shared link to the site shows: the HTML, rendered to the PNG at 1280 x 640 by headless Chrome - the command is in the HTML. |
 | `docs/assets/downloads.js` | The Install page's Download tables: marks the rows for the reader's system (a guess from what the browser says; nothing is hidden). |
 
 See [This documentation](tech-docs.md) for how to change and rebuild the site.

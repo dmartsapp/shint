@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/shint-logo.svg" alt="shint logo: a white hexagon with a green &gt;_ prompt" width="160"></p>
+
 # shint
 
 ### Respect the classics. Rethink the experience.
@@ -49,5 +51,7 @@ Direct downloads for every platform, checksums and signed attestations, and how 
 ## License
 
 [MIT](LICENSE) &copy; Farhan Sabbir Siddique
+
+The shint name and logo are not covered by the MIT license. You may use them to refer to shint.
 
 If shint saves you time, you can [support its development](https://www.paypal.com/paypalme/farhanssiddique).
