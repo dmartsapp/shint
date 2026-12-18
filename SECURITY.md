@@ -39,6 +39,10 @@ shint is built with the Go toolchain and its standard library, and a few modules
 
 When the daily check finds a vulnerability shint's code calls, an issue opens at once - assigned, labelled `security` and `priority-HIGH`, one per vulnerability - and the report, with go-net's result, is added to the [Security status](https://github.com/dmartsapp/shint/discussions/136) discussion: one comment per run, opening with **Status changed** when the result changes. Watch that discussion to follow it. The fix then follows the dependency policy above, and the advisory goes on the Security page. How it works, what it cannot see (only Go code; only known flaws; only the latest release) and why it is the one scheduled workflow allowed: the [Security posture](https://shint.dmarts.app/docs/security.html#security-posture) page.
 
+## Check a release yourself
+
+From a clone, `make assurance VERSION=X.Y.Z` checks a published release without taking the project's word for anything: every checksum and attestation, every binary built again from the tagged commit and compared byte for byte (the binaries are reproducible), the maintainer's signed check report, the SBOMs, `govulncheck` on the released binary, and every linter suppression in the code with its reason. It writes `shint-vX.Y.Z-assurance.md` and `.json` and changes nothing. See [Release assurance](https://shint.dmarts.app/docs/tech-release.html#release-assurance).
+
 ## Software bill of materials
 
 Every release binary has its software bill of materials (SBOM) next to it on the release page, in **CycloneDX 1.6** (`<binary>.cdx.json`) and **SPDX 2.3** (`<binary>.spdx.json`): the Go release that built it - the standard library, where every advisory so far has come from - and every Go module compiled in, with versions and `go.sum` hashes, read from the build information Go embeds in the binary. Feed one to a vulnerability scanner to check a release you run against advisories published after it.

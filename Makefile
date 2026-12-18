@@ -133,7 +133,7 @@ GOLANGCI_LINT_VERSION = 2.15.0
 GOVULNCHECK_VERSION = 1.11.0
 ACTIONLINT_VERSION = 1.7.12
 
-.PHONY: help check check-quick attest hooks fuzz test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check readme-reconcile readme coverage profile profile-compare profile-history profile-machines profile-ab profile-import platform-tests platform-summary vulncheck-daily
+.PHONY: help check check-quick attest hooks fuzz test-full test-live tools tools-quick fmt-check vet vet-host test test-go test-quick test-battery lint vuln docs-check workflows release-start release release-check assurance readme-reconcile readme coverage profile profile-compare profile-history profile-machines profile-ab profile-import platform-tests platform-summary vulncheck-daily
 
 help:
 	echo "make check       fmt, vet, race tests, black-box battery, lint, vulncheck, docs and workflow checks (no network)"
@@ -148,6 +148,7 @@ help:
 	echo "make release-start VERSION=X.Y.Z   start release/vX.Y.Z from main: its changelog heading and its working page releases/vX.Y.Z.md"
 	echo "make release VERSION=X.Y.Z   release day, from any branch (it switches to release/vX.Y.Z; on it, VERSION may be left out): stamp, check, commit, then (after one yes) push the rc tag, follow the run through both gates, push main, verify (DRY_RUN=1 rehearses)"
 	echo "make release-check   on a release branch, after the release commit: is it safe to fast-forward main and tag?"
+	echo "make assurance VERSION=X.Y.Z   check a published release yourself, read-only: checksums, attestations, every binary rebuilt and compared, the signed check report, SBOMs, govulncheck - and write shint-vX.Y.Z-assurance.md and .json (OUT=dir; ASSURANCE_ARGS=\"--only shint.linux.amd64\")"
 	echo "make profile     runtime stats and profiles of this tree's build, and the machine they ran on, in .profiling/ (TAG=vX.Y.Z for a release's; PROFILE_ARGS=--quick for the scenarios only)"
 	echo "make profile-compare A=v4.2.3 B=v4.3.0   two builds side by side, on the same machine (MACHINE=<id> to pick one)"
 	echo "make profile-history   every scenario across this machine's builds, with a trend (METRIC=wall|cpu|rss, LAST=N, MACHINE=<id>)"
@@ -336,6 +337,7 @@ workflows:
 	  "python3 .github/scripts/test_rc_notes.py" \
 	  "python3 .github/scripts/test_downloads.py" \
 	  "python3 .github/scripts/test_release_files.py" \
+	  "python3 .github/scripts/test_assurance.py" \
 	  "bash .github/scripts/test-changelog-minor.sh" \
 	  "python3 .github/scripts/test_coverage.py" \
 	  "python3 test/profile/test_profile.py" \
@@ -438,3 +440,10 @@ release:
 # and the tag is free. See docs/src/tech-release.md.
 release-check:
 	bash .github/scripts/release-check.sh
+
+# Check a published release the way someone outside the project would, and write down what
+# was found: every checksum and attestation, every binary rebuilt from the tagged commit and
+# compared byte for byte, the signed check report, the SBOMs, govulncheck then and now, and
+# every linter suppression. Read-only. See docs/src/tech-release.md#release-assurance.
+assurance:
+	python3 .github/scripts/assurance.py "$(VERSION)" $(if $(OUT),--out "$(OUT)",) $(ASSURANCE_ARGS)
