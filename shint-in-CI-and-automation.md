@@ -1,5 +1,3 @@
-# shint in CI and automation
-
 shint is made for scripts: every command exits `0` when its check passed, `1` when it failed and `2` when it was used wrongly, and takes `--json` for a machine-readable result. A failing check fails the step it runs in - no parsing needed. The examples below use the latest release; **pin a version** (a release tag, or an image tag such as `4.5.2`) in anything you depend on.
 
 What each command checks, and its flags, is in the [documentation](https://shint.dmarts.app/docs/usage.html). This page is about wiring shint into other tools, which change on their own schedule.

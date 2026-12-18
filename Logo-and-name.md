@@ -1,5 +1,3 @@
-# Logo and name
-
 <p align="center"><img src="https://raw.githubusercontent.com/wiki/dmartsapp/shint/assets/shint-logo.svg" alt="shint logo: a white hexagon with a green &gt;_ prompt" width="200"></p>
 
 The logo is a white hexagon with a green, folded `>_` - a terminal prompt - and the name in a regular weight.

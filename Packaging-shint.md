@@ -1,5 +1,3 @@
-# Packaging shint
-
 For people who package shint for a distribution, a package manager or an internal mirror. Thank you - and please [tell us](https://github.com/dmartsapp/shint/discussions) about your package, so it can be listed here.
 
 ## Where shint is packaged

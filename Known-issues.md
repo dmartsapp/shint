@@ -1,5 +1,3 @@
-# Known issues
-
 Bugs in the current release that are confirmed and not yet fixed, with a way around each until the fix ships. Fixes come out in patch releases as soon as they are ready; each entry links to its issue and is removed when the fix is released. Permanent limits - what shint does not do by design - are in [Limitations](https://shint.dmarts.app/docs/limitations.html), not here.
 
 Found something that is not listed? Check the [open issues](https://github.com/dmartsapp/shint/issues), then [open one](https://github.com/dmartsapp/shint/issues/new). A security problem goes to the [security policy](https://github.com/dmartsapp/shint/blob/main/SECURITY.md) instead.
