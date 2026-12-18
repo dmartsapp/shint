@@ -21,7 +21,7 @@ They are vector files: scale them to any size.
 | Dark green, the fold | `#1f6400` |
 | Hexagon | `#ffffff`, outlined in `#000000` |
 
-The organisation's own palette, under consideration, is on [Colour palette](Colour-palette).
+The organisation's own palette, which its avatar uses, is on [Colour palette](Colour-palette).
 
 ## Using the name and logo
 

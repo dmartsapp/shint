@@ -12,7 +12,7 @@ shint is the network checks you run every day, in one small program: ports, ping
 | [shint in CI and automation](shint-in-CI-and-automation) | GitHub Actions, GitLab CI, Kubernetes, Docker, cron and Ansible |
 | [Packaging shint](Packaging-shint) | Package maintainers: where shint is packaged, building and verifying a release |
 | [Logo and name](Logo-and-name) | The logo files and colours, and how you may use them |
-| [Colour palette](Colour-palette) | dmartsapp's colours, under consideration: worked out from the name, and the checks they pass |
+| [Colour palette](Colour-palette) | dmartsapp's colours, worked out from the name, and the checks they pass; the organisation's avatar uses them |
 | [Decisions](Decisions) | The major decisions, when they were made, and why |
 | [Module history](Module-history) | Which commands and libraries came in, and in which release |
 

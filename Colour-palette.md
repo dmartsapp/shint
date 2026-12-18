@@ -1,8 +1,14 @@
 dmartsapp's colours - for the project sites, pictures and anything else shint's organisation makes - are worked out, not picked. The hues come from the name, by arithmetic anyone can redo; saturation and lightness come from what each colour is for, inside two checks every version must pass. The idea of taking the hues from the name is the maintainer's (2026-12-18).
 
-**Status: under consideration** (2026-12-18). Nothing uses it yet: the sites, the organisation's avatar and shint's logo keep their colours ([Logo and name](Logo-and-name)).
+**Status: in use by the organisation's avatar** (2026-12-18). shint and the other projects may take it up later; until then they keep their own colours (shint's are on [Logo and name](Logo-and-name)).
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/dmartsapp/shint/assets/palette-proposed.svg" alt="The proposed palette: primary #156479, a dark blue-teal; secondary #a88aa2, a dusty mauve; accent #b1c07c, a muted sage. Below them, the three as protanopia, deuteranopia and tritanopia see them, and the colours in use on a link, a button, two tags and a card." width="760"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/dmartsapp/shint/assets/palette-proposed.svg" alt="The palette: primary #156479, a dark blue-teal; secondary #a88aa2, a dusty mauve; accent #b1c07c, a muted sage. Below them, the three as protanopia, deuteranopia and tritanopia see them, and the colours in use on a link, a button, two tags and a card." width="760"></p>
+
+## In use
+
+<p align="center"><img src="https://avatars.githubusercontent.com/u/199445257?v=4" alt="The dmartsapp avatar: a hexagon of wavy layers in muted sage, dusty mauve and dark blue-teal" width="160"></p>
+
+**The organisation's avatar** (2026-12-18): a hexagon of wavy layers in the three colours - the sage about 39% of it, the mauve 25% and the teal 25% - with darker shades of the teal and the mauve along the layers' edges.
 
 ## The palette
 
@@ -75,7 +81,7 @@ The lightness values are where the checks put them; the saturations are choices.
 - **Text contrast.** The [WCAG 2 contrast ratio](https://www.w3.org/TR/WCAG21/#contrast-minimum) between the primary and white must be at least 4.5:1, the AA level for normal text.
 - **Colours apart.** Each colour is turned into what someone with protanopia, deuteranopia or tritanopia sees, with the simulation of Machado, Oliveira and Fernandes (2009) at full severity. Then the distance between every pair is measured in OKLab - a colour space in which equal distances look equally different - times 100. The closest pair must be at least 8, with normal vision and with each of the three.
 
-The proposal passes both: 6.7:1, and its closest pair is 12.2 (the secondary and the accent, as tritanopia sees them).
+Version D passes both: 6.7:1, and its closest pair is 12.2 (the secondary and the accent, as tritanopia sees them).
 
 ## How it got here
 
@@ -86,7 +92,7 @@ The proposal passes both: 6.7:1, and its closest pair is 12.2 (the secondary and
 | A | The first idea: the hues from the name, and saturation 20%, lightness 48% for all three | Near grey; the primary as text fails (3.8:1); the primary and secondary merge for red-green colour blindness (3.8) |
 | B | Lightness by role: a dark primary, a middle secondary, a light accent | Passed both checks, but too pink |
 | C | The secondary a dusty mauve: saturation 15%, lightness 60% | The green accent too bright |
-| D | The accent a muted sage: saturation 35% | **The proposal** |
+| D | The accent a muted sage: saturation 35% | **In use**: the organisation's avatar |
 
 ## Reproduce it
 
@@ -131,7 +137,7 @@ C. Dusty mauve secondary (the green accent too bright)
   closest pair: normal vision 22.8, protanopia 16.2, deuteranopia 20.8, tritanopia 18.2
   checks: primary as text on white pass (6.7:1, needs 4.5); colours apart pass (16.2, needs 8)
 
-D. Muted sage accent (the proposal)
+D. Muted sage accent (in use: the organisation's avatar)
   role       HSL                  hex      perceived L on white  dark text on it
   primary    hsl(193, 70%, 28%)   #156479  0.47        6.7:1     2.4:1
   secondary  hsl(313, 15%, 60%)   #a88aa2  0.67        3.1:1     5.1:1
@@ -146,4 +152,4 @@ D, quieter accent: #afbb81 hsl(73, 30%, 62%); closest pair 11.1
 
 - **Dark backgrounds.** The primary is too dark for text on a dark background: 2.8:1 on GitHub's `#0d1117`. A dark theme needs its own lightness steps from the same three hues, checked the same way.
 - **shint's green.** The logo's green, `#44a23f`, is at about 117°, outside the three hues. It stays shint's own colour, or it moves into the palette.
-- **Where it goes first:** the organisation's avatar, the project sites or the social cards.
+- **The projects.** shint and the other projects may take it up later - their sites, social cards and pictures - each as its own decision.

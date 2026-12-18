@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """dmartsapp's colour palette: from the name to the hex values, with the checks behind it.
 
-    python3 dmartsapp-palette.py              # the numbers on the wiki's Colour palette page
+    python3 dmartsapp-palette.py              # the numbers on the shint wiki's Colour palette page
     python3 dmartsapp-palette.py --svg DIR    # and its two pictures, written into DIR
     python3 dmartsapp-palette.py --name WORD  # the same arithmetic on another word
 
@@ -39,7 +39,7 @@ VERSIONS = [
     ("C", "Dusty mauve secondary", [(70, 28), (15, 60), (60, 62)],
      ["the green accent too bright"]),
     ("D", "Muted sage accent", [(70, 28), (15, 60), (35, 62)],
-     ["the proposal"]),
+     ["in use: the organisation's avatar"]),
 ]
 QUIETER_ACCENT = (30, 62)
 
@@ -183,7 +183,7 @@ def picture_proposed(word):
     cols = palette(word, sl)
     W, pad, gap = 760, 24, 10
     cw = (W - 2 * pad - 2 * gap) / 3
-    body = [text(pad, 36, "dmartsapp colour palette - proposed (version %s)" % key, 17, INK, "bold"),
+    body = [text(pad, 36, "dmartsapp colour palette (version %s)" % key, 17, INK, "bold"),
             text(pad, 58, "Hues from the name: %d, %d and %d degrees. Saturation and lightness by role." % tuple(c[0] for c in cols), 13, MUTED)]
     y = 76
     for k, (role, (h, s, l, rgb)) in enumerate(zip(ROLES, cols)):
@@ -211,7 +211,7 @@ def picture_proposed(word):
     body.append('<rect x="%g" y="%g" width="230" height="30" rx="8" fill="#ffffff" stroke="%s" stroke-width="2"/>' % (pad + 390, y, s2))
     body.append(text(pad + 402, y + 20, "a card with a secondary border", 13))
     H = y + 30 + pad
-    return svg(W, H, body, "dmartsapp colour palette, proposed: %s %s, %s %s, %s %s" % (
+    return svg(W, H, body, "dmartsapp colour palette: %s %s, %s %s, %s %s" % (
         ROLES[0], p, ROLES[1], s2, ROLES[2], a))
 
 

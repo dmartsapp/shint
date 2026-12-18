@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="468" viewBox="0 0 760 468" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
-<title>dmartsapp colour palette, proposed: primary #156479, secondary #a88aa2, accent #b1c07c</title>
+<title>dmartsapp colour palette: primary #156479, secondary #a88aa2, accent #b1c07c</title>
 <rect width="760" height="468" rx="12" fill="#ffffff"/>
-<text x="24" y="36" font-size="17" fill="#1f2328" font-weight="bold" text-anchor="start">dmartsapp colour palette - proposed (version D)</text>
+<text x="24" y="36" font-size="17" fill="#1f2328" font-weight="bold" text-anchor="start">dmartsapp colour palette (version D)</text>
 <text x="24" y="58" font-size="13" fill="#59636e" font-weight="normal" text-anchor="start">Hues from the name: 193, 313 and 73 degrees. Saturation and lightness by role.</text>
 <rect x="24" y="76" width="230.667" height="104" rx="8" fill="#156479"/>
 <text x="36" y="98" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="start">primary  193°</text>
