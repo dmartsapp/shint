@@ -63,11 +63,12 @@ SUPPORT_LINE = "If shint saves you time, you can [support its development](%s)."
 
 # (key that identifies the badge in the file, the badge's Markdown), in the order they appear.
 # Kept to what a reader of the README cares about: the release, the licence, whether
-# the tests and the release pass, and the donate button.
+# the tests pass, and the donate button. No Release badge (owner's call, 2026-12-18): it
+# shows the last Release run, and an rc that is not released ends its run red - the badge
+# said "failing" with nothing wrong. A release that exists passed every gate.
 BADGES = [
     ("img.shields.io/github/v/release", "[![Latest release](https://img.shields.io/github/v/release/dmartsapp/shint?label=release)](https://github.com/dmartsapp/shint/releases/latest)"),
     ("img.shields.io/badge/license-MIT", "[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)"),
-    ("workflows/release.yaml/badge.svg", "[![Release](https://github.com/dmartsapp/shint/actions/workflows/release.yaml/badge.svg)](https://github.com/dmartsapp/shint/actions/workflows/release.yaml)"),
     ("workflows/check.yaml/badge.svg", "[![Check](https://github.com/dmartsapp/shint/actions/workflows/check.yaml/badge.svg?branch=main)](https://github.com/dmartsapp/shint/actions/workflows/check.yaml)"),
     ("img.shields.io/badge/Donate", "[![Donate](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](%s)" % SUPPORT_URL),
 ]
