@@ -9,6 +9,7 @@ Read it from the top, oldest first. Each box is a release, with what it brought 
 - a dashed box is a change, not a new command.
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 30}}}%%
 flowchart TB
   start(["2023-08-20 · first commit, as telnet"])
 
@@ -86,25 +87,23 @@ flowchart TB
     c_ss("ss")
   end
 
-  subgraph r450["v4.5.0 · 2026-12-12 · go-net v0.3 replaces go-ping"]
+  subgraph r450["v4.5.0 · 2026-12-12"]
     direction TB
-    l_gn_dns[["go-net/dns"]]
-    l_gn_iface[["go-net/iface"]]
-    l_gn_neigh[["go-net/neigh"]]
-    l_gn_netlink[["go-net/netlink"]]
-    l_gn_ping[["go-net/ping"]]
-    l_gn_route[["go-net/route"]]
-    l_gn_telnet[["go-net/telnet"]]
-    l_gn_udp[["go-net/udp"]]
-    l_gn_web[["go-net/web"]]
-    l_gn_dns ~~~ l_gn_route
-    l_gn_iface ~~~ l_gn_telnet
-    l_gn_neigh ~~~ l_gn_udp
-    l_gn_netlink ~~~ l_gn_web
-    l_gn_ping ~~~ l_gn_web
+    subgraph gonet["go-net v0.3"]
+      direction TB
+      l_gn_dns[["dns"]]
+      l_gn_iface[["iface"]]
+      l_gn_neigh[["neigh"]]
+      l_gn_netlink[["netlink"]]
+      l_gn_ping[["ping"]]
+      l_gn_route[["route"]]
+      l_gn_telnet[["telnet"]]
+      l_gn_udp[["udp"]]
+      l_gn_web[["web"]]
+    end
   end
 
-  subgraph r460["v4.6.0 · 2026-12-24, planned"]
+  subgraph r460["v4.6.0 · planned Dec 24"]
     direction TB
     c_speed("speed")
     c_lspeed("listen speed")
