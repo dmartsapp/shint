@@ -522,10 +522,7 @@ def collect_pages(version=None):
     return out
 
 
-LOGO = ('<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7" '
-        'fill="var(--accent)"/><path d="M8 11l6 5-6 5" fill="none" stroke="#fff" stroke-width="2.6" '
-        'stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22h8" stroke="#fff" stroke-width="2.6" '
-        'stroke-linecap="round"/></svg>')
+LOGO = '<img src="assets/favicon.svg" width="26" height="26" alt="">'
 
 
 def nav_html(pages, current):
@@ -592,7 +589,9 @@ def render_page(p, pages, version):
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="https://shint.dmarts.app/docs/assets/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{{var t=localStorage.getItem("shint-theme");if(t)document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 </head>

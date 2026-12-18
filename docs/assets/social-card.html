@@ -1,18 +1,20 @@
 <!doctype html>
+<!-- The picture a shared link shows (og:image). Rendered to social-card.png, from this folder:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars --force-device-scale-factor=1 --window-size=1280,640 --screenshot=social-card.png social-card.html -->
 <html><head><meta charset="utf-8">
 <style>
   html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
   body {
-    background: radial-gradient(1200px 600px at 85% -10%, #1f3a5f 0%, rgba(13,17,23,0) 60%), #0d1117;
+    background: radial-gradient(1200px 600px at 85% -10%, #2b2f36 0%, rgba(13,17,23,0) 60%), #0d1117;
     color: #e6edf3; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, sans-serif;
   }
   .safe { position: absolute; left: 72px; top: 64px; right: 72px; bottom: 64px; display: flex; flex-direction: column; }
   .brand { display: flex; align-items: baseline; gap: 18px; }
-  .prompt { font-family: "SF Mono", Menlo, monospace; font-size: 72px; color: #3fb950; font-weight: 600; }
+  .mark { width: 112px; height: 112px; align-self: center; margin-right: 2px; }
   .name { font-family: "SF Mono", Menlo, monospace; font-size: 96px; font-weight: 700; letter-spacing: -2px; }
   .tag { font-size: 22px; color: #8b949e; margin-left: 6px; letter-spacing: 0.5px; }
   .slogan { margin-top: 18px; font-size: 44px; font-weight: 700; line-height: 1.15; }
-  .slogan .b { color: #58a6ff; }
+  .slogan .b { color: #44a23f; }
   .sub { margin-top: 12px; font-size: 24px; color: #c9d1d9; }
   .term {
     margin-top: 26px; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 18px 22px;
@@ -23,7 +25,7 @@
   .chips span { border: 1px solid #30363d; border-radius: 999px; padding: 4px 12px; margin-right: 8px; color: #c9d1d9; }
 </style></head>
 <body><div class="safe">
-  <div class="brand"><span class="prompt">$</span><span class="name">shint</span><span class="tag">Simple Host INspection Toolkit</span></div>
+  <div class="brand"><img class="mark" src="shint-mark.svg" alt=""><span class="name">shint</span><span class="tag">Simple Host INspection Toolkit</span></div>
   <div class="slogan">Respect the classics. <span class="b">Rethink the experience.</span></div>
   <div class="sub">Everyday network checks in one small binary: one output format, <b>--json</b>, no root.</div>
   <div class="term">
