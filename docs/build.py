@@ -606,6 +606,7 @@ def render_page(p, pages, version):
     <a href="usage.html">Docs</a>
     <a href="tech-architecture.html">Technical</a>
     <a href="{REPO_URL}/releases/latest">Releases</a>
+    <a href="{REPO_URL}/wiki">Wiki</a>
     <a href="{REPO_URL}">GitHub</a>
     <button type="button" class="themebtn" id="themebtn" aria-label="Toggle color theme" title="Toggle color theme">&#9680;</button>
   </nav>
