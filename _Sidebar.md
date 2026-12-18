@@ -4,6 +4,7 @@
 - [shint in CI and automation](shint-in-CI-and-automation)
 - [Packaging shint](Packaging-shint)
 - [Logo and name](Logo-and-name)
+- [Decisions](Decisions)
 
 **Elsewhere**
 
