@@ -43,8 +43,8 @@ shint is built with the [Go](https://go.dev) toolchain and its standard library 
 
 **How their vulnerabilities are handled:**
 
-- **In the release cycle.** When a dependency publishes a fix - a Go release, a new version of a module - shint moves to it in its next scheduled release (one every two weeks; see [Branches and cadence](tech-release.md#branches-and-cadence)).
-- **Out of cycle, when it is serious.** When a dependency's flaw is serious for shint as it is released - it changes what shint reports, or breaks how shint is used or the project's own tooling - shint gets a patch release outside the cycle, as soon as the fix is public. [v4.2.4](#2026-11-08-go-1-27-1-standard-library) was one.
+- **In a patch release, not with the features.** New features come out every three months; security fixes do not wait for them (see [Branches and cadence](tech-release.md#branches-and-cadence)). When a dependency's flaw matters for shint as it is released - shint's code reaches it, it changes what shint reports, or it breaks how shint is used or the project's own tooling - shint gets a patch release as soon as the fix is public. [v4.2.4](#2026-11-08-go-1-27-1-standard-library) was one. The [daily vulnerability check](tech-ci.md#the-daily-vulnerability-check) finds such a flaw the morning after it is published.
+- **Otherwise, in the next release.** When a dependency publishes a fix - a Go release, a new version of a module - for code that shint does not reach, shint moves to it in its next release, patch or feature.
 - **Not liable for code we did not write.** shint is provided "as is", without warranty of any kind, under its [MIT license](https://github.com/dmartsapp/shint/blob/main/LICENSE). The Go toolchain, its standard library and the modules shint uses are the work and the responsibility of their own authors. We follow their advisories and ship their fixes as described here, but we are not liable for flaws in code we did not write.
 
 ## How releases are checked
