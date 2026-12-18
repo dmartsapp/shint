@@ -326,6 +326,7 @@ workflows:
 	  "python3 .github/scripts/test_image_sboms.py" \
 	  "bash .github/scripts/test-install-tools.sh" \
 	  "bash .github/scripts/test-upload-release-assets.sh" \
+	  "bash .github/scripts/test-assure-release.sh" \
 	  "bash .github/scripts/test-build-logs.sh" \
 	  "python3 .github/scripts/test_notify_slack.py" \
 	  "python3 .github/scripts/test_vulncheck_daily.py" \

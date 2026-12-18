@@ -19,6 +19,12 @@ job failed in.
   once per version). Both hold the release's one-line summary (releases/vX.Y.Z.md),
   the headline of each changelog entry for the version, how to get it, and links
   to the release notes, the changelog and the documentation.
+  An rc that went out as a pre-release and was not released (Gate 2 rejected, or
+  the run cancelled there) gets its own discussion, "vX.Y.Z-rc.N pre-release";
+  an rc that became the release does not - the release is announced. Under
+  either, as a comment: the release assurance report the assurance job made
+  the moment it went live (ASSURANCE_DIR/shint-<tag>-assurance.md), whole when
+  it fits in a comment. A re-run finds the discussion and updates its comment.
 - report-failure (ISSUE_BODY set): writes the failure issue's body - every part
   with its result, each failed job and step, the run's link - and posts nothing.
 
@@ -34,6 +40,8 @@ Settings come from the environment:
                       (a fork, or the secret not set) and the run still succeeds
   ANNOUNCE_DISCUSSIONS=1  also announce a published release in Discussions
                       (GH_TOKEN then needs discussions: write)
+  ASSURANCE_DIR       where the assurance report is (shint-<tag>-assurance.md),
+                      for the comment under the announcement (default assurance)
   ISSUE_BODY          write the failure issue's body to this file, and only that
   DRY_RUN=1           print the messages instead of posting them
   CHANGELOG           the changelog to announce from (default CHANGELOG.md)
@@ -67,8 +75,10 @@ PARTS = [
     ("linux-packages", "deb and rpm packages", "deb and rpm packages"),
     ("release-files", "Attestations, SBOMs and reports", "Attestations, SBOMs, reports and logs on the draft"),
     ("rc-gate", "Gate 1 (rc)", "Gate 1: the rc pre-release"),
+    ("assure-rc", "Assurance (rc)", "Assurance report on the rc"),
     ("approve", "Gate 2 (final)", "Gate 2: the final approval"),
     ("publish", "Publish ", "GitHub release published"),
+    ("assure", "Assurance (release)", "Assurance report on the release"),
     ("docker-hub-tags", "Docker Hub tags", "Docker Hub tags"),
     ("ghcr-tags", "GHCR tags", "GHCR tags"),
     ("homebrew", "Homebrew tap", "Homebrew tap"),
@@ -78,8 +88,11 @@ PARTS = [
 # The build: everything before the gate. All of it passed (Docker Hub may be
 # skipped where it does not run) means the release was ready to approve.
 BUILD = ["verify-tag", "lint", "vulncheck", "hadolint", "binaries", "github-release", "docker-hub", "ghcr", "linux-packages", "release-files"]
+# The assurance reports: checks of what went out, made after it went out - one
+# that fails says so (and opens the failure issue), and the release is still out.
+ASSURANCE = {"assure-rc", "assure"}
 # What a release is: these all passed means it was published, whole.
-PUBLISHING = [p[0] for p in PARTS]
+PUBLISHING = [p[0] for p in PARTS if p[0] not in ASSURANCE]
 # Docker Hub runs only in dmartsapp/shint (or where the variable DOCKER_HUB is
 # "on"): skipped there - a fork or a rehearsal repository - it is not a gap.
 MAY_SKIP = {"docker-hub", "docker-hub-tags"}
@@ -96,8 +109,10 @@ NEEDS_OF = {
     "linux-packages": ["verify-tag", "github-release"],
     "release-files": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr"],
     "rc-gate": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "release-files"],
-    "approve": ["verify-tag", "rc-gate"],
+    "assure-rc": ["verify-tag", "rc-gate"],
+    "approve": ["verify-tag", "rc-gate", "assure-rc"],
     "publish": ["verify-tag", "approve"],
+    "assure": ["verify-tag", "publish"],
     "docker-hub-tags": ["verify-tag", "docker-hub", "publish"],
     "ghcr-tags": ["verify-tag", "ghcr", "publish"],
     "homebrew": ["verify-tag", "publish"],
@@ -245,6 +260,8 @@ def extra_for(part, outputs):
         return outputs["repo"] + " in pkg.dmarts.app"
     if part == "winget" and outputs.get("state"):
         return WINGET_STATES.get(outputs["state"], outputs["state"]) + (" %s" % outputs["pr"] if outputs.get("pr") else "")
+    if part in ASSURANCE and outputs.get("result"):
+        return outputs["result"]
     if part in ("docker-hub", "ghcr") and outputs.get("digest"):
         return "`%s`" % outputs["digest"].replace("sha256:", "")[:12]
     return None
@@ -301,7 +318,8 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
 
     if state == "published":
         color, headline = GREEN, ":rocket:  *shint %s is released*%s" % (tag, " from " + rc if rc else "")
-        summary = "All %d parts passed" % total
+        summary = "All %d parts passed" % total if passed == total else (
+            "%d of %d parts passed  ·  the release is out; what did not pass came after it" % (passed, total))
     elif state == "refused":
         color, headline = RED, ":no_entry:  *shint %s - the release was refused; nothing was built or published*" % tag
         summary = "A release is started by a tag vX.Y.Z-rc.N on a commit that is stamped, attested and on top of main, with vX.Y.Z not made yet"
@@ -510,36 +528,98 @@ def build_discussion(tag, summary, entries, release_url):
     return "\n".join(lines) + "\n"
 
 
+def rc_discussion_title(rc):
+    return "%s pre-release" % rc
+
+
+def build_rc_discussion(rc, tag, summary, entries, rc_url):
+    """The announcement of an rc that went out and was not released: a pre-release, a
+    candidate for tag, to test - with what is new in tag. None when the changelog has
+    nothing for the version. Pure: no network."""
+    items = [e for e in entries if not e.lower().startswith("release process")]
+    if not items:
+        return None
+    rc_url = rc_url or release_page(rc)
+    lines = ["**shint %s is out as a pre-release**: a release candidate for %s, to test - not the release.%s" % (
+                 rc, tag, " " + summary if summary else ""),
+             "", "## What's new in %s" % tag, ""]
+    lines += ["- " + headline(e) for e in items]
+    lines += ["", "Every change, with the details, is in the [pre-release's notes](%s) and the [changelog](%s)." % (rc_url, CHANGELOG_URL),
+              "", "## Try it", "",
+              "- [Download from the pre-release](%s): a binary for each platform, with checksums, signed attestations and SBOMs" % rc_url,
+              "- `go install github.com/dmartsapp/shint/v4@%s`" % rc,
+              "", "What you find - in the comments here, or in an [issue](https://github.com/dmartsapp/shint/issues) - "
+              "decides what goes into %s. Packages, images and the Homebrew tap come with the release." % tag,
+              "", "[Documentation](%s)" % DOCS_URL]
+    return "\n".join(lines) + "\n"
+
+
+# A comment holds at most 65,536 characters; gh takes the body as one argument.
+COMMENT_LIMIT = 60000
+ASSURANCE_MARK = "<!-- shint-assurance-report %s -->"
+
+
+def assurance_comment(tag, report, files_url):
+    """The comment under the announcement: the release assurance report - whole, or
+    cut at a section when it would not fit, with where the rest is. Pure: no network."""
+    md, js = "shint-%s-assurance.md" % tag, "shint-%s-assurance.json" % tag
+    head = "\n".join([
+        ASSURANCE_MARK % tag,
+        "**The release assurance report for %s**, made by the Release workflow the moment it went live. It is also on "
+        "the release, as [%s](%s/%s) and, for tools, [%s](%s/%s). `make assurance VERSION=%s` in a clone of the "
+        "repository makes it again, on your own machine." % (tag, md, files_url, md, js, files_url, js, tag.lstrip("v")),
+        "", "---", "", ""])
+    body = head + report.strip() + "\n"
+    if len(body.encode("utf-8")) <= COMMENT_LIMIT:
+        return body
+    tail = "\n\n---\n\n*The rest of the report is in [%s](%s/%s): all of it does not fit in a comment.*\n" % (md, files_url, md)
+    room = COMMENT_LIMIT - len(head.encode("utf-8")) - len(tail.encode("utf-8"))
+    text = report.strip().encode("utf-8")[:room].decode("utf-8", "ignore")
+    cut_at = text.rfind("\n## ")
+    return head + (text[:cut_at] if cut_at > 0 else text).rstrip() + tail
+
+
 DISCUSSION_LOOKUP = """query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
     id
     discussionCategories(first: 25) { nodes { id name } }
-    discussions(first: 50, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { title url } }
+    discussions(first: 50, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { id title url } }
   }
 }"""
 
 DISCUSSION_CREATE = """mutation($repo: ID!, $category: ID!, $title: String!, $body: String!) {
   createDiscussion(input: {repositoryId: $repo, categoryId: $category, title: $title, body: $body}) {
-    discussion { url }
+    discussion { id url }
   }
 }"""
 
+COMMENTS_LOOKUP = """query($id: ID!) {
+  node(id: $id) { ... on Discussion { comments(first: 100) { nodes { id body url } } } }
+}"""
 
-def announce_in_discussions(gh, repo, tag, body, category="Announcements"):
-    """Create the release's discussion, unless one with its title exists already (a
-    re-run). Returns its URL, or None if it could not be made. The body goes to gh
-    as a raw field (-f), so nothing in it is read as a file name."""
+COMMENT_ADD = """mutation($discussion: ID!, $body: String!) {
+  addDiscussionComment(input: {discussionId: $discussion, body: $body}) { comment { url } }
+}"""
+
+COMMENT_UPDATE = """mutation($comment: ID!, $body: String!) {
+  updateDiscussionComment(input: {commentId: $comment, body: $body}) { comment { url } }
+}"""
+
+
+def discussion(gh, repo, title, body, category="Announcements"):
+    """The discussion with this title - made, unless one exists already (a re-run):
+    {"id", "url"}, or None if it could not be made. The body goes to gh as a raw
+    field (-f), so nothing in it is read as a file name."""
     owner, name = repo.split("/", 1)
     try:
         found = gh(["api", "graphql", "-f", "query=" + DISCUSSION_LOOKUP, "-f", "owner=" + owner, "-f", "name=" + name])["data"]["repository"]
     except (RuntimeError, KeyError, TypeError) as err:
         print("could not look up the repository's discussions (%s)" % err)
         return None
-    title = discussion_title(tag)
     for d in found["discussions"]["nodes"]:
         if d["title"] == title:
             print("Discussions already has %r: %s" % (title, d["url"]))
-            return d["url"]
+            return {"id": d.get("id"), "url": d["url"]}
     ids = [c["id"] for c in found["discussionCategories"]["nodes"] if c["name"] == category]
     if not ids:
         print("the repository has no %r discussion category" % category)
@@ -547,9 +627,32 @@ def announce_in_discussions(gh, repo, tag, body, category="Announcements"):
     try:
         made = gh(["api", "graphql", "-f", "query=" + DISCUSSION_CREATE, "-f", "repo=" + found["id"],
                    "-f", "category=" + ids[0], "-f", "title=" + title, "-f", "body=" + body])
-        return made["data"]["createDiscussion"]["discussion"]["url"]
+        d = made["data"]["createDiscussion"]["discussion"]
+        return {"id": d.get("id"), "url": d["url"]}
     except (RuntimeError, KeyError, TypeError) as err:
         print("could not create the discussion (%s)" % err)
+        return None
+
+
+def announce_in_discussions(gh, repo, tag, body, category="Announcements"):
+    """The release's discussion ("vX.Y.Z released"), made once: its URL, or None."""
+    made = discussion(gh, repo, discussion_title(tag), body, category)
+    return made["url"] if made else None
+
+
+def comment_once(gh, discussion_id, mark, body):
+    """The comment carrying mark under the discussion: updated if it is there (a
+    re-run), else added. Its URL, or None if it could not be posted."""
+    try:
+        nodes = gh(["api", "graphql", "-f", "query=" + COMMENTS_LOOKUP, "-f", "id=" + discussion_id])["data"]["node"]["comments"]["nodes"]
+        mine = [c for c in nodes if mark in (c.get("body") or "")]
+        if mine:
+            made = gh(["api", "graphql", "-f", "query=" + COMMENT_UPDATE, "-f", "comment=" + mine[0]["id"], "-f", "body=" + body])
+            return made["data"]["updateDiscussionComment"]["comment"]["url"]
+        made = gh(["api", "graphql", "-f", "query=" + COMMENT_ADD, "-f", "discussion=" + discussion_id, "-f", "body=" + body])
+        return made["data"]["addDiscussionComment"]["comment"]["url"]
+    except (RuntimeError, KeyError, TypeError) as err:
+        print("could not post the comment (%s)" % err)
         return None
 
 
@@ -631,22 +734,41 @@ def main(env=None, gh=gh_json, sleep=time.sleep):
     print(payload["text"])
     write_step_summary(needs, jobs, tag)
 
-    # The announcement: only for a release that was published, whole.
-    announcement = discussion = None
-    if state == "published":
+    # The announcement: for a release that was published, whole - or, in Discussions
+    # only, for an rc that went out and was not released. An rc that became the
+    # release is not announced: the release is. Its assurance report goes under it.
+    announcement = body = None
+    title = went_out = None
+    rc = needs.get("verify-tag", {}).get("outputs", {}).get("rc") or ""
+    entries = summary = None
+    if state == "published" or (state == "unapproved" and rc and result_of("rc-gate", needs) == "success"):
         entries = changelog_entries(read_file(env.get("CHANGELOG", "CHANGELOG.md")), tag)
         summary = release_summary(read_file(os.path.join(env.get("RELEASES_DIR", "releases"), tag + ".md")))
+    if state == "published":
         announcement = build_announcement(tag, summary, entries, release_url)
-        discussion = build_discussion(tag, summary, entries, release_url)
+        body = build_discussion(tag, summary, entries, release_url)
+        title, went_out = discussion_title(tag), tag
         if announcement is None:
             print("The changelog has no entries for %s: no announcement." % tag)
+    elif entries is not None:
+        rc_url = needs.get("rc-gate", {}).get("outputs", {}).get("url") or None
+        body = build_rc_discussion(rc, tag, summary, entries, rc_url)
+        title, went_out = rc_discussion_title(rc), rc
+        if body is None:
+            print("The changelog has no entries for %s: %s is not announced." % (tag, rc))
+    report = read_file(os.path.join(env.get("ASSURANCE_DIR", "assurance"), "shint-%s-assurance.md" % went_out)) if went_out else ""
+    comment = assurance_comment(went_out, report, "%s/%s/releases/download/%s" % (server, repo, went_out)) if report else None
+    if went_out and body is not None and not report:
+        print("No assurance report for %s to put under its announcement (its assurance job made none)." % went_out)
 
     if dry:
         print(json.dumps(payload, indent=2))
         if announcement:
             print(json.dumps(announcement, indent=2))
-        if discussion and discussions:
-            print("--- the discussion %r ---\n%s" % (discussion_title(tag), discussion))
+        if body and discussions:
+            print("--- the discussion %r ---\n%s" % (title, body))
+            if comment:
+                print("--- its comment ---\n%s" % comment)
         return 0
 
     status = 0
@@ -662,12 +784,19 @@ def main(env=None, gh=gh_json, sleep=time.sleep):
         else:
             print("The message was not delivered to Slack.", file=sys.stderr)
             status = 1
-    if discussions and discussion is not None:
-        made = announce_in_discussions(gh, repo, tag, discussion)
+    if discussions and body is not None:
+        made = discussion(gh, repo, title, body)
         if made:
-            print("Announced in Discussions: %s" % made)
+            print("Announced in Discussions: %s" % made["url"])
+            if comment and made.get("id"):
+                posted = comment_once(gh, made["id"], ASSURANCE_MARK % went_out, comment)
+                if posted:
+                    print("The assurance report is under it: %s" % posted)
+                else:
+                    print("The assurance report was not posted under the announcement.", file=sys.stderr)
+                    status = 1
         else:
-            print("The release was not announced in Discussions.", file=sys.stderr)
+            print("%s was not announced in Discussions." % went_out, file=sys.stderr)
             status = 1
     return status
 

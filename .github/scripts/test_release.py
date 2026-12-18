@@ -688,6 +688,23 @@ class WithVersion(Fixture):
         self.assertIn("uncommitted changes", out)
         self.assertEqual(self.branch(), "main")
 
+class Gate2(unittest.TestCase):
+    """What make release says at Gate 2 about the rc's assurance report."""
+
+    def test_assurance_of(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("release_script", SCRIPT)
+        rel = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rel)
+        rc = "v4.6.0-rc.5"
+        job = lambda c: [{"name": "Gate 1 (rc): publish v4.6.0-rc.5 as a pre-release", "conclusion": "success"},
+                         {"name": "Assurance (rc): check v4.6.0-rc.5", "conclusion": c}]
+        self.assertIn("passed", rel.assurance_of(rc, job("success")))
+        self.assertIn("shint-v4.6.0-rc.5-assurance.md on the pre-release", rel.assurance_of(rc, job("success")))
+        self.assertTrue(rel.assurance_of(rc, job("failure")).startswith("FAILED"))
+        self.assertEqual(rel.assurance_of(rc, job("success")[:1]), "no assurance job ran")
+
+
 def run_in_parallel():
     """Every test in a process of its own, side by side: each builds its own throw-away
     repositories, so they share nothing, and the suite takes about a sixth of the time

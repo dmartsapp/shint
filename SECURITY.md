@@ -41,7 +41,7 @@ When the daily check finds a vulnerability shint's code calls, an issue opens at
 
 ## Check a release yourself
 
-From a clone, `make assurance VERSION=X.Y.Z` checks a published release without taking the project's word for anything: every checksum and attestation, every binary built again from the tagged commit and compared byte for byte (the binaries are reproducible), the maintainer's signed check report, the SBOMs, `govulncheck` on the released binary, and every linter suppression in the code with its reason. It writes `shint-vX.Y.Z-assurance.md` and `.json` and changes nothing. See [Release assurance](https://shint.dmarts.app/docs/tech-release.html#release-assurance).
+From a clone, `make assurance VERSION=X.Y.Z` checks a published release without taking the project's word for anything: every checksum and attestation, every binary built again from the tagged commit and compared byte for byte (the binaries are reproducible), the maintainer's signed check report, the SBOMs, `govulncheck` on the released binary, and every linter suppression in the code with its reason. It writes `shint-vX.Y.Z-assurance.md` and `.json` and changes nothing. From v4.6.0 every release carries its own report, made by the release workflow the moment the release went live: the two files on the release, and the report under its announcement in Discussions. See [Release assurance](https://shint.dmarts.app/docs/tech-release.html#release-assurance).
 
 ## Software bill of materials
 

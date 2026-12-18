@@ -32,6 +32,11 @@ What it checks:
 Needs git, go (1.21 or newer: it fetches the release's Go version when this one differs), gh
 (signed in) for the attestations, ssh-keygen for the signed report, govulncheck for step 7.
 Exit status: 0 every check passed, 1 something did not (the report says what), 2 usage or setup.
+
+The Release workflow runs it the moment a release goes live - the rc once Gate 1 publishes it,
+the release once it is published (.github/scripts/assure-release.sh) - and the report goes on
+the release and under its announcement in Discussions. SHINT_REPO=owner/name checks a release
+in another repository: the workflow sets it, so a rehearsal in a throwaway copy checks the copy.
 """
 import argparse
 import concurrent.futures
@@ -52,7 +57,11 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-REPO = "dmartsapp/shint"
+# The repository the release is in: dmartsapp/shint, or SHINT_REPO - the Release workflow
+# sets it to its own repository, so a rehearsal in a throwaway copy checks the copy.
+REPO = os.environ.get("SHINT_REPO") or "dmartsapp/shint"
+if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", REPO):
+    sys.exit("assurance: SHINT_REPO is not owner/name: %r" % REPO)
 REPO_URL = "https://github.com/" + REPO
 WORKFLOW = REPO + "/.github/workflows/release.yaml"
 PREDICATES = [
@@ -246,6 +255,13 @@ def git(*args, check=True):
     return run(["git", "-C", ROOT] + list(args), check=check)
 
 
+def workflow_run(env):
+    """The GitHub Actions run this is part of (its URL), or None outside one."""
+    if env.get("GITHUB_ACTIONS") != "true" or not (env.get("GITHUB_REPOSITORY") and env.get("GITHUB_RUN_ID")):
+        return None
+    return "%s/%s/actions/runs/%s" % (env.get("GITHUB_SERVER_URL") or "https://github.com", env["GITHUB_REPOSITORY"], env["GITHUB_RUN_ID"])
+
+
 def token():
     t = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if not t and shutil.which("gh"):
@@ -427,7 +443,8 @@ def assure(version, work, only=None, rebuild_bins=True, vulncheck=True):
            "generator": {"script_commit": out(["git", "-C", ROOT, "rev-parse", "HEAD"]),
                          "script_modified": bool(out(["git", "-C", ROOT, "status", "--porcelain", "--", ".github/scripts"])),
                          "host": "%s/%s" % (platform.system().lower(), platform.machine()),
-                         "go": tool("go", ["go", "version"]), "gh": tool("gh", ["gh", "--version"])},
+                         "go": tool("go", ["go", "version"]), "gh": tool("gh", ["gh", "--version"]),
+                         "run": workflow_run(os.environ)},
            "artifacts": [], "sboms": [], "notes": []}
     for t in ("git", "go"):
         if not shutil.which(t):
@@ -684,9 +701,10 @@ def render(res):
     w("**Result: %s** - %s." % (v["result"], head[v["result"]]))
     w("")
     g = res["generator"]
-    w("Made %s by `make assurance VERSION=%s` (shint `%s`) on %s with %s and %s. "
+    w("Made %s by `make assurance VERSION=%s` (shint `%s`)%s on %s with %s and %s. "
       "Anyone can make it again: see [Reproduce](#reproduce)." % (
-          res["generated"].replace("T", " ").replace("Z", " UTC"), res["version"], short(g["script_commit"]), g["host"],
+          res["generated"].replace("T", " ").replace("Z", " UTC"), res["version"], short(g["script_commit"]),
+          " in the Release workflow's [run](%s), the moment the release went live" % g["run"] if g.get("run") else "", g["host"],
           (g["go"] or "no go").replace("go version ", ""), (g["gh"] or "no gh").split(" (")[0]))
     w("")
     w("## Summary")

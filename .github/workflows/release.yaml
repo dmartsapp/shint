@@ -1127,7 +1127,51 @@ jobs:
         run: |
           URL="$(gh release edit "$RC" --draft=false --prerelease --latest=false)"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
-          echo "Published the pre-release [$RC]($URL), a candidate for $TAG. Test it; then approve Gate 2 to release $TAG from these files, or reject it." >> "$GITHUB_STEP_SUMMARY"
+          echo "Published the pre-release [$RC]($URL), a candidate for $TAG. Its assurance report comes next, on it; then Gate 2 asks. Test it; then approve Gate 2 to release $TAG from these files, or reject it." >> "$GITHUB_STEP_SUMMARY"
+
+  # The release assurance report (.github/scripts/assurance.py - what `make
+  # assurance` runs), the moment the rc is out: the pre-release checked from the
+  # outside, as anyone can - checksums, attestations, every binary rebuilt from the
+  # commit and compared byte for byte, the signed check report, the SBOMs,
+  # govulncheck. The report goes on the pre-release (shint-vX.Y.Z-rc.N-assurance.md
+  # and .json), and Gate 2 waits for this job: read it before approving. FAIL turns
+  # the job red, and Gate 2 still opens - the decision is the maintainer's. It goes
+  # under an announcement only if the rc is not released (announce).
+  assure-rc:
+    name: "Assurance (rc): check ${{ needs.verify-tag.outputs.rc }}"
+    needs: [verify-tag, rc-gate]
+    if: ${{ !cancelled() && needs.rc-gate.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write      # the report goes on the pre-release
+      attestations: read   # gh attestation verify
+    outputs:
+      result: ${{ steps.assure.outputs.result }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0   # the script fetches the tag, main and the check notes itself
+          persist-credentials: false
+
+      # The Go of go.mod for the script; each binary is rebuilt with the Go its build
+      # information records (GOTOOLCHAIN), fetched when it differs.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+
+      - name: Check the pre-release, and put the report on it
+        id: assure
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHINT_REPO: ${{ github.repository }}
+          RELEASE: ${{ needs.verify-tag.outputs.rc }}
+        run: bash .github/scripts/assure-release.sh "$RELEASE"
 
   # Gate 2: the maintainer's approval in the environment "release" (required
   # reviewer, rc tags only); the environment's page keeps who approved which
@@ -1135,7 +1179,9 @@ jobs:
   # for up to 30 days, GitHub's limit, while the pre-release is tested.
   approve:
     name: "Gate 2 (final): release ${{ needs.verify-tag.outputs.tag }} from ${{ needs.verify-tag.outputs.rc }}"
-    needs: [verify-tag, rc-gate]
+    # assure-rc: the rc's assurance report is on the pre-release before this asks;
+    # whatever it found, this asks (the if: does not look at it)
+    needs: [verify-tag, rc-gate, assure-rc]
     if: ${{ !cancelled() && needs.rc-gate.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1203,6 +1249,8 @@ jobs:
           else
             mkdir -p files
             gh release download "$RC" --dir files
+            # the rc's assurance report is the rc's: the release gets its own (assure)
+            rm -f "files/shint-$RC-assurance.md" "files/shint-$RC-assurance.json"
             shopt -s nullglob
             gh release create "$TAG" --verify-tag --title "$TAG" --notes-file release_notes.md --latest files/*
           fi
@@ -1217,6 +1265,47 @@ jobs:
             gh release delete "$RC" --yes
             echo "Deleted the pre-release $RC, released as $TAG (its tag $RC stays)." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  # The release's own assurance report, the moment it is published: the same
+  # checks on the release itself (its tag, and its files as GitHub serves them),
+  # with the report on the release (shint-vX.Y.Z-assurance.md and .json) and, from
+  # announce, under its announcement in Discussions. The rc it came from is not
+  # announced: its report went with its pre-release.
+  assure:
+    name: "Assurance (release): check ${{ needs.verify-tag.outputs.tag }}"
+    needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write      # the report goes on the release
+      attestations: read   # gh attestation verify
+    outputs:
+      result: ${{ steps.assure.outputs.result }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0   # the script fetches the tag, main and the check notes itself
+          persist-credentials: false
+
+      # The Go of go.mod for the script; each binary is rebuilt with the Go its build
+      # information records (GOTOOLCHAIN), fetched when it differs.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+
+      - name: Check the release, and put the report on it
+        id: assure
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHINT_REPO: ${{ github.repository }}
+          RELEASE: ${{ needs.verify-tag.outputs.tag }}
+        run: bash .github/scripts/assure-release.sh "$RELEASE"
 
   # The images get their names: the full tag, the 4.6.0 / 4.6 / 4 roll-ups and
   # latest, on the digest the build pushed - nothing is rebuilt, and the digest,
@@ -1336,7 +1425,7 @@ jobs:
   # rejected: a rejection is a decision, and the gate jobs fail only that way.
   report-failure:
     name: Open an issue for the failure
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, rc-gate, assure-rc, approve, publish, assure, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget]
     if: >-
       always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure') &&
       needs.rc-gate.result != 'failure' && needs.approve.result != 'failure'
@@ -1377,11 +1466,14 @@ jobs:
 
   # The last word: every part's result to Slack (with the failure issue, if one was
   # opened) - and, when the release was published, its announcement in Slack and
-  # in Discussions. It publishes nothing; without the webhook secret (a fork) it
+  # in Discussions, with its assurance report as a comment under it. An rc that
+  # went out and was not released (Gate 2 rejected) is announced in Discussions
+  # on its own, with its report; an rc that became the release is not - the
+  # release is. It publishes nothing else; without the webhook secret (a fork) it
   # says so and succeeds.
   announce:
     name: Announce the result
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, rc-gate, approve, publish, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, report-failure]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, rc-gate, assure-rc, approve, publish, assure, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, report-failure]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -1393,6 +1485,24 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 1
+
+      # The assurance report the assure job put on the release - or, for an rc that
+      # was not released, the one assure-rc put on its pre-release - for the comment
+      # under the announcement. A release without one: no comment.
+      - name: The assurance report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
+          DIR: ${{ runner.temp }}/assurance
+        run: |
+          mkdir -p "$DIR"
+          for t in "$TAG" "$RC"; do
+            if [ -n "$t" ]; then
+              gh release download "$t" --pattern "shint-$t-assurance.md" --dir "$DIR" 2>/dev/null || echo "no assurance report on $t"
+            fi
+          done
 
       - name: Post the result, and announce a published release
         # Everything reaches the script through env, never interpolated into the
@@ -1409,4 +1519,5 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           SERVER_URL: ${{ github.server_url }}
           ANNOUNCE_DISCUSSIONS: "1"
+          ASSURANCE_DIR: ${{ runner.temp }}/assurance
         run: python3 -u .github/scripts/notify-slack.py

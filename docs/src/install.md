@@ -139,7 +139,7 @@ An attestation proves where a file came from. It does not stop macOS or Windows 
 
 **A software bill of materials** says what a binary is made of - the Go release and every module, with versions - in CycloneDX (`shint.darwin.arm64.cdx.json`) and SPDX (`shint.darwin.arm64.spdx.json`). From v4.6.0 every binary's and image's SBOM is in `shint.sboms.zip`; v4.0.0 to v4.5.2 have them next to each binary, and from v4.3.0 each is attested too. See [Software bill of materials](security.md#software-bill-of-materials).
 
-**The whole release at once**, from a clone of the repository: `make assurance VERSION={{version}}` checks every file's checksum and attestation, builds every binary again from the tagged commit and compares it byte for byte, verifies the maintainer's signed check report and the SBOMs, runs `govulncheck` on the released binary, and writes a report of it all. It changes nothing. See [Release assurance](tech-release.md#release-assurance).
+**The whole release at once**, from a clone of the repository: `make assurance VERSION={{version}}` checks every file's checksum and attestation, builds every binary again from the tagged commit and compares it byte for byte, verifies the maintainer's signed check report and the SBOMs, runs `govulncheck` on the released binary, and writes a report of it all. It changes nothing. The release's own report, made the moment it went live, is on the [release page](https://github.com/dmartsapp/shint/releases/tag/v{{version}}) as `shint-v{{version}}-assurance.md`. See [Release assurance](tech-release.md#release-assurance).
 
 ## Docker
 

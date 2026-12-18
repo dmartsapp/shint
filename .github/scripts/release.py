@@ -667,6 +667,16 @@ def rc_tags(tag):
     return found
 
 
+def assurance_of(rc, jobs):
+    """What the rc's assurance job found, for Gate 2: its report is on the pre-release."""
+    job = next((j for j in jobs if j.get("name", "").startswith("Assurance (rc)")), None)
+    report = "shint-%s-assurance.md on the pre-release" % rc
+    if job is None:
+        return "no assurance job ran"
+    return {"success": "passed (PASS, or INCOMPLETE: a check could not be run) - read %s" % report,
+            "failure": "FAILED - read %s before approving" % report}.get(job.get("conclusion"), "%s - %s" % (job.get("conclusion"), report))
+
+
 def release_run(rc, sha):
     """The Release workflow's run for the tag rc, followed to the end, with its jobs. At each
     gate it says what to look at and where to approve, and waits."""
@@ -707,6 +717,7 @@ def release_run(rc, sha):
                 pre = gh_json("release", "view", rc, "--repo", REPO, "--json", "url", default={}) or {}
                 step("%s is a pre-release - waiting at %s" % (rc, gate))
                 say("the pre-release: %s" % (pre.get("url") or rc))
+                say("its assurance:   %s" % assurance_of(rc, jobs(run_)))
                 say("approve it:      %s  >  Review deployments  >  release  >  Approve and deploy" % run_.get("url", ""))
                 say("(test the pre-release first: the run can wait up to 30 days. Ctrl+C here is safe - make release "
                     "picks this run up again)")

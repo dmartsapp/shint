@@ -43,7 +43,8 @@ def needs(**results):
         else:
             def ok(dep):
                 d = out[dep]["result"]
-                return d == "success" or (dep == "docker-hub" and d == "skipped" and part in ("release-files", "rc-gate"))
+                return d == "success" or (dep == "docker-hub" and d == "skipped" and part in ("release-files", "rc-gate")) \
+                    or (part == "approve" and dep == "assure-rc")
             r = "success" if all(ok(d) for d in ns.NEEDS_OF[part]) else "skipped"
         out[part] = {"result": r, "outputs": {}}
     out["verify-tag"]["outputs"] = {"tag": "v4.5.0", "version": "4.5.0", "minor": "4.5", "major": "4"}
@@ -527,6 +528,155 @@ class AnnouncementTests(unittest.TestCase):
         gh, calls = self.fake_discussions(categories=("General",))
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertIsNone(ns.announce_in_discussions(gh, REPO, "v4.0.6", "body"))
+
+
+class AssuranceTests(unittest.TestCase):
+    """The rc's own announcement, and the assurance report under each announcement."""
+
+    REPORT = "# shint {tag} - release assurance report\n\n**Result: PASS** - every check below passed.\n\n## Summary\n\n| Check | Result |\n|---|---|\n"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        with open(os.path.join(self.dir, "CHANGELOG.md"), "w") as f:
+            f.write(CHANGELOG.replace("## v4.0.6 ", "## v4.5.0 "))
+        os.mkdir(os.path.join(self.dir, "releases"))
+        with open(os.path.join(self.dir, "releases", TAG + ".md"), "w") as f:
+            f.write("# shint v4.5.0 - released\n\nSummary: Two wrong answers fixed\n")
+        os.mkdir(os.path.join(self.dir, "assurance"))
+
+    def report(self, tag):
+        with open(os.path.join(self.dir, "assurance", "shint-%s-assurance.md" % tag), "w") as f:
+            f.write(self.REPORT.format(tag=tag))
+
+    def env(self, n):
+        n["verify-tag"]["outputs"]["rc"] = "v4.5.0-rc.2"
+        if n["rc-gate"]["result"] == "success":
+            n["rc-gate"]["outputs"] = {"url": "https://github.com/dmartsapp/shint/releases/tag/v4.5.0-rc.2"}
+        return {"REPO": REPO, "TAG": TAG, "SHA": SHA, "RUN_ID": "9", "NEEDS": json.dumps(n), "ANNOUNCE_DISCUSSIONS": "1",
+                "CHANGELOG": os.path.join(self.dir, "CHANGELOG.md"), "RELEASES_DIR": os.path.join(self.dir, "releases"),
+                "ASSURANCE_DIR": os.path.join(self.dir, "assurance")}
+
+    def fake(self, existing=(), comments=()):
+        """A gh that keeps the discussions made and the comments added or updated."""
+        seen = {"created": [], "added": [], "updated": []}
+
+        def field(args, name):
+            return next(a for a in args if a.startswith(name + "="))[len(name) + 1:]
+
+        def gh(args):
+            if args[:2] != ["api", "graphql"]:
+                raise RuntimeError("not needed")
+            query = field(args, "query")
+            if "createDiscussion" in query:
+                seen["created"].append((field(args, "title"), field(args, "body")))
+                return {"data": {"createDiscussion": {"discussion": {"id": "D_new", "url": "https://github.com/dmartsapp/shint/discussions/99"}}}}
+            if "addDiscussionComment" in query:
+                seen["added"].append((field(args, "discussion"), field(args, "body")))
+                return {"data": {"addDiscussionComment": {"comment": {"url": "https://github.com/dmartsapp/shint/discussions/99#c1"}}}}
+            if "updateDiscussionComment" in query:
+                seen["updated"].append((field(args, "comment"), field(args, "body")))
+                return {"data": {"updateDiscussionComment": {"comment": {"url": "https://github.com/dmartsapp/shint/discussions/1#c7"}}}}
+            if "comments(" in query:
+                return {"data": {"node": {"comments": {"nodes": [{"id": "DC_7", "body": b, "url": "u"} for b in comments]}}}}
+            return {"data": {"repository": {"id": "R_1", "discussionCategories": {"nodes": [{"id": "C_1", "name": "Announcements"}]},
+                                            "discussions": {"nodes": [{"id": "D_old", "title": t, "url": "https://github.com/dmartsapp/shint/discussions/1"} for t in existing]}}}}
+        return gh, seen
+
+    def run_main(self, env, gh):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            result = ns.main(env, gh=gh, sleep=lambda s: None)
+        return result, out.getvalue()
+
+    def test_a_release_is_announced_with_its_report_under_it_and_its_rc_is_not(self):
+        self.report("v4.5.0")
+        self.report("v4.5.0-rc.2")   # the rc's report: never posted, the rc became the release
+        gh, seen = self.fake()
+        result, out = self.run_main(self.env(needs()), gh)
+        self.assertEqual(result, 0, out)
+        self.assertEqual([t for t, _ in seen["created"]], ["v4.5.0 released"])
+        self.assertEqual(len(seen["added"]), 1)
+        where, body = seen["added"][0]
+        self.assertEqual(where, "D_new")
+        self.assertTrue(body.startswith("<!-- shint-assurance-report v4.5.0 -->"))
+        self.assertIn("# shint v4.5.0 - release assurance report", body)
+        self.assertIn("(https://github.com/dmartsapp/shint/releases/download/v4.5.0/shint-v4.5.0-assurance.md)", body)
+        self.assertIn("`make assurance VERSION=4.5.0`", body)
+        self.assertNotIn("rc.2", body)
+        self.assertIn("The assurance report is under it", out)
+
+    def test_an_rc_that_was_not_released_is_announced_with_its_report(self):
+        self.report("v4.5.0-rc.2")
+        gh, seen = self.fake()
+        result, out = self.run_main(self.env(needs(approve="failure")), gh)
+        self.assertEqual(result, 0, out)
+        self.assertEqual(len(seen["created"]), 1)
+        title, body = seen["created"][0]
+        self.assertEqual(title, "v4.5.0-rc.2 pre-release")
+        self.assertTrue(body.startswith("**shint v4.5.0-rc.2 is out as a pre-release**: a release candidate for v4.5.0, to test - not the release. Two wrong answers fixed"))
+        self.assertIn("## What's new in v4.5.0", body)
+        self.assertIn("- **`ping` no longer reports a dead host as reachable.**", body)
+        self.assertIn("(https://github.com/dmartsapp/shint/releases/tag/v4.5.0-rc.2)", body)
+        self.assertIn("`go install github.com/dmartsapp/shint/v4@v4.5.0-rc.2`", body)
+        self.assertNotIn("docker pull", body)                     # the images are tagged with the release
+        self.assertEqual(len(seen["added"]), 1)
+        self.assertIn("# shint v4.5.0-rc.2 - release assurance report", seen["added"][0][1])
+        self.assertIn("releases/download/v4.5.0-rc.2/shint-v4.5.0-rc.2-assurance.json", seen["added"][0][1])
+
+    def test_nothing_is_announced_when_nothing_went_out(self):
+        for n in (needs(rc_gate="failure"), needs(ghcr="failure")):
+            gh, seen = self.fake()
+            result, out = self.run_main(self.env(n), gh)
+            self.assertEqual((seen["created"], seen["added"]), ([], []), out)
+
+    def test_a_rerun_updates_the_comment(self):
+        self.report("v4.5.0")
+        gh, seen = self.fake(existing=("v4.5.0 released",), comments=("Thanks!", "<!-- shint-assurance-report v4.5.0 -->\nold"))
+        result, out = self.run_main(self.env(needs()), gh)
+        self.assertEqual(result, 0, out)
+        self.assertEqual(seen["created"], [])
+        self.assertEqual(seen["added"], [])
+        self.assertEqual([c for c, _ in seen["updated"]], ["DC_7"])
+        self.assertIn("**Result: PASS**", seen["updated"][0][1])
+
+    def test_no_report_no_comment(self):
+        gh, seen = self.fake()
+        result, out = self.run_main(self.env(needs()), gh)
+        self.assertEqual(result, 0, out)
+        self.assertEqual(len(seen["created"]), 1)
+        self.assertEqual(seen["added"], [])
+        self.assertIn("No assurance report for v4.5.0", out)
+
+    def test_a_failed_report_does_not_stop_the_announcement(self):
+        # The release is out; its assurance job failing says so, and opens the issue.
+        n = needs(assure="failure")
+        self.assertEqual(ns.classify(n)[0], "published")
+        head = payload(n)["attachments"][0]["blocks"][0]["text"]["text"]
+        self.assertIn("%d of %d parts passed" % (len(ns.PARTS) - 1, len(ns.PARTS)), head)
+        self.assertIn("the release is out", head)
+        gh, seen = self.fake()
+        self.run_main(self.env(n), gh)
+        self.assertEqual([t for t, _ in seen["created"]], ["v4.5.0 released"])
+
+    def test_the_result_is_in_the_parts_line(self):
+        n = needs()
+        n["assure-rc"]["outputs"] = {"result": "PASS"}
+        n["assure"]["outputs"] = {"result": "INCOMPLETE"}
+        body = body_of(payload(n))
+        self.assertIn("*Assurance report on the rc*  ·  PASS", body)
+        self.assertIn("*Assurance report on the release*  ·  INCOMPLETE", body)
+
+    def test_a_long_report_is_cut_at_a_section(self):
+        report = "# shint v4.5.0 - release assurance report\n\n## Summary\n\nshort\n\n## Artifacts\n\n" + ("| x | y |\n" * 9000) + "\n## Reproduce\n\nz\n"
+        body = ns.assurance_comment("v4.5.0", report, "https://github.com/dmartsapp/shint/releases/download/v4.5.0")
+        self.assertLessEqual(len(body.encode("utf-8")), ns.COMMENT_LIMIT)
+        self.assertIn("## Summary", body)
+        self.assertNotIn("## Artifacts", body)                  # cut where the section that does not fit begins
+        self.assertIn("The rest of the report is in [shint-v4.5.0-assurance.md]", body)
+        short = ns.assurance_comment("v4.5.0", "# r\n\n## Summary\n", "https://x")
+        self.assertNotIn("The rest of the report", short)
 
 
 class RepositoryTests(unittest.TestCase):
