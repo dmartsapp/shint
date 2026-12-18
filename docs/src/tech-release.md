@@ -222,6 +222,27 @@ So `make release` starts the release run by pushing an rc tag - the build, then 
 
 **The documentation never hard-codes the current version.** A page that shows it - an install example, a tag list - writes `\{{version}}` (`{{version}}`), `\{{minor}}` (`{{minor}}`) or `\{{major}}` (`{{major}}`), and `docs/build.py` fills them in from `main.go`, so a release edits no page. The Go release shint is built with is the same: `\{{go}}` (`{{go}}`), from `go.mod`'s `go` line, so moving to a new Go edits no page either. A backslash keeps one literally: `\\{{version}}`.
 
+## Release assurance
+
+`make assurance VERSION=X.Y.Z` checks a published release the way someone outside the project would - a security team that wants to check it without taking our word for it - and writes down what it found, in `shint-vX.Y.Z-assurance.md` (for people) and `shint-vX.Y.Z-assurance.json` (for tools). It is read-only: it downloads the release from GitHub and changes nothing there or in the clone it runs in (the git refs it needs live under `refs/assurance/` and are removed at the end). `.github/scripts/assurance.py` does it; `test_assurance.py` tests its logic in `make check`.
+
+| Step | What it checks |
+|---|---|
+| The commit | the tag's commit, and that every binary says it was built from it, unmodified - the version string it carries, and Go's build information (`vcs.revision`, `vcs.modified`) |
+| Checksums | every binary and package against its `.sha256`, `SHA256SUMS` (from v4.6.0) and the SHA-256 GitHub recorded at upload |
+| Attestations | every one, with `gh attestation verify --signer-workflow dmartsapp/shint/.github/workflows/release.yaml --source-digest <commit> --deny-self-hosted-runners`: each binary's provenance and both SBOMs, each package's provenance - from v4.6.0 against `shint.intoto.jsonl`, earlier releases against GitHub's attestation store |
+| Rebuilt | every binary built again from the commit, with the Go version and settings its build information records and the version string it carries, and compared byte for byte |
+| Signed check report | the report `make attest` put on the commit: its SSH signature against `.github/allowed_signers` on `main`, the tree, every stage passed, its log when one was kept (and the copy in `shint.reports.zip`); and whether the key is one of the signer's SSH signing keys on GitHub |
+| SBOMs | each binary's CycloneDX and SPDX SBOM is the one its attestation carries |
+| Vulnerabilities | the `govulncheck` report that gated the release, and `govulncheck -mode=binary` run now on the released `shint.linux.amd64` |
+| Exceptions | whatever did not pass, and every `#nosec` and `nolint` comment in the commit's Go code, with the reason written beside it |
+
+The result is **PASS** (exit status 0) when every check passed, **FAIL** when one did not and **INCOMPLETE** when one could not run - `gh` or `govulncheck` missing, say (both 1). It needs git, Go 1.21 or newer (it fetches the release's Go version when the one installed differs), the GitHub CLI signed in, `ssh-keygen`, and `govulncheck` for the last step. `OUT=dir` says where the report goes; `ASSURANCE_ARGS` passes `--only <file>` (repeatable), `--no-rebuild` or `--no-vulncheck`.
+
+**The binaries are reproducible.** Built again from the tagged commit, with the same Go and settings, each is identical to the released one, byte for byte - on any machine: the release's Linux, Windows, BSD, AIX and Android binaries rebuild identically on a Mac. The one input that is not in the commit is the build time in the version string (see above), so it is read from the released binary. The report's Reproduce section gives each binary's exact `go build` line.
+
+**Not covered:** the Linux packages are checked by checksum and attestation but not rebuilt; the Docker images are not checked (`gh attestation verify oci://<image> --repo dmartsapp/shint` does that); and what shint does not do is in [LIMITATIONS.md](https://github.com/dmartsapp/shint/blob/main/LIMITATIONS.md).
+
 ## Generated parts of the README
 
 Some of what the README links to - `LIMITATIONS.md` and `ROADMAP.md`, sections of the README itself until v4.6.0 - and the [Limitations](limitations.md) page change with every release, and after v4.5.0 none of those changes were made: the platform table still said v4.4.0, the planned rows described old plans, the Limitations page listed three bugs v4.5.0 had fixed, and Homebrew sat under "Later" ([#134](https://github.com/dmartsapp/shint/issues/134)). So those parts are no longer written by hand. `.github/scripts/readme-generate.py` (`make readme`) writes them from where the facts are kept:
