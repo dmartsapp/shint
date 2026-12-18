@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="468" viewBox="0 0 760 468" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<title>dmartsapp colour palette, proposed: primary #156479, secondary #a88aa2, accent #b1c07c</title>
+<rect width="760" height="468" rx="12" fill="#ffffff"/>
+<text x="24" y="36" font-size="17" fill="#1f2328" font-weight="bold" text-anchor="start">dmartsapp colour palette - proposed (version D)</text>
+<text x="24" y="58" font-size="13" fill="#59636e" font-weight="normal" text-anchor="start">Hues from the name: 193, 313 and 73 degrees. Saturation and lightness by role.</text>
+<rect x="24" y="76" width="230.667" height="104" rx="8" fill="#156479"/>
+<text x="36" y="98" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="start">primary  193°</text>
+<text x="36" y="116" font-size="13" fill="#ffffff" font-weight="normal" text-anchor="start">#156479</text>
+<text x="36" y="134" font-size="13" fill="#ffffff" font-weight="normal" text-anchor="start">hsl(193, 70%, 28%)</text>
+<text x="36" y="152" font-size="13" fill="#ffffff" font-weight="normal" text-anchor="start">6.7:1 on white</text>
+<rect x="264.667" y="76" width="230.667" height="104" rx="8" fill="#a88aa2"/>
+<text x="276.667" y="98" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start">secondary  313°</text>
+<text x="276.667" y="116" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start">#a88aa2</text>
+<text x="276.667" y="134" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start">hsl(313, 15%, 60%)</text>
+<text x="276.667" y="152" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start">3.1:1 on white</text>
+<rect x="505.333" y="76" width="230.667" height="104" rx="8" fill="#b1c07c"/>
+<text x="517.333" y="98" font-size="13" fill="#1f2328" font-weight="bold" text-anchor="start">accent  73°</text>
+<text x="517.333" y="116" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start">#b1c07c</text>
+<text x="517.333" y="134" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start">hsl(73, 35%, 62%)</text>
+<text x="517.333" y="152" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start">2.0:1 on white</text>
+<text x="24" y="210" font-size="12" fill="#59636e" font-weight="normal" text-anchor="start">As seen with protanopia</text>
+<rect x="24" y="218" width="230.667" height="30" rx="6" fill="#57617a"/>
+<rect x="264.667" y="218" width="230.667" height="30" rx="6" fill="#8a90a3"/>
+<rect x="505.333" y="218" width="230.667" height="30" rx="6" fill="#c8b977"/>
+<text x="24" y="272" font-size="12" fill="#59636e" font-weight="normal" text-anchor="start">As seen with deuteranopia</text>
+<rect x="24" y="280" width="230.667" height="30" rx="6" fill="#4a5879"/>
+<rect x="264.667" y="280" width="230.667" height="30" rx="6" fill="#9094a1"/>
+<rect x="505.333" y="280" width="230.667" height="30" rx="6" fill="#c7b97f"/>
+<text x="24" y="334" font-size="12" fill="#59636e" font-weight="normal" text-anchor="start">As seen with tritanopia</text>
+<rect x="24" y="342" width="230.667" height="30" rx="6" fill="#006b6b"/>
+<rect x="264.667" y="342" width="230.667" height="30" rx="6" fill="#ab8b92"/>
+<rect x="505.333" y="342" width="230.667" height="30" rx="6" fill="#b7b9af"/>
+<text x="24" y="400" font-size="12" fill="#59636e" font-weight="normal" text-anchor="start">In use</text>
+<text x="24" y="433" font-size="15" fill="#156479" font-weight="bold" text-anchor="start">A link or heading</text>
+<rect x="174" y="414" width="84" height="30" rx="6" fill="#156479"/>
+<text x="216" y="434" font-size="14" fill="#ffffff" font-weight="normal" text-anchor="middle">Button</text>
+<rect x="274" y="416" width="56" height="26" rx="13" fill="#a88aa2"/>
+<text x="302" y="434" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle">tag</text>
+<rect x="342" y="416" width="56" height="26" rx="13" fill="#b1c07c"/>
+<text x="370" y="434" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="middle">new</text>
+<rect x="414" y="414" width="230" height="30" rx="8" fill="#ffffff" stroke="#a88aa2" stroke-width="2"/>
+<text x="426" y="434" font-size="13" fill="#1f2328" font-weight="normal" text-anchor="start">a card with a secondary border</text>
+</svg>

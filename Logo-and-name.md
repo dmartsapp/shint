@@ -21,6 +21,8 @@ They are vector files: scale them to any size.
 | Dark green, the fold | `#1f6400` |
 | Hexagon | `#ffffff`, outlined in `#000000` |
 
+The organisation's own palette, under consideration, is on [Colour palette](Colour-palette).
+
 ## Using the name and logo
 
 shint's code is under the [MIT license](https://github.com/dmartsapp/shint/blob/main/LICENSE); **the shint name and logo are not covered by it.** You may use them to refer to shint: in articles, talks, package listings and links to the project.
