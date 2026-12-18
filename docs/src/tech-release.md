@@ -209,7 +209,7 @@ What each kind of push starts (see [CI/CD workflows](tech-ci.md)):
 | Releases folded into another | The working page's **`Includes:`** (`--folded`) | Their rows become `Shipped in vX.Y.Z` |
 | The sprint window of a coming release | The GitHub **milestones** (their due date, two weeks back) | `Nov 2 - Nov 15` follows the milestone |
 | A command the Commands table lacks | The binary's own `--help` | A row with the command's short description, for a human to complete |
-| What every README must have | The script | The tagline's expansion, the badge row **with the donate button**, and the support line at the bottom are put back if missing |
+| What every README must have | The script | The tagline's expansion, the badge row **with the donate button**, and the support line at the bottom are put back if missing. The row has no Release badge (2026-12-18): it shows the last Release run, and a release candidate that is not released ends its run red, so it said *failing* with nothing wrong |
 
 It **warns and never guesses** about what it cannot know: a row that says Released but has no tag, a release still planned although a later one shipped, a release that came out ahead of its sprint window, and - without a summary - a row whose text was written as a plan. It is idempotent - a second run changes nothing - and it fails closed: a README without the Roadmap table, or with a different shape, is refused rather than guessed at.
 
