@@ -1,1 +1,24 @@
-Welcome to the shint wiki!
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/dmartsapp/shint/assets/shint-logo.svg" alt="shint logo: a white hexagon with a green &gt;_ prompt" width="140"></p>
+
+# The shint wiki
+
+shint is the network checks you run every day, in one small program: ports, ping, HTTP, TLS certificates, DNS, sockets, throughput and disks. One file for Linux, macOS, Windows and the BSDs, with JSON output, and it never needs root.
+
+**This wiki is for what changes between releases.** The [documentation](https://shint.dmarts.app/) is the reference for the released version: every command, flag and output, installation, and how the project is built and released. It is versioned with the code and checked at every release, so the wiki never repeats it. Here you find what moves faster or serves other readers:
+
+| Page | For |
+|---|---|
+| [Known issues](Known-issues) | Bugs in the current release, and how to work around them until the fix ships |
+| [shint in CI and automation](shint-in-CI-and-automation) | GitHub Actions, GitLab CI, Kubernetes, Docker, cron and Ansible |
+| [Packaging shint](Packaging-shint) | Package maintainers: where shint is packaged, building and verifying a release |
+| [Logo and name](Logo-and-name) | The logo files and colours, and how you may use them |
+
+## Quick links
+
+- [Documentation](https://shint.dmarts.app/) and [installation](https://shint.dmarts.app/docs/install.html)
+- [Latest release](https://github.com/dmartsapp/shint/releases/latest) and the [changelog](https://github.com/dmartsapp/shint/blob/main/CHANGELOG.md)
+- [Roadmap](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md): new features every three months, fixes as soon as they are ready
+- [Discussions](https://github.com/dmartsapp/shint/discussions) for questions and ideas, [issues](https://github.com/dmartsapp/shint/issues) for bugs
+- [Security policy](https://github.com/dmartsapp/shint/blob/main/SECURITY.md): report a vulnerability privately, not in an issue
+
+The wiki is edited by the maintainers. To suggest a change, start a [discussion](https://github.com/dmartsapp/shint/discussions).

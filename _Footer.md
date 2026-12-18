@@ -1,0 +1,1 @@
+[Documentation](https://shint.dmarts.app/) · [Discussions](https://github.com/dmartsapp/shint/discussions) · [Report a bug](https://github.com/dmartsapp/shint/issues/new) · [Report a vulnerability](https://github.com/dmartsapp/shint/blob/main/SECURITY.md)
