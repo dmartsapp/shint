@@ -12,7 +12,9 @@ in line with these sources of truth, changing nothing else:
                                    (the date in the tagger's own timezone), and a version
                                    without a row gets one, in version order;
   * CHANGELOG.md                 - the text of a new row: the section's opening sentence;
-  * the GitHub MILESTONES        - the sprint window of a release still to come
+  * the GitHub MILESTONES        - the window of a release still to come: the two weeks
+                                   that end on its due date, or - for a feature release
+                                   from v4.7.0 on - the three months that do (see window_start)
                                    (optional: --milestones FILE, the JSON of
                                    `gh api repos/OWNER/REPO/milestones?state=all`);
   * the binary's own --help      - a command the README's Commands table lacks gets a row
@@ -26,7 +28,7 @@ It also puts back what the README must always have (the tagline's expansion, the
 badge row - donate button included - and the support line at the bottom), and
 WARNS - never "fixes" - what it cannot know: a row that says Released but has no
 tag, a release still planned although a later one shipped, a release that came out
-ahead of its sprint window. A release that never came out on its own is written
+ahead of its window. A release that never came out on its own is written
 "Shipped in v4.2.0" in the Sprint column (by a person: the script cannot know); that is
 a finished row, and the script only checks that the tag it names exists.
 
@@ -48,7 +50,7 @@ Options:
                      (releases/vX.Y.Z.md), replacing a plan's wording without a warning
   --folded vA.B.C,.. with --tag: releases folded into this one; their rows become
                      "Shipped in vX.Y.Z" (make release reads them from releases/vX.Y.Z.md)
-  --milestones FILE  milestones JSON, for sprint windows and "ahead of schedule" notes
+  --milestones FILE  milestones JSON, for release windows and "ahead of schedule" notes
   --help-file FILE   the output of `shint --help`, for the Commands table
   --plans FILE       the open milestones' plans: JSON [{"title": "v4.7.0", "summary": ..., "link": ...,
                      "url": ..., "due_on": ...}] - summary and link may be null
@@ -90,6 +92,7 @@ ROADMAP_HEADINGS = ("# Roadmap", "## Roadmap")
 ROADMAP_FILE = "ROADMAP.md"
 
 SPRINT_DAYS = 14          # a sprint window is the two weeks that end on the milestone's due date
+QUARTERLY_FROM = (4, 7, 0)  # from v4.7.0 a feature release comes out every three months (owner, 2026-12-18)
 LATER = 10 ** 9
 X = 10 ** 6               # "v4.5.x" sorts after every numbered v4.5.N
 
@@ -340,14 +343,26 @@ def ensure_support_line(lines, changes):
     changes.append("The support (donate) line is back at the bottom.")
 
 
-def sprint_text(due):
-    return "%s - %s" % (nice(due - datetime.timedelta(days=SPRINT_DAYS - 1)), nice(due))
+def window_start(version, due):
+    """The first day of a planned release's window. A feature release (vX.Y.0) from v4.7.0 on
+    comes out every three months: its window is the three calendar months that end with its due
+    date's month (due Mar 31: Jan 1 - Mar 31). Before v4.7.0, and for every patch release, it is
+    the two-week sprint that ends on the due date."""
+    if version >= QUARTERLY_FROM and version[2] == 0:
+        month = due.month - 2
+        year = due.year - (1 if month < 1 else 0)
+        return datetime.date(year, month + 12 if month < 1 else month, 1)
+    return due - datetime.timedelta(days=SPRINT_DAYS - 1)
+
+
+def sprint_text(version, due):
+    return "%s - %s" % (nice(window_start(version, due)), nice(due))
 
 
 def reconcile_roadmap(lines, tags, changelog, milestones, only_tag, changes, warnings, summary=None, folded=(), plans=None):
     table = Table(lines, ROADMAP_HEADINGS)
     if len(table.header) != 3:
-        raise Unreadable("the Roadmap table should have three columns (Release, Sprint, What it brings)")
+        raise Unreadable("the Roadmap table should have three columns (Release, When, What it brings)")
     numbered = [version_of(r[0]) for r in table.rows if version_of(r[0])]
     if not numbered:
         raise Unreadable("the Roadmap table has no '**vX.Y.Z**' rows")
@@ -421,15 +436,15 @@ def reconcile_roadmap(lines, tags, changelog, milestones, only_tag, changes, war
             changes.append("**%s** is marked %s (it was planned for %s)." % (name, want, table.rows[i][1]))
             table.rows[i][1] = want
 
-    # planned rows follow their milestones' sprint windows
+    # planned rows follow their milestones' windows
     for row in table.rows:
         version = version_of(row[0])
         if not version or version[2] == X or is_done(row[1]):
             continue
         due = milestones.get(label(version))
-        if due and row[1] != sprint_text(due):
-            changes.append("**%s**: the sprint window follows its milestone (%s -> %s)." % (label(version), row[1], sprint_text(due)))
-            row[1] = sprint_text(due)
+        if due and row[1] != sprint_text(version, due):
+            changes.append("**%s**: the window follows its milestone (%s -> %s)." % (label(version), row[1], sprint_text(version, due)))
+            row[1] = sprint_text(version, due)
 
     # planned releases follow their open milestones (#134): a row for each, its text the
     # release's Summary:, linked to its working page while the release branch exists
@@ -444,7 +459,7 @@ def reconcile_roadmap(lines, tags, changelog, milestones, only_tag, changes, war
             if i is None:
                 where = " ([milestone](%s))" % plan["url"] if plan["url"] else ""
                 text = plan["summary"] or "Planned%s." % where
-                insert(version, [first, sprint_text(plan["due"]) if plan["due"] else "Not scheduled", cell_text(text)])
+                insert(version, [first, sprint_text(version, plan["due"]) if plan["due"] else "Not scheduled", cell_text(text)])
                 changes.append("Row added for **%s**, from its milestone." % name)
             else:
                 row = table.rows[i]
@@ -483,8 +498,8 @@ def reconcile_roadmap(lines, tags, changelog, milestones, only_tag, changes, war
             if version not in touched:
                 continue
             due = milestones.get(label(version))
-            if due and day < due - datetime.timedelta(days=SPRINT_DAYS - 1):
-                warnings.append("%s was released %d days ahead of its sprint window (%s)." % (label(version), (due - datetime.timedelta(days=SPRINT_DAYS - 1) - day).days, sprint_text(due)))
+            if due and day < window_start(version, due):
+                warnings.append("%s was released %d days ahead of its window (%s)." % (label(version), (window_start(version, due) - day).days, sprint_text(version, due)))
     return table.render(lines)
 
 

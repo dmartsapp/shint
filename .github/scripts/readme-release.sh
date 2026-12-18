@@ -79,7 +79,7 @@ if [ -z "$bin" ] && command -v go >/dev/null 2>&1 && [ -f go.mod ]; then
 fi
 if [ -n "$bin" ] && "$bin" --help > "$tmp/help.txt" 2>/dev/null; then help_args=(--help-file "$tmp/help.txt"); fi
 
-# the milestones, for the sprint windows
+# the milestones, for the release windows
 ms_args=()
 if [ -n "${MILESTONES_JSON:-}" ]; then
   ms_args=(--milestones "$MILESTONES_JSON")

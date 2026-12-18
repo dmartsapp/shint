@@ -189,6 +189,26 @@ class Roadmap(unittest.TestCase):
         self.assertIn("Not scheduled", row(new, "v5.0.0"))
         self.assertTrue(any("v4.3.0" in c and "milestone" in c for c in changes))
 
+    def test_from_v4_7_0_a_feature_release_window_is_three_months(self):
+        W = rr.window_start
+        self.assertEqual(W((4, 7, 0), D(2027, 3, 31)), D(2027, 1, 1))      # the quarter that ends with the due month
+        self.assertEqual(W((4, 8, 0), D(2027, 6, 30)), D(2027, 4, 1))
+        self.assertEqual(W((5, 0, 0), D(2027, 9, 30)), D(2027, 7, 1))
+        self.assertEqual(W((4, 9, 0), D(2028, 1, 31)), D(2027, 11, 1))     # across a new year
+        self.assertEqual(W((4, 9, 0), D(2028, 2, 29)), D(2027, 12, 1))
+        self.assertEqual(W((4, 7, 1), D(2027, 4, 14)), D(2027, 4, 1))      # a patch release keeps two weeks
+        self.assertEqual(W((4, 6, 0), D(2026, 12, 24)), D(2026, 12, 11))   # before v4.7.0: two weeks
+        self.assertEqual(rr.sprint_text((4, 7, 0), D(2027, 3, 31)), "Jan 1 - Mar 31")
+
+    def test_a_quarterly_row_follows_its_milestone(self):
+        text = OLD.replace("| **v4.3.0** | Nov 2 - Nov 15 | tls |", "| **v4.3.0** | Nov 2 - Nov 15 | tls |\n| **v4.7.0** | Feb 1 - Feb 14 | inspect |\n| **v4.7.1** | Not scheduled | fixes |")
+        new, changes, _ = run(text=text, milestones={"v4.7.0": D(2027, 3, 31), "v4.7.1": D(2027, 4, 14)})
+        self.assertEqual(row(new, "v4.7.0"), "| **v4.7.0** | Jan 1 - Mar 31 | inspect |")
+        self.assertEqual(row(new, "v4.7.1"), "| **v4.7.1** | Apr 1 - Apr 14 | fixes |")
+        self.assertTrue(any("v4.7.0" in c and "Feb 1 - Feb 14 -> Jan 1 - Mar 31" in c for c in changes), changes)
+        again, more, _ = run(text=new, milestones={"v4.7.0": D(2027, 3, 31), "v4.7.1": D(2027, 4, 14)})
+        self.assertEqual(again, new)                                        # idempotent
+
     def test_warnings_for_what_cannot_be_known(self):
         tags = {"v4.0.4": D(2026, 9, 20), "v4.2.0": D(2026, 9, 21)}
         text = OLD.replace("| **v4.3.0** | Nov 2 - Nov 15 | tls |", "| **v4.3.0** | Released Nov 15 | tls |")
@@ -196,7 +216,7 @@ class Roadmap(unittest.TestCase):
         joined = "\n".join(warnings)
         self.assertIn("**v4.3.0** is marked Released but there is no tag", joined)
         self.assertIn("**v4.1.0** is still planned although v4.2.0 has been released", joined)
-        self.assertIn("v4.2.0 was released 28 days ahead of its sprint window (Oct 19 - Nov 1)", joined)
+        self.assertIn("v4.2.0 was released 28 days ahead of its window (Oct 19 - Nov 1)", joined)
 
     def test_a_release_folded_into_a_later_one_is_finished_and_not_flagged(self):
         text = OLD.replace("| **v4.1.0** | Oct 5 - Oct 18 | web --timing, wol |", "| **v4.1.0** | Shipped in v4.2.0 | web --timing, wol |")
@@ -217,9 +237,9 @@ class Roadmap(unittest.TestCase):
 
     def test_the_ahead_of_schedule_note_appears_once_not_on_every_run(self):
         once, _, first = run(milestones={"v4.2.0": D(2026, 11, 1)})
-        self.assertTrue(any("ahead of its sprint window" in w for w in first))
+        self.assertTrue(any("ahead of its window" in w for w in first))
         _, _, second = rr.reconcile(once, TAGS, changelog(), {"v4.2.0": D(2026, 11, 1)})
-        self.assertFalse(any("ahead of its sprint window" in w for w in second), second)
+        self.assertFalse(any("ahead of its window" in w for w in second), second)
 
     def test_no_tag_warnings_when_no_tags_are_known(self):
         _, _, warnings = run(tags={})

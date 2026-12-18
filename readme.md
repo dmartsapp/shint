@@ -45,7 +45,7 @@ Direct downloads for every platform, checksums and signed attestations, and how 
 ## More
 
 - [Limitations](LIMITATIONS.md) - what shint deliberately does not do, and which builds have been tested where
-- [Roadmap](ROADMAP.md) - a release every two weeks, and what comes next
+- [Roadmap](ROADMAP.md) - new features every three months, fixes as soon as they are ready, and what comes next
 - [Security](SECURITY.md) - privacy, reporting a vulnerability, the daily vulnerability check, SBOMs
 - [Changelog](CHANGELOG.md)
 
