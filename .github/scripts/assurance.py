@@ -701,11 +701,11 @@ def render(res):
     w("**Result: %s** - %s." % (v["result"], head[v["result"]]))
     w("")
     g = res["generator"]
-    w("Made %s by `make assurance VERSION=%s` (shint `%s`)%s on %s with %s and %s. "
+    w("Made %s by `make assurance VERSION=%s` (shint `%s`) on %s with %s and %s%s. "
       "Anyone can make it again: see [Reproduce](#reproduce)." % (
-          res["generated"].replace("T", " ").replace("Z", " UTC"), res["version"], short(g["script_commit"]),
-          " in the Release workflow's [run](%s), the moment the release went live" % g["run"] if g.get("run") else "", g["host"],
-          (g["go"] or "no go").replace("go version ", ""), (g["gh"] or "no gh").split(" (")[0]))
+          res["generated"].replace("T", " ").replace("Z", " UTC"), res["version"], short(g["script_commit"]), g["host"],
+          (g["go"] or "no go").replace("go version ", ""), (g["gh"] or "no gh").split(" (")[0],
+          ", in the Release workflow's [run](%s) the moment the release went live" % g["run"] if g.get("run") else ""))
     w("")
     w("## Summary")
     w("")

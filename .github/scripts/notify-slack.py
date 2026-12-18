@@ -566,8 +566,9 @@ def assurance_comment(tag, report, files_url):
     head = "\n".join([
         ASSURANCE_MARK % tag,
         "**The release assurance report for %s**, made by the Release workflow the moment it went live. It is also on "
-        "the release, as [%s](%s/%s) and, for tools, [%s](%s/%s). `make assurance VERSION=%s` in a clone of the "
-        "repository makes it again, on your own machine." % (tag, md, files_url, md, js, files_url, js, tag.lstrip("v")),
+        "the %s, as [%s](%s/%s) and, for tools, [%s](%s/%s). `make assurance VERSION=%s` in a clone of the "
+        "repository makes it again, on your own machine." % (tag, "pre-release" if "-rc." in tag else "release",
+                                                              md, files_url, md, js, files_url, js, tag.lstrip("v")),
         "", "---", "", ""])
     body = head + report.strip() + "\n"
     if len(body.encode("utf-8")) <= COMMENT_LIMIT:

@@ -604,6 +604,7 @@ class AssuranceTests(unittest.TestCase):
         self.assertIn("# shint v4.5.0 - release assurance report", body)
         self.assertIn("(https://github.com/dmartsapp/shint/releases/download/v4.5.0/shint-v4.5.0-assurance.md)", body)
         self.assertIn("`make assurance VERSION=4.5.0`", body)
+        self.assertIn("It is also on the release, as", body)
         self.assertNotIn("rc.2", body)
         self.assertIn("The assurance report is under it", out)
 
@@ -624,6 +625,7 @@ class AssuranceTests(unittest.TestCase):
         self.assertEqual(len(seen["added"]), 1)
         self.assertIn("# shint v4.5.0-rc.2 - release assurance report", seen["added"][0][1])
         self.assertIn("releases/download/v4.5.0-rc.2/shint-v4.5.0-rc.2-assurance.json", seen["added"][0][1])
+        self.assertIn("It is also on the pre-release, as", seen["added"][0][1])
 
     def test_nothing_is_announced_when_nothing_went_out(self):
         for n in (needs(rc_gate="failure"), needs(ghcr="failure")):

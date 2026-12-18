@@ -548,9 +548,9 @@ A vulnerability counts when shint's code calls the vulnerable function; one only
 | Vulnerabilities, Security-Policy, License, Dependency-Update-Tool | 10 | No open advisories; `SECURITY.md`; MIT; `.github/dependabot.yml` | - |
 | Fuzzing | 10 | The [fuzz tests](tech-testing.md#fuzz-tests) | - |
 | Maintained, Packaging | 10 | Commits and issues every week; the release workflow publishes packages and images | - |
-| Signed-Releases | 2 | Of the last five releases, pre-releases included, only v4.6.0-rc.4 has provenance (`shint.intoto.jsonl`); from v4.6.0 every release has it, so it rises with each one | [#144](https://github.com/dmartsapp/shint/issues/144), v4.7.0: confirm, and immutable releases |
-| SAST | 0 | CodeQL runs as GitHub's default setup, which Scorecard cannot see: it looks for a code-scanning workflow file, or checks on merged pull requests | [#143](https://github.com/dmartsapp/shint/issues/143), v4.7.0: CodeQL from a workflow file |
-| CII-Best-Practices | 0 | No [OpenSSF Best Practices](https://www.bestpractices.dev) badge yet - a questionnaire the maintainer fills in | [#145](https://github.com/dmartsapp/shint/issues/145), v4.7.0: the passing level |
+| Signed-Releases | 2 | Of the last five releases, pre-releases included, only v4.6.0-rc.4 has provenance (`shint.intoto.jsonl`); from v4.6.0 every release has it, so it rises with each one | [#144](https://github.com/dmartsapp/shint/issues/144), waiting (the pipeline is frozen): confirm, and immutable releases |
+| SAST | 0 | CodeQL runs as GitHub's default setup, which Scorecard cannot see: it looks for a code-scanning workflow file, or checks on merged pull requests | [#143](https://github.com/dmartsapp/shint/issues/143), waiting (the pipeline is frozen): CodeQL from a workflow file |
+| CII-Best-Practices | 0 | No [OpenSSF Best Practices](https://www.bestpractices.dev) badge yet - a questionnaire the maintainer fills in | [#145](https://github.com/dmartsapp/shint/issues/145), waiting (the pipeline is frozen): the passing level |
 | Branch-Protection | 3 | `main` refuses force-pushes and deletion; the next tier wants every change approved in a pull request | None: one maintainer |
 | Code-Review | 0 | Changes reach `main` without a second person's approval | None: one maintainer |
 | Contributors | 0 | Counts the organisations contributors come from | None |
