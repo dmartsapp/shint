@@ -76,6 +76,22 @@ UDP has no handshake, so `probeUDP` uses a *connected* UDP socket and reads the 
 
 The interface names a user types are the weak point - `Ethernet 2` on Windows, long names on Solaris - so a name that does not exist is never just "no": it is a failed check that lists the names that do, the same message `ip <name>` and `ip arp <name>` give (`lib.NoSuchInterface`).
 
+## Never root
+
+Decided on 2026-09-20. shint runs as a normal user on every system it supports, and nothing added to it may need root or administrator rights, raw sockets or packet capture. A tool for everyday checks has to run wherever the person checking is - a laptop, a CI runner, a server they do not administer, a container with no extra capabilities - and a check that needs root is one that many of them cannot run, or should not have to trust with root.
+
+What it costs is everything that needs raw packets: SYN and UDP port scans, OS and version detection, packet capture, and traceroute, which was dropped for this reason ([#67](https://github.com/dmartsapp/shint/issues/67) explores which path diagnostics can be done without privileges). One command meets the rule from the other side: `ping` on FreeBSD, NetBSD, OpenBSD, DragonFly, Solaris, illumos and AIX, where the system allows ICMP echo only through a raw socket. There it works when run as root, as the system's own `ping` does, and a normal user gets `protocol not supported` ([ping](ping.md#permissions)). shint never asks for root itself. See [Limitations](limitations.md).
+
+## Its own network library: go-net
+
+Decided on 2026-11-18 ([#70](https://github.com/dmartsapp/shint/issues/70)), released with v4.5.0 on 2026-12-12. shint's low-level networking - ping, TCP connect checks, UDP probes, HTTP requests with their timing, DNS questions, and the interfaces, routes and neighbours that `ip` and `--interface` read - lives in [go-net](https://github.com/dmartsapp/go-net), a library this project maintains, not inside shint's commands. go-net is go-ping renamed and repurposed: until v4.5.0 it was a ping library, and the rest was shint's own code.
+
+- **One place for the network code.** Each command used to carry its own: dialing, the port checks, the DNS client. In go-net each is written once and tested once, and a fix reaches every command that uses it. Three long-standing `ping` bugs were fixed on the way in: `--timeout` now bounds the name lookup ([#14](https://github.com/dmartsapp/shint/issues/14)), `Ctrl+C` prints the statistics ([#25](https://github.com/dmartsapp/shint/issues/25)), and `--interface` works on `ping`.
+- **Checks that return data, not lines.** A library's API is a contract: typed results, no printing, cancellation through a context. That is what one result shape for every command ([#47](https://github.com/dmartsapp/shint/issues/47)) and `inspect` ([#110](https://github.com/dmartsapp/shint/issues/110)) need - checks whose answers shint can combine, not text to parse.
+- **Shared with theLB.** The interface, route and neighbour code began in shint and now also serves [theLB](https://github.com/dmartsapp/thelb), this project's load balancer, from the same modules.
+
+What it costs: a second repository to release, and a public API that must stay compatible. Each go-net module is versioned on its own, so shint takes a new version only when it needs one, and go-net's CI checks every change against the published API.
+
 ## Checking, not reconnaissance
 
 shint is for checking infrastructure you are responsible for. Any network tool can be pointed elsewhere. Skilled attackers have far better tools already, so shint is no help to them. The realistic risk is a well-meaning user sweeping a network that is not theirs. The rule for features, decided on 2026-11-18 ([#106](https://github.com/dmartsapp/shint/issues/106)):
