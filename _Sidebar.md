@@ -5,6 +5,7 @@
 - [Packaging shint](Packaging-shint)
 - [Logo and name](Logo-and-name)
 - [Decisions](Decisions)
+- [Module history](Module-history)
 
 **Elsewhere**
 
