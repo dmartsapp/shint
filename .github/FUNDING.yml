@@ -1,5 +1,5 @@
-# The Sponsor button at the top of the repository (Settings > General > Features > Sponsorships).
-# PayPal, the same link as the README's footer. Once a GitHub Sponsors profile is approved,
-# add a line:  github: farhansabbir
+# The Sponsor button at the top of the repository (Settings > General > Features > Sponsorships):
+# GitHub Sponsors for dmartsapp, and PayPal - the README footer's link.
+github: dmartsapp
 custom:
   - https://www.paypal.com/paypalme/farhanssiddique
