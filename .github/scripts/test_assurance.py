@@ -9,6 +9,7 @@ network and GitHub; run make assurance VERSION=X.Y.Z for those.
 """
 import importlib.util
 import os
+import subprocess
 import tempfile
 import unittest
 
@@ -120,6 +121,41 @@ class Build(unittest.TestCase):
         info["GoVersion"] = "go1.27.5 X:nocoverageredesign"
         self.assertEqual(A.build_plan(info)["go"], "go1.27.5")
 
+    def test_plan_keeps_the_module_version(self):
+        info = settings()
+        info["Main"] = {"Path": "github.com/dmartsapp/shint/v4", "Version": "v4.6.0-rc.6"}
+        self.assertEqual(A.build_plan(info)["module_version"], "v4.6.0-rc.6")
+        self.assertEqual(A.build_plan(settings())["module_version"], "")
+
+    def test_module_tag_is_the_tag_the_build_saw(self):
+        for v in ("v4.6.0-rc.6", "v4.6.0", "v4.6.10-beta.1"):
+            self.assertEqual(A.module_tag(v), v)
+        # no tag on the commit: Go wrote (devel), a pseudo-version or a dirty mark
+        for v in ("", None, "(devel)", "v4.6.1-0.20261218154224-5718f6b5620d", "v4.6.0-rc.6.0.20261218154224-5718f6b5620d",
+                  "v4.0.0-20261218154224-5718f6b5620d", "v4.6.0+dirty", "4.6.0"):
+            self.assertIsNone(A.module_tag(v), v)
+
+    def test_build_tree_has_the_commit_and_only_the_tag_the_build_saw(self):
+        g = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgSign=false", "-c", "tag.gpgSign=false"]
+        with tempfile.TemporaryDirectory() as d:
+            repo = os.path.join(d, "repo")
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            for n in ("one", "two"):
+                open(os.path.join(repo, n), "w").write(n)
+                subprocess.run(g + ["-C", repo, "add", n], check=True)
+                subprocess.run(g + ["-C", repo, "commit", "-q", "-m", n], check=True)
+            head = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD~1"], capture_output=True, text=True, check=True).stdout.strip()
+            for t in ("v1.0.0-rc.1", "v1.0.0"):
+                subprocess.run(g + ["-C", repo, "tag", t, head], check=True)
+            tags = lambda t: subprocess.run(["git", "-C", t, "tag", "--list"], capture_output=True, text=True, check=True).stdout.split()
+            at = lambda t: subprocess.run(["git", "-C", t, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+            t = A.build_tree(d, head, "v1.0.0-rc.1", repo=repo)
+            self.assertEqual((tags(t), at(t)), (["v1.0.0-rc.1"], head))
+            self.assertFalse(os.path.exists(os.path.join(t, "two")))
+            # made again, it starts over
+            t = A.build_tree(d, head, None, repo=repo)
+            self.assertEqual((tags(t), at(t)), ([], head))
+
     def test_build_command(self):
         self.assertEqual(A.build_argv(VS, "/o/x"), ["go", "build", "-buildvcs=true", "-trimpath",
                                                     "-ldflags=-s -w -X main.Version=" + VS, "-o", "/o/x", "."])
@@ -188,6 +224,20 @@ class Report(unittest.TestCase):
             self.assertIn(want, md)
         # an SBOM file is listed under SBOMs, not again under Artifacts
         self.assertNotIn("| `shint.linux.amd64.cdx.json` | `%s` | ok | - | - |" % ("cd" * 32), md)
+
+    def test_the_reproduce_commands_tag_the_clone_as_the_build_saw_it(self):
+        res = result()
+        res["artifacts"][0]["build"]["module_version"] = "v4.5.2-rc.1"
+        md = A.render(res)
+        self.assertIn("git clone --no-tags %s src && cd src && git checkout %s && git tag v4.5.2-rc.1" % (A.REPO_URL, COMMIT), md)
+        self.assertIn("The clone has no tags but `v4.5.2-rc.1`", md)
+        self.assertIn("built as its release candidate", md)
+        res["artifacts"][0]["build"]["module_version"] = "v4.5.2"
+        self.assertIn("the release's own", A.render(res))
+        res["artifacts"][0]["build"]["module_version"] = "(devel)"
+        md = A.render(res)
+        self.assertIn("git checkout %s\n" % COMMIT, md)
+        self.assertNotIn("The clone has no tags", md)
 
     def test_a_failing_report_says_what_failed(self):
         res = result()

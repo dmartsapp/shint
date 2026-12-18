@@ -151,6 +151,7 @@ def build_plan(info):
         "tags": settings.get("-tags") or None,
         "revision": settings.get("vcs.revision", ""),
         "modified": settings.get("vcs.modified", ""),
+        "module_version": (info.get("Main") or {}).get("Version", ""),
         "problems": [],
     }
     if not plan["go"].startswith("go"):
@@ -165,6 +166,38 @@ def build_plan(info):
     if settings.get("vcs") not in (None, "git"):
         plan["problems"].append("built from %s, not git" % settings.get("vcs"))
     return plan
+
+
+SEMVER = re.compile(r"^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
+PSEUDO = re.compile(r"(?:^v\d+\.\d+\.\d+-|[.-]0\.)\d{14}-[0-9a-f]{12}$")
+
+
+def module_tag(version):
+    """The tag the release's build saw, from the main module version Go wrote into the binary.
+    Go 1.24 and later write that version from the repository's tags: the tag on the commit, when
+    there is one - an rc's binaries say v4.6.0-rc.N, and stay so when they become v4.6.0. A
+    rebuild where the commit also has v4.6.0 writes v4.6.0 and differs, so it is made where the
+    commit has this tag and no other. None when the build saw no tag ("(devel)", a
+    pseudo-version, a dirty tree): it is redone with every tag, as a pseudo-version is counted
+    from them."""
+    if not SEMVER.match(version or "") or PSEUDO.search(version):
+        return None
+    return version
+
+
+def build_tree(work, commit, tag, repo=None):
+    """A clone of the commit to build in, whose only tag is tag (or none): the checker's clone
+    has every tag, and Go would write the newest one on the commit as the module version. --shared borrows
+    the objects, so it is quick and small."""
+    d = os.path.join(work, "build-" + (tag or "untagged"))
+    shutil.rmtree(d, ignore_errors=True)
+    run(["git", "clone", "-q", "--shared", "--no-checkout", "--no-tags", repo or ROOT, d])
+    run(["git", "-C", d, "checkout", "-q", "--detach", commit])
+    for t in out(["git", "-C", d, "tag", "--list"]).split():
+        run(["git", "-C", d, "tag", "-d", t])
+    if tag:
+        run(["git", "-C", d, "-c", "tag.gpgSign=false", "tag", tag, commit])
+    return d
 
 
 def build_argv(version_string, out, tags=None):
@@ -533,7 +566,8 @@ def assure(version, work, only=None, rebuild_bins=True, vulncheck=True):
         if plan["modified"] != "false":
             problems.append("built from a modified tree")
         a["origin"] = check(not problems, "; ".join(problems) or "built from %s, unmodified, %s" % (short(commit), plan["go"]))
-        a["build"] = {"go": plan["go"], "env": plan["env"], "tags": plan["tags"], "version_string": plan["version_string"]}
+        a["build"] = {"go": plan["go"], "env": plan["env"], "tags": plan["tags"], "version_string": plan["version_string"],
+                      "module_version": plan["module_version"]}
         plans[a["file"]] = (plan, problems)
 
     # 3 and 6. attestations, and the SBOMs they carry
@@ -597,13 +631,20 @@ def assure(version, work, only=None, rebuild_bins=True, vulncheck=True):
             os.makedirs(outdir, exist_ok=True)
             todo = [a for a in res["artifacts"] if a["kind"] == "binary"]
             say("rebuilding %d binaries from %s" % (len(todo), short(commit)))
+            # a build that saw a tag is redone where the commit has that tag only; one that saw
+            # none (a pseudo-version) needs the tags it was counted from, as the worktree has them
+            trees = {None: src}
+            for a in todo:
+                t = module_tag(plans[a["file"]][0]["module_version"])
+                if t not in trees:
+                    trees[t] = build_tree(work, commit, t)
 
             def one(a):
                 plan, problems = plans[a["file"]]
                 if problems or not plan["version_string"]:
                     return check(None, "not rebuilt: " + "; ".join(problems or ["no version string"]))
                 try:
-                    got = rebuild(src, a["file"], plan, plan["version_string"], outdir)
+                    got = rebuild(trees[module_tag(plan["module_version"])], a["file"], plan, plan["version_string"], outdir)
                 except RuntimeError as e:
                     return check(False, "the build failed: %s" % e)
                 return check(got == a["sha256"], "identical" if got == a["sha256"] else "differs: %s" % got)
@@ -630,6 +671,8 @@ def assure(version, work, only=None, rebuild_bins=True, vulncheck=True):
         res["check_report"] = signed_report(src, commit, src_info["tree"], log_from_zip)
     finally:
         git("worktree", "remove", "--force", src, check=False)
+        for d in [d for d in os.listdir(work) if d.startswith("build-")]:
+            shutil.rmtree(os.path.join(work, d), ignore_errors=True)
 
     # 7. vulnerabilities
     res["vulns"] = {"at_release": check(None if govuln_text is None else "No vulnerabilities found" in govuln_text,
@@ -877,11 +920,16 @@ def render(res):
         w("curl -fsSLO %s/releases/download/%s/%s" % (REPO_URL, tag, ex["file"]))
         w("curl -fsSLO %s/releases/download/%s/%s.sha256 && sha256sum -c %s.sha256" % (REPO_URL, tag, ex["file"], ex["file"]))
         w("gh attestation verify %s --repo %s --signer-workflow %s --source-digest %s --deny-self-hosted-runners" % (ex["file"], REPO, WORKFLOW, commit))
-        w("git clone %s src && cd src && git checkout %s" % (REPO_URL, commit))
+        mtag = module_tag(b.get("module_version"))
+        w("git clone --no-tags %s src && cd src && git checkout %s%s" % (REPO_URL, commit, " && git tag %s" % mtag if mtag else ""))
         w(shell_line(b["env"], b["go"], b["version_string"], "../rebuilt." + ex["file"], b["tags"]))
         w("cd .. && sha256sum %s rebuilt.%s    # both %s" % (ex["file"], ex["file"], ex["sha256"]))
         w("```")
         w("")
+        if mtag:
+            w("The clone has no tags but `%s`: Go (1.24 and later) writes the module version from the tags it finds, and the release's build saw only that one - %s. A clone with every tag would write another." % (
+                mtag, "the release was built as its release candidate, and its files are that candidate's" if mtag != tag else "the release's own"))
+            w("")
         w("Every binary is built the same way; what differs is its environment and the version string it carries (the build time is part of it, so it is read from the released binary):")
         w("")
         w("| Binary | Environment | Version string |")
