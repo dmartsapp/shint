@@ -8,6 +8,13 @@ Fixes go into **the newest release**. Use the [latest release](https://github.co
 
 **From v4.7.0, the minor before the newest gets hotfixes and security fixes too.** Enterprises do not update their tools often, and with a new minor every three months a release is replaced quickly - so once v4.7.0 is out, a serious bug or a vulnerability is also fixed in a v4.6.x patch, when v4.6 has it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/support-timeline-dark.svg">
+  <img src="docs/assets/support-timeline-light.svg" alt="An example timeline of supported versions, with planned dates. v4.6 is released on Dec 24, 2026 and gets every fix until v4.7.0 on Mar 31, 2027; then hotfixes and security fixes only until v4.8.0 on Jun 30, 2027; then it is not supported. Each later minor follows the same pattern, three months behind the one before; v4.8, the last v4 minor, is patched until v5.1.0. v4.5 and older are not supported from Dec 24. Below, the Go each minor is built with: v4.6 on Go 1.27, which gets security fixes until Go 1.29 in about August 2027 - after v4.6's support ends - so a v4.6.x hotfix always has a patched Go 1.27.x to build with.">
+</picture>
+
+*An example with planned dates: a break or a late Go release moves them. The rules below decide.*
+
 | Release | Gets |
 |---|---|
 | The newest minor | every fix, in patch releases |
