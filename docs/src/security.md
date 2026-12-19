@@ -11,12 +11,7 @@ nav: Security
 
 Fixes go into **the newest release**: use the [latest release](https://github.com/dmartsapp/shint/releases/latest) (`shint --version` says which one you have; the Docker tags `latest`, `{{major}}` and `{{minor}}` follow it). Upgrading is the fix - see [Install](install.md).
 
-**From v4.7.0, the minor before the newest gets hotfixes and security fixes too** (owner's decision, 2026-12-19). Enterprises do not update their tools often, and with a new minor every three months ([Branches and cadence](tech-release.md#branches-and-cadence)) a release is replaced quickly. So once v4.7.0 is out, a fix for one of these goes into a v4.7.x patch and, when v4.6 has the problem too, a v4.6.x patch:
-
-- **a hotfix**: a serious bug - wrong results, a crash - the kind released within 48 hours;
-- **a security fix**: a vulnerability that shint reaches, including one fixed by a new Go release or a dependency update. shint's networking is Go's standard library, so this is often the same code built with the fixed Go.
-
-Other fixes, and new features, go into the newest minor only.
+**From v4.7.0, the minor before the newest gets hotfixes and security fixes too** (owner's decision, 2026-12-19). Enterprises do not update their tools often, and with a new minor every three months ([Branches and cadence](tech-release.md#branches-and-cadence)) a release is replaced quickly. So once v4.7.0 is out, a hotfix or a security fix goes into a v4.7.x patch and, when v4.6 has the problem too, a v4.6.x patch. shint's networking is Go's standard library, so a security fix is often the same code built with the fixed Go.
 
 | Release | Gets |
 |---|---|
@@ -24,7 +19,14 @@ Other fixes, and new features, go into the newest minor only.
 | The minor before it, from v4.7.0 | hotfixes and security fixes, until the next minor comes out - about six months in all |
 | Anything older | nothing: move to the latest release |
 
-Until v4.7.0 comes out, only v4.6 gets fixes. A patch of the older minor is never marked as the latest release, and moves its own image tag (`4.6`), never `latest` or `{{major}}`. Across a major release the same holds: when v5.0.0 comes out, v4.8 - the last v4 minor - gets hotfixes and security fixes until v5.1.0.
+**The maintenance rules.** They are strict: no release is patched outside them.
+
+1. **One minor back, never more.** Only the minor just before the newest is patched, and only from the day the newer minor comes out until the next one does - about six months. Across a major release the same holds: when v5.0.0 comes out, v4.8, the last v4 minor, is patched until v5.1.0. Nothing older is patched.
+2. **Hotfixes and security fixes only.** A hotfix is a serious bug: wrong results or a crash. A security fix is for a vulnerability that shint reaches, including one fixed by a new Go release or a dependency update. Other fixes, and new features, go into the newest minor only.
+3. **On its own Go.** A patch of the older minor is built with the newest patch release of the Go it was released with - v4.6.x stays on Go 1.27.x, and is not moved to a newer Go for a hotfix. Go gives each of its major releases security fixes for about a year, longer than the older minor is patched; only if that Go no longer gets them does the patch move, to the oldest Go that still does, and its release notes say so. A dependency is moved by the smallest update that fixes the problem.
+4. **Carried over, not rewritten.** A fix goes back when it carries over to the older code with small changes. When it would have to be rewritten for that code, or the rewrite would be riskier than the problem, the older minor is not patched: the issue says so, and for a vulnerability the advisory lists the older minor as affected, fixed by moving to the newest.
+
+Until v4.7.0 comes out, only v4.6 gets fixes. A patch of the older minor is never marked as the latest release, and moves its own image tag (`4.6`), never `latest` or `{{major}}`.
 
 **Older releases stay published, and are not patched.** Their binaries, checksums, attestations and GHCR image tags are never deleted or replaced: anything pinned to one keeps working, every release can still be verified, and what a user ran can always be examined later. [GHCR](install.md#docker) keeps every release's image; Docker Hub keeps v4.2.0 and later, to keep that repository small - an older image is pulled from `ghcr.io/dmartsapp/shint`, under the same tag. A release found to be affected by a vulnerability is listed in that vulnerability's [advisory](#advisories), with the release that fixes it. Taking a release down is kept for a release that is itself compromised - a tampered build, say - not for one that turns out to contain a known flaw.
 
