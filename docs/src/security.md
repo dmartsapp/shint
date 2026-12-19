@@ -9,7 +9,22 @@ nav: Security
 
 ## Supported versions
 
-Security fixes go into **the newest release only**: use the [latest release](https://github.com/dmartsapp/shint/releases/latest) (`shint --version` says which one you have; the Docker tags `latest`, `{{major}}` and `{{minor}}` follow it). Upgrading is the fix - see [Install](install.md).
+Fixes go into **the newest release**: use the [latest release](https://github.com/dmartsapp/shint/releases/latest) (`shint --version` says which one you have; the Docker tags `latest`, `{{major}}` and `{{minor}}` follow it). Upgrading is the fix - see [Install](install.md).
+
+**From v4.7.0, the minor before the newest gets hotfixes and security fixes too** (owner's decision, 2026-12-19). Enterprises do not update their tools often, and with a new minor every three months ([Branches and cadence](tech-release.md#branches-and-cadence)) a release is replaced quickly. So once v4.7.0 is out, a fix for one of these goes into a v4.7.x patch and, when v4.6 has the problem too, a v4.6.x patch:
+
+- **a hotfix**: a serious bug - wrong results, a crash - the kind released within 48 hours;
+- **a security fix**: a vulnerability that shint reaches, including one fixed by a new Go release or a dependency update. shint's networking is Go's standard library, so this is often the same code built with the fixed Go.
+
+Other fixes, and new features, go into the newest minor only.
+
+| Release | Gets |
+|---|---|
+| The newest minor | every fix, in patch releases |
+| The minor before it, from v4.7.0 | hotfixes and security fixes, until the next minor comes out - about six months in all |
+| Anything older | nothing: move to the latest release |
+
+Until v4.7.0 comes out, only v4.6 gets fixes. A patch of the older minor is never marked as the latest release, and moves its own image tag (`4.6`), never `latest` or `{{major}}`. Across a major release the same holds: when v5.0.0 comes out, v4.8 - the last v4 minor - gets hotfixes and security fixes until v5.1.0.
 
 **Older releases stay published, and are not patched.** Their binaries, checksums, attestations and GHCR image tags are never deleted or replaced: anything pinned to one keeps working, every release can still be verified, and what a user ran can always be examined later. [GHCR](install.md#docker) keeps every release's image; Docker Hub keeps v4.2.0 and later, to keep that repository small - an older image is pulled from `ghcr.io/dmartsapp/shint`, under the same tag. A release found to be affected by a vulnerability is listed in that vulnerability's [advisory](#advisories), with the release that fixes it. Taking a release down is kept for a release that is itself compromised - a tampered build, say - not for one that turns out to contain a known flaw.
 
@@ -111,7 +126,7 @@ Every day at 06:47 UTC the [daily vulnerability check](tech-ci.md#the-daily-vuln
 
 - **Only Go code.** `govulncheck` knows the Go vulnerability database: the Go toolchain and Go modules. The Docker images' Debian packages are scanned by Grype when each release is built, not every day.
 - **Only known flaws.** A vulnerability nobody has published yet is not in any database; that is what [private reports](#reporting-a-vulnerability) are for.
-- **Only the latest release.** Older releases are not scanned every day, and are not patched ([Supported versions](#supported-versions)). Move to the latest release.
+- **Only the latest release** - and, from v4.7.0, the newest release of the minor before it, which still gets security fixes. Older releases are not scanned every day, and are not patched ([Supported versions](#supported-versions)). Move to the latest release.
 - **A schedule can pause.** GitHub pauses a repository's scheduled workflows after 60 days without a commit; the maintainer turns it back on. A run that could not scan something says so and fails, rather than reporting clean.
 
 ### Why a schedule, and how it is held in
