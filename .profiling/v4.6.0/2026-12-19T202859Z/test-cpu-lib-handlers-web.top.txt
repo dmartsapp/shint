@@ -1,0 +1,37 @@
+File: lib-handlers-web.test
+Type: cpu
+Time: 2026-12-19 14:30:22 CST
+Duration: 7.18s, Total samples = 860ms (11.98%)
+Showing nodes accounting for 860ms, 100% of 860ms total
+Showing top 30 nodes out of 253
+      flat  flat%   sum%        cum   cum%
+     180ms 20.93% 20.93%      180ms 20.93%  syscall.rawsyscalln
+     120ms 13.95% 34.88%      190ms 22.09%  encoding/json/internal/jsonwire.ConsumeStringResumable
+      70ms  8.14% 43.02%       70ms  8.14%  runtime.madvise
+      70ms  8.14% 51.16%       70ms  8.14%  runtime.memmove
+      60ms  6.98% 58.14%       60ms  6.98%  runtime.pthread_cond_signal
+      50ms  5.81% 63.95%       50ms  5.81%  runtime.memclrNoHeapPointers
+      50ms  5.81% 69.77%       50ms  5.81%  runtime.usleep
+      40ms  4.65% 74.42%       80ms  9.30%  encoding/json/internal/jsonwire.appendEscapedUTF16 (inline)
+      40ms  4.65% 79.07%       60ms  6.98%  encoding/json/internal/jsonwire.parseHexUint16 (inline)
+      30ms  3.49% 82.56%      140ms 16.28%  encoding/json/internal/jsonwire.AppendQuote
+      30ms  3.49% 86.05%      110ms 12.79%  encoding/json/internal/jsonwire.appendEscapedASCII
+      20ms  2.33% 88.37%       20ms  2.33%  encoding/json/internal/jsonwire.ConsumeSimpleString
+      20ms  2.33% 90.70%       20ms  2.33%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      20ms  2.33% 93.02%       20ms  2.33%  runtime.asyncPreempt
+      20ms  2.33% 95.35%       20ms  2.33%  runtime.pthread_cond_wait
+      10ms  1.16% 96.51%       10ms  1.16%  crypto/internal/fips140/bigmod.(*Nat).montgomeryMul
+      10ms  1.16% 97.67%       10ms  1.16%  encoding/json/internal/jsonwire.(*ValueFlags).Join (inline)
+      10ms  1.16% 98.84%       10ms  1.16%  runtime.kevent
+      10ms  1.16%   100%       10ms  1.16%  runtime.unlock2
+         0     0%   100%       30ms  3.49%  _.goready.func1
+         0     0%   100%       20ms  2.33%  bufio.(*Reader).Read
+         0     0%   100%       10ms  1.16%  bufio.(*Writer).Write
+         0     0%   100%       40ms  4.65%  bytes.(*Buffer).ReadFrom
+         0     0%   100%       20ms  2.33%  bytes.(*Buffer).grow
+         0     0%   100%       20ms  2.33%  bytes.Clone
+         0     0%   100%       20ms  2.33%  bytes.growSlice
+         0     0%   100%       10ms  1.16%  crypto.SignMessage
+         0     0%   100%       10ms  1.16%  crypto/internal/fips140/bigmod.(*Nat).Exp
+         0     0%   100%       10ms  1.16%  crypto/internal/fips140/rsa.SignPSS
+         0     0%   100%       10ms  1.16%  crypto/internal/fips140/rsa.decrypt

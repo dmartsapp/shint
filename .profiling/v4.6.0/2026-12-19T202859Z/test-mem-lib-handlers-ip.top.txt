@@ -1,0 +1,36 @@
+File: lib-handlers-ip.test
+Type: alloc_space
+Time: 2026-12-19 14:30:52 CST
+Showing nodes accounting for 5160.29kB, 100% of 5160.29kB total
+Showing top 30 nodes out of 40
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 22.95% 22.95%  1184.27kB 22.95%  runtime/pprof.StartCPUProfile
+ 1025.05kB 19.86% 42.81%  1025.05kB 19.86%  runtime.mallocgc
+  688.56kB 13.34% 56.16%   688.56kB 13.34%  compress/flate.(*fastGen).addBlock
+  655.29kB 12.70% 68.86%  1238.30kB 24.00%  compress/flate.NewWriter (inline)
+  583.01kB 11.30% 80.15%   583.01kB 11.30%  compress/flate.newFastEnc (inline)
+  512.09kB  9.92% 90.08%   512.09kB  9.92%  fmt.Sprintf
+  512.02kB  9.92%   100%   512.02kB  9.92%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   688.56kB 13.34%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 13.34%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 13.34%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB 11.30%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB 13.34%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 13.34%  compress/gzip.(*Writer).Close
+         0     0%   100%  1238.30kB 24.00%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.09kB  9.92%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+         0     0%   100%   512.09kB  9.92%  github.com/dmartsapp/shint/v4/lib.LogWithTimestamp (inline)
+         0     0%   100%   512.09kB  9.92%  github.com/dmartsapp/shint/v4/lib/handlers/ip.Interfaces
+         0     0%   100%   512.09kB  9.92%  github.com/dmartsapp/shint/v4/lib/handlers/ip.TestIPFamilyChoiceFiltersAddresses
+         0     0%   100%   512.09kB  9.92%  github.com/dmartsapp/shint/v4/lib/handlers/ip.TestIPFamilyChoiceFiltersAddresses.func1
+         0     0%   100%   512.09kB  9.92%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1184.27kB 22.95%  main.main
+         0     0%   100%   512.05kB  9.92%  runtime.(*scavengerState).init
+         0     0%   100%      513kB  9.94%  runtime.allocm
+         0     0%   100%   512.05kB  9.92%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 22.95%  runtime.main
+         0     0%   100%      513kB  9.94%  runtime.mstart
+         0     0%   100%      513kB  9.94%  runtime.mstart0
+         0     0%   100%      513kB  9.94%  runtime.mstart1
+         0     0%   100%      513kB  9.94%  runtime.newm
+         0     0%   100%  1025.05kB 19.86%  runtime.newobject

@@ -1,0 +1,20 @@
+File: lib-handlers-telnet.test
+Type: cpu
+Time: 2026-12-19 14:30:16 CST
+Duration: 4.44s, Total samples = 30ms ( 0.68%)
+Showing nodes accounting for 30ms, 100% of 30ms total
+      flat  flat%   sum%        cum   cum%
+      20ms 66.67% 66.67%       20ms 66.67%  runtime.kevent
+      10ms 33.33%   100%       10ms 33.33%  runtime.mlock
+         0     0%   100%       10ms 33.33%  runtime.allocm
+         0     0%   100%       20ms 66.67%  runtime.findRunnable
+         0     0%   100%       30ms   100%  runtime.mcall
+         0     0%   100%       10ms 33.33%  runtime.mcommoninit
+         0     0%   100%       10ms 33.33%  runtime.mpreinit
+         0     0%   100%       20ms 66.67%  runtime.netpoll
+         0     0%   100%       10ms 33.33%  runtime.newm
+         0     0%   100%       30ms   100%  runtime.park_m
+         0     0%   100%       10ms 33.33%  runtime.resetspinning
+         0     0%   100%       30ms   100%  runtime.schedule
+         0     0%   100%       10ms 33.33%  runtime.startm
+         0     0%   100%       10ms 33.33%  runtime.wakep

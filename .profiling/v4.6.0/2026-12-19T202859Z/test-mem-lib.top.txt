@@ -1,0 +1,36 @@
+File: lib.test
+Type: alloc_space
+Time: 2026-12-19 14:31:05 CST
+Showing nodes accounting for 24476.01kB, 100% of 24476.01kB total
+Showing top 30 nodes out of 57
+      flat  flat%   sum%        cum   cum%
+15968.24kB 65.24% 65.24% 15968.24kB 65.24%  github.com/dmartsapp/shint/v4/lib.ParsePorts
+ 1538.05kB  6.28% 71.52%  1538.05kB  6.28%  runtime.mallocgc
+ 1184.27kB  4.84% 76.36%  1184.27kB  4.84%  runtime/pprof.StartCPUProfile
+ 1024.27kB  4.18% 80.55%  1024.27kB  4.18%  testing.(*T).Run
+ 1000.34kB  4.09% 84.63%  1000.34kB  4.09%  internal/bytealg.MakeNoZero
+  809.97kB  3.31% 87.94%   809.97kB  3.31%  github.com/dmartsapp/shint/v4/lib.PortRange (inline)
+  688.56kB  2.81% 90.76%   688.56kB  2.81%  compress/flate.(*fastGen).addBlock
+  655.29kB  2.68% 93.43%  1238.30kB  5.06%  compress/flate.NewWriter (inline)
+  583.01kB  2.38% 95.82%   583.01kB  2.38%  compress/flate.newFastEnc (inline)
+  512.01kB  2.09% 97.91%   512.01kB  2.09%  github.com/dmartsapp/shint/v4/lib.LogVerbose
+  512.01kB  2.09%   100%   512.01kB  2.09%  runtime/pprof.(*protobuf).varint
+         0     0%   100%   688.56kB  2.81%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  2.81%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  2.81%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB  2.38%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB  2.81%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  2.81%  compress/gzip.(*Writer).Close
+         0     0%   100%  1238.30kB  5.06%  compress/gzip.(*Writer).Write
+         0     0%   100%  9956.78kB 40.68%  github.com/dmartsapp/shint/v4/lib.FuzzParsePorts.func1
+         0     0%   100%   512.01kB  2.09%  github.com/dmartsapp/shint/v4/lib.ResolveName
+         0     0%   100%  6011.46kB 24.56%  github.com/dmartsapp/shint/v4/lib.TestParsePorts
+         0     0%   100%  1000.34kB  4.09%  github.com/dmartsapp/shint/v4/lib.TestParsePortsRefuses
+         0     0%   100%   809.97kB  3.31%  github.com/dmartsapp/shint/v4/lib.TestPortsText
+         0     0%   100%   512.01kB  2.09%  github.com/dmartsapp/shint/v4/lib.TestResolveNameLogsVerboseFailure
+         0     0%   100%  2208.54kB  9.02%  main.main
+         0     0%   100%  9956.78kB 40.68%  reflect.Value.Call
+         0     0%   100%  9956.78kB 40.68%  reflect.Value.call
+         0     0%   100%   512.05kB  2.09%  runtime.(*scavengerState).init
+         0     0%   100%     1026kB  4.19%  runtime.allocm
+         0     0%   100%   512.05kB  2.09%  runtime.bgscavenge

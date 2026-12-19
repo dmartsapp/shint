@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-19 14:31:13 CST
+Showing nodes accounting for 84.76MB, 97.13% of 87.26MB total
+Showing top 30 nodes out of 132
+      flat  flat%   sum%        cum   cum%
+   33.06MB 37.88% 37.88%    33.06MB 37.88%  runtime.mallocgc
+   12.13MB 13.90% 51.79%    12.13MB 13.90%  runtime/pprof.StartCPUProfile
+    6.50MB  7.45% 59.23%     6.50MB  7.45%  internal/bytealg.MakeNoZero
+    4.03MB  4.62% 63.86%     4.03MB  4.62%  compress/flate.(*fastGen).addBlock
+    2.66MB  3.05% 66.91%     3.80MB  4.35%  compress/flate.(*compressor).init
+    2.56MB  2.93% 69.84%     6.36MB  7.29%  compress/flate.NewWriter
+    2.50MB  2.87% 72.70%     2.50MB  2.87%  compress/gzip.NewWriterLevel
+    2.01MB  2.30% 75.00%     2.01MB  2.30%  bufio.NewReaderSize (inline)
+    2.01MB  2.30% 77.30%     2.01MB  2.30%  bufio.NewWriterSize (inline)
+    1.55MB  1.77% 79.08%     1.55MB  1.77%  net/http.init.func2
+    1.50MB  1.72% 80.80%     2.50MB  2.87%  net.(*netFD).connect
+    1.50MB  1.72% 82.51%     1.50MB  1.72%  os/signal.NotifyContext
+    1.14MB  1.30% 83.82%     1.14MB  1.30%  compress/flate.newFastEnc (inline)
+    1.11MB  1.28% 85.10%     1.61MB  1.85%  github.com/dmartsapp/go-net/web.(*Checker).Run
+       1MB  1.15% 86.24%        1MB  1.15%  context.(*cancelCtx).propagateCancel
+       1MB  1.15% 87.39%        1MB  1.15%  net.newFD (inline)
+       1MB  1.15% 88.53%        1MB  1.15%  context.(*cancelCtx).Done
+       1MB  1.15% 89.68%     1.50MB  1.72%  net/http.(*persistConn).roundTrip
+       1MB  1.15% 90.83%        1MB  1.15%  net/http.Header.Clone
+    0.50MB  0.58% 91.40%     0.50MB  0.58%  io.init.func1
+    0.50MB  0.57% 91.98%     0.50MB  0.57%  sync.(*Pool).pinSlow
+    0.50MB  0.57% 92.55%        1MB  1.15%  github.com/spf13/cobra.(*Command).InitDefaultCompletionCmd
+    0.50MB  0.57% 93.12%     0.50MB  0.57%  net/textproto.MIMEHeader.Set (inline)
+    0.50MB  0.57% 93.70%     0.50MB  0.57%  net/http.(*Request).WithContext
+    0.50MB  0.57% 94.27%     0.50MB  0.57%  fmt.Sprintf
+    0.50MB  0.57% 94.84%     1.50MB  1.72%  net/http.(*Transport).getConn
+    0.50MB  0.57% 95.42%     0.50MB  0.57%  github.com/spf13/pflag.(*FlagSet).VarPF
+    0.50MB  0.57% 95.99%     0.50MB  0.57%  github.com/dmartsapp/go-net/web.(*attempt).trace.func1
+    0.50MB  0.57% 96.56%     0.50MB  0.57%  main.interruptContext.func1
+    0.50MB  0.57% 97.13%     8.51MB  9.76%  net/http.(*Transport).dialConn

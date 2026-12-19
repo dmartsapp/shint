@@ -1,0 +1,36 @@
+File: lib-handlers-internal-term.test
+Type: alloc_space
+Time: 2026-12-19 14:31:04 CST
+Showing nodes accounting for 3888.68kB, 100% of 3888.68kB total
+Showing top 30 nodes out of 32
+      flat  flat%   sum%        cum   cum%
+ 1537.10kB 39.53% 39.53%  1537.10kB 39.53%  runtime.mallocgc
+ 1184.27kB 30.45% 69.98%  1184.27kB 30.45%  runtime/pprof.StartCPUProfile
+  655.29kB 16.85% 86.83%   655.29kB 16.85%  compress/flate.NewWriter (inline)
+  512.02kB 13.17%   100%   512.02kB 13.17%  github.com/dmartsapp/shint/v4/lib.Escape
+         0     0%   100%   655.29kB 16.85%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.02kB 13.17%  github.com/dmartsapp/shint/v4/lib/handlers/internal/term.Preview
+         0     0%   100%   512.02kB 13.17%  github.com/dmartsapp/shint/v4/lib/handlers/internal/term.TestPreviewBytesIsAlwaysOneSafeLine
+         0     0%   100%  1184.27kB 30.45%  main.main
+         0     0%   100%   512.05kB 13.17%  runtime.(*scavengerState).init
+         0     0%   100%   512.05kB 13.17%  runtime.acquireSudog
+         0     0%   100%      513kB 13.19%  runtime.allocm
+         0     0%   100%   512.05kB 13.17%  runtime.bgscavenge
+         0     0%   100%   512.05kB 13.17%  runtime.gcBgMarkWorker
+         0     0%   100%   512.05kB 13.17%  runtime.gcMarkDone
+         0     0%   100%  1184.27kB 30.45%  runtime.main
+         0     0%   100%      513kB 13.19%  runtime.mstart
+         0     0%   100%      513kB 13.19%  runtime.mstart0
+         0     0%   100%      513kB 13.19%  runtime.mstart1
+         0     0%   100%      513kB 13.19%  runtime.newm
+         0     0%   100%  1537.10kB 39.53%  runtime.newobject
+         0     0%   100%      513kB 13.19%  runtime.resetspinning
+         0     0%   100%      513kB 13.19%  runtime.schedule
+         0     0%   100%   512.05kB 13.17%  runtime.semacquire (inline)
+         0     0%   100%   512.05kB 13.17%  runtime.semacquire1
+         0     0%   100%      513kB 13.19%  runtime.startm
+         0     0%   100%      513kB 13.19%  runtime.wakep
+         0     0%   100%   655.29kB 16.85%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   655.29kB 16.85%  runtime/pprof.profileWriter
+         0     0%   100%  1184.27kB 30.45%  testing.(*M).Run
+         0     0%   100%  1184.27kB 30.45%  testing.(*M).before

@@ -1,0 +1,6 @@
+File: lib-handlers-internal-pace.test
+Type: cpu
+Time: 2026-12-19 14:31:03 CST
+Duration: 606.24ms, Total samples = 0 
+Showing nodes accounting for 0, 0% of 0 total
+      flat  flat%   sum%        cum   cum%

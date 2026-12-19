@@ -1,0 +1,37 @@
+File: lib-handlers-udp.test
+Type: cpu
+Time: 2026-12-19 14:30:36 CST
+Duration: 3.02s, Total samples = 40ms ( 1.32%)
+Showing nodes accounting for 40ms, 100% of 40ms total
+Showing top 30 nodes out of 35
+      flat  flat%   sum%        cum   cum%
+      20ms 50.00% 50.00%       20ms 50.00%  runtime.pthread_cond_signal
+      10ms 25.00% 75.00%       10ms 25.00%  runtime.pthread_cond_wait
+      10ms 25.00%   100%       10ms 25.00%  syscall.rawsyscalln
+         0     0%   100%       10ms 25.00%  _.goready.func1
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/go-net/udp.(*Prober).Run.func3
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/go-net/udp.(*Prober).probe
+         0     0%   100%       10ms 25.00%  net.(*Dialer).DialContext
+         0     0%   100%       10ms 25.00%  net.(*sysDialer).dialParallel
+         0     0%   100%       10ms 25.00%  net.(*sysDialer).dialSerial
+         0     0%   100%       10ms 25.00%  net.(*sysDialer).dialSingle
+         0     0%   100%       10ms 25.00%  net.(*sysDialer).dialUDP
+         0     0%   100%       10ms 25.00%  net.internetSocket
+         0     0%   100%       10ms 25.00%  net.socket
+         0     0%   100%       10ms 25.00%  net.sysSocket
+         0     0%   100%       10ms 25.00%  runtime.(*gcControllerState).enlistWorker
+         0     0%   100%       10ms 25.00%  runtime.findRunnable
+         0     0%   100%       10ms 25.00%  runtime.gcBgMarkWorker.func2
+         0     0%   100%       10ms 25.00%  runtime.gcDrain
+         0     0%   100%       10ms 25.00%  runtime.gcDrainMarkWorkerDedicated (inline)
+         0     0%   100%       10ms 25.00%  runtime.mPark (inline)
+         0     0%   100%       10ms 25.00%  runtime.mcall
+         0     0%   100%       10ms 25.00%  runtime.notesleep
+         0     0%   100%       20ms 50.00%  runtime.notewakeup
+         0     0%   100%       10ms 25.00%  runtime.park_m
+         0     0%   100%       10ms 25.00%  runtime.ready
+         0     0%   100%       10ms 25.00%  runtime.schedule
+         0     0%   100%       10ms 25.00%  runtime.semasleep
+         0     0%   100%       20ms 50.00%  runtime.semawakeup
+         0     0%   100%       20ms 50.00%  runtime.startm
+         0     0%   100%       10ms 25.00%  runtime.stopm

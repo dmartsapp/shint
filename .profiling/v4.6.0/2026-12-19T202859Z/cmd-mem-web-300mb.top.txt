@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-19 14:31:16 CST
+Showing nodes accounting for 38216.99kB, 100% of 38216.99kB total
+Showing top 30 nodes out of 80
+      flat  flat%   sum%        cum   cum%
+13331.54kB 34.88% 34.88% 13331.54kB 34.88%  runtime.mallocgc
+ 9447.24kB 24.72% 59.60%  9447.24kB 24.72%  runtime/pprof.StartCPUProfile
+ 3442.79kB  9.01% 68.61%  3442.79kB  9.01%  compress/flate.(*fastGen).addBlock
+ 2621.17kB  6.86% 75.47%  3748.84kB  9.81%  compress/flate.NewWriter (inline)
+ 1584.50kB  4.15% 79.62%  1584.50kB  4.15%  net/http.init.func2
+  583.01kB  1.53% 81.14%   583.01kB  1.53%  compress/flate.newFastEnc (inline)
+  544.67kB  1.43% 82.57%  1127.67kB  2.95%  compress/flate.(*compressor).init
+  516.01kB  1.35% 83.92%   516.01kB  1.35%  runtime/pprof.(*profMap).lookup
+  512.69kB  1.34% 85.26%   512.69kB  1.34%  runtime/pprof.(*protobuf).string
+  512.44kB  1.34% 86.60%   512.44kB  1.34%  github.com/spf13/pflag.(*FlagSet).AddFlag
+  512.44kB  1.34% 87.94%   512.44kB  1.34%  runtime/pprof.(*profileBuilder).emitLocation
+  512.10kB  1.34% 89.28%   512.10kB  1.34%  main.init
+  512.10kB  1.34% 90.62%   512.10kB  1.34%  net.init
+  512.08kB  1.34% 91.96%   512.08kB  1.34%  compress/gzip.NewWriterLevel
+  512.05kB  1.34% 93.30%   512.05kB  1.34%  context.(*cancelCtx).Done
+  512.05kB  1.34% 94.64%   512.05kB  1.34%  main.interruptContext.func1
+  512.05kB  1.34% 95.98%   512.05kB  1.34%  os/signal.signal_enable
+  512.05kB  1.34% 97.32%   512.05kB  1.34%  runtime/pprof.allFrames
+  512.01kB  1.34% 98.66%  2096.51kB  5.49%  net/http.(*Request).write
+  512.01kB  1.34%   100%  1024.06kB  2.68%  os/signal.NotifyContext
+         0     0%   100%  3442.79kB  9.01%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  3442.79kB  9.01%  compress/flate.(*compressor).close
+         0     0%   100%  3442.79kB  9.01%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  3442.79kB  9.01%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  3442.79kB  9.01%  compress/gzip.(*Writer).Close
+         0     0%   100%  3748.84kB  9.81%  compress/gzip.(*Writer).Write
+         0     0%   100%  1536.50kB  4.02%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%  1536.50kB  4.02%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%   512.44kB  1.34%  github.com/spf13/cobra.(*Command).Find
+         0     0%   100%   512.44kB  1.34%  github.com/spf13/cobra.(*Command).Find.func1

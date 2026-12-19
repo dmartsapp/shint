@@ -1,0 +1,36 @@
+File: lib-handlers-ping.test
+Type: alloc_space
+Time: 2026-12-19 14:30:21 CST
+Showing nodes accounting for 4434.04kB, 100% of 4434.04kB total
+Showing top 30 nodes out of 37
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 26.71% 26.71%  1184.27kB 26.71%  runtime/pprof.StartCPUProfile
+ 1025.05kB 23.12% 49.83%  1025.05kB 23.12%  runtime.mallocgc
+  688.56kB 15.53% 65.36%   688.56kB 15.53%  compress/flate.(*fastGen).addBlock
+  512.08kB 11.55% 76.90%   512.08kB 11.55%  compress/gzip.NewWriterLevel
+  512.05kB 11.55% 88.45%   512.05kB 11.55%  testing.(*T).Run
+  512.02kB 11.55%   100%   512.02kB 11.55%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB 15.53%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 15.53%  compress/gzip.(*Writer).Close
+         0     0%   100%  1696.33kB 38.26%  main.main
+         0     0%   100%   512.05kB 11.55%  runtime.acquireSudog
+         0     0%   100%      513kB 11.57%  runtime.allocm
+         0     0%   100%   512.05kB 11.55%  runtime.gcBgMarkWorker
+         0     0%   100%   512.05kB 11.55%  runtime.gcMarkDone
+         0     0%   100%  1696.33kB 38.26%  runtime.main
+         0     0%   100%      513kB 11.57%  runtime.mstart
+         0     0%   100%      513kB 11.57%  runtime.mstart0
+         0     0%   100%      513kB 11.57%  runtime.mstart1
+         0     0%   100%      513kB 11.57%  runtime.newm
+         0     0%   100%  1025.05kB 23.12%  runtime.newobject
+         0     0%   100%      513kB 11.57%  runtime.resetspinning
+         0     0%   100%      513kB 11.57%  runtime.schedule
+         0     0%   100%   512.05kB 11.55%  runtime.semacquire (inline)
+         0     0%   100%   512.05kB 11.55%  runtime.semacquire1
+         0     0%   100%      513kB 11.57%  runtime.startm
+         0     0%   100%      513kB 11.57%  runtime.wakep
+         0     0%   100%   688.56kB 15.53%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   512.08kB 11.55%  runtime/pprof.newProfileBuilder

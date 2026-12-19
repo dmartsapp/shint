@@ -1,0 +1,22 @@
+File: lib-tlsconf.test
+Type: cpu
+Time: 2026-12-19 14:31:06 CST
+Duration: 202.56ms, Total samples = 10ms ( 4.94%)
+Showing nodes accounting for 10ms, 100% of 10ms total
+      flat  flat%   sum%        cum   cum%
+      10ms   100%   100%       10ms   100%  internal/runtime/atomic.(*UnsafePointer).StoreNoWB (inline)
+         0     0%   100%       10ms   100%  crypto/ecdsa.ParseUncompressedPublicKey
+         0     0%   100%       10ms   100%  crypto/ecdsa.parseUncompressedPublicKey[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%       10ms   100%  crypto/ecdsa.publicKeyFromFIPS
+         0     0%   100%       10ms   100%  crypto/x509.ParseCertificate
+         0     0%   100%       10ms   100%  crypto/x509.parseCertificate
+         0     0%   100%       10ms   100%  crypto/x509.parsePublicKey
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/internal/testutil.NewCA
+         0     0%   100%       10ms   100%  github.com/dmartsapp/shint/v4/lib/tlsconf.TestBuildTLSConfigCertWithoutKey
+         0     0%   100%       10ms   100%  internal/runtime/atomic.(*Pointer[go.shape.struct { runtime.spanSetBlockHeader2; runtime.spans [512]runtime.atomicMSpanPointer }]).StoreNoWB (inline)
+         0     0%   100%       10ms   100%  runtime.(*mcache).nextFree
+         0     0%   100%       10ms   100%  runtime.(*mcache).refill
+         0     0%   100%       10ms   100%  runtime.(*mcentral).uncacheSpan
+         0     0%   100%       10ms   100%  runtime.(*spanSet).push
+         0     0%   100%       10ms   100%  runtime.mallocgcSmallScanNoHeaderSC4
+         0     0%   100%       10ms   100%  testing.tRunner

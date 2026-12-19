@@ -1,0 +1,36 @@
+File: lib-handlers-cidr.test
+Type: alloc_space
+Time: 2026-12-19 14:30:52 CST
+Showing nodes accounting for 4578.38kB, 100% of 4578.38kB total
+Showing top 30 nodes out of 49
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 25.87% 25.87%  1184.27kB 25.87%  runtime/pprof.StartCPUProfile
+ 1025.05kB 22.39% 48.26%  1025.05kB 22.39%  runtime.mallocgc
+  688.56kB 15.04% 63.29%   688.56kB 15.04%  compress/flate.(*fastGen).addBlock
+  655.29kB 14.31% 77.61%  1168.29kB 25.52%  compress/flate.NewWriter (inline)
+     513kB 11.20% 88.81%      513kB 11.20%  compress/flate.newHuffmanEncoder (inline)
+  512.20kB 11.19%   100%   512.20kB 11.19%  encoding/json/v2.makeStructFields
+         0     0%   100%   688.56kB 15.04%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 15.04%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 15.04%  compress/flate.(*compressor).deflateFast
+         0     0%   100%      513kB 11.20%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB 15.04%  compress/flate.(*fastEncL1).encode
+         0     0%   100%      513kB 11.20%  compress/flate.newHuffmanBitWriter
+         0     0%   100%   688.56kB 15.04%  compress/gzip.(*Writer).Close
+         0     0%   100%  1168.29kB 25.52%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.20kB 11.19%  encoding/json.Marshal (inline)
+         0     0%   100%   512.20kB 11.19%  encoding/json.MarshalIndent
+         0     0%   100%   512.20kB 11.19%  encoding/json/v2.Marshal
+         0     0%   100%   512.20kB 11.19%  encoding/json/v2.makeInterfaceArshaler.func1
+         0     0%   100%   512.20kB 11.19%  encoding/json/v2.makeSliceArshaler.func2
+         0     0%   100%   512.20kB 11.19%  encoding/json/v2.makeStructArshaler.func1
+         0     0%   100%   512.20kB 11.19%  encoding/json/v2.makeStructArshaler.func2
+         0     0%   100%   512.20kB 11.19%  encoding/json/v2.marshalEncode
+         0     0%   100%   512.20kB 11.19%  encoding/json/v2.marshalValueAny
+         0     0%   100%   512.20kB 11.19%  github.com/dmartsapp/shint/v4/lib/handlers/cidr.Run
+         0     0%   100%   512.20kB 11.19%  github.com/dmartsapp/shint/v4/lib/handlers/cidr.TestCIDRHandlerJSONIsOneCleanDocument
+         0     0%   100%   512.20kB 11.19%  github.com/dmartsapp/shint/v4/lib/handlers/cidr.TestCIDRHandlerJSONIsOneCleanDocument.func1
+         0     0%   100%   512.20kB 11.19%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1184.27kB 25.87%  main.main
+         0     0%   100%   512.05kB 11.18%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 11.20%  runtime.allocm

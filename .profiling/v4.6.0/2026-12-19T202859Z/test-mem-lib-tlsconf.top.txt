@@ -1,0 +1,36 @@
+File: lib-tlsconf.test
+Type: alloc_space
+Time: 2026-12-19 14:31:06 CST
+Showing nodes accounting for 3745.45kB, 100% of 3745.45kB total
+Showing top 30 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+ 1537.10kB 41.04% 41.04%  1537.10kB 41.04%  runtime.mallocgc
+ 1184.27kB 31.62% 72.66%  1184.27kB 31.62%  runtime/pprof.StartCPUProfile
+  512.05kB 13.67% 86.33%   512.05kB 13.67%  crypto/x509.marshalECPrivateKeyWithOID
+  512.03kB 13.67%   100%   512.03kB 13.67%  math/big.nat.make (inline)
+         0     0%   100%   512.03kB 13.67%  crypto/ecdsa.ParseRawPrivateKey
+         0     0%   100%   512.03kB 13.67%  crypto/ecdsa.parseRawPrivateKey[go.shape.*crypto/internal/fips140/nistec.P256Point]
+         0     0%   100%   512.03kB 13.67%  crypto/ecdsa.privateKeyFromFIPS
+         0     0%   100%   512.03kB 13.67%  crypto/tls.LoadX509KeyPair
+         0     0%   100%   512.03kB 13.67%  crypto/tls.X509KeyPair
+         0     0%   100%   512.03kB 13.67%  crypto/tls.parsePrivateKey
+         0     0%   100%   512.05kB 13.67%  crypto/x509.MarshalECPrivateKey
+         0     0%   100%   512.03kB 13.67%  crypto/x509.ParseECPrivateKey (inline)
+         0     0%   100%   512.03kB 13.67%  crypto/x509.parseECPrivateKey
+         0     0%   100%  1024.08kB 27.34%  github.com/dmartsapp/shint/v4/lib/internal/testutil.IssueCert
+         0     0%   100%  1024.08kB 27.34%  github.com/dmartsapp/shint/v4/lib/internal/testutil.NewCA
+         0     0%   100%   512.05kB 13.67%  github.com/dmartsapp/shint/v4/lib/tlsconf.TestBuildTLSConfigKeyWithoutCert
+         0     0%   100%   512.03kB 13.67%  github.com/dmartsapp/shint/v4/lib/tlsconf.TestBuildTLSConfigWithCACert
+         0     0%   100%  1184.27kB 31.62%  main.main
+         0     0%   100%   512.03kB 13.67%  math/big.(*Int).SetBytes (inline)
+         0     0%   100%   512.03kB 13.67%  math/big.nat.setBytes
+         0     0%   100%   512.05kB 13.67%  runtime.(*scavengerState).init
+         0     0%   100%   512.05kB 13.67%  runtime.acquireSudog
+         0     0%   100%      513kB 13.70%  runtime.allocm
+         0     0%   100%   512.05kB 13.67%  runtime.bgscavenge
+         0     0%   100%   512.05kB 13.67%  runtime.gcBgMarkWorker
+         0     0%   100%   512.05kB 13.67%  runtime.gcMarkDone
+         0     0%   100%  1184.27kB 31.62%  runtime.main
+         0     0%   100%      513kB 13.70%  runtime.mstart
+         0     0%   100%      513kB 13.70%  runtime.mstart0
+         0     0%   100%      513kB 13.70%  runtime.mstart1

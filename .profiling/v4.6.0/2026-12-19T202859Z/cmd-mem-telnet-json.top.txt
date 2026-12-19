@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-19 14:31:11 CST
+Showing nodes accounting for 72.92MB, 100% of 72.92MB total
+Showing top 30 nodes out of 102
+      flat  flat%   sum%        cum   cum%
+   37.06MB 50.83% 50.83%    37.06MB 50.83%  runtime.mallocgc
+   12.10MB 16.60% 67.43%    12.10MB 16.60%  runtime/pprof.StartCPUProfile
+       6MB  8.23% 75.65%        6MB  8.23%  net/netip.AddrPort.String
+    4.48MB  6.14% 81.80%     7.86MB 10.78%  compress/flate.NewWriter (inline)
+    3.36MB  4.61% 86.41%     3.36MB  4.61%  compress/flate.(*fastGen).addBlock
+    2.85MB  3.90% 90.31%     2.85MB  3.90%  compress/flate.newFastEnc (inline)
+    1.50MB  2.06% 92.37%     1.50MB  2.06%  compress/gzip.NewWriterLevel
+    0.53MB  0.73% 93.10%     3.38MB  4.63%  compress/flate.(*compressor).init
+    0.52MB  0.71% 93.81%     0.52MB  0.71%  reflect.compiledTypelinks
+    0.51MB   0.7% 94.51%     0.51MB   0.7%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+    0.50MB  0.69% 95.20%     0.50MB  0.69%  runtime/pprof.(*profMap).lookup
+    0.50MB  0.69% 95.89%     0.50MB  0.69%  runtime/pprof.(*profileBuilder).stringIndex
+    0.50MB  0.69% 96.57%     0.50MB  0.69%  github.com/spf13/pflag.(*FlagSet).AddFlag
+    0.50MB  0.69% 97.26%     0.50MB  0.69%  net.newFD
+    0.50MB  0.69% 97.94%     0.50MB  0.69%  context.WithDeadlineCause
+    0.50MB  0.69% 98.63%     0.50MB  0.69%  os/signal.NotifyContext.func1
+    0.50MB  0.69% 99.31%     0.50MB  0.69%  net.(*Resolver).lookupIPAddr
+    0.50MB  0.69%   100%     0.50MB  0.69%  os/signal.NotifyContext
+         0     0%   100%     3.36MB  4.61%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%     3.36MB  4.61%  compress/flate.(*compressor).close
+         0     0%   100%     3.36MB  4.61%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     3.36MB  4.61%  compress/flate.(*fastEncL1).encode
+         0     0%   100%     3.36MB  4.61%  compress/gzip.(*Writer).Close
+         0     0%   100%     7.86MB 10.78%  compress/gzip.(*Writer).Write
+         0     0%   100%     0.50MB  0.69%  context.WithDeadline
+         0     0%   100%     1.03MB  1.41%  encoding/json.Marshal (inline)
+         0     0%   100%     1.03MB  1.41%  encoding/json.MarshalIndent
+         0     0%   100%     0.51MB   0.7%  encoding/json/internal/jsonwire.AppendQuote
+         0     0%   100%     1.03MB  1.41%  encoding/json/v2.Marshal
+         0     0%   100%     0.51MB   0.7%  encoding/json/v2.makeInterfaceArshaler.func1

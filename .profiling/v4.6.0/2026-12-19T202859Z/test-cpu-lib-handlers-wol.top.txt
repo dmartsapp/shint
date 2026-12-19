@@ -1,0 +1,12 @@
+File: lib-handlers-wol.test
+Type: cpu
+Time: 2026-12-19 14:30:43 CST
+Duration: 1.92s, Total samples = 10ms ( 0.52%)
+Showing nodes accounting for 10ms, 100% of 10ms total
+      flat  flat%   sum%        cum   cum%
+      10ms   100%   100%       10ms   100%  runtime.madvise
+         0     0%   100%       10ms   100%  runtime.(*mheap).alloc.func1
+         0     0%   100%       10ms   100%  runtime.(*mheap).allocSpan
+         0     0%   100%       10ms   100%  runtime.sysUsed (inline)
+         0     0%   100%       10ms   100%  runtime.sysUsedOS (inline)
+         0     0%   100%       10ms   100%  runtime.systemstack

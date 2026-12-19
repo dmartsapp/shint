@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-19 14:31:29 CST
+Showing nodes accounting for 80.57MB, 94.71% of 85.08MB total
+Showing top 30 nodes out of 140
+      flat  flat%   sum%        cum   cum%
+   16.03MB 18.84% 18.84%    16.03MB 18.84%  runtime.mallocgc
+   12.70MB 14.92% 33.76%    12.70MB 14.92%  runtime/pprof.StartCPUProfile
+    6.50MB  7.64% 41.40%        7MB  8.23%  net/textproto.(*Reader).ReadLine (inline)
+       5MB  5.88% 47.28%        5MB  5.88%  syscall.anyToSockaddr
+    4.03MB  4.74% 52.02%     4.03MB  4.74%  compress/flate.(*fastGen).addBlock
+       4MB  4.70% 56.72%        4MB  4.70%  net.IP.String
+    3.50MB  4.11% 60.84%     3.50MB  4.11%  net.(*conn).Read
+    3.20MB  3.76% 64.60%     4.30MB  5.06%  compress/flate.NewWriter
+       3MB  3.53% 68.12%        4MB  4.70%  github.com/dmartsapp/shint/v4/lib.Fields
+       2MB  2.35% 70.48%        2MB  2.35%  net/http.Header.Clone (inline)
+       2MB  2.35% 72.83%        2MB  2.35%  net/textproto.MIMEHeader.Set (inline)
+    1.51MB  1.77% 74.60%     1.51MB  1.77%  bufio.NewReaderSize
+    1.50MB  1.77% 76.37%     1.50MB  1.77%  bufio.NewWriterSize (inline)
+    1.50MB  1.76% 78.13%     8.50MB  9.99%  net/http.readRequestLimit
+    1.50MB  1.76% 79.89%     1.50MB  1.76%  context.(*cancelCtx).propagateCancel
+    1.50MB  1.76% 81.66%     1.50MB  1.76%  context.(*cancelCtx).Done
+       1MB  1.18% 82.83%        6MB  7.06%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func3
+       1MB  1.18% 84.01%        1MB  1.18%  fmt.Sprintf
+       1MB  1.18% 85.18%        1MB  1.18%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func4
+       1MB  1.18% 86.36%        1MB  1.18%  sync.runtime_notifyListWait
+       1MB  1.18% 87.53%     2.50MB  2.94%  context.withCancel (inline)
+       1MB  1.18% 88.71%     6.50MB  7.64%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func2
+       1MB  1.18% 89.89%        1MB  1.18%  time.map.init.0
+       1MB  1.18% 91.06%        1MB  1.18%  fmt.Sprint
+    0.57MB  0.67% 91.73%     0.57MB  0.67%  compress/flate.newFastEnc (inline)
+    0.53MB  0.63% 92.36%     1.10MB  1.29%  compress/flate.(*compressor).init
+    0.50MB  0.59% 92.95%     0.50MB  0.59%  vendor/golang.org/x/net/http2/hpack.init
+    0.50MB  0.59% 93.53%     0.50MB  0.59%  sync.(*Pool).pinSlow
+    0.50MB  0.59% 94.12%     0.50MB  0.59%  encoding/base64.NewEncoding
+    0.50MB  0.59% 94.71%       13MB 15.28%  net/http.(*conn).readRequest

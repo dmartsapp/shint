@@ -1,0 +1,33 @@
+File: lib-handlers-ntp.test
+Type: cpu
+Time: 2026-12-19 14:30:40 CST
+Duration: 2.33s, Total samples = 20ms ( 0.86%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      10ms 50.00% 50.00%       10ms 50.00%  runtime.memclrNoHeapPointers
+      10ms 50.00%   100%       10ms 50.00%  runtime.pthread_cond_wait
+         0     0%   100%       10ms 50.00%  context.WithDeadline (inline)
+         0     0%   100%       10ms 50.00%  context.WithDeadlineCause
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.Run
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot.func1
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.queryNTP
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%       10ms 50.00%  net.(*Dialer).DialContext
+         0     0%   100%       10ms 50.00%  net.(*Dialer).dialCtx
+         0     0%   100%       10ms 50.00%  runtime.(*mcache).nextFree
+         0     0%   100%       10ms 50.00%  runtime.(*mcache).refill
+         0     0%   100%       10ms 50.00%  runtime.(*mcentral).cacheSpan
+         0     0%   100%       10ms 50.00%  runtime.(*mcentral).grow
+         0     0%   100%       10ms 50.00%  runtime.(*mspan).initHeapBits
+         0     0%   100%       10ms 50.00%  runtime.findRunnable
+         0     0%   100%       10ms 50.00%  runtime.mPark (inline)
+         0     0%   100%       10ms 50.00%  runtime.mallocgcSmallScanNoHeaderSC4
+         0     0%   100%       10ms 50.00%  runtime.mcall
+         0     0%   100%       10ms 50.00%  runtime.notesleep
+         0     0%   100%       10ms 50.00%  runtime.park_m
+         0     0%   100%       10ms 50.00%  runtime.schedule
+         0     0%   100%       10ms 50.00%  runtime.semasleep
+         0     0%   100%       10ms 50.00%  runtime.stopm
+         0     0%   100%       10ms 50.00%  testing.tRunner

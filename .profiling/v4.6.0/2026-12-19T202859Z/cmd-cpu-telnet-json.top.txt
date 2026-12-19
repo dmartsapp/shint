@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-19 14:31:11 CST
+Duration: 2.02s, Total samples = 180ms ( 8.90%)
+Showing nodes accounting for 180ms, 100% of 180ms total
+Showing top 30 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+     160ms 88.89% 88.89%      160ms 88.89%  syscall.rawsyscalln
+      10ms  5.56% 94.44%       10ms  5.56%  runtime.cheaprand (inline)
+      10ms  5.56%   100%       10ms  5.56%  runtime.madvise
+         0     0%   100%      160ms 88.89%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%       10ms  5.56%  github.com/dmartsapp/go-net/telnet.(*Checker).Run
+         0     0%   100%      160ms 88.89%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%       10ms  5.56%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+         0     0%   100%       10ms  5.56%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0%   100%       10ms  5.56%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%       10ms  5.56%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%       10ms  5.56%  internal/poll.(*FD).Close
+         0     0%   100%       50ms 27.78%  internal/poll.(*FD).SetsockoptInt
+         0     0%   100%       10ms  5.56%  internal/poll.(*FD).decref
+         0     0%   100%       10ms  5.56%  internal/poll.(*FD).destroy
+         0     0%   100%       10ms  5.56%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       10ms  5.56%  main.init.func1
+         0     0%   100%       10ms  5.56%  main.main
+         0     0%   100%      150ms 83.33%  net.(*Dialer).DialContext
+         0     0%   100%       50ms 27.78%  net.(*TCPConn).SetKeepAliveConfig
+         0     0%   100%       10ms  5.56%  net.(*conn).Close
+         0     0%   100%       10ms  5.56%  net.(*netFD).Close
+         0     0%   100%       60ms 33.33%  net.(*netFD).connect
+         0     0%   100%       80ms 44.44%  net.(*netFD).dial
+         0     0%   100%      150ms 83.33%  net.(*sysDialer).dialParallel
+         0     0%   100%      150ms 83.33%  net.(*sysDialer).dialSerial
+         0     0%   100%      150ms 83.33%  net.(*sysDialer).dialSingle
+         0     0%   100%      150ms 83.33%  net.(*sysDialer).dialTCP
+         0     0%   100%      150ms 83.33%  net.(*sysDialer).doDialTCP (inline)
+         0     0%   100%      150ms 83.33%  net.(*sysDialer).doDialTCPProto
+         0     0%   100%      100ms 55.56%  net.internetSocket

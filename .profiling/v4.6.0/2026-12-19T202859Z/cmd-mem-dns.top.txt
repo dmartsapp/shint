@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-19 14:31:27 CST
+Showing nodes accounting for 53.73MB, 100% of 53.73MB total
+Showing top 30 nodes out of 71
+      flat  flat%   sum%        cum   cum%
+   15.02MB 27.96% 27.96%    15.02MB 27.96%  runtime.mallocgc
+   13.83MB 25.74% 53.69%    13.83MB 25.74%  github.com/dmartsapp/go-net/dns.(*Client).udpExchange
+   10.97MB 20.42% 74.12%    10.97MB 20.42%  runtime/pprof.StartCPUProfile
+    3.36MB  6.26% 80.38%     3.36MB  6.26%  compress/flate.(*fastGen).addBlock
+    3.20MB  5.96% 86.33%     6.54MB 12.17%  compress/flate.NewWriter (inline)
+    2.28MB  4.24% 90.57%     2.28MB  4.24%  compress/flate.newFastEnc (inline)
+    1.50MB  2.79% 93.36%     1.50MB  2.79%  os/signal.NotifyContext
+    1.06MB  1.98% 95.34%     3.34MB  6.22%  compress/flate.(*compressor).init
+    0.50MB  0.94% 96.28%     0.50MB  0.94%  unicode.map.init.2
+    0.50MB  0.93% 97.21%     0.50MB  0.93%  compress/gzip.NewWriterLevel
+    0.50MB  0.93% 98.14%     0.50MB  0.93%  context.(*cancelCtx).Done
+    0.50MB  0.93% 99.07%     0.50MB  0.93%  regexp/syntax.(*compiler).inst (inline)
+    0.50MB  0.93%   100%     0.50MB  0.93%  time.map.init.0
+         0     0%   100%     3.36MB  6.26%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%     3.36MB  6.26%  compress/flate.(*compressor).close
+         0     0%   100%     3.36MB  6.26%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     3.36MB  6.26%  compress/flate.(*fastEncL1).encode
+         0     0%   100%     3.36MB  6.26%  compress/gzip.(*Writer).Close
+         0     0%   100%     6.54MB 12.17%  compress/gzip.(*Writer).Write
+         0     0%   100%    13.83MB 25.74%  github.com/dmartsapp/go-net/dns.(*Client).Query
+         0     0%   100%    13.83MB 25.74%  github.com/dmartsapp/go-net/dns.(*Client).exchange
+         0     0%   100%    13.83MB 25.74%  github.com/dmartsapp/shint/v4/lib/handlers/dns.Run
+         0     0%   100%    13.83MB 25.74%  github.com/dmartsapp/shint/v4/lib/handlers/dns.queryServers
+         0     0%   100%    15.33MB 28.53%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%    15.33MB 28.53%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%    15.33MB 28.53%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%     0.50MB  0.93%  main.init
+         0     0%   100%    10.97MB 20.42%  main.init.4
+         0     0%   100%    15.33MB 28.53%  main.init.func8
+         0     0%   100%     1.50MB  2.79%  main.interruptContext
