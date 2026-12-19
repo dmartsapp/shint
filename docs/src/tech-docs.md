@@ -32,7 +32,7 @@ python3 docs/build.py --check   # verify pages are current and every link and an
 git add docs && git commit
 ```
 
-A documentation change needs no release branch, no version bump and no tag - it is not a release. Push it like any other change to `main` ([Merging a branch to main](tech-ci.md#merging-a-branch-to-main-a-practical-checklist)):
+A documentation change needs no version bump and no tag - it is not a release. Where it goes depends on what it describes. **A change that is not released yet** is documented on its release branch, in the same commits as the change, and reaches `main` - and so the site - with the release. **A correction to what is published** goes straight to `main`, like any other change to `main` ([Merging a branch to main](tech-ci.md#merging-a-branch-to-main-a-practical-checklist)); the next `make release` merges it into the release branch:
 
 ```bash
 git fetch origin && git merge --ff-only origin/main   # only if main moved since you started

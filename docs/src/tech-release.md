@@ -31,13 +31,17 @@ When a patch changes something a script could observe (v4.0.3's exit status is t
 
 A release takes **two commands**: `make release-start` when the sprint begins, and `make release` on release day. Everything that used to be typed by hand - the version, the date, the order of the steps - is done by them, and the second one can always be run again after it stops. The steps below use **v4.4.0** as the example; put your version in its place.
 
+:::note From v4.7.0
+This is how v4.6.0 and its patch releases are made. v4.7.0 replaces it ([#147](https://github.com/dmartsapp/shint/issues/147)): each to-do becomes a branch of the release branch, merged only through an approval, the full tests and a merge queue, with signed commits; an rc's run tests everything and records an attestation of what it built and tested; and `main` publishes nothing but a release candidate whose attestation it can verify. This page will describe it once it is built.
+:::
+
 ### Before your first release
 
 Once per machine, check that you have what `make release` uses:
 
 ```bash
 gh auth status          # logged in to GitHub as a maintainer of dmartsapp/shint
-make check              # the local toolchain is complete: golangci-lint, govulncheck, actionlint
+make check              # the local toolchain is complete: golangci-lint, govulncheck, actionlint, shellcheck, python3
 ```
 
 and that your SSH public key is in `.github/allowed_signers`: `make attest` signs the check report with it ([the signed local check report](tech-ci.md#the-signed-local-check-report)), and may ask for the key's passphrase.
@@ -49,7 +53,7 @@ git switch main && git pull --ff-only
 make release-start VERSION=4.4.0
 ```
 
-You are now on `release/v4.4.0`, already pushed. It has two new things: a `## v4.4.0 - unreleased` heading at the top of `CHANGELOG.md`, and the branch's working page, **`branch_readme.md`**, made from a template with the milestone's link and due date and a **To do** checklist. First, the command also points v4.4.0's row in the roadmap of `main`'s README at that page (adding an `In progress` row if the release has none) and pushes `main`, so anyone reading the README can follow the release as it is built.
+You are now on `release/v4.4.0`, already pushed. It has two new things: a `## v4.4.0 - unreleased` heading at the top of `CHANGELOG.md`, and the branch's working page, **`branch_readme.md`**, made from a template with the milestone's link and due date and a **To do** checklist. First, the command also points v4.4.0's row in `ROADMAP.md` on `main` at that page (adding an `In progress` row if the release has none) and pushes `main`, so anyone reading the roadmap can follow the release as it is built.
 
 ### Step 2 - do the work (during the sprint)
 
@@ -180,14 +184,14 @@ Tags up to `v2.2.6` predate the current process, and the list contains a run of 
 
 **The working page is `branch_readme.md`.** A release branch keeps what it is for - the milestone's targets, the bugs it fixes, what changed, and a **To do** checklist - in `branch_readme.md` at its root, updated as the branch moves, alongside the milestone's issues: the page is the branch-level tracking, the issues the project-level one. Two lines in it are read by `make release`: **`Summary:`**, one plain-language sentence that becomes the release's row in `main`'s roadmap (`ROADMAP.md`), and **`Includes:`**, releases folded into this one, if any; and it will not publish while a to-do is unchecked. The release commit moves the file to [`releases/vX.Y.Z.md`](https://github.com/dmartsapp/shint/tree/main/releases), so it merges into `main` as the release's record and `main` never has a `branch_readme.md`. (Up to v4.2.2 the working page was the branch's own `readme.md`; those branches still have it, and v4.2.2's record is also in `releases/`.)
 
-**The README and the roadmap change with the release.** The README is short since v4.6.0 - what shint is, why, how to get it - and links to [`LIMITATIONS.md`](https://github.com/dmartsapp/shint/blob/main/LIMITATIONS.md), [`ROADMAP.md`](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md) (every milestone and release), `SECURITY.md` and the changelog; it shows the latest release dynamically (the release badge points at "latest"). Each release's row in `ROADMAP.md` links to its tracking page: `make release-start` points it at the branch's `branch_readme.md` (live, while the release is built), and the release commit writes the row - from `Summary:` - pointing at `releases/vX.Y.Z.md`, so the roadmap is right the moment `main` has the release. Anything else the release changes in these files - a platform it now supports, a limitation it lifts - is edited on the release branch like any other file and reaches `main` with the release, in the same fast-forward. A correction that cannot wait for a release is a commit on `main` touching only those files; `make release` merges `main` into the branch first, so the next release keeps it.
+**The README and the roadmap change with the release.** The README is short since v4.6.0 - what shint is, why, how to get it - and links to [`LIMITATIONS.md`](https://github.com/dmartsapp/shint/blob/main/LIMITATIONS.md), [`ROADMAP.md`](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md) (every milestone and release), `SECURITY.md` and the changelog; it shows the latest release's version dynamically (its *Latest release* badge points at "latest"; the Release workflow's status badge is gone, [below](#readme-after-a-release)). Each release's row in `ROADMAP.md` links to its tracking page: `make release-start` points it at the branch's `branch_readme.md` (live, while the release is built), and the release commit writes the row - from `Summary:` - pointing at `releases/vX.Y.Z.md`, so the roadmap is right the moment `main` has the release. Anything else the release changes in these files - a platform it now supports, a limitation it lifts - is edited on the release branch like any other file and reaches `main` with the release, in the same fast-forward. A correction that cannot wait for a release is a commit on `main` touching only those files; `make release` merges `main` into the branch first, so the next release keeps it.
 
 What each kind of push starts (see [CI/CD workflows](tech-ci.md)):
 
 | Push | Starts |
 |---|---|
 | a `release/**` branch | nothing |
-| `main` (a merge) | the documentation site deploy, CodeQL and the [Check](tech-ci.md#check-after-a-merge-to-main) workflow (`make check`) - but no release workflow. Nothing at all if the push only changes `.github/`, apart from the site deploy and CodeQL, which GitHub manages |
+| `main` (a merge) | the documentation site deploy, CodeQL, the [Check](tech-ci.md#check-after-a-merge-to-main) workflow (`make check`) and [Scorecard](tech-ci.md#openssf-scorecard) - but no release workflow. Nothing at all if the push only changes `.github/`, apart from the site deploy and CodeQL, which GitHub manages |
 | an rc tag `vX.Y.Z-rc.N` | the [Release workflow](tech-ci.md#the-release-workflow) - `make release` pushes it |
 | any other tag | nothing |
 
@@ -270,7 +274,7 @@ Each written part sits between `<!-- generated: NAME ... -->` and `<!-- end gene
 | Releases folded into another | The working page's **`Includes:`** (`--folded`) | Their rows become `Shipped in vX.Y.Z` |
 | The window of a coming release | The GitHub **milestones**: the due date and the two weeks before it, or for a feature release from v4.7.0 on the three calendar months that end with it | `Nov 2 - Nov 15`, `Jan 1 - Mar 31` follow the milestone |
 | A command the Commands table lacks (a README that has one; since v4.6.0 it has not - the documentation lists every command) | The binary's own `--help` | A row with the command's short description, for a human to complete |
-| What every README must have | The script | The tagline's expansion, the badge row **with the donate button**, and the support line at the bottom are put back if missing. The row has no Release badge (2026-12-18): it shows the last Release run, and a release candidate that is not released ends its run red, so it said *failing* with nothing wrong |
+| What every README must have | The script | The tagline's expansion, the badge row **with the donate button**, and the support line at the bottom are put back if missing. The row has no badge for the Release workflow (2026-12-18): it shows the last Release run, and a release candidate that is not released ends its run red, so it said *failing* with nothing wrong |
 
 It **warns and never guesses** about what it cannot know: a row that says Released but has no tag, a release still planned although a later one shipped, a release that came out ahead of its window, and - without a summary - a row whose text was written as a plan. It is idempotent - a second run changes nothing - and it fails closed: a roadmap without its table, or with a different shape, is refused rather than guessed at. (A README that still has its own `## Roadmap`, as before v4.6.0, is read as both files when there is no `ROADMAP.md`.)
 
