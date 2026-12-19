@@ -123,14 +123,14 @@ So `telnet` stays what its name promises: can a connection be opened, from here,
 
 ### No iSCSI checks
 
-Proposed for v4.5.0 as [#82](https://github.com/dmartsapp/shint/issues/82), alongside the Fibre Channel checks (#81), and dropped on 2026-09-26, before any of it was built. The idea was to check iSCSI storage from the client side: ask a portal which targets it offers, and ask the disks behind a target whether they are ready.
+Proposed for v4.5.0 as [#82](https://github.com/dmartsapp/shint/issues/82), alongside the Fibre Channel checks (#81, now `multipath`), and dropped on 2026-09-26, before any of it was built. The idea was to check iSCSI storage from the client side: ask a portal which targets it offers, and ask the disks behind a target whether they are ready.
 
 Every one of those checks is an iSCSI **login**, even the discovery that only lists targets. A login is not a probe but an event on the storage system. Storage arrays log it, their access lists and CHAP secrets decide whether it is allowed, and it creates a session. Getting the session's identity wrong is worse than a failed check. A login that reuses the initiator name and session ID of a session that is already open is, by the protocol's rules, a *reinstatement*: the target closes the existing session, so a health check could cut a production server off from its disks. That is more involvement with production storage than a simple inspection toolkit should have, however carefully it is written.
 
 What remains without a login is either already here or not iSCSI:
 
 - **Is the portal reachable?** `shint telnet <portal> 3260` - a connection, nothing sent.
-- **Is this host's own session up?** The host's iSCSI tooling (`iscsiadm -m session`) reports it. The kernel also publishes each session's state in files any user can read, so shint could show it without a login; that part is not planned either, and is the one piece to reconsider alongside the Fibre Channel checks (#81), which read the same kind of state.
+- **Is this host's own session up?** The host's iSCSI tooling (`iscsiadm -m session`) reports it. The kernel also publishes each session's state in files any user can read, so shint can show it without a login. That part comes back in v4.7.0 as part of `multipath` ([#81](https://github.com/dmartsapp/shint/issues/81), decided on 2026-12-19): the host's own sessions, read as any user, as one of the transports its paths run over - still without a login.
 
 ### No `ss` on AIX
 
