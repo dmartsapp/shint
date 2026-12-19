@@ -1,6 +1,6 @@
 # Roadmap
 
-New features every three months - at the end of March, June, September and December, from v4.7.0 on - and fixes and security patches as soon as they are ready, in patch releases. **A break from Dec 25 to Jan 15**: no releases, and issues and pull requests wait; the [daily vulnerability check](https://shint.dmarts.app/docs/tech-ci.html#the-daily-vulnerability-check) keeps running. Earlier releases are in the [changelog](CHANGELOG.md).
+New features every three months - at the end of March, June, September and December, from v4.7.0 on - and fixes and security patches as soon as they are ready, in patch releases - from v4.7.0 hotfixes and security fixes for the minor before the newest too ([supported versions](SECURITY.md#supported-versions)). **A break from Dec 25 to Jan 15**: no releases, and issues and pull requests wait; the [daily vulnerability check](https://shint.dmarts.app/docs/tech-ci.html#the-daily-vulnerability-check) keeps running. Earlier releases are in the [changelog](CHANGELOG.md).
 
 | Release | When | What it brings |
 |---|---|---|
