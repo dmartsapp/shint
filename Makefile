@@ -147,7 +147,7 @@ help:
 	echo "make vulncheck-daily  the daily vulnerability check here: main, release branches, the latest release binary and a newer rc's, go-net's report - prints the report, changes nothing on GitHub"
 	echo "make release-start VERSION=X.Y.Z   start release/vX.Y.Z from main: its changelog heading and its working page releases/vX.Y.Z.md"
 	echo "make release VERSION=X.Y.Z   release day, from any branch (it switches to release/vX.Y.Z; on it, VERSION may be left out): stamp, check, commit, then (after one yes) push the rc tag, follow the run through both gates, push main, verify (DRY_RUN=1 rehearses)"
-	echo "make release-check   on a release branch, after the release commit: is it safe to fast-forward main and tag?"
+	echo "make release-check   on a release branch, after the release commit: is it ready for its rc tag - on top of main, stamped, profiled, the tag free?"
 	echo "make assurance VERSION=X.Y.Z   check a published release yourself, read-only: checksums, attestations, every binary rebuilt and compared, the signed check report, SBOMs, govulncheck - and write shint-vX.Y.Z-assurance.md and .json (OUT=dir; ASSURANCE_ARGS=\"--only shint.linux.amd64\")"
 	echo "make profile     runtime stats and profiles of this tree's build, and the machine they ran on, in .profiling/ (TAG=vX.Y.Z for a release's; PROFILE_ARGS=--quick for the scenarios only)"
 	echo "make profile-compare A=v4.2.3 B=v4.3.0   two builds side by side, on the same machine (MACHINE=<id> to pick one)"
@@ -256,7 +256,7 @@ test-go:
 	echo "==> go test -race"
 	go test -race ./...
 
-# About 350 black-box cases: the real binary, run as a user runs it, against loopback servers that
+# About 700 black-box cases: the real binary, run as a user runs it, against loopback servers that
 # misbehave in every way the tests can think of (test/battery, and docs: Testing). A case for a bug
 # that is still open must keep failing and is listed in test/battery/known_issues.py; the run fails
 # on anything else, and when a listed bug is fixed. Needs python3; ping cases need unprivileged ICMP
@@ -297,7 +297,7 @@ docs-check:
 	python3 .github/scripts/test_readme_generate.py
 	python3 .github/scripts/readme-generate.py --offline --check
 
-# The release pipeline. Workflows only run on a release tag, so they cannot be
+# The release pipeline. The Release workflow only runs on an rc tag, so it cannot be
 # tried out any other way: the trigger rule, the scripts they call (against a
 # fake gh, and so on) and actionlint, with shellcheck over every `run:` script
 # (#51). `make tools` requires shellcheck, so the result is the same on every
@@ -380,7 +380,7 @@ profile-import:
 
 # After a release: a branch off main with its README and ROADMAP.md reconciled with the release tags,
 # the changelog, the milestones and the binary's --help (see docs: Releases and tagging).
-# Nothing is merged. The release workflow "README Reconcile" does the same after every tag.
+# Nothing is merged. No workflow does it since v4.6.0: make release writes the roadmap row in the release commit.
 #   make readme-reconcile TAG=v4.2.0            branch + commit, for you to read and push
 #   make readme-reconcile TAG=v4.2.0 PUSH=1     ... and push it and open the pull request
 # The daily vulnerability check (.github/workflows/vulncheck-daily.yaml), run here: no issues,
@@ -429,15 +429,16 @@ release-start:
 # Release day: make release VERSION=X.Y.Z from any branch (it switches to release/vX.Y.Z
 # and brings it up to date with origin's), or make release on that branch. Merge main if it moved; stamp the version and today's
 # date; main's README roadmap row from releases/vX.Y.Z.md's Summary; the release commit;
-# make attest, make test-live, release-check. Then, after one "yes": push main, wait for
-# Check, tag, watch the pipeline, verify a binary, close the milestone. Re-run it after
-# any failure and it carries on. DRY_RUN=1 rehearses the local part in a throw-away clone.
+# make attest, make test-live, release-check. Then, after one "yes": push the next rc tag,
+# vX.Y.Z-rc.N, which starts the Release run; follow it through Gate 1 (the rc's pre-release)
+# and Gate 2 (the release); once vX.Y.Z is out, move main to the release commit, verify a
+# binary, close the milestone. Re-run it after any failure and it carries on. DRY_RUN=1 rehearses the local part in a throw-away clone.
 # See docs/src/tech-release.md.
 release:
 	python3 .github/scripts/release.py $(if $(DRY_RUN),--dry-run,) $(if $(filter command line,$(origin VERSION)),$(VERSION),)
 
 # Release day preflight, run by make release after the release commit: the branch is
-# on top of main, readme.md's Roadmap says this release is Released, releases/vX.Y.Z.md exists, the version, changelog and release commit agree,
+# on top of main, ROADMAP.md says this release is Released, releases/vX.Y.Z.md exists, the version, changelog and release commit agree,
 # and the tag is free. See docs/src/tech-release.md.
 release-check:
 	bash .github/scripts/release-check.sh

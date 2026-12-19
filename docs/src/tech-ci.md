@@ -180,11 +180,11 @@ The GitHub-managed automation listed [below](#automation-github-manages) is not 
 | `check` | Checks out the code, looks for a [signed local check report](#the-signed-local-check-report), sets up Go, installs Hadolint (pinned, for `make dockerfile-lint`, on both paths - a laptop seldom has it, so a report does not stand for it), and then runs one of two things. **With a valid report**: installs `govulncheck` and runs **`make check-quick`**, about a minute. **Without one**: installs `golangci-lint` v2.15.0 (the version `make check` insists on), `govulncheck` and `actionlint` with `go install`, and runs the whole **`make check`**, the command you run locally ([Testing](tech-testing.md#running-the-tests)), about three and a half minutes. Neither runs the live smoke test, which needs real hosts. |
 | `report-failure` | If `check` itself failed, files an issue "CI Failure: make check" (see [Failure issues](#failure-issues)). |
 
-Because it runs *after* the merge, a failure does not stop the merge - it opens an issue rather than blocking anything (see [Failure issues](#failure-issues)). Merging to main happens on its own timeline (see the checklist below); a release is a separate, later step: the Release workflow started on `main` once it has the release commit and Check has passed on it - `make release` does both, in that order ([Making a release](tech-release.md#making-a-release)).
+Because it runs *after* the merge, a failure does not stop the merge - it opens an issue rather than blocking anything (see [Failure issues](#failure-issues)). Merging to main happens on its own timeline (see the checklist below); a release is a separate thing: `make release` pushes an rc tag on the release branch's release commit, the Release workflow builds that commit, and `main` moves to it only once the release is out ([Making a release](tech-release.md#making-a-release)).
 
 ### Merging a branch to main: a practical checklist
 
-A plain merge to main (no tag) is the everyday case: a branch's fixes are ready and get folded in. It is different from a release, which is the Release workflow started *afterwards*, by `make release` (see [Releases and tagging](tech-release.md)) - merging to main by itself publishes nothing and builds nothing. It only triggers `Check`.
+A plain merge to main (no tag) is the everyday case: a branch's fixes are ready and get folded in. It is different from a release, which the Release workflow builds from a release branch, started by the rc tag `make release` pushes (see [Releases and tagging](tech-release.md)) - merging to main by itself publishes nothing and builds nothing. It only triggers `Check` (and Scorecard).
 
 **Before you merge**, on the branch, at the commit that is about to become `main`'s tip:
 
@@ -589,7 +589,7 @@ Typical durations (from v4.4.0's runs): the guard a few seconds, the three check
 ## Reproducing the checks locally
 
 ```bash
-make check         # gofmt, go vet, go test -race, golangci-lint, govulncheck, docs and workflow checks
+make check         # gofmt, go vet, go test -race, golangci-lint, Hadolint, govulncheck, docs and workflow checks, the battery
 make test-full     # the same, plus the live smoke test - before a release
 ```
 
