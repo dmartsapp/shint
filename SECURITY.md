@@ -4,7 +4,17 @@ shint sends only what a check needs, to the addresses you name, and collects not
 
 ## Supported versions
 
-Security fixes go into **the newest release only**. Use the [latest release](https://github.com/dmartsapp/shint/releases/latest) - the Docker tags `latest`, `4` and `4.x` follow it.
+Fixes go into **the newest release**. Use the [latest release](https://github.com/dmartsapp/shint/releases/latest) - the Docker tags `latest`, `4` and `4.x` follow it.
+
+**From v4.7.0, the minor before the newest gets hotfixes and security fixes too.** Enterprises do not update their tools often, and with a new minor every three months a release is replaced quickly - so once v4.7.0 is out, a serious bug (wrong results, a crash) or a vulnerability that shint reaches - including one fixed by a new Go release or a dependency update - is also fixed in a v4.6.x patch, when v4.6 has it. Other fixes, and new features, go into the newest minor only.
+
+| Release | Gets |
+|---|---|
+| The newest minor | every fix, in patch releases |
+| The minor before it, from v4.7.0 | hotfixes and security fixes, until the next minor comes out - about six months in all |
+| Anything older | nothing: move to the latest release |
+
+Until v4.7.0 comes out, only v4.6 gets fixes. A patch of the older minor moves its own image tag (`4.6`), never `latest` or `4`. Across a major release the same holds: when v5.0.0 comes out, v4.8 - the last v4 minor - gets hotfixes and security fixes until v5.1.0.
 
 Older releases stay published - their binaries, checksums, attestations and GHCR image tags are never deleted, so anything pinned to one keeps working and every release can still be verified - but they are not patched. GHCR (`ghcr.io/dmartsapp/shint`) keeps every release's image; Docker Hub keeps v4.2.0 and later, to keep that repository small - an older image is pulled from GHCR, under the same tag. A release found to be affected by a vulnerability is listed in the advisory, with the release that fixes it.
 
