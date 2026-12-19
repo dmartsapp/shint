@@ -5,6 +5,7 @@
 - [Packaging shint](Packaging-shint)
 - [Logo and name](Logo-and-name)
 - [Colour palette](Colour-palette)
+- [Supported versions](Supported-versions)
 - [Decisions](Decisions)
 - [Module history](Module-history)
 
