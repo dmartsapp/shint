@@ -15,6 +15,7 @@ Every release is [profiled](tech-testing.md#profiling) before it is published, a
 ## Reading it
 
 - **Medians, with the spread.** Each scenario runs several times after an unmeasured warm-up; the line is the median, the band the fastest to the slowest run. A change smaller than the runs' own spread is marked `~` in the comparison: it is noise, not a result.
+- **telnet and udp on the arm64 machine** take either about 2-3 ms or 15-35 ms from one run to the next, on every release alike, so their median jumps between releases; the wide band shows it. It is that machine - a virtual one, on Apple silicon - not shint: it stayed with nothing else running there, and the other machines show nothing like it.
 - **What is measured** is shint's own process, from the operating system's accounting of it: from start to exit (wall time), the processor time it used (user plus system), and its peak memory. The operating system's own counters measure other things, at other points, and are not used.
 - **Backfill** points (hollow) are releases published before profiling existed, measured later from their published binaries: the scenarios and the binary's size only.
 - **Machines** are identified by a hash of their hardware's identifier, never by name. A machine's description - model, processor, cores, memory, system, Go - is what it reported in its latest run.
