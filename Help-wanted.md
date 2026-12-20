@@ -9,8 +9,8 @@ shint and its network library, [go-net](https://github.com/dmartsapp/go-net), ar
 | **AIX** on IBM Power | shint's AIX binary, and the go-net code under it | Built with every release, never run |
 | **Solaris 11.4 and illumos** (OmniOS, SmartOS, OpenIndiana) | shint's binaries; `ss` on Solaris and illumos ([#113](https://github.com/dmartsapp/shint/issues/113), [#114](https://github.com/dmartsapp/shint/issues/114)) | Solaris was run before results were committed; illumos never |
 | **Other CPUs**: Linux on arm64, 32-bit arm and ppc64le; Windows and the BSDs on arm64; macOS on Intel; Android | shint's other binaries | Built with every release, never run |
-| **Fibre Channel**: HBAs, a switch, storage with LUNs on two paths, a tape drive or changer | `multipath` in go-net, and in shint ([#81](https://github.com/dmartsapp/shint/issues/81)) | Tested on copies of `/sys` only, never on an HBA |
-| **SAS** with two paths to the same disks; **NVMe over fabrics** over RDMA or FC | `multipath` | iSCSI and NVMe over TCP can be simulated in virtual machines; these cannot |
+| **Fibre Channel**: HBAs, a switch, storage with LUNs on two paths, a tape drive or changer | `multipath` in go-net, and in shint ([#81](https://github.com/dmartsapp/shint/issues/81)), which waits for it: v4.7.0 reads iSCSI and NVMe over TCP only | Tested on copies of `/sys` only, never on an HBA |
+| **SAS** with two paths to the same disks; **NVMe over fabrics** over RDMA or FC | `multipath`, which waits for them too | iSCSI and NVMe over TCP can be simulated in virtual machines; these cannot |
 | **NICs and a switch with LACP** (802.3ad), with their transceivers | Bonds and `--detailed` in `ip` ([#150](https://github.com/dmartsapp/shint/issues/150)), go-net's `iface` ([go-net#3](https://github.com/dmartsapp/go-net/issues/3)) | Virtual NICs only |
 
 [Limitations](https://shint.dmarts.app/docs/limitations.html#where-shint-is-tested-and-where-it-is-not) shows which of shint's binaries have been run, and where.
