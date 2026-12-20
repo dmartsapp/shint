@@ -25,6 +25,6 @@ What shint deliberately does not do, what differs by platform, and which of its 
 <!-- end generated: platforms -->
 Everything else - what was tested where, what differs, the bugs still open - is on the [Limitations page](https://shint.dmarts.app/docs/limitations.html).
 
-**Machines and hardware wanted.** AIX, Solaris, illumos, other CPUs, and Fibre Channel or SAS storage and NICs with LACP for what comes in v4.7.0: if you can lend access, lend hardware or fund it, see [Help wanted](https://github.com/dmartsapp/shint/wiki/Help-wanted).
+**Machines and hardware wanted.** AIX, Solaris, illumos, other CPUs, Fibre Channel or SAS storage, which `multipath` waits for, and NICs with LACP: if you can lend access, lend hardware or fund it, see [Help wanted](https://github.com/dmartsapp/shint/wiki/Help-wanted).
 
 Back to the [README](readme.md).
