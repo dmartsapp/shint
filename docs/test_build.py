@@ -90,12 +90,12 @@ class Performance(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def run_(self, where, tag, mid, wall, label=""):
+    def run_(self, where, tag, mid, wall, label="", system="Darwin"):
         d = self.tmp / where
         d.mkdir(parents=True)
         (d / "summary.json").write_text(json.dumps({
             "tag": tag, "kind": "release", "run_at": "2026-09-27T00:00:00+00:00",
-            "machine": {"id": mid, "label": label, "cpu": {"model": "cpu", "logical_cores": 8}, "load_1m_start": 2.5},
+            "machine": {"id": mid, "os": system, "label": label, "cpu": {"model": "cpu", "logical_cores": 8}, "load_1m_start": 2.5},
             "binary": {"host_size_bytes": 1000},
             "scenarios": {"startup": {"available": True, "what": "start",
                                       "wall_ms": {"median": wall, "min": wall, "max": wall},
@@ -122,6 +122,21 @@ class Performance(unittest.TestCase):
         self.assertIn("<\\/script>", data)
         self.assertEqual(json.loads(data)["machines"]["m1"]["label"], "</script><b>x")
         self.assertIn("<noscript>", out)
+
+    def test_the_page_opens_on_the_linux_machine(self):
+        self.run_("v4.0.0/a", "v4.0.0", "mac", 1)
+        self.run_("v4.1.0/a", "v4.1.0", "mac", 1)
+        self.run_("v4.1.0/b", "v4.1.0", "linux", 1, system="Linux")
+        d = build.performance_data(self.tmp)
+        self.assertEqual(d["default"], "linux")                       # fewer runs, still first
+        self.assertIn("machine <code>linux</code>", build.performance_html(d))
+
+    def test_without_a_linux_machine_the_one_with_most_runs(self):
+        self.run_("v4.0.0/a", "v4.0.0", "bsd", 1, system="FreeBSD")
+        self.run_("v4.0.0/b", "v4.0.0", "mac", 1)
+        self.run_("v4.1.0/b", "v4.1.0", "mac", 1)
+        self.assertEqual(build.performance_data(self.tmp)["default"], "mac")
+        self.assertIsNone(build.performance_data(self.tmp / "none")["default"])
 
     def test_no_runs(self):
         self.assertIn("No profiling runs yet", build.performance_html(build.performance_data(self.tmp)))

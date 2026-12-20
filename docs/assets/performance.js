@@ -36,7 +36,10 @@
   }
   var counts = {};
   D.runs.forEach(function (r) { counts[r.machine] = (counts[r.machine] || 0) + 1; });
-  var machineIds = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || (a < b ? -1 : 1); });
+  // The default machine (the Linux one that measures every release) first, then by runs.
+  var machineIds = Object.keys(counts).sort(function (a, b) {
+    return (b === D.default) - (a === D.default) || counts[b] - counts[a] || (a < b ? -1 : 1);
+  });
   if (!machineIds.length) { root.appendChild(el("p", { text: "No profiling runs yet." })); return; }
 
   var state = { machine: machineIds[0], metric: "w", a: null, b: null };
