@@ -1,13 +1,13 @@
 # shint platform test: linux/arm64
 # Written by test/platforms/linux-arm64.sh; run it again to replace this file.
 platform: linux/arm64
-release: v4.5.0
-commit: cf78d901e01886a3f1d538c90e0ef95c1daea6a3
-built: 2026-12-12T16:02:55+0000
+release: v4.5.1
+commit: 3e013ae73dff5b47d199c9fa50f92704d2a5b1cf
+built: 2026-12-12T17:22:43+0000
 go: go1.27.5
 binary: shint.linux.arm64
-binary_sha256: 29f75779dcda42e9e62cced2b1061b23b4e534739714d1887a50a9341c3025a2
-tested_at: 2026-12-20T04:38:04Z
+binary_sha256: 02faecdf8ae9ca87b82ee5c6c2227302af635c038405380002ec43e4f5283e36
+tested_at: 2026-12-20T04:38:17Z
 os: Linux 6.12.122+deb13-arm64, Debian GNU/Linux 13 (trixie)
 privileges: normal user
 internet: yes
@@ -16,7 +16,7 @@ failed: 0
 skipped: 0
 result: pass
 
-PASS  version: --version names linux/arm64 (v4.5.0)
+PASS  version: --version names linux/arm64 (v4.5.1)
 PASS  help: lists the commands
 PASS  listen tcp: starts on 127.0.0.1
 PASS  listen udp: starts on 127.0.0.1, echoing
