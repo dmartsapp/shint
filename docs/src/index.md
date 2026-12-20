@@ -35,6 +35,7 @@ shint - *Simple Host INspection Toolkit* - puts the small utilities you keep rea
 - **Made for scripts.** Add `--json` for machine-readable output, and rely on standard exit codes: `0` everything passed, `1` something failed, `2` you used it wrongly.
 - **Practise safely.** `shint listen` starts a TCP, UDP or HTTP server on your own machine, so you can test firewalls, load balancers and other tools without touching anything real.
 - **Honest numbers.** Timeouts apply to the thing they are named for, and byte counts are measured on the wire - headers included - so the client's and the server's figures match.
+- **For everyone, not only root.** shint never asks for root: every command runs as a normal user wherever the system allows it. Your platform and your privileges can open up more - as root, `ss` names the process behind every socket on Linux, and on the BSDs, Solaris, illumos and AIX only root can `ping` - but shint respects everyone, not only the privileged. From v4.7.0 it shows you only what works on your system, for you ([#151](https://github.com/dmartsapp/shint/issues/151)).
 - **Private by design.** No telemetry, no accounts, no configuration files. shint only talks to the addresses you give it.
 
 ## See it work

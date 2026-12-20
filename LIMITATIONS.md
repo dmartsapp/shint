@@ -3,7 +3,7 @@
 What shint deliberately does not do, what differs by platform, and which of its builds have been run.
 
 - **Use it on networks you run, or have permission to test.** Its scans are ordinary connections that the target's firewall and services log, and it deliberately has nothing for scanning unnoticed. A sweep of public addresses warns before it starts and is paced by `--delay` (a probe a second by default).
-- **It never needs root**, so nothing that needs raw packets: no SYN scans, no packet capture, no traceroute.
+- **It never asks for root**, so nothing that needs raw packets: no SYN scans, no packet capture, no traceroute. Your platform and your privileges can open up more than everyone gets; from v4.7.0 shint shows only the commands and switches that work on your system, for you ([#151](https://github.com/dmartsapp/shint/issues/151)).
 - **Some commands differ by platform.** `ss` lists sockets on Linux, Windows, FreeBSD, NetBSD and OpenBSD (Solaris and illumos are planned; the AIX binary has no `ss`). `ip route` and `ip arp` work on Linux, macOS, the BSDs and Windows. On FreeBSD, NetBSD, OpenBSD and Solaris only root can `ping`: they have no ICMP socket a normal user may open ([#112](https://github.com/dmartsapp/shint/issues/112)).
 <!-- generated: platforms - make readme writes this from test/platforms/results/; edit those, not this -->
 - **Not every build has been run.** Every release ships 18 binaries; the project has results for 6 of them:

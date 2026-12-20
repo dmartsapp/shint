@@ -50,7 +50,7 @@ A vulnerability that is already public - in shint or in one of its dependencies 
 
 shint is built to check your own infrastructure, and it leaves out what is mainly good for looking around someone else's:
 
-- **Nothing covert.** It never needs root, so there are no SYN scans, spoofed or crafted packets, or decoys. Every probe is an ordinary connection that the target's firewall and services see and log.
+- **Nothing covert.** It never asks for root, so there are no SYN scans, spoofed or crafted packets, or decoys. Every probe is an ordinary connection that the target's firewall and services see and log.
 - **No fingerprinting.** No banner grabbing, no version or OS detection, no vulnerability checks, no password guessing. `nmap`'s service names are a guess from the port number.
 - **Limits.** At most 500 connections in flight and 65,536 addresses in a run. `dns` asks for ordinary records only: no zone transfers.
 - **Public sweeps say so, and slow down.** A sweep of public addresses warns before it starts and spaces its probes by `--delay` (1 s by default). A host, or a sweep of a private range, runs at full speed. See [Public addresses](nmap.md#public-addresses).
