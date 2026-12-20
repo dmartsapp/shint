@@ -1,17 +1,52 @@
 # shint platform test: linux/arm64
-# Blank until test/platforms/linux-arm64.sh has been run on linux/arm64; the script rewrites this file.
+# Written by test/platforms/linux-arm64.sh; run it again to replace this file.
 platform: linux/arm64
-release:
-commit:
-built:
-go:
-binary:
-binary_sha256:
-tested_at:
-os:
-privileges:
-internet:
-passed:
-failed:
-skipped:
-result: untested
+release: v4.4.0
+commit: 9b6e1f77721d9ba262a5bbcfb3f7203f1d37366e
+built: 2026-11-19T17:34:38+0000
+go: go1.27.4
+binary: shint.linux.arm64
+binary_sha256: 2180744443f97ff32b520e1c3d8a81495c2b1116c7a3bbc089d66268adca16c9
+tested_at: 2026-12-20T04:37:51Z
+os: Linux 6.12.122+deb13-arm64, Debian GNU/Linux 13 (trixie)
+privileges: normal user
+internet: yes
+passed: 34
+failed: 0
+skipped: 0
+result: pass
+
+PASS  version: --version names linux/arm64 (v4.4.0)
+PASS  help: lists the commands
+PASS  listen tcp: starts on 127.0.0.1
+PASS  listen udp: starts on 127.0.0.1, echoing
+PASS  listen http: starts on 127.0.0.1
+PASS  listen udp: a second one, for wol
+PASS  telnet: connects to the local TCP listener
+PASS  telnet: a closed port is a failed check (exit 1)
+PASS  telnet --interface 127.0.0.1: sends from that address
+PASS  --interface: an unknown name fails and lists the real ones
+PASS  nmap -p: one open port and one closed
+PASS  nmap --json: the open port in stats
+PASS  udp: the echoing listener answers
+PASS  wol: sends a magic packet
+PASS  wol: the listener received the 102-byte packet
+PASS  web: GET from the local HTTP listener
+PASS  web --json: status_code 200
+PASS  web --headers-only: the response's headers
+PASS  ip: lists the interfaces, loopback included
+PASS  cidr: a /24 has 254 hosts
+PASS  dns: localhost from the hosts file
+PASS  rdns: 127.0.0.1 has a name
+PASS  ip route: lists the routing table
+PASS  ip route 127.0.0.1: goes out through loopback
+PASS  ip arp: reads the neighbour table
+PASS  ss -l: finds the TCP listener and its process
+PASS  ss --json: the listener's process
+PASS  ss: nothing matching is a failed check (exit 1)
+PASS  ping: 127.0.0.1 answers
+PASS  telnet: example.com 443 over the internet
+PASS  dns: example.com through the system's name server
+PASS  web: https://example.com, its certificate trusted
+PASS  tls: example.com's chain verified
+PASS  ntp: pool.ntp.org answers
