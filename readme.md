@@ -43,6 +43,10 @@ go install github.com/dmartsapp/shint/v4@latest
 
 Direct downloads for every platform, checksums and signed attestations, and how to use each command: the **[documentation](https://shint.dmarts.app/)**.
 
+## Help wanted
+
+shint is tested only where the project has machines. If you run AIX, Solaris, illumos, the BSDs or an arm64 system, or have Fibre Channel or SAS storage, NICs with LACP or a tape drive, you can help without writing code: lend access to a machine, lend hardware, run a release's test script, or [sponsor](https://github.com/sponsors/dmartsapp) the hardware and machine time. The same goes for [go-net](https://github.com/dmartsapp/go-net), the network library shint is built on. See [Help wanted](https://github.com/dmartsapp/shint/wiki/Help-wanted), or write to farhansabbir@dmarts.app.
+
 ## More
 
 - [Limitations](LIMITATIONS.md) - what shint deliberately does not do, and which builds have been tested where
