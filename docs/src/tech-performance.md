@@ -7,7 +7,7 @@ order: 8
 nav: Performance
 ---
 
-Every release is [profiled](tech-testing.md#profiling) before it is published, and the run is committed with it in `.profiling/`. This page draws that history. Pick a **machine** - timings only compare between runs on the same one - a **metric**, and two **builds** to compare; every scenario is charted below over all the builds that machine has measured.
+Every release is [profiled](tech-testing.md#profiling) before it is published, and the run is committed with it in `.profiling/`. This page draws that history. Pick a **machine** - timings only compare between runs on the same one - a **metric**, and two **builds** to compare; every scenario is charted below over all the builds that machine has measured. It opens on the Linux machine, an arm64 one that measures every release from v4.0.0 on.
 
 :::performance
 :::

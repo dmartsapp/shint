@@ -406,9 +406,11 @@ def performance_data(base=None):
     """Every committed profiling run (.profiling/vX.Y.Z/<time>/summary.json - never dev/, which
     is each person's own), cut down to what the page draws: per scenario the median, minimum and
     maximum of wall time, CPU time and peak memory; the binary's size; the tests' times; and each
-    machine's description. Runs are in version order, then in time order."""
+    machine's description. Runs are in version order, then in time order. The page opens on
+    "default": the Linux machine with the most runs (owner's decision, 2026-12-19: the Linux arm64
+    machine measures every release), or the machine with the most runs when no Linux one has any."""
     base = base or PROFILING
-    runs, machines = [], {}
+    runs, machines, systems = [], {}, {}
     scenarios = []
     for f in sorted(base.glob("v*/*/summary.json")):
         s = json.loads(f.read_text())
@@ -429,6 +431,7 @@ def performance_data(base=None):
             if not sc.get("ok", True):
                 run["s"][name]["failed"] = True
         runs.append(run)
+        systems[mid] = m.get("os", "")
         cpu = m.get("cpu", {})
         machines[mid] = {"label": m.get("label", ""), "model": m.get("model", ""), "cpu": cpu.get("model", ""),
                          "cores": cpu.get("logical_cores"), "physical": cpu.get("physical_cores"),
@@ -436,18 +439,22 @@ def performance_data(base=None):
                          "memory": m.get("memory_bytes"), "os": m.get("os_version") or m.get("os", ""),
                          "arch": m.get("arch", ""), "go": m.get("go", "")}
     runs.sort(key=lambda r: (_version_key(r["tag"]), r["at"]))
-    return {"scenarios": scenarios, "machines": machines, "runs": runs}
+    counts = {}
+    for r in runs:
+        counts[r["machine"]] = counts.get(r["machine"], 0) + 1
+    order = sorted(counts, key=lambda k: (systems.get(k) != "Linux", -counts[k], k))
+    return {"scenarios": scenarios, "machines": machines, "runs": runs, "default": order[0] if order else None}
 
 
 def performance_html(data):
     """The page's data, and a plain table for readers without JavaScript: wall time per
-    scenario for the machine with the most runs, over its builds."""
+    scenario for the page's default machine, over its builds."""
     counts = {}
     for r in data["runs"]:
         counts[r["machine"]] = counts.get(r["machine"], 0) + 1
     table = "<p>No profiling runs yet.</p>"
     if counts:
-        mid = sorted(counts, key=lambda k: (-counts[k], k))[0]
+        mid = data.get("default") or sorted(counts, key=lambda k: (-counts[k], k))[0]
         latest = {}
         for r in data["runs"]:
             if r["machine"] == mid:

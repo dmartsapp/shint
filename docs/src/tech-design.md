@@ -88,6 +88,8 @@ What it costs is everything that needs raw packets: SYN and UDP port scans, OS a
 
 Decided on 2026-12-19. A feature is built only for what the project can run it on: a system it has a machine for, hardware it has in hand. Nothing is written from documentation alone and shipped untested. What cannot be run waits - on the roadmap, in the open - until someone lends the machine or the hardware ([Help wanted](https://github.com/dmartsapp/shint/wiki/Help-wanted)).
 
+No hardware, no option: without it there is no command, subcommand or switch for it, and the docs say so plainly. shint ships what it is sure works, and tests it wherever it can. The rule covers what shint does - its commands and subcommands - not which systems a release is built for: every release binary is built, and run where the project can ([Limitations](limitations.md) shows where).
+
 The first case is `multipath` ([#81](https://github.com/dmartsapp/shint/issues/81)). v4.7.0 reads iSCSI and NVMe over TCP, which run for real in the project's SAN lab. Fibre Channel, SAS, and NVMe over FC or RDMA wait for hardware.
 
 ## Its own network library: go-net
