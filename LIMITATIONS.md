@@ -11,7 +11,7 @@ What shint deliberately does not do, what differs by platform, and which of its 
 | Platform | amd64 | arm64 | Other |
 |---|:-:|:-:|:-:|
 | macOS | ⬜ | ✅ every change | - |
-| Linux | ✅ every change | ✅ v4.5.0 | ⬜ arm &nbsp; ⬜ ppc64le |
+| Linux | ✅ every change | ✅ v4.5.1 | ⬜ arm &nbsp; ⬜ ppc64le |
 | Windows | ✅ a dev build of 2026-11-19 | ⬜ | - |
 | FreeBSD | ✅ a dev build of 2026-12-13 | ⬜ | - |
 | NetBSD | ✅ a dev build of 2026-12-13 | ⬜ | - |
