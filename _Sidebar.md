@@ -8,6 +8,7 @@
 - [Supported versions](Supported-versions)
 - [Decisions](Decisions)
 - [Module history](Module-history)
+- [Help wanted](Help-wanted)
 
 **Elsewhere**
 

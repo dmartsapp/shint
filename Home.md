@@ -2,7 +2,7 @@
 
 # The shint wiki
 
-shint is the network checks you run every day, in one small program: ports, ping, HTTP, TLS certificates, DNS, sockets, throughput and disks. One file for Linux, macOS, Windows and the BSDs, with JSON output, and it never needs root.
+shint is the network checks you run every day, in one small program: ports, ping, HTTP, TLS certificates, DNS, sockets, throughput and disks. One file for Linux, macOS, Windows and the BSDs, with JSON output, and it never asks for root.
 
 **This wiki is for what changes between releases.** The [documentation](https://shint.dmarts.app/) is the reference for the released version: every command, flag and output, installation, and how the project is built and released. It is versioned with the code and checked at every release, so the wiki never repeats it. Here you find what moves faster or serves other readers:
 
@@ -16,6 +16,7 @@ shint is the network checks you run every day, in one small program: ports, ping
 | [Supported versions](Supported-versions) | Which releases get fixes now and over the next year, as a timeline with the Go under each |
 | [Decisions](Decisions) | The major decisions, when they were made, and why |
 | [Module history](Module-history) | Which commands and libraries came in, and in which release |
+| [Help wanted](Help-wanted) | Machines, hardware and funding for shint and go-net: AIX, Solaris, illumos, other CPUs, Fibre Channel and SAS storage, NICs with LACP |
 
 ## Quick links
 
