@@ -52,6 +52,10 @@ The script writes `results/freebsd-amd64.txt` (`results\windows-amd64.txt`), or 
 
 If you have Go and Python, `make check` runs the whole test suite, which tells us far more.
 
+### Machines and hardware wanted
+
+Some systems and hardware cannot be run at home: AIX on IBM Power, Solaris and illumos, the other CPUs in the table above, and - for `multipath`, bonds and `--detailed` in v4.7.0 - Fibre Channel HBAs and SAN storage, SAS with two paths, NVMe over fabrics, and NICs and a switch with LACP. You can help without writing code. Lend a machine (an ordinary user account is enough, since shint never asks for root), lend or give hardware, or fund it with [GitHub Sponsors](https://github.com/sponsors/dmartsapp) or [PayPal](https://www.paypal.com/paypalme/farhanssiddique); the money goes to test hardware and machine time. Test results are published only after you have seen them, with host names, addresses, WWNs and serial numbers taken out. The same goes for [go-net](https://github.com/dmartsapp/go-net), the library shint is built on. Details in the wiki's [Help wanted](https://github.com/dmartsapp/shint/wiki/Help-wanted); write to farhansabbir@dmarts.app, and never post access details in an issue or a discussion.
+
 ## Commands that differ by platform
 
 - **`ss` works on Linux, Windows, FreeBSD, NetBSD and OpenBSD.** On macOS, Solaris and illumos it says it is not supported yet and exits `1`; Solaris 11 ([#113](https://github.com/dmartsapp/shint/issues/113)) and illumos ([#114](https://github.com/dmartsapp/shint/issues/114)) are planned. **The AIX binary has no `ss` at all.** AIX has no way to list its sockets, with the process holding each, without root. Its own tools read kernel memory as root, and shint never asks for root. So the command is left out of that binary rather than shipped as one that can never work. See [ss](ss.md#platforms).
