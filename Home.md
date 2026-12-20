@@ -26,4 +26,4 @@ shint is the network checks you run every day, in one small program: ports, ping
 - [Discussions](https://github.com/dmartsapp/shint/discussions) for questions and ideas, [issues](https://github.com/dmartsapp/shint/issues) for bugs
 - [Security policy](https://github.com/dmartsapp/shint/blob/main/SECURITY.md): report a vulnerability privately, not in an issue
 
-The wiki is edited by the maintainers. To suggest a change, start a [discussion](https://github.com/dmartsapp/shint/discussions).
+I edit the wiki. To suggest a change, start a [discussion](https://github.com/dmartsapp/shint/discussions).

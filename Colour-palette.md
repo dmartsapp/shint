@@ -1,4 +1,4 @@
-dmartsapp's colours - for the project sites, pictures and anything else shint's organisation makes - are worked out, not picked. The hues come from the name, by arithmetic anyone can redo; saturation and lightness come from what each colour is for, inside two checks every version must pass. The idea of taking the hues from the name is the maintainer's (2026-12-18).
+dmartsapp's colours - for the project sites, pictures and anything else shint's organisation makes - are worked out, not picked. The hues come from the name, by arithmetic anyone can redo; saturation and lightness come from what each colour is for, inside two checks every version must pass. The idea of taking the hues from the name is mine (2026-12-18).
 
 **Status: in use by the organisation's avatar** (2026-12-18). shint and the other projects may take it up later; until then they keep their own colours (shint's are on [Logo and name](Logo-and-name)).
 
