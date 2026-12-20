@@ -21,7 +21,9 @@
 
 ## What is shint?
 
-shint does the network checks you run every day in one small program: can I reach this port, is the host up, what does this URL return, is this certificate about to expire, what does DNS say, what is listening here. Every command prints the same one-line result, takes `--json` for scripts and CI, and exits `0` when the check passed, `1` when it failed and `2` when it was used wrongly. It never needs root, reads no config file and collects nothing.
+shint does the network checks you run every day in one small program: can I reach this port, is the host up, what does this URL return, is this certificate about to expire, what does DNS say, what is listening here. Every command prints the same one-line result, takes `--json` for scripts and CI, and exits `0` when the check passed, `1` when it failed and `2` when it was used wrongly. It reads no config file and collects nothing.
+
+**shint never asks for root.** Every command runs as a normal user wherever the system allows it. Your platform and your privileges can open up more than everyone gets - as root, `ss` names the process behind every socket on Linux, and `ping` works only for root on the BSDs, Solaris, illumos and AIX, which give a normal user no ICMP socket - but shint respects everyone, not only the privileged. From v4.7.0 it shows you only the commands and switches that work on your system, for you ([#151](https://github.com/dmartsapp/shint/issues/151)).
 
 ## Why is shint?
 
