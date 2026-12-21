@@ -20,7 +20,7 @@ Found something that is not listed? Check the [open issues](https://github.com/d
 
 **Why.** Go switches off Windows' "port unreachable" reports on every UDP socket it opens ([golang/go#5834](https://github.com/golang/go/issues/5834)), so the message that says a port is closed never reaches shint.
 
-**Until it is fixed:**
+**Until it is fixed** (in v4.6.0):
 
 - On Windows, read `open|filtered` as "no answer" - it cannot tell you the port is open. To be sure, run the same check from a Linux or macOS machine, where `closed` is reported.
 - For a DNS server, a timeout on Windows can mean "nothing is listening". Lower `--timeout` so that case fails quickly.
