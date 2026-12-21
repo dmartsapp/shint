@@ -366,9 +366,10 @@ def downloads_html(version):
 
     def group(cls, caption, groups):
         rows = []
-        for label, items in groups:
+        for label, icon, items in groups:
             for i, (os_, arch, arch_label, name) in enumerate(items):
-                head = '<th scope="rowgroup" rowspan="%d">%s</th>' % (len(items), esc(label)) if i == 0 else ""
+                head = ('<th scope="rowgroup" rowspan="%d"><span class="os">%s<span>%s</span></span></th>'
+                        % (len(items), downloads.img("assets/os/%s.svg" % downloads.ICONS[icon]), esc(label)) if i == 0 else "")
                 rows.append('<tr data-os="%s" data-arch="%s">%s<td>%s</td><td><a href="%s%s"><code>%s</code></a></td>'
                             '<td><a href="%s%s.sha256" aria-label="SHA-256 of %s">.sha256</a></td></tr>'
                             % (os_, arch, head, esc(arch_label), base, name, name, base, name, name))
@@ -376,9 +377,9 @@ def downloads_html(version):
                 '<th>Architecture</th><th>File</th><th>Checksum</th></tr></thead><tbody>%s</tbody></table></div>'
                 % (cls, esc(caption), "System" if cls == "downloads-binaries" else "Package for", "".join(rows)))
 
-    binaries = [(system, [(o, a, label, name) for o, a, label, name in items]) for system, items in downloads.systems()]
-    packages = [("%s (.deb)" % downloads.DEB_SYSTEMS, [("linux", g, label, downloads.deb_name(version, d)) for g, d, _, label in downloads.PACKAGES]),
-                ("%s (.rpm)" % downloads.RPM_SYSTEMS, [("linux", g, label, downloads.rpm_name(version, r)) for g, _, r, label in downloads.PACKAGES])]
+    binaries = [(system, items[0][0], [(o, a, label, name) for o, a, label, name in items]) for system, items in downloads.systems()]
+    packages = [("%s (.deb)" % downloads.DEB_SYSTEMS, "deb", [("linux", g, label, downloads.deb_name(version, d)) for g, d, _, label in downloads.PACKAGES]),
+                ("%s (.rpm)" % downloads.RPM_SYSTEMS, "rpm", [("linux", g, label, downloads.rpm_name(version, r)) for g, _, r, label in downloads.PACKAGES])]
     extras = "".join('<li><a href="%s%s"><code>%s</code></a> - %s</li>' % (base, name, name, esc(what))
                      for name, what in downloads.EXTRAS)
     return ('<div class="downloads" data-version="%s">\n'

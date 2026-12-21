@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the parts of LIMITATIONS.md, ROADMAP.md and the Limitations page that have a source of truth (#134).
+"""Write the parts of the README, LIMITATIONS.md, ROADMAP.md and the Limitations page that have a source of truth (#134).
 
     python3 .github/scripts/readme-generate.py                     # make readme: all of it
     python3 .github/scripts/readme-generate.py --offline           # only what needs no network
@@ -21,8 +21,10 @@ and `make check` fails when the offline ones drift:
                                      working page's Summary: while the release branch
                                      exists, else a `Summary:` line in the milestone's
                                      description (network; readme-reconcile.py writes them)
-  readme.md, "## How is shint?"     checked, not written: every channel the release
-                                     workflow publishes must be in the README's install lines
+  readme.md, region "downloads"      the table of every binary of the latest release, with
+                                     each system's icon: from .github/scripts/downloads.py
+  readme.md, "## How is shint?"     checked: every channel the release workflow publishes
+                                     must be in the README's install lines
 
 (Until v4.6.0 the platform grid and the Roadmap were sections of readme.md; the README is
 now short and links to LIMITATIONS.md and ROADMAP.md.)
@@ -52,6 +54,11 @@ RESULTS_URL = "https://github.com/%s/blob/main/test/platforms/" % REPO
 
 sys.path.insert(0, os.path.join(TOP, "test", "platforms"))
 import platforms as P  # noqa: E402
+
+# What a release offers for download (the release page's table is made from it too).
+_spec = importlib.util.spec_from_file_location("downloads", os.path.join(HERE, "downloads.py"))
+downloads = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(downloads)
 
 # Run on every change, not by a platform test: the maintainer's Mac runs `make check`,
 # and Check runs it on GitHub's Ubuntu runners after every merge to main.
@@ -308,18 +315,21 @@ def install_problems(readme, workflow):
 # --- the whole thing ----------------------------------------------------------------------
 
 def generate(readme, limits, limitations, runs, issues=None, workflow=""):
-    """(new LIMITATIONS.md, new Limitations page, problems): the regions written - the README is
-    only checked; issues None leaves "bugs" as it is."""
+    """(new README, new LIMITATIONS.md, new Limitations page, problems): the regions written, and
+    the README's install lines checked; issues None leaves "bugs" as it is. A README without a
+    "downloads" region keeps its text."""
+    if "downloads" in regions(readme):
+        readme = replace_region(readme, "downloads", downloads.readme())
     limits = replace_region(limits, "platforms", platforms_region(runs))
     limitations = replace_region(limitations, "tested", tested_region(regions(limitations).get("tested", ""), runs))
     if issues is not None:
         limitations = replace_region(limitations, "bugs", bugs_region(issues))
-    return limits, limitations, install_problems(readme, workflow)
+    return readme, limits, limitations, install_problems(readme, workflow)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--readme", default=os.path.join(TOP, "readme.md"), help="checked for the install channels")
+    ap.add_argument("--readme", default=os.path.join(TOP, "readme.md"), help="its download table; checked for the install channels")
     ap.add_argument("--limitations-md", default=os.path.join(TOP, "LIMITATIONS.md"), help="its platform grid")
     ap.add_argument("--roadmap", default=os.path.join(TOP, "ROADMAP.md"), help="its planned rows")
     ap.add_argument("--limitations", default=os.path.join(TOP, "docs", "src", "limitations.md"), help="the Limitations page")
@@ -335,7 +345,7 @@ def main(argv=None):
         if not a.offline:
             issues = gh_json("issue", "list", "--repo", REPO, "--label", "bug", "--state", "open",
                              "--limit", "200", "--json", "number,title,url")
-        new_limits, new_limitations, problems = generate(readme, limits, limitations, P.runs(a.results), issues, workflow)
+        new_readme, new_limits, new_limitations, problems = generate(readme, limits, limitations, P.runs(a.results), issues, workflow)
         if not a.offline:
             milestones = gh_json("api", "repos/%s/milestones?state=open&per_page=100" % REPO)
             new_road = roadmap(road, milestones)
@@ -344,13 +354,13 @@ def main(argv=None):
         return 2
     for p in problems:
         print("readme-generate: %s" % p, file=sys.stderr)
-    files = [(a.limitations_md, limits, new_limits), (a.limitations, limitations, new_limitations), (a.roadmap, road, new_road)]
+    files = [(a.readme, readme, new_readme), (a.limitations_md, limits, new_limits), (a.limitations, limitations, new_limitations), (a.roadmap, road, new_road)]
     drift = [(path, new) for path, old, new in files if old is not None and old != new]
     if a.check:
         for path, _ in drift:
             print("readme-generate: %s is not what make readme writes - run make readme" % os.path.relpath(path, TOP), file=sys.stderr)
         if not drift and not problems:
-            print("readme-generate: the generated parts of LIMITATIONS.md, ROADMAP.md and the Limitations page are current")
+            print("readme-generate: the generated parts of the README, LIMITATIONS.md, ROADMAP.md and the Limitations page are current")
         return 1 if drift or problems else 0
     for path, new in drift:
         write(path, new)

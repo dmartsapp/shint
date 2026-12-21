@@ -64,7 +64,9 @@ class Downloads(unittest.TestCase):
         for name, _ in d.EXTRAS:
             self.assertIn('href="%s%s"' % (self.URL, name), out)
         self.assertEqual(out.count("<tr data-os="), len(d.binaries()) + len(d.packages("4.6.0")))
-        self.assertIn('<th scope="rowgroup" rowspan="4">Linux</th>', out)
+        self.assertIn('<th scope="rowgroup" rowspan="4"><span class="os"><img src="assets/os/linux.svg" width="16" height="16" alt="">'
+                      '<span>Linux</span></span></th>', out)
+        self.assertIn('<img src="assets/os/redhat.svg" width="16" height="16" alt=""><span>Fedora, RHEL, Rocky, Alma (.rpm)</span>', out)
         self.assertIn('<tr data-os="darwin" data-arch="arm64">', out)
         self.assertIn('<script src="assets/downloads.js" defer></script>', out)
 

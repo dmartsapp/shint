@@ -9,7 +9,12 @@ made from it, and release-files.py refuses a release that lacks a file it names.
 `markdown` writes the release page's Downloads section, its links to the files of the release
 named --tag (an rc's page links to the rc's files); --version names the packages
 (shint_4.6.0_amd64.deb). `files` lists every binary and package of that version, each with its
-.sha256, one per line.
+.sha256, one per line. readme() is the README's table (readme-generate.py writes it): the
+binaries of the latest release, whose names carry no version, so it changes only with this list.
+
+Each system has a small icon from docs/assets/os/ (ICONS; their sources and licences are in
+docs/assets/os/README.md). The release page loads them from the tag's own tree, so an rc's page
+shows them before main has them.
 
 test_downloads.py keeps the list in step with the Release workflow's build matrix, the
 Makefile's targets and linux-packages.sh's architectures. Standard library only, like the
@@ -52,6 +57,13 @@ PACKAGES = [
 ]
 DEB_SYSTEMS = "Debian, Ubuntu"
 RPM_SYSTEMS = "Fedora, RHEL, Rocky, Alma"
+
+# Each system's icon in docs/assets/os/, by GOOS; "deb" and "rpm" are the package rows'.
+# Solaris, illumos and AIX have no freely licensed logo, so they share a plain server.
+ICON_DIR = "docs/assets/os"
+ICONS = {"darwin": "macos", "linux": "linux", "windows": "windows", "freebsd": "freebsd",
+         "openbsd": "openbsd", "netbsd": "netbsd", "solaris": "server", "illumos": "server",
+         "aix": "server", "android": "android", "deb": "debian", "rpm": "redhat"}
 
 # The rest of a release, made by release-files.py: (file, what it holds).
 EXTRAS = [
@@ -102,22 +114,53 @@ def systems():
     return out
 
 
-def markdown(tag, version, repo_url=REPO_URL):
-    """The release page's Downloads section, linking the files of the release named tag."""
-    base = "%s/releases/download/%s/" % (repo_url, tag)
+def icon_path(key):
+    """The icon of a GOOS (or "deb", "rpm"), as a path in the repository."""
+    return "%s/%s.svg" % (ICON_DIR, ICONS[key])
 
+
+def img(src):
+    """A 16-pixel icon for a table cell; the system's name follows it, so it needs no alt text."""
+    return '<img src="%s" width="16" height="16" alt="">' % src
+
+
+def tree_url(repo_url, ref, path):
+    """path in the repository at ref, as a URL an image can load from (raw.githubusercontent.com
+    serves an SVG as image/svg+xml; another server's /raw/ path does the same)."""
+    if repo_url.startswith("https://github.com/"):
+        return "https://raw.githubusercontent.com/%s/%s/%s" % (repo_url[len("https://github.com/"):], ref, path)
+    return "%s/raw/%s/%s" % (repo_url, ref, path)
+
+
+def table(base, icon_src, version=None):
+    """The | System | Download | rows: every binary under base, and the packages when version is given."""
     def links(pairs):
         return " · ".join("[%s](%s%s)" % (label, base, name) for label, name in pairs)
 
-    rows = ["| %s | %s |" % (system, links((arch, name) for _, _, arch, name in arches)) for system, arches in systems()]
-    rows.append("| %s (`.deb`) | %s |" % (DEB_SYSTEMS, links((label, deb_name(version, d)) for _, d, _, label in PACKAGES)))
-    rows.append("| %s (`.rpm`) | %s |" % (RPM_SYSTEMS, links((label, rpm_name(version, r)) for _, _, r, label in PACKAGES)))
+    rows = ["| %s %s | %s |" % (img(icon_src(arches[0][0])), system, links((arch, name) for _, _, arch, name in arches))
+            for system, arches in systems()]
+    if version:
+        rows.append("| %s %s (`.deb`) | %s |" % (img(icon_src("deb")), DEB_SYSTEMS,
+                                                 links((label, deb_name(version, d)) for _, d, _, label in PACKAGES)))
+        rows.append("| %s %s (`.rpm`) | %s |" % (img(icon_src("rpm")), RPM_SYSTEMS,
+                                                 links((label, rpm_name(version, r)) for _, _, r, label in PACKAGES)))
+    return ["| System | Download |", "|---|---|"] + rows
+
+
+def readme(repo_url=REPO_URL):
+    """The README's download table: every binary of the latest release, with the icons beside the README."""
+    return "\n".join(table("%s/releases/latest/download/" % repo_url, icon_path)) + "\n"
+
+
+def markdown(tag, version, repo_url=REPO_URL):
+    """The release page's Downloads section, linking the files of the release named tag."""
+    base = "%s/releases/download/%s/" % (repo_url, tag)
+    rows = table(base, lambda key: tree_url(repo_url, tag, icon_path(key)), version)
     extras = ["- [`%s`](%s%s) - %s." % (name, base, name, what) for name, what in EXTRAS]
     return "\n".join(
         ["### Downloads", "",
          "Each binary is one file, with nothing else to install, and every file has its SHA-256 beside it "
-         "(`<file>.sha256`). Homebrew, apt, dnf and Docker: see [Install](%s)." % INSTALL_URL, "",
-         "| System | Download |", "|---|---|"] + rows +
+         "(`<file>.sha256`). Homebrew, apt, dnf and Docker: see [Install](%s)." % INSTALL_URL, ""] + rows +
         ["", "Everything else is in four files:", ""] + extras) + "\n"
 
 

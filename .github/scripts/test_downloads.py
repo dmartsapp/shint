@@ -83,9 +83,43 @@ class Markdown(unittest.TestCase):
     def test_one_row_per_system_and_package_kind(self):
         rows = [line for line in self.md.splitlines() if line.startswith("| ") and not line.startswith("| System")]
         self.assertEqual(len(rows), len(D.systems()) + 2)
-        self.assertIn("| macOS | [Apple silicon (arm64)](%sshint.darwin.arm64) · [Intel (amd64)](%sshint.darwin.amd64) |"
-                      % (self.URL, self.URL), self.md)
-        self.assertTrue(rows[-1].startswith("| Fedora, RHEL, Rocky, Alma (`.rpm`) | [x86-64](%sshint-4.6.0-1.x86_64.rpm)" % self.URL))
+        icon = '<img src="https://raw.githubusercontent.com/o/r/v4.6.0-rc.4/docs/assets/os/%s.svg" width="16" height="16" alt="">'
+        self.assertIn("| %s macOS | [Apple silicon (arm64)](%sshint.darwin.arm64) · [Intel (amd64)](%sshint.darwin.amd64) |"
+                      % (icon % "macos", self.URL, self.URL), self.md)
+        self.assertTrue(rows[-1].startswith("| %s Fedora, RHEL, Rocky, Alma (`.rpm`) | [x86-64](%sshint-4.6.0-1.x86_64.rpm)"
+                                            % (icon % "redhat", self.URL)))
+
+    def test_icons_come_from_the_tags_tree(self):
+        # an rc's page is published before main has the icons, so they load from the tag
+        self.assertEqual(self.md.count("https://raw.githubusercontent.com/o/r/v4.6.0-rc.4/docs/assets/os/"), len(D.systems()) + 2)
+        self.assertEqual(D.tree_url("https://git.example/o/r", "v1.0.0", "a/b.svg"), "https://git.example/o/r/raw/v1.0.0/a/b.svg")
+
+
+class Icons(unittest.TestCase):
+    def test_every_system_and_package_kind_has_its_icon(self):
+        keys = {goos for goos, _, _, _ in D.BINARIES} | {"deb", "rpm"}
+        self.assertEqual(set(D.ICONS), keys)
+        for key in keys:
+            path = os.path.join(TOP, D.icon_path(key))
+            self.assertTrue(os.path.isfile(path), path)
+            with open(path) as f:
+                self.assertTrue(f.read().startswith("<svg "), path)
+
+    def test_every_icon_file_is_credited(self):
+        with open(os.path.join(TOP, D.ICON_DIR, "README.md")) as f:
+            credits = f.read()
+        for name in sorted(set(D.ICONS.values())):
+            self.assertIn("| `%s.svg` |" % name, credits)
+
+
+class Readme(unittest.TestCase):
+    def test_the_latest_releases_binaries_with_icons_beside_the_readme(self):
+        md = D.readme("https://github.com/o/r")
+        rows = [line for line in md.splitlines() if line.startswith("| ") and not line.startswith("| System")]
+        self.assertEqual(len(rows), len(D.systems()))                   # no packages: their names carry the version
+        for name in D.binaries():
+            self.assertIn("](https://github.com/o/r/releases/latest/download/%s)" % name, md)
+        self.assertIn('| <img src="docs/assets/os/server.svg" width="16" height="16" alt=""> AIX | ', md)
 
     def test_cli(self):
         import contextlib

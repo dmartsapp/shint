@@ -208,18 +208,32 @@ class Regions(unittest.TestCase):
             rg.replace_region(twice, "bugs", "x")
 
     def test_generate_touches_only_the_regions(self):
-        limits, limitations, problems = rg.generate(README, LIMITS, LIMITATIONS, RUNS, [], WORKFLOW)
+        readme, limits, limitations, problems = rg.generate(README, LIMITS, LIMITATIONS, RUNS, [], WORKFLOW)
         self.assertEqual(problems, [])
+        self.assertEqual(readme, README)                                    # no downloads region: kept
         self.assertEqual(limits.replace(body(limits, "platforms"), "old\n"), LIMITS)
         self.assertEqual(body(limitations, "bugs"), "None known.\n")
-        self.assertEqual(rg.generate(README, limits, limitations, RUNS, [], WORKFLOW)[:2], (limits, limitations))
+        self.assertEqual(rg.generate(README, limits, limitations, RUNS, [], WORKFLOW)[:3], (README, limits, limitations))
 
-    def test_the_readme_is_only_checked(self):
-        self.assertEqual(rg.generate(README.replace("## How is shint?", "## Install"), LIMITS, LIMITATIONS, RUNS, [], WORKFLOW)[2],
+    def test_the_readme_gets_the_download_table(self):
+        with_region = README.replace("## More\n", "<!-- generated: downloads - x -->\nold\n<!-- end generated: downloads -->\n\n## More\n")
+        readme = rg.generate(with_region, LIMITS, LIMITATIONS, RUNS, [], WORKFLOW)[0]
+        table = body(readme, "downloads")
+        self.assertEqual(table, rg.downloads.readme())
+        self.assertIn('<img src="docs/assets/os/windows.svg" width="16" height="16" alt=""> Windows | ', table)
+        self.assertIn("(https://github.com/dmartsapp/shint/releases/latest/download/shint.aix.ppc64)", table)
+        self.assertEqual(readme.replace(table, "old\n"), with_region)
+
+    def test_the_readme_install_lines_are_checked(self):
+        self.assertEqual(rg.generate(README.replace("## How is shint?", "## Install"), LIMITS, LIMITATIONS, RUNS, [], WORKFLOW)[3],
                          ["the README has no '## How is shint?' section, where it says how to install shint"])
 
+    def test_the_real_readme_has_the_download_table(self):
+        with open(os.path.join(TOP, "readme.md")) as r:
+            self.assertIn("downloads", rg.regions(r.read()))
+
     def test_offline_leaves_the_bugs_alone(self):
-        _, limitations, _ = rg.generate(README, LIMITS, LIMITATIONS, RUNS, None, WORKFLOW)
+        _, _, limitations, _ = rg.generate(README, LIMITS, LIMITATIONS, RUNS, None, WORKFLOW)
         self.assertEqual(body(limitations, "bugs"), "old bugs\n")
 
 
@@ -249,7 +263,7 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(self.main()[0], 0)
         self.assertEqual(self.main("--check")[0], 0)
         with open(os.path.join(self.tmp, "readme.md")) as f:
-            self.assertEqual(f.read(), README)                              # the README is only checked
+            self.assertEqual(f.read(), README)                              # no downloads region: kept
 
     def test_a_missing_region_exits_2(self):
         with open(os.path.join(self.tmp, "limitations-page.md"), "w") as f:   # not limitations.md: macOS ignores case

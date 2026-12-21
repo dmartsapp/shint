@@ -41,7 +41,36 @@ docker run --rm farhansabbir/shint telnet example.com 443
 go install github.com/dmartsapp/shint/v4@latest
 ```
 
-Direct downloads for every platform, checksums and signed attestations, and how to use each command: the **[documentation](https://shint.dmarts.app/)**.
+Or download the one file for your system; each has its SHA-256 beside it (`<file>.sha256`):
+
+<!-- generated: downloads - make readme writes this table from .github/scripts/downloads.py -->
+| System | Download |
+|---|---|
+| <img src="docs/assets/os/macos.svg" width="16" height="16" alt=""> macOS | [Apple silicon (arm64)](https://github.com/dmartsapp/shint/releases/latest/download/shint.darwin.arm64) · [Intel (amd64)](https://github.com/dmartsapp/shint/releases/latest/download/shint.darwin.amd64) |
+| <img src="docs/assets/os/linux.svg" width="16" height="16" alt=""> Linux | [x86-64 (amd64)](https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64) · [arm64 (aarch64)](https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm64) · [32-bit ARM (ARMv6 and later)](https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm) · [IBM Power (ppc64le)](https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.ppc64le) |
+| <img src="docs/assets/os/windows.svg" width="16" height="16" alt=""> Windows | [x86-64 (amd64)](https://github.com/dmartsapp/shint/releases/latest/download/shint.windows.amd64.exe) · [arm64](https://github.com/dmartsapp/shint/releases/latest/download/shint.windows.arm64.exe) |
+| <img src="docs/assets/os/freebsd.svg" width="16" height="16" alt=""> FreeBSD | [amd64](https://github.com/dmartsapp/shint/releases/latest/download/shint.freebsd.amd64) · [arm64](https://github.com/dmartsapp/shint/releases/latest/download/shint.freebsd.arm64) |
+| <img src="docs/assets/os/openbsd.svg" width="16" height="16" alt=""> OpenBSD | [amd64](https://github.com/dmartsapp/shint/releases/latest/download/shint.openbsd.amd64) · [arm64](https://github.com/dmartsapp/shint/releases/latest/download/shint.openbsd.arm64) |
+| <img src="docs/assets/os/netbsd.svg" width="16" height="16" alt=""> NetBSD | [amd64](https://github.com/dmartsapp/shint/releases/latest/download/shint.netbsd.amd64) · [arm64](https://github.com/dmartsapp/shint/releases/latest/download/shint.netbsd.arm64) |
+| <img src="docs/assets/os/server.svg" width="16" height="16" alt=""> Solaris | [amd64](https://github.com/dmartsapp/shint/releases/latest/download/shint.solaris.amd64) |
+| <img src="docs/assets/os/server.svg" width="16" height="16" alt=""> illumos (OmniOS, SmartOS) | [amd64](https://github.com/dmartsapp/shint/releases/latest/download/shint.illumos.amd64) |
+| <img src="docs/assets/os/server.svg" width="16" height="16" alt=""> AIX | [IBM POWER (ppc64)](https://github.com/dmartsapp/shint/releases/latest/download/shint.aix.ppc64) |
+| <img src="docs/assets/os/android.svg" width="16" height="16" alt=""> Android (Termux) | [arm64](https://github.com/dmartsapp/shint/releases/latest/download/shint.android.arm64) |
+<!-- end generated: downloads -->
+
+```sh
+# macOS, Linux, the BSDs, Solaris, illumos, AIX: put your system's file from the table in the URL
+curl -fLo shint https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64
+chmod +x shint && ./shint --version
+```
+
+```powershell
+# Windows 10 and later, in PowerShell
+curl.exe -fLo shint.exe https://github.com/dmartsapp/shint/releases/latest/download/shint.windows.amd64.exe
+.\shint.exe --version
+```
+
+Linux packages, signed attestations and how to use each command: the **[documentation](https://shint.dmarts.app/)**, starting with [Install](https://shint.dmarts.app/docs/install.html).
 
 ## Help wanted
 
