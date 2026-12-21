@@ -295,3 +295,5 @@ td code { white-space: nowrap; }
   .codeblock { background: #fff; border-color: #ccc; }
   .codeblock code { color: #000; }
 }
+.downloads-table th[scope="rowgroup"] .os { display: flex; align-items: flex-start; gap: .4rem; }
+.downloads-table th[scope="rowgroup"] .os img { flex: none; margin-top: .2em; }
