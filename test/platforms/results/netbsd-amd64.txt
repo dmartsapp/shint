@@ -1,22 +1,22 @@
 # shint platform test: netbsd/amd64
 # Written by test/platforms/netbsd-amd64.sh; run it again to replace this file.
 platform: netbsd/amd64
-release: 4.6.0-test.0ee9e0e
+release: 4.6.0-test.d09a8dd
 commit: 
 built: 
 go: go1.27.5
 binary: shint.netbsd.amd64
-binary_sha256: 4964161a46e2d371ac98c33c2436e6b1b048c3e485fa0d9b7ed6ce4bdb06b215
-tested_at: 2026-12-21T05:27:05Z
+binary_sha256: 5a576c9f2b50e1782c0f4a43d4e4a507e1041075e23a48f80193d0dc11c22da5
+tested_at: 2026-12-21T09:15:33Z
 os: NetBSD 11.1
 privileges: normal user
 internet: yes
-passed: 36
+passed: 35
 failed: 0
-skipped: 0
+skipped: 1
 result: pass
 
-PASS  version: --version names netbsd/amd64 (4.6.0-test.0ee9e0e)
+PASS  version: --version names netbsd/amd64 (4.6.0-test.d09a8dd)
 PASS  help: lists the commands
 PASS  listen tcp: starts on 127.0.0.1
 PASS  listen udp: starts on 127.0.0.1, echoing
@@ -51,4 +51,6 @@ PASS  telnet: example.com 443 over the internet
 PASS  dns: example.com through the system's name server
 PASS  web: https://example.com, its certificate trusted
 PASS  tls: example.com's chain verified
-PASS  ntp: pool.ntp.org answers
+SKIP  ntp: pool.ntp.org answers
+      no NTP answer - UDP port 123 may be blocked here (exit=1)
+      [ntp] ERROR query failed server=pool.ntp.org address=208.81.1.244 attempt=1/1 time=5.107332356s error="read udp 192.168.1.111:65460->208.81.1.244:123: i/o timeout"

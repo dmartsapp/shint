@@ -1,14 +1,14 @@
 # shint platform test: solaris/amd64
 # Written by test/platforms/solaris-amd64.sh; run it again to replace this file.
 platform: solaris/amd64
-release: 4.6.0-test.0ee9e0e
+release: 4.6.0-test.d09a8dd
 commit: 
 built: 
 go: go1.27.5
 binary: shint.solaris.amd64
-binary_sha256: b9f1bb6137c3c79fe94ca058c827deb9f957671d4ffc23983c2dc8e742b912fb
-tested_at: 2026-12-21T05:59:06Z
-os: SunOS 5.11, 11.4.0.15.0
+binary_sha256: 8eb314091cfc14cbd6aa4899d0f7411f840a8f6a98a12bfd6a305be4c90de5a3
+tested_at: 2026-12-21T09:20:35Z
+os: SunOS 5.11, 11.4.90.212.0
 privileges: normal user
 internet: yes
 passed: 33
@@ -16,7 +16,7 @@ failed: 0
 skipped: 0
 result: pass
 
-PASS  version: --version names solaris/amd64 (4.6.0-test.0ee9e0e)
+PASS  version: --version names solaris/amd64 (4.6.0-test.d09a8dd)
 PASS  help: lists the commands
 PASS  listen tcp: starts on 127.0.0.1
 PASS  listen udp: starts on 127.0.0.1, echoing

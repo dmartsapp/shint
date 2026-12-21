@@ -1,14 +1,14 @@
 # shint platform test: illumos/amd64
 # Written by test/platforms/illumos-amd64.sh; run it again to replace this file.
 platform: illumos/amd64
-release: 4.6.0-test.0ee9e0e
+release: 4.6.0-test.d09a8dd
 commit: 
 built: 
 go: go1.27.5
 binary: shint.illumos.amd64
-binary_sha256: 77491ef7c3e5b4eb29ad639e66f187d9f69aafe18f5bef9d07ba83d29421cec9
-tested_at: 2026-12-21T07:57:10Z
-os: SunOS 5.11, omnios-r151060-513bc64de92
+binary_sha256: e34f3851eef29ae9e879529b2337e78118c5fb2171f9887ba74bd2a8dd44ff4a
+tested_at: 2026-12-21T09:21:05Z
+os: SunOS 5.11, omnios-r151060-2e15464a57b
 privileges: normal user
 internet: yes
 passed: 33
@@ -16,7 +16,7 @@ failed: 0
 skipped: 0
 result: pass
 
-PASS  version: --version names illumos/amd64 (4.6.0-test.0ee9e0e)
+PASS  version: --version names illumos/amd64 (4.6.0-test.d09a8dd)
 PASS  help: lists the commands
 PASS  listen tcp: starts on 127.0.0.1
 PASS  listen udp: starts on 127.0.0.1, echoing

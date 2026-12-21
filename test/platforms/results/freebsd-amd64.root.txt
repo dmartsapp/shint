@@ -1,22 +1,22 @@
 # shint platform test: freebsd/amd64
 # Written by test/platforms/freebsd-amd64.sh; run it again to replace this file.
 platform: freebsd/amd64
-release: 4.6.0-test.8c43821
+release: 4.6.0-test.d09a8dd
 commit: 
 built: 
 go: go1.27.5
 binary: shint.freebsd.amd64
-binary_sha256: 9c4f987ea0d3e3cf91dcffb988e18ba4f12f53775038880ffd9482dca3402f11
-tested_at: 2026-12-13T07:32:34Z
+binary_sha256: 41d5bc26c0e36dd8c89d42cadf75a3c8e14e480df627d2916316e526a3a4c8b2
+tested_at: 2026-12-21T09:14:28Z
 os: FreeBSD 14.4-RELEASE-p13
 privileges: root
 internet: yes
-passed: 34
+passed: 35
 failed: 0
-skipped: 0
+skipped: 1
 result: pass
 
-PASS  version: --version names freebsd/amd64 (4.6.0-test.8c43821)
+PASS  version: --version names freebsd/amd64 (4.6.0-test.d09a8dd)
 PASS  help: lists the commands
 PASS  listen tcp: starts on 127.0.0.1
 PASS  listen udp: starts on 127.0.0.1, echoing
@@ -43,10 +43,14 @@ PASS  disk --json: a write phase and a read phase
 PASS  ip route: lists the routing table
 PASS  ip route 127.0.0.1: goes out through loopback
 PASS  ip arp: reads the neighbour table
-PASS  ss: says it is not supported yet (exit 1)
+PASS  ss -l: finds the TCP listener and its process
+PASS  ss --json: the listener's process
+PASS  ss: nothing matching is a failed check (exit 1)
 PASS  ping: 127.0.0.1 answers as root (raw socket)
 PASS  telnet: example.com 443 over the internet
 PASS  dns: example.com through the system's name server
 PASS  web: https://example.com, its certificate trusted
 PASS  tls: example.com's chain verified
-PASS  ntp: pool.ntp.org answers
+SKIP  ntp: pool.ntp.org answers
+      no NTP answer - UDP port 123 may be blocked here (exit=1)
+      [ntp] ERROR query failed server=pool.ntp.org address=208.81.1.244 attempt=1/1 time=5.00014242s error="read udp 192.168.1.232:37091->208.81.1.244:123: i/o timeout"

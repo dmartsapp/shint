@@ -1,22 +1,22 @@
 # shint platform test: freebsd/amd64
 # Written by test/platforms/freebsd-amd64.sh; run it again to replace this file.
 platform: freebsd/amd64
-release: 4.6.0-test.0ee9e0e
+release: 4.6.0-test.d09a8dd
 commit: 
 built: 
 go: go1.27.5
 binary: shint.freebsd.amd64
-binary_sha256: aab340207e9af33f71e848253fa87920e79750e8a964ba8175729d37afcd3aa5
-tested_at: 2026-12-21T05:19:15Z
+binary_sha256: 41d5bc26c0e36dd8c89d42cadf75a3c8e14e480df627d2916316e526a3a4c8b2
+tested_at: 2026-12-21T09:14:08Z
 os: FreeBSD 14.4-RELEASE-p13
 privileges: normal user
 internet: yes
-passed: 36
+passed: 35
 failed: 0
-skipped: 0
+skipped: 1
 result: pass
 
-PASS  version: --version names freebsd/amd64 (4.6.0-test.0ee9e0e)
+PASS  version: --version names freebsd/amd64 (4.6.0-test.d09a8dd)
 PASS  help: lists the commands
 PASS  listen tcp: starts on 127.0.0.1
 PASS  listen udp: starts on 127.0.0.1, echoing
@@ -51,4 +51,6 @@ PASS  telnet: example.com 443 over the internet
 PASS  dns: example.com through the system's name server
 PASS  web: https://example.com, its certificate trusted
 PASS  tls: example.com's chain verified
-PASS  ntp: pool.ntp.org answers
+SKIP  ntp: pool.ntp.org answers
+      no NTP answer - UDP port 123 may be blocked here (exit=1)
+      [ntp] ERROR query failed server=pool.ntp.org address=208.81.1.244 attempt=1/1 time=5.010881069s error="read udp 192.168.1.232:39576->208.81.1.244:123: i/o timeout"
