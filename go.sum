@@ -1,6 +1,6 @@
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
-github.com/dmartsapp/go-net/dns v0.3.2 h1:hDhNA2BnQC775YV45j1WDES9kXNlwnRZgI26U2zZsK0=
-github.com/dmartsapp/go-net/dns v0.3.2/go.mod h1:HcprgK9CaSnw2Q0tTBHS9P6gpyOect9HwTzqNWYrGqo=
+github.com/dmartsapp/go-net/dns v0.3.3 h1:uEfYmdeMNrz92HPKGiFN89bq9fxxJkUBeVQWkUVuILg=
+github.com/dmartsapp/go-net/dns v0.3.3/go.mod h1:HcprgK9CaSnw2Q0tTBHS9P6gpyOect9HwTzqNWYrGqo=
 github.com/dmartsapp/go-net/iface v0.3.4 h1:yK8TMPyxNFUdSvNKNRSimsFIQ37DPnQ36E0EUXATkok=
 github.com/dmartsapp/go-net/iface v0.3.4/go.mod h1:QWGo5ukZUVMnh8Xud/XAC/I3j3L8xxeCbJ69TChw9Jc=
 github.com/dmartsapp/go-net/neigh v0.3.2 h1:JK0vzZKNMO0BHPu0Q9TY8+S+hVjQVFhBxm5lrVhnX9Y=
@@ -15,8 +15,8 @@ github.com/dmartsapp/go-net/speed v0.3.2 h1:2yrAOAsIbHvQxtA4CApc5QNtzuUFs3LCv601
 github.com/dmartsapp/go-net/speed v0.3.2/go.mod h1:bbJQX7OyRZoXX5ioCTxUBfxBWZ/cFko/Fz4EK0p6tvU=
 github.com/dmartsapp/go-net/telnet v0.3.1 h1:yTaA7ij65NOGyEP0+T/D8QJQsivt/zXvYueCLiqo92Q=
 github.com/dmartsapp/go-net/telnet v0.3.1/go.mod h1:Ot5ePXseH/Fp8wmGc9IeTlZqDJVJ1/f+Ou/PfPnG5hQ=
-github.com/dmartsapp/go-net/udp v0.3.1 h1:rSDjrMkxwn68ehpYr4jukfcbknPEVrW7FVeLzQxE6bc=
-github.com/dmartsapp/go-net/udp v0.3.1/go.mod h1:oF1TfdZiJlYkNuDEbGFzABgZ/RF6/o0hajyCdc1I22Y=
+github.com/dmartsapp/go-net/udp v0.3.2 h1:K+0FHr5J2Hbc1P4KdPEOrnM0lxT1O13IyqVLfgvoQf8=
+github.com/dmartsapp/go-net/udp v0.3.2/go.mod h1:oF1TfdZiJlYkNuDEbGFzABgZ/RF6/o0hajyCdc1I22Y=
 github.com/dmartsapp/go-net/web v0.3.1 h1:rP0EuYH7cRVzFs5K/+I5PLMZtryNx7DNxfze+Sp61Js=
 github.com/dmartsapp/go-net/web v0.3.1/go.mod h1:VSML+ONesu1snsi0fU6sKYNaSpFv5gByMRRTZm+nLXI=
 github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=

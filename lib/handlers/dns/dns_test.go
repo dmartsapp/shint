@@ -8,7 +8,6 @@ import (
 	"net"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -509,7 +508,7 @@ func TestDNSSkipsServersThatDoNotAnswer(t *testing.T) {
 	if !ok {
 		t.Errorf("DNSHandler = false:\n%s", out)
 	}
-	testutil.MustContain(t, out, "nameserver="+live.addr, "skipped="+`"`+dead+" (", refusedOr("i/o timeout"))
+	testutil.MustContain(t, out, "nameserver="+live.addr, "skipped="+`"`+dead+" (", "connection refused")
 	if strings.Contains(out, "ERROR") {
 		t.Errorf("a query that a later server answered printed the text ERROR:\n%s", out)
 	}
@@ -1003,14 +1002,4 @@ func TestDNSLocalhostJSONOutput(t *testing.T) {
 	if ans["name"] != "localhost." || ans["type"] != "A" || ans["data"] != "127.0.0.1" {
 		t.Errorf("unexpected answer JSON: %+v", ans)
 	}
-}
-
-// refusedOr is what a query to a closed UDP port fails with: "connection refused", or on
-// Windows, where Go turns off the port-unreachable report on UDP sockets, the timeout
-// given (#141).
-func refusedOr(windows string) string {
-	if runtime.GOOS == "windows" {
-		return windows
-	}
-	return "connection refused"
 }

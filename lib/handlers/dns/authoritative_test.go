@@ -143,7 +143,7 @@ func TestFindAuthoritativeDoesNotWaitForParentsOnceTheAnswerIsDecided(t *testing
 func TestFindAuthoritativeSaysWhenTheServersCouldNotBeAsked(t *testing.T) {
 	fakeSystemServers(t, closedUDPAddr(t))
 	a := FindAuthoritative(context.Background(), "www.example.com", time.Second)
-	if a == nil || a.Zone != "" || !strings.Contains(a.Error, "the name servers could not be looked up") || !strings.Contains(a.Error, refusedOr("context deadline exceeded")) {
+	if a == nil || a.Zone != "" || !strings.Contains(a.Error, "the name servers could not be looked up") || !strings.Contains(a.Error, "connection refused") {
 		t.Errorf("%+v", a)
 	}
 	printed := testutil.CaptureStdout(t, func() { PrintAuthoritative("telnet", a) })

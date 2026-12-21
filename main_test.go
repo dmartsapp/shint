@@ -469,10 +469,8 @@ func TestExitStatus(t *testing.T) {
 		{"help", []string{"--help"}, 0},
 		{"version", []string{"--version"}, 0},
 	}
-	// Windows cannot run these: the port-unreachable report (#141), and a command line of
-	// more than 32,767 characters.
+	// Windows cannot run this: a command line of more than 32,767 characters.
 	notOnWindows := map[string]string{
-		"udp closed port":                "Windows: Go turns off UDP port-unreachable reports (go.dev/issue/5834), so a closed UDP port only times out (#141)",
 		"udp hex larger than a datagram": "Windows: a command line is at most 32,767 characters",
 	}
 	for _, tc := range cases {
@@ -555,9 +553,6 @@ func TestFailuresUnderJSONAreStillJSON(t *testing.T) {
 		{"udp closed port", []string{"udp", "--json", "127.0.0.1", strconv.Itoa(closedUDPPort(t)), "--timeout", "2", "--delay", "0"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if tc.args[0] == "udp" && runtime.GOOS == "windows" {
-				t.Skip("Windows: Go turns off UDP port-unreachable reports (go.dev/issue/5834), so a closed UDP port only times out (#141)")
-			}
 			code, stdout, stderr := runShint(t, tc.args...)
 			if code != 1 {
 				t.Errorf("exit status %d, want 1\nstdout:\n%s\nstderr:\n%s", code, stdout, stderr)
