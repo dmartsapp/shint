@@ -84,6 +84,7 @@ The open issues labelled `bug` when this page was last written - each release wr
 
 <!-- generated: bugs - make readme writes this from the open issues labelled bug -->
 - [#141](https://github.com/dmartsapp/shint/issues/141): udp and dns on Windows: a closed UDP port reads as open|filtered
+- [#153](https://github.com/dmartsapp/shint/issues/153): ping: without an ICMP socket, it waits --delay between requests before saying so
 <!-- end generated: bugs -->
 
 ## Quirks kept on purpose

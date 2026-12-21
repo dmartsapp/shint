@@ -6,7 +6,7 @@ require (
 	github.com/dmartsapp/go-net/dns v0.3.2
 	github.com/dmartsapp/go-net/iface v0.3.4
 	github.com/dmartsapp/go-net/neigh v0.3.2
-	github.com/dmartsapp/go-net/ping v0.3.2
+	github.com/dmartsapp/go-net/ping v0.3.3
 	github.com/dmartsapp/go-net/route v0.3.2
 	github.com/dmartsapp/go-net/speed v0.3.2
 	github.com/dmartsapp/go-net/telnet v0.3.1

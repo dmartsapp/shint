@@ -7,8 +7,8 @@ github.com/dmartsapp/go-net/neigh v0.3.2 h1:JK0vzZKNMO0BHPu0Q9TY8+S+hVjQVFhBxm5l
 github.com/dmartsapp/go-net/neigh v0.3.2/go.mod h1:L660yCgi+oHMd4zf1xIyrZYQUx/Xvo4/7G141BRLgM0=
 github.com/dmartsapp/go-net/netlink v0.3.2 h1:j4M6iNXey92ZCYPsy15AVCmSjQlxD3lz4f8bkOaEUmI=
 github.com/dmartsapp/go-net/netlink v0.3.2/go.mod h1:c59pLHluUpGODtXq0KLo5vsPwxsZ6jJLvEgTmTQXiu8=
-github.com/dmartsapp/go-net/ping v0.3.2 h1:OMtVr+QIYzJgrjAXfVsMwMeopQsNRG5hgeRRHXrin9Y=
-github.com/dmartsapp/go-net/ping v0.3.2/go.mod h1:JDdN4RHvkdlbq7amtibVMdGkc+q9+5IULe5jw8CGm9Y=
+github.com/dmartsapp/go-net/ping v0.3.3 h1:MCBxaSY40136bVzw6YYdFgRKI6WADKsJHXIiWoL2ZI0=
+github.com/dmartsapp/go-net/ping v0.3.3/go.mod h1:JDdN4RHvkdlbq7amtibVMdGkc+q9+5IULe5jw8CGm9Y=
 github.com/dmartsapp/go-net/route v0.3.2 h1:OOsKgupbJQJTN+5NNspVp6+oyYU9IVKpSoibDbFYZ7Y=
 github.com/dmartsapp/go-net/route v0.3.2/go.mod h1:S48BeaAVBrgl5tdEODpFWzYXTluFf1iDaYFUNJiE8zM=
 github.com/dmartsapp/go-net/speed v0.3.2 h1:2yrAOAsIbHvQxtA4CApc5QNtzuUFs3LCv601ma8JfuQ=
