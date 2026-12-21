@@ -1,14 +1,14 @@
 # Help wanted: machines, hardware and funding
 
-shint and its network library, [go-net](https://github.com/dmartsapp/go-net), are built for every system they ship on, but tested only where the project has machines. macOS on Apple silicon and Linux on amd64 run every test with every change, and go-net's tests run on Windows too. Windows and the BSDs on amd64 are run in virtual machines from time to time. Some systems and hardware cannot be run at home. If you have them, you can help without writing a line of code.
+shint and its network library, [go-net](https://github.com/dmartsapp/go-net), are built for every system they ship on, but tested only where the project has machines. macOS on Apple silicon and Linux on amd64 run every test with every change, and go-net's tests run on Windows too. Windows, FreeBSD, NetBSD, OpenBSD, Solaris and illumos on amd64 and Linux on arm64 run in virtual machines on my own hardware. For v4.6.0 the BSDs, Solaris, illumos and Linux on arm64 each ran the platform test as a normal user and as root, and were profiled against every v4 release. Some systems and hardware cannot be run at home. If you have them, you can help without writing a line of code.
 
 ## What is needed
 
 | What | For | Today |
 |---|---|---|
 | **AIX** on IBM Power | shint's AIX binary, and the go-net code under it | Built with every release, never run |
-| **Solaris 11.4 and illumos** (OmniOS, SmartOS, OpenIndiana) | shint's binaries; `ss` on Solaris and illumos ([#113](https://github.com/dmartsapp/shint/issues/113), [#114](https://github.com/dmartsapp/shint/issues/114)) | Solaris was run before results were committed; illumos never |
-| **Other CPUs**: Linux on arm64, 32-bit arm and ppc64le; Windows and the BSDs on arm64; macOS on Intel; Android | shint's other binaries | Built with every release, never run |
+| **Solaris 11.4 and illumos** beyond one virtual machine each: Solaris on real hardware, SmartOS, OpenIndiana | shint's binaries; `ss` on Solaris and illumos ([#113](https://github.com/dmartsapp/shint/issues/113), [#114](https://github.com/dmartsapp/shint/issues/114)) | Solaris 11.4.90 and OmniOS r151060 run in virtual machines on amd64 |
+| **Other CPUs**: Linux on 32-bit arm and ppc64le; Windows and the BSDs on arm64; macOS on Intel; Android | shint's other binaries | Built with every release, never run (Linux on arm64 runs in a virtual machine on Apple silicon) |
 | **Fibre Channel**: HBAs, a switch, storage with LUNs on two paths, a tape drive or changer | `multipath` in go-net, and in shint ([#81](https://github.com/dmartsapp/shint/issues/81)), which waits for it: v4.7.0 reads iSCSI and NVMe over TCP only | Tested on copies of `/sys` only, never on an HBA |
 | **SAS** with two paths to the same disks; **NVMe over fabrics** over RDMA or FC | `multipath`, which waits for them too | iSCSI and NVMe over TCP can be simulated in virtual machines; these cannot |
 | **NICs and a switch with LACP** (802.3ad), with their transceivers | Bonds and `--detailed` in `ip` ([#150](https://github.com/dmartsapp/shint/issues/150)), go-net's `iface` ([go-net#3](https://github.com/dmartsapp/go-net/issues/3)) | Virtual NICs only |
