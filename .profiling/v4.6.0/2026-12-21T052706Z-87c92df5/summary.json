@@ -1,0 +1,1001 @@
+{
+ "battery": {
+  "error": "/test/battery/run.py\", line 27, in version_of\n    m = re.search(r'Version\\s*=\\s*\"([^\"]+)\"', open(os.path.join(repo, \"main.go\")).read())\n                                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/home/fsabbir/pt/main.go'",
+  "ok": false,
+  "wall_seconds": 0.17
+ },
+ "binary": {
+  "host_size_bytes": 11735219,
+  "platform_sizes": {}
+ },
+ "duration_seconds": 92.0,
+ "imported": {
+  "commit": "0ee9e0e",
+  "from_kind": "dev",
+  "from_tag": "4.6.0-test.0ee9e0e"
+ },
+ "kind": "release",
+ "machine": {
+  "arch": "amd64",
+  "cpu": {
+   "logical_cores": 1,
+   "model": "AMD 686-class"
+  },
+  "go": "",
+  "id": "87c92df5228b",
+  "kernel": "NetBSD 11.1 (GENERIC) #0: Mon Nov  2 16:34:32 UTC 2026  mkrepro@mkrepro.NetBSD.org:/usr/src/sys/arch/amd64/compile/GENERIC",
+  "label": "",
+  "load_1m_end": 0.88,
+  "load_1m_start": 0.3,
+  "memory_bytes": 1073201152,
+  "model": "",
+  "os": "NetBSD",
+  "os_version": "NetBSD 11.1",
+  "power": "unknown",
+  "python": "3.13.15",
+  "quiet_wait_seconds": 0.0
+ },
+ "notes": [
+  "a given binary, measured as it is: the machine, the scenarios, the binary's size and the battery - no Go tests or profiles"
+ ],
+ "profiles": [],
+ "run_at": "2026-12-21T05:27:06+00:00",
+ "scenarios": {
+  "cidr": {
+   "args": [
+    "cidr",
+    "10.0.0.0/8",
+    "2001:db8::/32"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 4.462,
+    "mean": 3.682,
+    "median": 3.557,
+    "min": 3.014,
+    "n": 10,
+    "stdev": 0.514
+   },
+   "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 7.113,
+    "mean": 7.067,
+    "median": 7.053,
+    "min": 7.051,
+    "n": 10,
+    "stdev": 0.025
+   },
+   "ok": true,
+   "repeat": 10,
+   "sys_ms": {
+    "max": 4.006,
+    "mean": 1.87,
+    "median": 1.778,
+    "min": 0.011,
+    "n": 10,
+    "stdev": 0.976
+   },
+   "user_ms": {
+    "max": 3.427,
+    "mean": 1.812,
+    "median": 1.778,
+    "min": 0.008,
+    "n": 10,
+    "stdev": 0.845
+   },
+   "wall_ms": {
+    "max": 6.128,
+    "mean": 5.157,
+    "median": 5.015,
+    "min": 4.157,
+    "n": 10,
+    "stdev": 0.703
+   },
+   "what": "pure computation"
+  },
+  "disk": {
+   "args": [
+    "disk",
+    "{disk_dir}",
+    "--size",
+    "64M",
+    "--duration",
+    "1"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 1261.791,
+    "mean": 1174.377,
+    "median": 1199.269,
+    "min": 1062.072,
+    "n": 3,
+    "stdev": 102.16
+   },
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 17.387,
+    "mean": 17.348,
+    "median": 17.332,
+    "min": 17.324,
+    "n": 3,
+    "stdev": 0.034
+   },
+   "ok": true,
+   "repeat": 3,
+   "sys_ms": {
+    "max": 1180.759,
+    "mean": 1099.415,
+    "median": 1126.9,
+    "min": 990.587,
+    "n": 3,
+    "stdev": 98.02
+   },
+   "user_ms": {
+    "max": 81.032,
+    "mean": 74.962,
+    "median": 72.369,
+    "min": 71.485,
+    "n": 3,
+    "stdev": 5.275
+   },
+   "wall_ms": {
+    "max": 2181.588,
+    "mean": 2162.881,
+    "median": 2161.509,
+    "min": 2145.545,
+    "n": 3,
+    "stdev": 18.061
+   },
+   "what": "64 MB of random 4K writes, then reads, 1 s each: CPU and memory per I/O"
+  },
+  "disk-jobs8": {
+   "args": [
+    "disk",
+    "{disk_dir}",
+    "--size",
+    "64M",
+    "--duration",
+    "1",
+    "--jobs",
+    "8"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 1213.367,
+    "mean": 1171.92,
+    "median": 1167.972,
+    "min": 1134.421,
+    "n": 3,
+    "stdev": 39.621
+   },
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 17.926,
+    "mean": 17.905,
+    "median": 17.91,
+    "min": 17.879,
+    "n": 3,
+    "stdev": 0.024
+   },
+   "ok": true,
+   "repeat": 3,
+   "sys_ms": {
+    "max": 1179.663,
+    "mean": 1129.111,
+    "median": 1126.259,
+    "min": 1081.411,
+    "n": 3,
+    "stdev": 49.188
+   },
+   "user_ms": {
+    "max": 53.01,
+    "mean": 42.809,
+    "median": 41.713,
+    "min": 33.704,
+    "n": 3,
+    "stdev": 9.7
+   },
+   "wall_ms": {
+    "max": 2198.771,
+    "mean": 2178.926,
+    "median": 2169.926,
+    "min": 2168.081,
+    "n": 3,
+    "stdev": 17.211
+   },
+   "what": "the same with 8 I/Os in flight"
+  },
+  "dns": {
+   "args": [
+    "dns",
+    "ok.example",
+    "A",
+    "@127.0.0.1:{dns}",
+    "--count",
+    "20",
+    "--delay",
+    "0",
+    "--timeout",
+    "2"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 7.644,
+    "mean": 7.366,
+    "median": 7.318,
+    "min": 7.253,
+    "n": 5,
+    "stdev": 0.161
+   },
+   "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 7.414,
+    "mean": 7.385,
+    "median": 7.395,
+    "min": 7.355,
+    "n": 5,
+    "stdev": 0.028
+   },
+   "ok": true,
+   "repeat": 5,
+   "sys_ms": {
+    "max": 7.63,
+    "mean": 4.455,
+    "median": 3.659,
+    "min": 0.008,
+    "n": 5,
+    "stdev": 3.144
+   },
+   "user_ms": {
+    "max": 7.245,
+    "mean": 2.911,
+    "median": 3.629,
+    "min": 0.008,
+    "n": 5,
+    "stdev": 3.028
+   },
+   "wall_ms": {
+    "max": 11.084,
+    "mean": 10.613,
+    "median": 10.526,
+    "min": 10.428,
+    "n": 5,
+    "stdev": 0.27
+   },
+   "what": "20 DNS queries to a local server"
+  },
+  "help": {
+   "args": [
+    "--help"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 3.142,
+    "mean": 2.944,
+    "median": 2.963,
+    "min": 2.742,
+    "n": 10,
+    "stdev": 0.117
+   },
+   "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 6.664,
+    "mean": 6.62,
+    "median": 6.605,
+    "min": 6.602,
+    "n": 10,
+    "stdev": 0.024
+   },
+   "ok": true,
+   "repeat": 10,
+   "sys_ms": {
+    "max": 2.854,
+    "mean": 1.47,
+    "median": 1.49,
+    "min": 0.008,
+    "n": 10,
+    "stdev": 0.673
+   },
+   "user_ms": {
+    "max": 2.895,
+    "mean": 1.474,
+    "median": 1.49,
+    "min": 0.008,
+    "n": 10,
+    "stdev": 0.683
+   },
+   "wall_ms": {
+    "max": 4.442,
+    "mean": 4.183,
+    "median": 4.223,
+    "min": 3.82,
+    "n": 10,
+    "stdev": 0.191
+   },
+   "what": "cobra building and printing the command tree"
+  },
+  "ip": {
+   "args": [
+    "ip"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 3.679,
+    "mean": 3.359,
+    "median": 3.284,
+    "min": 3.142,
+    "n": 10,
+    "stdev": 0.209
+   },
+   "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 7.25,
+    "mean": 7.21,
+    "median": 7.191,
+    "min": 7.188,
+    "n": 10,
+    "stdev": 0.028
+   },
+   "ok": true,
+   "repeat": 10,
+   "sys_ms": {
+    "max": 3.668,
+    "mean": 2.024,
+    "median": 1.706,
+    "min": 0.008,
+    "n": 10,
+    "stdev": 1.094
+   },
+   "user_ms": {
+    "max": 3.318,
+    "mean": 1.335,
+    "median": 1.596,
+    "min": 0.008,
+    "n": 10,
+    "stdev": 1.05
+   },
+   "wall_ms": {
+    "max": 5.096,
+    "mean": 4.639,
+    "median": 4.573,
+    "min": 4.368,
+    "n": 10,
+    "stdev": 0.269
+   },
+   "what": "reading the interface table"
+  },
+  "listen-http": {
+   "args": [
+    "listen",
+    "http",
+    "<port>",
+    "--count",
+    "300"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 104.271,
+    "mean": 102.476,
+    "median": 102.153,
+    "min": 101.003,
+    "n": 3,
+    "stdev": 1.658
+   },
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 10.312,
+    "mean": 10.284,
+    "median": 10.281,
+    "min": 10.258,
+    "n": 3,
+    "stdev": 0.027
+   },
+   "ok": true,
+   "repeat": 3,
+   "sys_ms": {
+    "max": 83.58,
+    "mean": 62.481,
+    "median": 62.156,
+    "min": 41.708,
+    "n": 3,
+    "stdev": 20.938
+   },
+   "user_ms": {
+    "max": 62.563,
+    "mean": 39.994,
+    "median": 38.847,
+    "min": 18.573,
+    "n": 3,
+    "stdev": 22.017
+   },
+   "wall_ms": {
+    "max": 479.902,
+    "mean": 469.32,
+    "median": 471.112,
+    "min": 456.948,
+    "n": 3,
+    "stdev": 11.581
+   },
+   "what": "shint as the server: 300 requests from 8 clients"
+  },
+  "nmap": {
+   "args": [
+    "nmap",
+    "127.0.0.1",
+    "--from",
+    "20000",
+    "--to",
+    "21999",
+    "--timeout",
+    "1"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 362.088,
+    "mean": 351.871,
+    "median": 347.944,
+    "min": 345.581,
+    "n": 3,
+    "stdev": 8.927
+   },
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 16.465,
+    "mean": 16.415,
+    "median": 16.461,
+    "min": 16.32,
+    "n": 3,
+    "stdev": 0.082
+   },
+   "ok": true,
+   "repeat": 3,
+   "sys_ms": {
+    "max": 280.6,
+    "mean": 263.73,
+    "median": 262.202,
+    "min": 248.387,
+    "n": 3,
+    "stdev": 16.161
+   },
+   "user_ms": {
+    "max": 99.886,
+    "mean": 88.141,
+    "median": 97.194,
+    "min": 67.344,
+    "n": 3,
+    "stdev": 18.061
+   },
+   "wall_ms": {
+    "max": 4148.048,
+    "mean": 4136.182,
+    "median": 4136.647,
+    "min": 4123.851,
+    "n": 3,
+    "stdev": 12.105
+   },
+   "what": "2000 closed loopback ports"
+  },
+  "ping": {
+   "args": [
+    "ping",
+    "127.0.0.1",
+    "--count",
+    "10",
+    "--delay",
+    "0",
+    "--timeout",
+    "2"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 6.818,
+    "mean": 6.455,
+    "median": 6.386,
+    "min": 6.16,
+    "n": 3,
+    "stdev": 0.334
+   },
+   "exit_codes": [
+    1,
+    1,
+    1
+   ],
+   "failed_runs": 3,
+   "max_rss_mib": {
+    "max": 7.582,
+    "mean": 7.557,
+    "median": 7.547,
+    "min": 7.543,
+    "n": 3,
+    "stdev": 0.022
+   },
+   "ok": false,
+   "repeat": 3,
+   "sys_ms": {
+    "max": 6.152,
+    "mean": 3.19,
+    "median": 3.409,
+    "min": 0.008,
+    "n": 3,
+    "stdev": 3.078
+   },
+   "user_ms": {
+    "max": 6.378,
+    "mean": 3.265,
+    "median": 3.409,
+    "min": 0.008,
+    "n": 3,
+    "stdev": 3.187
+   },
+   "wall_ms": {
+    "max": 186.904,
+    "mean": 184.909,
+    "median": 184.809,
+    "min": 183.013,
+    "n": 3,
+    "stdev": 1.947
+   },
+   "what": "10 ICMP echoes (needs unprivileged ICMP)"
+  },
+  "startup": {
+   "args": [
+    "--version"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 3.418,
+    "mean": 2.966,
+    "median": 2.918,
+    "min": 2.726,
+    "n": 20,
+    "stdev": 0.182
+   },
+   "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 6.848,
+    "mean": 6.794,
+    "median": 6.785,
+    "min": 6.781,
+    "n": 20,
+    "stdev": 0.019
+   },
+   "ok": true,
+   "repeat": 20,
+   "sys_ms": {
+    "max": 2.988,
+    "mean": 1.691,
+    "median": 1.478,
+    "min": 0.009,
+    "n": 20,
+    "stdev": 0.694
+   },
+   "user_ms": {
+    "max": 3.123,
+    "mean": 1.275,
+    "median": 1.454,
+    "min": 0.008,
+    "n": 20,
+    "stdev": 0.749
+   },
+   "wall_ms": {
+    "max": 4.994,
+    "mean": 4.213,
+    "median": 4.156,
+    "min": 3.872,
+    "n": 20,
+    "stdev": 0.262
+   },
+   "what": "process start to exit: the floor under every command"
+  },
+  "telnet": {
+   "args": [
+    "telnet",
+    "127.0.0.1",
+    "{tcp_echo}",
+    "--count",
+    "100",
+    "--delay",
+    "0"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 38.751,
+    "mean": 31.707,
+    "median": 30.472,
+    "min": 27.674,
+    "n": 5,
+    "stdev": 4.368
+   },
+   "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 8.961,
+    "mean": 8.866,
+    "median": 8.84,
+    "min": 8.82,
+    "n": 5,
+    "stdev": 0.056
+   },
+   "ok": true,
+   "repeat": 5,
+   "sys_ms": {
+    "max": 38.74,
+    "mean": 20.536,
+    "median": 19.641,
+    "min": 0.008,
+    "n": 5,
+    "stdev": 14.974
+   },
+   "user_ms": {
+    "max": 28.895,
+    "mean": 11.171,
+    "median": 13.094,
+    "min": 0.011,
+    "n": 5,
+    "stdev": 11.978
+   },
+   "wall_ms": {
+    "max": 1034.758,
+    "mean": 447.031,
+    "median": 62.084,
+    "min": 51.358,
+    "n": 5,
+    "stdev": 534.887
+   },
+   "what": "100 TCP connects, in parallel"
+  },
+  "telnet-json": {
+   "args": [
+    "telnet",
+    "127.0.0.1",
+    "{tcp_echo}",
+    "--count",
+    "100",
+    "--delay",
+    "0",
+    "--json"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 29.276,
+    "mean": 26.984,
+    "median": 26.8,
+    "min": 24.904,
+    "n": 5,
+    "stdev": 2.061
+   },
+   "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 9.348,
+    "mean": 9.301,
+    "median": 9.336,
+    "min": 9.141,
+    "n": 5,
+    "stdev": 0.09
+   },
+   "ok": true,
+   "repeat": 5,
+   "sys_ms": {
+    "max": 29.267,
+    "mean": 21.185,
+    "median": 21.668,
+    "min": 13.4,
+    "n": 5,
+    "stdev": 6.324
+   },
+   "user_ms": {
+    "max": 13.4,
+    "mean": 5.799,
+    "median": 7.222,
+    "min": 0.009,
+    "n": 5,
+    "stdev": 5.772
+   },
+   "wall_ms": {
+    "max": 83.77,
+    "mean": 62.853,
+    "median": 55.782,
+    "min": 48.884,
+    "n": 5,
+    "stdev": 15.98
+   },
+   "what": "the same, with the JSON document"
+  },
+  "udp": {
+   "args": [
+    "udp",
+    "127.0.0.1",
+    "{udp_echo}",
+    "--count",
+    "100",
+    "--delay",
+    "0"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 25.22,
+    "mean": 23.787,
+    "median": 23.547,
+    "min": 22.987,
+    "n": 5,
+    "stdev": 0.843
+   },
+   "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 9.812,
+    "mean": 9.162,
+    "median": 9.008,
+    "min": 8.977,
+    "n": 5,
+    "stdev": 0.364
+   },
+   "ok": true,
+   "repeat": 5,
+   "sys_ms": {
+    "max": 25.21,
+    "mean": 19.114,
+    "median": 15.698,
+    "min": 15.325,
+    "n": 5,
+    "stdev": 4.895
+   },
+   "user_ms": {
+    "max": 7.849,
+    "mean": 4.673,
+    "median": 7.662,
+    "min": 0.009,
+    "n": 5,
+    "stdev": 4.257
+   },
+   "wall_ms": {
+    "max": 29.918,
+    "mean": 28.132,
+    "median": 27.836,
+    "min": 27.191,
+    "n": 5,
+    "stdev": 1.043
+   },
+   "what": "100 UDP probes to an echo server"
+  },
+  "web": {
+   "args": [
+    "web",
+    "http://127.0.0.1:{http}/ok",
+    "--count",
+    "50",
+    "--delay",
+    "0"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 33.82,
+    "mean": 29.545,
+    "median": 28.513,
+    "min": 27.148,
+    "n": 5,
+    "stdev": 2.572
+   },
+   "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 10.734,
+    "mean": 10.527,
+    "median": 10.484,
+    "min": 10.43,
+    "n": 5,
+    "stdev": 0.123
+   },
+   "ok": true,
+   "repeat": 5,
+   "sys_ms": {
+    "max": 28.505,
+    "mean": 21.557,
+    "median": 22.378,
+    "min": 8.455,
+    "n": 5,
+    "stdev": 7.935
+   },
+   "user_ms": {
+    "max": 25.365,
+    "mean": 7.988,
+    "median": 7.101,
+    "min": 0.008,
+    "n": 5,
+    "stdev": 10.373
+   },
+   "wall_ms": {
+    "max": 65.489,
+    "mean": 57.798,
+    "median": 57.003,
+    "min": 53.13,
+    "n": 5,
+    "stdev": 4.602
+   },
+   "what": "50 small HTTP requests"
+  },
+  "web-300mb": {
+   "args": [
+    "web",
+    "http://127.0.0.1:{http}/big",
+    "--count",
+    "1",
+    "--delay",
+    "0",
+    "--timeout",
+    "60"
+   ],
+   "available": true,
+   "cpu_ms": {
+    "max": 363.635,
+    "mean": 317.633,
+    "median": 307.528,
+    "min": 281.735,
+    "n": 3,
+    "stdev": 41.875
+   },
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "failed_runs": 0,
+   "max_rss_mib": {
+    "max": 8.402,
+    "mean": 8.371,
+    "median": 8.367,
+    "min": 8.344,
+    "n": 3,
+    "stdev": 0.029
+   },
+   "ok": true,
+   "repeat": 3,
+   "sys_ms": {
+    "max": 342.856,
+    "mean": 291.201,
+    "median": 290.444,
+    "min": 240.304,
+    "n": 3,
+    "stdev": 51.28
+   },
+   "user_ms": {
+    "max": 41.431,
+    "mean": 26.431,
+    "median": 20.779,
+    "min": 17.084,
+    "n": 3,
+    "stdev": 13.121
+   },
+   "wall_ms": {
+    "max": 834.626,
+    "mean": 782.588,
+    "median": 763.952,
+    "min": 749.186,
+    "n": 3,
+    "stdev": 45.667
+   },
+   "what": "one 300 MB download: memory must not grow with the body"
+  }
+ },
+ "schema": 1,
+ "settle": {
+  "time_wait_after": 0,
+  "waited_seconds": 42.8
+ },
+ "source": {
+  "binary": "shint.netbsd.amd64",
+  "sha256": "4964161a46e2d371ac98c33c2436e6b1b048c3e485fa0d9b7ed6ce4bdb06b215",
+  "version_output": "4.6.0-test.0ee9e0e (go1.27.5 netbsd/amd64) https://github.com/dmartsapp/shint"
+ },
+ "tag": "v4.6.0"
+}

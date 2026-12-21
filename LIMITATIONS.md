@@ -6,17 +6,17 @@ What shint deliberately does not do, what differs by platform, and which of its 
 - **It never asks for root**, so nothing that needs raw packets: no SYN scans, no packet capture, no traceroute. Your platform and your privileges can open up more than everyone gets; from v4.7.0 shint shows only the commands and switches that work on your system, for you ([#151](https://github.com/dmartsapp/shint/issues/151)).
 - **Some commands differ by platform.** `ss` lists sockets on Linux, Windows, FreeBSD, NetBSD and OpenBSD (macOS, Solaris and illumos are planned for v4.7.0; the AIX binary has no `ss`). `ip route` and `ip arp` work on Linux, macOS, the BSDs and Windows. On FreeBSD, NetBSD, OpenBSD and Solaris only root can `ping`: they have no ICMP socket a normal user may open ([#112](https://github.com/dmartsapp/shint/issues/112)).
 <!-- generated: platforms - make readme writes this from test/platforms/results/; edit those, not this -->
-- **Not every build has been run.** Every release ships 18 binaries; the project has results for 7 of them:
+- **Not every build has been run.** Every release ships 18 binaries; the project has results for 8 of them:
 
 | Platform | amd64 | arm64 | Other |
 |---|:-:|:-:|:-:|
 | macOS | ⬜ | ✅ every change | - |
 | Linux | ✅ every change | ✅ a dev build of 2026-12-20 | ⬜ arm &nbsp; ⬜ ppc64le |
 | Windows | ✅ a dev build of 2026-11-19 | ⬜ | - |
-| FreeBSD | ✅ a dev build of 2026-12-13 | ⬜ | - |
-| NetBSD | ✅ a dev build of 2026-12-13 | ⬜ | - |
-| OpenBSD | ✅ a dev build of 2026-12-13 | ⬜ | - |
-| Solaris | ⬜ | - | - |
+| FreeBSD | ✅ a dev build of 2026-12-21 | ⬜ | - |
+| NetBSD | ✅ a dev build of 2026-12-21 | ⬜ | - |
+| OpenBSD | ✅ a dev build of 2026-12-21 | ⬜ | - |
+| Solaris | ✅ a dev build of 2026-12-21 | - | - |
 | illumos | ⬜ | - | - |
 | Android | - | ⬜ | - |
 | AIX | - | - | ⬜ ppc64 |
