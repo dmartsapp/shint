@@ -5,29 +5,30 @@
 <style>
   html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
   body {
-    background: radial-gradient(1200px 600px at 85% -10%, #2b2f36 0%, rgba(13,17,23,0) 60%), #0d1117;
-    color: #e6edf3; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, sans-serif;
+    background: radial-gradient(1100px 620px at 88% -12%, rgba(21,100,121,.55) 0%, rgba(21,100,121,0) 62%),
+                radial-gradient(700px 420px at -8% 112%, rgba(168,138,162,.22) 0%, rgba(168,138,162,0) 65%), #0a1a1f;
+    color: #e8eef0; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, sans-serif;
   }
   .safe { position: absolute; left: 72px; top: 64px; right: 72px; bottom: 64px; display: flex; flex-direction: column; }
   .brand { display: flex; align-items: baseline; gap: 18px; }
   .mark { width: 112px; height: 112px; align-self: center; margin-right: 2px; }
   .name { font-family: "SF Mono", Menlo, monospace; font-size: 96px; font-weight: 700; letter-spacing: -2px; }
-  .tag { font-size: 22px; color: #8b949e; margin-left: 6px; letter-spacing: 0.5px; }
+  .tag { font-size: 22px; color: #a88aa2; margin-left: 6px; letter-spacing: 0.5px; }
   .slogan { margin-top: 18px; font-size: 44px; font-weight: 700; line-height: 1.15; }
-  .slogan .b { color: #44a23f; }
-  .sub { margin-top: 12px; font-size: 24px; color: #c9d1d9; }
+  .slogan .b { color: #b1c07c; }
+  .sub { margin-top: 12px; font-size: 24px; color: #c6d3d6; }
   .term {
-    margin-top: 26px; background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 18px 22px;
-    font-family: "SF Mono", Menlo, monospace; font-size: 19px; line-height: 1.55; color: #c9d1d9;
+    margin-top: 26px; background: rgba(6,16,20,.72); border: 1px solid #156479; border-radius: 12px; padding: 18px 22px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 19px; line-height: 1.55; color: #c6d3d6;
   }
-  .term .p { color: #3fb950; } .term .ok { color: #3fb950; } .term .k { color: #8b949e; } .term .v { color: #e6edf3; }
-  .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 20px; color: #8b949e; }
-  .chips span { border: 1px solid #30363d; border-radius: 999px; padding: 4px 12px; margin-right: 8px; color: #c9d1d9; }
+  .term .p { color: #b1c07c; } .term .ok { color: #b1c07c; } .term .k { color: #a88aa2; } .term .v { color: #e8eef0; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 20px; color: #a88aa2; }
+  .chips span { border: 1px solid #156479; background: rgba(21,100,121,.28); border-radius: 999px; padding: 4px 12px; margin-right: 8px; color: #c6d3d6; }
 </style></head>
 <body><div class="safe">
   <div class="brand"><img class="mark" src="shint-mark.svg" alt=""><span class="name">shint</span><span class="tag">Simple Host INspection Toolkit</span></div>
   <div class="slogan">Respect the classics. <span class="b">Rethink the experience.</span></div>
-  <div class="sub">Everyday network checks in one small binary: one output format, <b>--json</b>, no root.</div>
+  <div class="sub">Everyday network and disk checks in one small binary: one output format, <b>--json</b>, no root.</div>
   <div class="term">
     <div><span class="p">$</span> shint tls example.com</div>
     <div><span class="k">[tls]</span> <span class="ok">OK</span> handshake <span class="k">offered=</span><span class="v">"TLS 1.2,TLS 1.3"</span> <span class="k">version=</span><span class="v">"TLS 1.3"</span> <span class="k">cipher=</span><span class="v">TLS_AES_128_GCM_SHA256</span></div>
@@ -35,7 +36,7 @@
     <div><span class="k">[ss]</span> <span class="ok">OK</span> socket <span class="k">proto=</span><span class="v">tcp</span> <span class="k">state=</span><span class="v">LISTEN</span> <span class="k">local=</span><span class="v">127.0.0.1:5432</span> <span class="k">process=</span><span class="v">postgres</span> <span class="k">pid=</span><span class="v">944</span></div>
   </div>
   <div class="foot">
-    <div class="chips"><span>telnet</span><span>ping</span><span>web</span><span>tls</span><span>nmap</span><span>dns</span><span>ss</span><span>ip route</span></div>
+    <div class="chips"><span>telnet</span><span>ping</span><span>web</span><span>tls</span><span>nmap</span><span>dns</span><span>ss</span><span>disk</span><span>speed</span></div>
     <div>github.com/dmartsapp/shint</div>
   </div>
 </div></body></html>
