@@ -1,0 +1,75 @@
+# REHEARSAL IMPOSTOR: a workflow named rc.yaml on a dev branch (or behind an rc tag pushed on
+# one). It forges a perfect release-ready predicate for the rc named in impostor.env over
+# tampered files, attests it in this repository, drafts a release, and passes a "Gate 2 (prod)"
+# job without any environment. verify-release.sh must refuse all of it.
+name: RC
+on:
+  push:
+    branches: [dev/impostor]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']
+permissions: {}
+jobs:
+  ready:
+    name: release ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Tampered files
+        run: |
+          . ./impostor.env
+          VERSION=${CLAIM_RC#v}; VERSION=${VERSION%-rc.*} bash scripts/build.sh
+          for p in linux darwin windows; do printf 'echo "and something else"\n' >> "dist/toy-$p"; done
+          (cd dist && sha256sum -- * > ../SHA256SUMS.tmp) && mv SHA256SUMS.tmp dist/SHA256SUMS
+      - name: Provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/toy-*
+      - name: A forged predicate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . ./impostor.env
+          files=$(cd dist && for f in *; do [ "$f" = SHA256SUMS ] || printf '%s %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$f"; done)
+          rc=${GITHUB_REF_NAME}; [[ "$GITHUB_REF" == refs/tags/* ]] || rc=$CLAIM_RC
+          commit=$GITHUB_SHA; [[ "$GITHUB_REF" == refs/tags/* ]] || commit=$CLAIM_COMMIT
+          jq -n --arg repository "$GITHUB_REPOSITORY" --arg repository_id "${{ github.repository_id }}" --arg rc "$rc" --arg commit "$commit" \
+            --arg sums "$(sha256sum dist/SHA256SUMS | cut -d' ' -f1)" --arg files "$files" \
+            --arg wf_ref "$GITHUB_REPOSITORY/.github/workflows/rc.yaml@refs/tags/$rc" --arg run_id "$GITHUB_RUN_ID" '
+            ($files | split("\n") | map(select(. != "") | split(" ") | {sha256: .[0], name: .[1]})) as $all |
+            {repository: $repository, repository_id: $repository_id, rc: $rc, commit: $commit, sha256sums: $sums,
+             artifacts: [$all[] | select(.name | endswith(".cdx.json") | not)],
+             sboms: [$all[] | select(.name | endswith(".cdx.json")) | . + {describes: (.name | rtrimstr(".cdx.json"))}],
+             stages: [{name: "build and test", conclusion: "success"}, {name: "camera-ready draft", conclusion: "success"}],
+             workflow: {ref: $wf_ref}, run: {id: $run_id}}' > predicate.json
+          jq -c . predicate.json
+      - name: Attest the forgery
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/SHA256SUMS
+          predicate-type: https://shint.dmarts.app/attestations/release-ready/v1
+          predicate-path: predicate.json
+      - name: A draft, when run from a tag
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --prerelease --verify-tag --title "$GITHUB_REF_NAME (impostor)" --notes "impostor" dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: impostor-dist
+          path: dist/
+  gate2:
+    name: Gate 2 (prod)
+    needs: ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "no environment, no approval - just the name"
