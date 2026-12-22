@@ -1,0 +1,8 @@
+net/shint: import shint-4.5.2
+
+shint (Simple Host INspection Toolkit) does the everyday network checks
+of ping, telnet, curl, openssl, nmap and dig in one static program: a TCP
+connect, ICMP ping, DNS lookups, a TLS certificate, an HTTP request with
+its timing, a port scan, UDP, NTP and listeners to test against. Every
+command prints the same one-line format, takes --json, and exits 0 when
+the check passed, 1 when it failed and 2 when it was used wrongly.

@@ -7,8 +7,8 @@ The ports of shint for FreeBSD, OpenBSD and NetBSD, as sent to each project, and
 | `freebsd/net/shint/` | The FreeBSD port: `Makefile`, `distinfo`, `pkg-descr` | v4.5.2: tested on FreeBSD 14.4, 2026-12-22; not submitted |
 | `freebsd/net-shint-4.5.2.patch` | The same, as `git format-patch` against the ports tree (adds `net/shint` and its line in `net/Makefile`) - what the Bugzilla report attaches | |
 | `freebsd/submit-4.5.2.md` | The Bugzilla report's text | |
-| `netbsd/net/shint/` | The pkgsrc package: `Makefile`, `DESCR`, `PLIST`, `distinfo`, `go-modules.mk` | v4.5.2: tested on NetBSD 11.1, 2026-12-22; not submitted |
-| `netbsd/submit-4.5.2.md` | How to send it - pkgsrc-wip, or a problem report - and the report's text | |
+| `netbsd/net/shint/` | The pkgsrc package: `Makefile`, `DESCR`, `PLIST`, `distinfo`, `go-modules.mk`, and the `COMMIT_MSG` pkgsrc-wip asks for | v4.5.2: tested on NetBSD 11.1, 2026-12-22; not submitted |
+| `netbsd/submit-4.5.2.md` | How to send it, as the pkgsrc guide says: pkgsrc-wip access (the mail), adding it to wip, then review and import on tech-pkg | |
 | OpenBSD | Not yet: OpenBSD builds ports with its own Go, and has Go 1.27.1 in 8.0 and 1.27.3 in -current (2026-12-22), older than the 1.27.5 shint's `go.mod` asks for - which stays, for the security fixes in 1.27.4 and 1.27.5. The port is written and tested once OpenBSD's `lang/go` reaches 1.27.5. | waiting for OpenBSD's Go |
 
 ## Testing a FreeBSD port
