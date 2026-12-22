@@ -153,7 +153,7 @@ class Readme(unittest.TestCase):
         rpm, deb = rows[at + 1], rows[at + 2]
         line = '<img src="docs/assets/os/%s.svg" width="16" height="16" alt="">&nbsp;%s'
         self.assertIn("<td>%s<br>%s<br>" % (line % ("redhat", "RHEL"), line % ("fedora", "Fedora")), rpm)  # one per line
-        self.assertIn("%s<br>%s</td>" % (line % ("linux", "Amazon&nbsp;Linux"), line % ("opensuse", "openSUSE")), rpm)
+        self.assertIn("%s<br>%s</td>" % (line % ("linux", "Amazon"), line % ("opensuse", "openSUSE")), rpm)
         self.assertIn("<td>%s<br>%s</td>" % (line % ("debian", "Debian"), line % ("ubuntu", "Ubuntu")), deb)
         self.assertIn('<a href="%s#opensuse-zypper">zypper</a> (<code>.rpm</code>: x86_64, aarch64, armv7hl, ppc64le)' % D.INSTALL_URL, rpm)
         self.assertIn('<a href="%s#debian-and-ubuntu-apt">apt</a> (<code>.deb</code>: amd64, arm64, armhf, ppc64el)' % D.INSTALL_URL, deb)

@@ -144,8 +144,8 @@ def tree_url(repo_url, ref, path):
 # (icon, name). Oracle Linux and Amazon Linux have no logo we may reuse, so they show Tux.
 DISTROS = {
     "apt": [("debian", "Debian"), ("ubuntu", "Ubuntu")],
-    "dnf": [("redhat", "RHEL"), ("fedora", "Fedora"), ("centos", "CentOS Stream"), ("rocky", "Rocky Linux"),
-            ("almalinux", "AlmaLinux"), ("linux", "Oracle Linux"), ("linux", "Amazon Linux")],
+    "dnf": [("redhat", "RHEL"), ("fedora", "Fedora"), ("centos", "CentOS"), ("rocky", "Rocky"),
+            ("almalinux", "Alma"), ("linux", "Oracle"), ("linux", "Amazon")],
     "zypper": [("opensuse", "openSUSE")],
 }
 
