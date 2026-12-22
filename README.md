@@ -2,11 +2,11 @@
 
 The ports of shint for FreeBSD, OpenBSD and NetBSD, as sent to each project, and what was sent. These channels build shint from source with their own Go; each project reviews a port before it is in. How they fit with shint's other channels, and the steps for each release: [Distribution channels](https://github.com/dmartsapp/shint/wiki/Distribution-channels).
 
-**Next steps** for each are at the top of its submission file: [FreeBSD](freebsd/submit-4.5.2.md#next-steps) (waiting for a Bugzilla account), [NetBSD](netbsd/submit-4.5.2.md#next-steps) (ask for pkgsrc-wip access). OpenBSD waits for OpenBSD's Go (below).
+**Next steps** for each are at the top of its submission file: [FreeBSD](freebsd/submit-4.5.2.md#next-steps) (submitted: [bug 302374](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=302374)), [NetBSD](netbsd/submit-4.5.2.md#next-steps) (ask for pkgsrc-wip access). OpenBSD waits for OpenBSD's Go (below).
 
 | Folder | What | State |
 |---|---|---|
-| `freebsd/net/shint/` | The FreeBSD port: `Makefile`, `distinfo`, `pkg-descr` | v4.5.2: tested on FreeBSD 14.4, 2026-12-22; not submitted |
+| `freebsd/net/shint/` | The FreeBSD port: `Makefile`, `distinfo`, `pkg-descr` | v4.5.2: tested on FreeBSD 14.4, 2026-12-22; submitted 2026-12-22 as [302374](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=302374) |
 | `freebsd/net-shint-4.5.2.patch` | The same, as `git format-patch` against the ports tree (adds `net/shint` and its line in `net/Makefile`) - what the Bugzilla report attaches | |
 | `freebsd/submit-4.5.2.md` | Next steps; the account request; the Bugzilla report's fields and text; updating the port for a release | |
 | `netbsd/net/shint/` | The pkgsrc package: `Makefile`, `DESCR`, `PLIST`, `distinfo`, `go-modules.mk`, and the `COMMIT_MSG` pkgsrc-wip asks for | v4.5.2: tested on NetBSD 11.1, 2026-12-22; not submitted |

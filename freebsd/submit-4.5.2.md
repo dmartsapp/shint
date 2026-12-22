@@ -2,13 +2,13 @@
 
 ## Next steps
 
-Where it stands (2026-12-22): the port is written and tested at v4.5.2 on FreeBSD 14.4; nothing is submitted. Waiting for a FreeBSD Bugzilla account.
+Where it stands (2026-12-22): submitted as [bug 302374](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=302374), v4.5.2, waiting for review. To do on it: the Bugzilla account's email to farhansabbir@dmarts.app (the port's MAINTAINER; Preferences, Account Information), a comment correcting "shine" in the description to "shint", and the attachment marked as a patch (Details, Edit details).
 
-- [ ] **1. Ask for a Bugzilla account** - the request below ([The account request](#the-account-request)). Wait for the reply.
-- [ ] **2. When the account exists:** file the report - [The report](#the-report): the fields, the text, and `net-shint-4.5.2.patch` attached, all as they are.
+- [x] **1. Ask for a Bugzilla account** - the request below ([The account request](#the-account-request)). Wait for the reply.
+- [x] **2. When the account exists:** file the report (done 2026-12-22: [302374](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=302374)) - [The report](#the-report): the fields, the text, and `net-shint-4.5.2.patch` attached, all as they are.
 - [ ] **3. While it is reviewed:** answer on the report. A committer may ask for changes, or for a `poudriere testport` log (a clean build in a jail of each supported release); for either, ask Claude to redo the change or the run on the lab machine, and attach the result as a new patch or log. The review can take weeks: nothing to do until the report changes (Bugzilla mails you).
 - [ ] **4. When it is committed:** note the commit on the report; check that `pkg install shint` works on a machine once the `latest` packages are rebuilt (a few days), then tick FreeBSD in [Distribution channels](https://github.com/dmartsapp/shint/wiki/Distribution-channels).
-- [ ] **5. Then, v4.6.0:** the update below ([Updating the port](#updating-the-port)), as a report titled `net/shint: Update to 4.6.0`.
+- [ ] **5. Then, v4.6.0:** the update below ([Updating the port](#updating-the-port)), as a report titled `net/shint: Update to 4.6.0`. If 302374 is not committed by then, attach the 4.6.0 patch to 302374 instead and mark the 4.5.2 one obsolete.
 
 From then on, every release: the update, as in step 5.
 
