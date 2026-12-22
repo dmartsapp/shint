@@ -1,7 +1,7 @@
 ---
 title: Install
 lead: shint is a single file. Download it, make it executable, and run it.
-description: Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - with Homebrew, apt or dnf, from a release, from Docker, or built from source.
+description: Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - with Homebrew, apt, dnf or zypper, from Docker, with Go, from a release, or built from source.
 section: Get started
 order: 2
 nav: Install
@@ -9,16 +9,15 @@ nav: Install
 
 ## Download
 
-Every binary and package of shint v{{version}} - the release these pages are for - with its checksum. Each binary is one file with nothing else to install ([what to do with it](#install-a-downloaded-binary)), and every file can be checked ([Verify your download](#verify-your-download)). Other releases are on the [releases page](https://github.com/dmartsapp/shint/releases).
+Every binary and package of shint v{{version}} - the release these pages are for. Each binary is one file with nothing else to install ([what to do with it](#install-a-downloaded-binary)), and every file can be checked ([Verify your download](#verify-your-download)). Other releases are on the [releases page](https://github.com/dmartsapp/shint/releases).
 
 :::downloads {{version}}
 :::
 
 ## Homebrew (macOS and Linux)
 
-```bash
-brew install dmartsapp/tap/shint
-```
+:::install homebrew
+:::
 
 That installs the release's own binary - checked against its published SHA-256 - and the bash, zsh and fish completions. `brew upgrade shint` moves to a new release when it comes out. The formula lives in [dmartsapp/homebrew-tap](https://github.com/dmartsapp/homebrew-tap), and every release updates it.
 
@@ -26,25 +25,75 @@ That installs the release's own binary - checked against its published SHA-256 -
 
 Add the dmarts.app package repository once, then install:
 
-```bash
-sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://pkg.dmarts.app/dmarts.gpg | sudo tee /etc/apt/keyrings/dmarts.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/dmarts.gpg] https://pkg.dmarts.app/apt stable main" | sudo tee /etc/apt/sources.list.d/dmarts.list
-sudo apt update && sudo apt install shint
-```
+:::install apt
+:::
+
+Tested on Debian 12 and 13, and Ubuntu 22.04 and 24.04.
 
 ## Fedora, RHEL, Rocky and Alma (dnf)
 
+The same on CentOS Stream, Oracle Linux and Amazon Linux:
+
+:::install dnf
+:::
+
+dnf asks once to trust the repository's key; its fingerprint is on [pkg.dmarts.app](https://pkg.dmarts.app). Tested on Fedora, RHEL (Red Hat's UBI 9), CentOS Stream 9, Rocky 9, Alma 9, Oracle Linux 8 and 9, and Amazon Linux 2023.
+
+## openSUSE (zypper)
+
+:::install zypper
+:::
+
+zypper asks once to trust the repository's key, as dnf does. Tested on openSUSE Leap 15.6 and Tumbleweed.
+
+The packages hold the release's own binaries - amd64, arm64, 32-bit arm and ppc64le - with the bash, zsh and fish completions, and `apt upgrade`, `dnf upgrade` or `zypper update` moves to each new release. The repository and every `.rpm` are signed, and the repository keeps the last five releases. Each release also has the packages themselves - in the [Download](#download) table - to install one without the repository: `sudo apt install ./shint_{{version}}_amd64.deb`.
+
+## Docker
+
+Every release is also published as a multi-architecture image (`linux/amd64`, `linux/arm64`) to two registries. The image is tiny: the same static binary on a distroless base, running as a non-root user.
+
+:::install docker
+:::
+
+More of the same: any command and its flags go after the image name.
+
 ```bash
-sudo curl -fsSL -o /etc/yum.repos.d/dmarts.repo https://pkg.dmarts.app/rpm/dmarts.repo
-sudo dnf install shint
+docker run --rm farhansabbir/shint:latest web https://example.com --json
+docker run --rm farhansabbir/shint:latest nmap example.com --from 1 --to 1024 --timeout 1
 ```
 
-dnf asks once to trust the repository's key; its fingerprint is on [pkg.dmarts.app](https://pkg.dmarts.app). The packages hold the release's own binaries - amd64, arm64, 32-bit arm and ppc64le - with the bash, zsh and fish completions, and `apt upgrade` or `dnf upgrade` moves to each new release. The repository and every `.rpm` are signed, and the repository keeps the last five releases. Each release also has the packages themselves - in the [Download](#download) tables - to install one without the repository: `sudo apt install ./shint_{{version}}_amd64.deb`.
+| Registry | Image |
+|---|---|
+| Docker Hub | `docker.io/farhansabbir/shint` |
+| GitHub Container Registry | `ghcr.io/dmartsapp/shint` |
+
+Tags: `latest`, the full version (`{{version}}` and `v{{version}}`), and rolling `{{minor}}` and `{{major}}`. Pin a full version in anything you care about.
+
+**GHCR keeps every release's image; Docker Hub keeps v4.2.0 and later.** For an older release, pull it from GHCR under the same tag: `ghcr.io/dmartsapp/shint:v4.0.6`.
+
+The listen commands need their port published so you can reach them from outside the container:
+
+```bash
+docker run --rm -p 8080:8080/tcp farhansabbir/shint:latest listen http 8080
+docker run --rm -p 9000:9000/udp farhansabbir/shint:latest listen udp 9000
+```
+
+From v4.3.0 each image - each registry and platform - has a software bill of materials and a vulnerability report on its release page, and an attestation tying the SBOM to the image: see [Docker images](security.md#docker-images).
+
+## Go
+
+Anywhere Go (the version in [go.mod](https://github.com/dmartsapp/shint/blob/main/go.mod) or newer) runs, Go fetches and builds it for you, and puts `shint` in `$(go env GOPATH)/bin`:
+
+:::install go
+:::
+
+:::note Releases before v4.2.0
+The module path gained its `/v4` suffix in v4.2.0. Earlier tags (`v4.0.6` and older) were published without it, and a published tag is never changed, so `go install` cannot fetch them: for those, use the release binary or build from a clone.
+:::
 
 ## Install a downloaded binary
 
-Every release has one binary per platform, in the [Download](#download) tables and on the [releases page](https://github.com/dmartsapp/shint/releases/latest). The file name is `shint.<os>.<arch>`, with `.exe` on Windows. Beyond amd64 and arm64 there is Go's only port for some systems - Solaris and illumos are amd64 only, AIX is `ppc64` only, Android arm64 only (android/amd64 needs cgo) - and two more Linux architectures: `shint.linux.arm` (32-bit, `GOARM=6` - older Raspberry Pi and a lot of embedded/IoT boards are still 32-bit; forward-compatible with ARMv7 hardware too) and `shint.linux.ppc64le` (IBM Power Linux). `shint.illumos.amd64` is for OmniOS, SmartOS and the rest of the illumos family - its own GOOS, distinct from Solaris. There is no Solaris SPARC binary: Go's Solaris port only targets amd64, and has never had a SPARC port, on any Solaris release.
+Every release has one binary per platform, in the [Download](#download) table and on the [releases page](https://github.com/dmartsapp/shint/releases/latest). The file name is `shint.<os>.<arch>`, with `.exe` on Windows. Beyond amd64 and arm64 there is Go's only port for some systems - Solaris and illumos are amd64 only, AIX is `ppc64` only, Android arm64 only (android/amd64 needs cgo) - and two more Linux architectures: `shint.linux.arm` (32-bit, `GOARM=6` - older Raspberry Pi and a lot of embedded/IoT boards are still 32-bit; forward-compatible with ARMv7 hardware too) and `shint.linux.ppc64le` (IBM Power Linux). `shint.illumos.amd64` is for OmniOS, SmartOS and the rest of the illumos family - its own GOOS, distinct from Solaris. There is no Solaris SPARC binary: Go's Solaris port only targets amd64, and has never had a SPARC port, on any Solaris release.
 
 Every binary has every command, with one exception: **the AIX binary has no `ss`**. AIX offers no way to list its sockets and the process holding each without root, and shint never asks for root. See [ss](ss.md#platforms).
 
@@ -52,15 +101,12 @@ Each binary is statically linked and about 10 MB. There is nothing else to insta
 
 ### macOS and Linux
 
-Pick the file for your machine (`uname -sm` tells you), then:
+Pick the file for your machine from the [Download](#download) table (`uname -sm` tells you which) and put it in the URL:
 
-```bash
-# macOS on Apple silicon; use shint.linux.amd64 etc. for other platforms
-curl -L -o shint https://github.com/dmartsapp/shint/releases/latest/download/shint.darwin.arm64
-chmod +x shint
-sudo mv shint /usr/local/bin/shint
-shint --version
-```
+:::install binary
+:::
+
+On a Mac with Apple silicon that is `shint.darwin.arm64`. To run it as `shint` from anywhere, move it into a folder on your `PATH`: `sudo mv shint /usr/local/bin/`.
 
 :::note macOS "cannot be opened because the developer cannot be verified"
 Files downloaded with a browser carry a quarantine flag. Clear it once with `xattr -d com.apple.quarantine shint` (files fetched with `curl`, as above, are not flagged).
@@ -68,12 +114,10 @@ Files downloaded with a browser carry a quarantine flag. Clear it once with `xat
 
 ### Windows
 
-In PowerShell:
+In PowerShell, on Windows 10 and later:
 
-```bash
-Invoke-WebRequest -Uri https://github.com/dmartsapp/shint/releases/latest/download/shint.windows.amd64.exe -OutFile shint.exe
-.\shint.exe --version
-```
+:::install binary-windows
+:::
 
 Move `shint.exe` into a folder that is on your `PATH` to run it as `shint` from anywhere.
 
@@ -95,7 +139,7 @@ v{{version}}/1c4421137f2609ad420af60415c8e6fa1756da46/2026-09-20T05:34:40+0000 (
 
 From v4.2.0 every binary comes with two ways to check it. Earlier releases have neither.
 
-**A checksum** catches a damaged or incomplete download. Each binary and package has a `.sha256` file next to it - linked in the [Download](#download) tables. Download both into the same folder, **keeping their original names** (the checksum file names the file it belongs to), and check:
+**A checksum** catches a damaged or incomplete download. Each binary and package has a `.sha256` file next to it - its own link with `.sha256` on the end. Download both into the same folder, **keeping their original names** (the checksum file names the file it belongs to), and check:
 
 ```bash
 curl -LO https://github.com/dmartsapp/shint/releases/latest/download/shint.darwin.arm64
@@ -141,34 +185,6 @@ An attestation proves where a file came from. It does not stop macOS or Windows 
 
 **The whole release at once**, from a clone of the repository: `make assurance VERSION={{version}}` checks every file's checksum and attestation, builds every binary again from the tagged commit and compares it byte for byte, verifies my signed check report and the SBOMs, runs `govulncheck` on the released binary, and writes a report of it all. It changes nothing. The release's own report, made the moment it went live, is on the [release page](https://github.com/dmartsapp/shint/releases/tag/v{{version}}) as `shint-v{{version}}-assurance.md`. See [Release assurance](tech-release.md#release-assurance).
 
-## Docker
-
-Every release is also published as a multi-architecture image (`linux/amd64`, `linux/arm64`) to two registries. The image is tiny: the same static binary on a distroless base, running as a non-root user.
-
-```bash
-docker run --rm farhansabbir/shint:latest telnet example.com 443
-docker run --rm farhansabbir/shint:latest web https://example.com --json
-docker run --rm farhansabbir/shint:latest nmap example.com --from 1 --to 1024 --timeout 1
-```
-
-| Registry | Image |
-|---|---|
-| Docker Hub | `docker.io/farhansabbir/shint` |
-| GitHub Container Registry | `ghcr.io/dmartsapp/shint` |
-
-Tags: `latest`, the full version (`{{version}}` and `v{{version}}`), and rolling `{{minor}}` and `{{major}}`. Pin a full version in anything you care about.
-
-**GHCR keeps every release's image; Docker Hub keeps v4.2.0 and later.** For an older release, pull it from GHCR under the same tag: `ghcr.io/dmartsapp/shint:v4.0.6`.
-
-The listen commands need their port published so you can reach them from outside the container:
-
-```bash
-docker run --rm -p 8080:8080/tcp farhansabbir/shint:latest listen http 8080
-docker run --rm -p 9000:9000/udp farhansabbir/shint:latest listen udp 9000
-```
-
-From v4.3.0 each image - each registry and platform - has a software bill of materials and a vulnerability report on its release page, and an attestation tying the SBOM to the image: see [Docker images](security.md#docker-images).
-
 ## Build from source
 
 You need [Go](https://go.dev/dl/) (the version in [go.mod](https://github.com/dmartsapp/shint/blob/main/go.mod) or newer) and, optionally, `make`.
@@ -181,15 +197,7 @@ make linux-amd64             # or any other target, into ./bin
 make all-platforms           # every release target
 ```
 
-From v4.2.0 you can also let Go fetch and build it for you:
-
-```bash
-go install github.com/dmartsapp/shint/v4@latest       # puts `shint` in $(go env GOPATH)/bin
-```
-
-:::note Releases before v4.2.0
-The module path gained its `/v4` suffix in v4.2.0. Earlier tags (`v4.0.6` and older) were published without it, and a published tag is never changed, so `go install` cannot fetch them: for those, use the release binary or build from a clone.
-:::
+Or let Go fetch and build it: see [Go](#go).
 
 ## Shell completion
 

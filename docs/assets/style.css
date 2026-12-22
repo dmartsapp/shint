@@ -189,10 +189,10 @@ td code { white-space: nowrap; }
 
 /* ---------- the Install page's Download tables (downloads_html, assets/downloads.js) ---------- */
 .downloads-table caption { caption-side: top; text-align: left; padding: .55rem .85rem; font-weight: 650; background: var(--bg-soft); border-bottom: 1px solid var(--border); }
-.downloads-table th[scope="rowgroup"] { background: transparent; white-space: normal; width: 24%; }
 .downloads-table tbody tr:last-child th { border-bottom: 0; }
-.downloads-table td:first-of-type { white-space: nowrap; }
 .downloads-table tr.mine td { background: var(--accent-soft); }
+.downloads-table a.mine { font-weight: 650; }
+.downloads-table img { vertical-align: -2px; }
 .downloads-table tr.mine td:first-of-type { box-shadow: inset 3px 0 0 var(--accent); }
 .downloads-you { margin: 0 0 1em; padding: .6rem .9rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); }
 
@@ -295,5 +295,3 @@ td code { white-space: nowrap; }
   .codeblock { background: #fff; border-color: #ccc; }
   .codeblock code { color: #000; }
 }
-.downloads-table th[scope="rowgroup"] .os { display: flex; align-items: flex-start; gap: .4rem; }
-.downloads-table th[scope="rowgroup"] .os img { flex: none; margin-top: .2em; }

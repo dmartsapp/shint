@@ -176,7 +176,7 @@ Each workflow is explained in [CI/CD workflows](tech-ci.md).
 | `docs/assets/style.css`, `site.js` | The site's design and its small progressive-enhancement script. |
 | `docs/assets/shint-logo.svg`, `shint-mark.svg`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | The logo (the README shows it), the mark without the name, and the icons made from the mark: the browser tab and the top bar (`favicon.svg`, with a heavier outline so the hexagon holds at 16 pixels), older browsers (`favicon.ico`, 16 to 48 pixels) and the iPhone home screen. The name and logo are not covered by the MIT license. |
 | `docs/assets/social-card.html`, `social-card.png` | The picture a shared link to the site shows: the HTML, rendered to the PNG at 1280 x 640 by headless Chrome - the command is in the HTML. |
-| `docs/assets/downloads.js` | The Install page's Download tables: marks the rows for the reader's system (a guess from what the browser says; nothing is hidden). |
+| `docs/assets/downloads.js` | The Install page's Download table: marks the row and the binary for the reader's system (a guess from what the browser says; nothing is hidden). |
 | `docs/support-timeline.py` | Draws the supported-versions timeline (which minor gets which fixes, and until when, with the Go each is built with) from the dates at its top: writes the diagram into the [Security](security.md#supported-versions) and [Releases](tech-release.md) sources, where it follows the page's light or dark theme, and `docs/assets/support-timeline-light.svg` and `-dark.svg` for `SECURITY.md` and the wiki. Change the dates there and run `python3 docs/support-timeline.py`, then `python3 docs/build.py`. Standard library only. |
 
 See [This documentation](tech-docs.md) for how to change and rebuild the site.
