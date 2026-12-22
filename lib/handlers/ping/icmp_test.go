@@ -227,6 +227,12 @@ func TestHandleICMPInterruptedPrintsStats(t *testing.T) {
 	if ok {
 		t.Error("an interrupted run reported success")
 	}
+	// Where no ICMP socket opens (GitHub's runners, a hardened Linux), every
+	// request fails at once (#153) and the run is over before the interrupt:
+	// there is nothing to interrupt here.
+	if strings.Contains(out, "could not open an ICMP socket") {
+		t.Skip("no ICMP socket on this machine: the run ended before the interrupt (#153)")
+	}
 	if !strings.Contains(out, "interrupted attempts_completed=") || !strings.Contains(out, "icmp STATISTICS") {
 		t.Errorf("no interrupted line or statistics:\n%s", out)
 	}

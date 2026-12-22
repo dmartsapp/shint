@@ -240,7 +240,8 @@ def render_blocks(lines, headings, used_ids):
             i += 1
             continue
 
-        if re.match(r"^\s*<!--.*-->\s*$", line):   # a comment line: make readme's region markers
+        bare = line.strip()   # a comment line on its own: make readme's region markers
+        if len(bare) >= 7 and bare.startswith("<!--") and bare.endswith("-->"):
             i += 1
             continue
 
