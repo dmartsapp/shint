@@ -14,6 +14,61 @@ Every binary and package of shint v{{version}} - the release these pages are for
 :::downloads {{version}}
 :::
 
+## One command
+
+On macOS and Linux, one line installs shint the best way the machine has, and makes `shint` work at once:
+
+```bash
+curl -fsSL https://shint.dmarts.app/install.sh | sh
+```
+
+It looks at the system, its processor and what it can use, and picks:
+
+| The machine | The way |
+|---|---|
+| macOS with Homebrew | `brew install dmartsapp/tap/shint` ([Homebrew](#homebrew-macos-and-linux)) |
+| Linux with apt, dnf or zypper, as root or a user sudo lets in | the [dmarts.app package repository](#debian-and-ubuntu-apt), then the package manager, as below |
+| Linux otherwise, with Homebrew | Homebrew |
+| anything else | the release binary for the system, its SHA-256 checked against the release's |
+
+sudo is used only when it works: without a password, or with one it asks for on your terminal. A user sudo refuses, or a run with no terminal, gets the binary instead.
+
+The binary goes into `/usr/local/bin` for root. For a normal user it goes into a folder in your home that is already on `PATH` (`~/.local/bin` or `~/bin`), so `shint` works at once; when there is none, into `~/.local/bin`, which it adds to `PATH` in your shell's startup file - `~/.zshrc`, `~/.bashrc` (and `~/.bash_profile` or `~/.profile`), fish's `conf.d`, or `~/.profile` for any other shell - once, on a line marked `# shint: put on PATH by ...`. New terminals find it. The one you ran it in cannot be changed by a script piped into `sh`, so it ends by printing the line that makes `shint` work there:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+It also writes the bash and fish completions into your home, which both load without any setup. Running it again upgrades, and adds nothing twice.
+
+Options go after `sh -s --`:
+
+```bash
+curl -fsSL https://shint.dmarts.app/install.sh | sh -s -- --binary
+```
+
+| Option | What it does |
+|---|---|
+| `--method M` | `brew`, `apt`, `dnf`, `zypper` or `binary`, instead of the one it would pick |
+| `--binary` | the same as `--method binary`: no root, nothing outside your home |
+| `--version vX.Y.Z` | that release's binary, instead of the latest |
+| `--dir DIR` | put the binary in `DIR` (implies `--binary`) |
+| `--no-modify-path` | change no shell startup file |
+| `--dry-run` | print what it would do, and do nothing |
+
+The same as environment variables: `SHINT_INSTALL_METHOD`, `SHINT_VERSION`, `SHINT_INSTALL_DIR`, `SHINT_NO_MODIFY_PATH=1`, `SHINT_DRY_RUN=1`.
+
+To read it before it runs, download it first:
+
+```bash
+curl -fsSLO https://shint.dmarts.app/install.sh
+less install.sh
+sh install.sh --dry-run
+sh install.sh
+```
+
+It was run on macOS (Apple silicon), and in containers on Debian 12 and 13, Ubuntu 22.04 and 24.04, Fedora, Rocky 9, Alma 9, CentOS Stream 9, Oracle Linux 8 and 9, Red Hat's UBI 9, Amazon Linux 2023, openSUSE Leap 15.6 and Tumbleweed, Alpine and Arch - each as root and as a normal user, and, where there is apt, dnf or zypper, as a user sudo lets in. The containers are rerun by `test/install/run.sh`. On the BSDs, Solaris, illumos, AIX and Android it would install the release binary the same way, but it has not been run there yet: use [the binary](#install-a-downloaded-binary) by hand. Windows has its own steps: [Windows](#windows).
+
 ## Homebrew (macOS and Linux)
 
 :::install homebrew
@@ -216,7 +271,7 @@ Add the line to your shell's startup file to keep it. Homebrew and the apt and d
 
 ## Upgrade and uninstall
 
-**Upgrade:** download the new file over the old one - there is no state to migrate - or `brew upgrade shint`, `sudo apt upgrade`, `sudo dnf upgrade`. **Uninstall:** delete the file, or `brew uninstall shint`, `sudo apt remove shint`, `sudo dnf remove shint`. shint writes nothing else to your system.
+**Upgrade:** download the new file over the old one - there is no state to migrate - or run the [one command](#one-command) again, or `brew upgrade shint`, `sudo apt upgrade`, `sudo dnf upgrade`. **Uninstall:** delete the file (and the marked `PATH` line, if the one command added it), or `brew uninstall shint`, `sudo apt remove shint`, `sudo dnf remove shint`. shint writes nothing else to your system.
 
 ## Platform notes
 
