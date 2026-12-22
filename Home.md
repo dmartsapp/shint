@@ -17,6 +17,7 @@ shint is the network checks you run every day, in one small program: ports, ping
 | [Decisions](Decisions) | The major decisions, when they were made, and why |
 | [Module history](Module-history) | Which commands and libraries came in, and in which release |
 | [Help wanted](Help-wanted) | Machines, hardware and funding for shint and go-net: AIX, Solaris, illumos, other CPUs, Fibre Channel and SAS storage, NICs with LACP |
+| [Credits](Credits) | The people, the tools, the artwork and the ideas behind shint |
 
 ## Quick links
 

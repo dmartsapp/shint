@@ -9,6 +9,7 @@
 - [Decisions](Decisions)
 - [Module history](Module-history)
 - [Help wanted](Help-wanted)
+- [Credits](Credits)
 
 **Elsewhere**
 
