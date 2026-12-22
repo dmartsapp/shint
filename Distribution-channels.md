@@ -14,8 +14,8 @@ As of 2026-12-22.
 | Go | `go install github.com/dmartsapp/shint/v4@latest` | the Go module proxy, from the tag | live |
 | winget | `winget install dmartsapp.shint` | the `winget` job opens a pull request on [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs); Microsoft merges it | first version waiting for Microsoft: [#504260](https://github.com/microsoft/winget-pkgs/pull/504260) |
 | FreeBSD ports | `pkg install shint` | a port update, sent by me on FreeBSD's Bugzilla; FreeBSD's builders make the packages | port ready at v4.5.2, not submitted yet |
-| OpenBSD ports | `pkg_add shint` | a port update, sent by me to ports@openbsd.org | being prepared |
-| NetBSD pkgsrc | `pkgin install shint` | a package update in pkgsrc | being prepared |
+| OpenBSD ports | `pkg_add shint` | a port update, sent by me to ports@openbsd.org | waiting for OpenBSD's Go to reach 1.27.5 |
+| NetBSD pkgsrc | `pkgin install shint` | a package update in pkgsrc | package ready at v4.5.2, not submitted yet |
 | Our own BSD repositories | `pkg install shint`, `pkg_add shint` from pkg.dmarts.app | planned: a release job, like apt's | [#156](https://github.com/dmartsapp/shint/issues/156), v4.7.0 |
 | The manual page | `man shint` | planned: from the binary (`shint man`), installed by every package | [#157](https://github.com/dmartsapp/shint/issues/157), v4.7.0 |
 | Scoop | - | planned | see the [roadmap](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md) |
@@ -54,7 +54,7 @@ FreeBSD, OpenBSD and NetBSD build their packages from source, with their own Go,
 |---|---|---|---|
 | Where | the ports tree, `net/shint` | the ports tree, `net/shint` | pkgsrc, `net/shint` (first in pkgsrc-wip) |
 | Built with | `USES=go:modules`, the module from the Go proxy | `MODULES=lang/go`, its modules listed in the port | `go-module.mk`, its modules listed in the package |
-| The Go it needs | `go.mod` asks for Go 1.27.5: FreeBSD has `go127` 1.27.5 | to check on the lab machine | to check on the lab machine |
+| The Go it needs | `go.mod` asks for Go 1.27.5: FreeBSD has `go127` 1.27.5 | 8.0 has Go 1.27.1, -current 1.27.3 (2026-12-22): too old | `go127` 1.27.5 |
 | Send a new port | a report on [bugs.freebsd.org](https://bugs.freebsd.org/bugzilla/), *Ports & Packages > Individual Port(s)*, titled `[NEW PORT] net/shint: ...`, with the `git format-patch` attached | a mail to ports@openbsd.org with the port as a tarball | a request for pkgsrc-wip access, then the package in pkgsrc-wip; a pkgsrc developer moves it into pkgsrc |
 | Send an update | a report titled `net/shint: Update to X.Y.Z`, the patch attached; a committer commits it, and from the port's maintainer it waits for no one else's approval | a diff to ports@openbsd.org | an update in pkgsrc-wip, or a problem report once in pkgsrc |
 | Reaches users | the next package build: the `latest` packages in days, `quarterly` at the next branch | new ports go into -current; a release's packages get it at the next OpenBSD release | the next quarterly pkgsrc branch |
@@ -64,7 +64,8 @@ FreeBSD, OpenBSD and NetBSD build their packages from source, with their own Go,
 Where each stands:
 
 - **FreeBSD:** `net/shint` at v4.5.2 builds, packages and installs on FreeBSD 14.4 (2026-12-22): `portlint` finds nothing, the QA and packing-list checks pass, and the package holds the binary and the bash, fish and zsh completions. To submit; then update to v4.6.0 once it is in.
-- **OpenBSD and NetBSD:** being prepared, the same way.
+- **NetBSD:** `net/shint` at v4.5.2 builds, packages and installs on NetBSD 11.1 with pkgsrc of 2026-12-22: `pkglint -Wall` finds nothing, and the package holds the binary and the three completions. To send to pkgsrc-wip; then update to v4.6.0.
+- **OpenBSD:** waits. Ports are built with OpenBSD's own Go, which is older than the 1.27.5 `go.mod` asks for, and `go.mod` stays there for the security fixes in 1.27.4 and 1.27.5. When OpenBSD's `lang/go` reaches 1.27.5, the port is written and tested like the other two. Until then OpenBSD users have the release binary - and, from v4.7.0, our own package repository ([#156](https://github.com/dmartsapp/shint/issues/156)), which carries the release's binary and so does not depend on OpenBSD's Go.
 
 ## Changing a channel
 
