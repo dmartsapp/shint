@@ -150,9 +150,10 @@ DISTROS = {
 }
 
 
-def distro_lines(manager, icon_file):
-    """A package manager's distributions as HTML, one per line: icon and name, never broken."""
-    return "<br>".join("%s&nbsp;%s" % (img(icon_file(icon)), name.replace(" ", "&nbsp;")) for icon, name in DISTROS[manager])
+def distro_lines(manager, icon_file, sep="<br>"):
+    """A package manager's distributions as HTML, icon and name, never broken: one per line in
+    the table; an install box lists them in a line (sep ", ")."""
+    return sep.join("%s&nbsp;%s" % (img(icon_file(icon)), name.replace(" ", "&nbsp;")) for icon, name in DISTROS[manager])
 
 
 # The packages of the systems other than Linux, by GOOS: (icon, name, link).
@@ -224,7 +225,7 @@ def install_boxes(base, icon_file, tag=None, packages=True):
     def box(icon, title, who, lang, lines):
         out.extend(["%s**%s** - %s" % ((img(icon_file(icon)) + " ") if icon else "", title, who), ""])
         if title in DISTROS:
-            out.extend([distro_lines(title, icon_file), ""])
+            out.extend([distro_lines(title, icon_file, ", "), ""])
         out.extend(["```%s" % lang] + lines + ["```", ""])
 
     if packages:
@@ -268,10 +269,8 @@ def html_table(base, icon_file, version=None, marks=False):
             if version:
                 name_of = deb_name if kind == "deb" else rpm_name
                 files = " · ".join('<a href="%s%s">%s</a>' % (base, name_of(version, arch_of(p)), arch_of(p)) for p in PACKAGES)
-            else:
-                files = ", ".join(arch_of(p) for p in PACKAGES)
             who = "<br>".join(distro_lines(m, icon_file) for m, _ in managers)
-            rows.append((who, "%s (<code>.%s</code>: %s)" % (pkgs, kind, files)))
+            rows.append((who, ("%s (<code>.%s</code>: %s)" % (pkgs, kind, files)) if version else "%s (<code>.%s</code>)" % (pkgs, kind)))
         for n, (who, pkg) in enumerate(rows):
             head = '<td rowspan="%d">%s %s</td>' % (len(rows), icon("linux"), system) if n == 0 else ""
             out.append("%s%s<td>%s</td><td>%s</td><td>%s</td></tr>" % (tr("linux") if n == 0 else "<tr>", head, who, binaries(arches, n == 0), pkg))

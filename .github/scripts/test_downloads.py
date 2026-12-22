@@ -155,8 +155,8 @@ class Readme(unittest.TestCase):
         self.assertIn("<td>%s<br>%s<br>" % (line % ("redhat", "RHEL"), line % ("fedora", "Fedora")), rpm)  # one per line
         self.assertIn("%s<br>%s</td>" % (line % ("linux", "Amazon"), line % ("opensuse", "openSUSE")), rpm)
         self.assertIn("<td>%s<br>%s</td>" % (line % ("debian", "Debian"), line % ("ubuntu", "Ubuntu")), deb)
-        self.assertIn('<a href="%s#opensuse-zypper">zypper</a> (<code>.rpm</code>: x86_64, aarch64, armv7hl, ppc64le)' % D.INSTALL_URL, rpm)
-        self.assertIn('<a href="%s#debian-and-ubuntu-apt">apt</a> (<code>.deb</code>: amd64, arm64, armhf, ppc64el)' % D.INSTALL_URL, deb)
+        self.assertIn('<a href="%s#opensuse-zypper">zypper</a> (<code>.rpm</code>)</td>' % D.INSTALL_URL, rpm)
+        self.assertIn('<a href="%s#debian-and-ubuntu-apt">apt</a> (<code>.deb</code>)</td>' % D.INSTALL_URL, deb)
         for row in (rpm, deb):                                          # the same binaries as any distribution
             self.assertIn('<a href="https://github.com/o/r/releases/latest/download/shint.linux.ppc64le">ppc64le</a>', row)
             self.assertNotIn("<img", row.split("</td>")[-2])            # no icons beside the packages
@@ -171,7 +171,7 @@ class Readme(unittest.TestCase):
                                         "**Go**", "**Download a binary**")]
         self.assertEqual(order, sorted(order))
         apt = md[md.index("**apt**"):md.index("**dnf**")]                # its distributions, then its commands
-        self.assertLess(apt.index('<img src="docs/assets/os/debian.svg" width="16" height="16" alt="">&nbsp;Debian<br>'), apt.index("```bash"))
+        self.assertLess(apt.index('<img src="docs/assets/os/debian.svg" width="16" height="16" alt="">&nbsp;Debian, '), apt.index("```bash"))
         self.assertIn("docker run --rm farhansabbir/shint:latest telnet", md)
         self.assertIn("go install github.com/dmartsapp/shint/v4@latest", md)
         self.assertIn("curl.exe -fLo shint.exe https://github.com/o/r/releases/latest/download/shint.windows.amd64.exe", md)
