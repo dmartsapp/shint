@@ -241,11 +241,11 @@ class InstallBoxes(unittest.TestCase):
             lang, lines = build.downloads.commands(name)
             self.assertIn(build.render_code("\n".join(lines), lang), page, name)
 
-    def test_apt_dnf_and_zypper_list_their_distributions_one_per_line(self):
+    def test_apt_dnf_and_zypper_list_their_distributions(self):
         page = rendered_site()["install.html"]
         for manager, distros in build.downloads.DISTROS.items():
             lang, lines = build.downloads.commands(manager)
-            listed = '<p class="distros">%s</p>' % "<br>".join(
+            listed = '<p class="distros">%s</p>' % ", ".join(
                 '<img src="assets/os/%s.svg" width="16" height="16" alt="">&nbsp;%s' % (icon, name.replace(" ", "&nbsp;")) for icon, name in distros)
             self.assertIn(listed + "\n" + build.render_code("\n".join(lines), lang), page, manager)
 

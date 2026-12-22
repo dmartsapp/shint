@@ -69,7 +69,7 @@
 <p>That installs the release's own binary - checked against its published SHA-256 - and the bash, zsh and fish completions. <code>brew upgrade shint</code> moves to a new release when it comes out. The formula lives in <a href="https://github.com/dmartsapp/homebrew-tap">dmartsapp/homebrew-tap</a>, and every release updates it.</p>
 <h2 id="debian-and-ubuntu-apt">Debian and Ubuntu (apt)<a class="anchor" href="#debian-and-ubuntu-apt" aria-label="Link to this section">#</a></h2>
 <p>Add the dmarts.app package repository once, then install, on:</p>
-<p class="distros"><img src="assets/os/debian.svg" width="16" height="16" alt="">&nbsp;Debian<br><img src="assets/os/ubuntu.svg" width="16" height="16" alt="">&nbsp;Ubuntu</p>
+<p class="distros"><img src="assets/os/debian.svg" width="16" height="16" alt="">&nbsp;Debian, <img src="assets/os/ubuntu.svg" width="16" height="16" alt="">&nbsp;Ubuntu</p>
 <div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">sudo</span> install <span class="tok-flag">-d</span> <span class="tok-flag">-m</span> 0755 /etc/apt/keyrings
 <span class="tok-cmd">curl</span> <span class="tok-flag">-fsSL</span> https://pkg.dmarts.app/dmarts.gpg | sudo tee /etc/apt/keyrings/dmarts.gpg &gt;/dev/null
 <span class="tok-cmd">echo</span> <span class="tok-str">"deb [signed-by=/etc/apt/keyrings/dmarts.gpg] https://pkg.dmarts.app/apt stable main"</span> | sudo tee /etc/apt/sources.list.d/dmarts.list
@@ -77,7 +77,7 @@
 <p>Tested on Debian 12 and 13, and Ubuntu 22.04 and 24.04.</p>
 <h2 id="fedora-rhel-rocky-and-alma-dnf">Fedora, RHEL, Rocky and Alma (dnf)<a class="anchor" href="#fedora-rhel-rocky-and-alma-dnf" aria-label="Link to this section">#</a></h2>
 <p>Add the repository once, then install, on:</p>
-<p class="distros"><img src="assets/os/redhat.svg" width="16" height="16" alt="">&nbsp;RHEL<br><img src="assets/os/fedora.svg" width="16" height="16" alt="">&nbsp;Fedora<br><img src="assets/os/centos.svg" width="16" height="16" alt="">&nbsp;CentOS<br><img src="assets/os/rocky.svg" width="16" height="16" alt="">&nbsp;Rocky<br><img src="assets/os/almalinux.svg" width="16" height="16" alt="">&nbsp;Alma<br><img src="assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Oracle<br><img src="assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Amazon</p>
+<p class="distros"><img src="assets/os/redhat.svg" width="16" height="16" alt="">&nbsp;RHEL, <img src="assets/os/fedora.svg" width="16" height="16" alt="">&nbsp;Fedora, <img src="assets/os/centos.svg" width="16" height="16" alt="">&nbsp;CentOS, <img src="assets/os/rocky.svg" width="16" height="16" alt="">&nbsp;Rocky, <img src="assets/os/almalinux.svg" width="16" height="16" alt="">&nbsp;Alma, <img src="assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Oracle, <img src="assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Amazon</p>
 <div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">sudo</span> curl <span class="tok-flag">-fsSL</span> <span class="tok-flag">-o</span> /etc/yum.repos.d/dmarts.repo https://pkg.dmarts.app/rpm/dmarts.repo
 <span class="tok-cmd">sudo</span> dnf install shint</code></pre></div>
 <p>dnf asks once to trust the repository's key; its fingerprint is on <a href="https://pkg.dmarts.app">pkg.dmarts.app</a>. Tested on Fedora, RHEL (Red Hat's UBI 9), CentOS Stream 9, Rocky 9, Alma 9, Oracle Linux 8 and 9, and Amazon Linux 2023.</p>

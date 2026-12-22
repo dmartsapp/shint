@@ -194,7 +194,7 @@ td code { white-space: nowrap; }
 .downloads-table a.mine { font-weight: 650; }
 .downloads-table img, .distros img { vertical-align: -2px; }
 .distros { line-height: 1.9; }
-.downloads-table td:not(:has(a)), .distros { white-space: nowrap; }
+.downloads-table td:not(:has(a)) { white-space: nowrap; }
 .downloads-table tr.mine td:first-of-type { box-shadow: inset 3px 0 0 var(--accent); }
 .downloads-you { margin: 0 0 1em; padding: .6rem .9rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); }
 
