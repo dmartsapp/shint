@@ -26,10 +26,9 @@ type sysNeighbour struct {
 	Router bool   // an IPv6 neighbour that announced itself as a router
 }
 
-// readNeighbours is where the neighbour table comes from: iparp_linux.go
-// (netlink), iparp_bsd.go (the routing table's link-layer entries),
-// iparp_windows.go, or iparp_other.go, which says the system is not supported.
-// A variable so tests can substitute a table.
+// readNeighbours is where the neighbour table comes from: go-net's neigh module
+// (gonet.go: Linux, macOS, the BSDs and Windows), or iparp_other.go, which says
+// the system is not supported. A variable so tests can substitute a table.
 var readNeighbours = platformNeighbours
 
 // Neighbours lists this machine's neighbour table - ARP for IPv4, NDP for

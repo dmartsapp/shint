@@ -77,7 +77,7 @@ From v4.3.0 the Docker images have them too - Docker Hub and GHCR, each platform
 
 ## Vulnerability reports
 
-From v4.3.0 every release keeps `govulncheck.txt`, the report of the check that gated it, Grype's scan of each image (`image.<registry>.linux.<arch>.grype.json`) and Dockle's check of each image against the CIS Docker Benchmark (`.dockle.json`). Grype and Dockle report and do not gate - Grype matches versions without reachability analysis - `govulncheck` stays the gate. The Dockerfile is linted with Hadolint in every check and release gate. Each image also carries Docker's own SBOM and provenance attestations in its index, which Docker Scout reads. See the [Security](https://shint.dmarts.app/docs/security.html#vulnerability-reports) page.
+From v4.3.0 every release keeps - from v4.6.0 in one file, `shint.reports.zip` - `govulncheck.txt`, the report of the check that gated it, Grype's scan of each image (`image.<registry>.linux.<arch>.grype.json`) and Dockle's check of each image against the CIS Docker Benchmark (`.dockle.json`). Grype and Dockle report and do not gate - Grype matches versions without reachability analysis - `govulncheck` stays the gate. The Dockerfile is linted with Hadolint in every check and release gate. Each image also carries Docker's own SBOM and provenance attestations in its index, which Docker Scout reads. See the [Security](https://shint.dmarts.app/docs/security.html#vulnerability-reports) page.
 
 ## Advisories
 

@@ -27,10 +27,9 @@ type sysRoute struct {
 	Reject    bool // drops what it matches
 }
 
-// readRoutes is where the routing table comes from: iproute_linux.go,
-// iproute_bsd.go (macOS and the BSDs), iproute_windows.go, or
-// iproute_other.go, which says the system is not supported. A variable so
-// tests can substitute a table.
+// readRoutes is where the routing table comes from: go-net's route module
+// (gonet.go: Linux, macOS, the BSDs and Windows), or iproute_other.go, which
+// says the system is not supported. A variable so tests can substitute a table.
 var readRoutes = platformRoutes
 
 // kernelRoute is the interface and source address the system would use to

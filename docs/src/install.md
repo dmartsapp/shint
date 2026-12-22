@@ -155,7 +155,7 @@ shint.darwin.arm64: OK
 
 On Windows, in PowerShell (`Get-FileHash` uses SHA-256 by default; `-ieq` ignores case):
 
-```bash
+```powershell
 $expected = (Get-Content shint.windows.amd64.exe.sha256).Split(' ')[0]
 (Get-FileHash shint.windows.amd64.exe).Hash -ieq $expected
 ```
