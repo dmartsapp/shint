@@ -13,7 +13,7 @@ As of 2026-12-22.
 | Docker | `ghcr.io/dmartsapp/shint`, `docker.io/farhansabbir/shint` | pushed by digest during the build, tagged by `ghcr-tags` and `docker-hub-tags` after the second gate | live |
 | Go | `go install github.com/dmartsapp/shint/v4@latest` | the Go module proxy, from the tag | live |
 | winget | `winget install dmartsapp.shint` | the `winget` job opens a pull request on [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs); Microsoft merges it | first version waiting for Microsoft: [#504260](https://github.com/microsoft/winget-pkgs/pull/504260) |
-| FreeBSD ports | `pkg install shint` | a port update, sent by me on FreeBSD's Bugzilla; FreeBSD's builders make the packages | port ready at v4.5.2, not submitted yet |
+| FreeBSD ports | `pkg install shint` | a port update, sent by me on FreeBSD's Bugzilla; FreeBSD's builders make the packages | v4.5.2 submitted 2026-12-22 as [bug 302374](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=302374), in review |
 | OpenBSD ports | `pkg_add shint` | a port update, sent by me to ports@openbsd.org | waiting for OpenBSD's Go to reach 1.27.5 |
 | NetBSD pkgsrc | `pkgin install shint` | a package update in pkgsrc | package ready at v4.5.2, not submitted yet |
 | Our own BSD repositories | `pkg install shint`, `pkg_add shint` from pkg.dmarts.app | planned: a release job, like apt's | [#156](https://github.com/dmartsapp/shint/issues/156), v4.7.0 |
@@ -63,7 +63,7 @@ FreeBSD, OpenBSD and NetBSD build their packages from source, with their own Go,
 
 Where each stands:
 
-- **FreeBSD:** `net/shint` at v4.5.2 builds, packages and installs on FreeBSD 14.4 (2026-12-22): `portlint` finds nothing, the QA and packing-list checks pass, and the package holds the binary and the bash, fish and zsh completions. To submit; then update to v4.6.0 once it is in.
+- **FreeBSD:** `net/shint` at v4.5.2 builds, packages and installs on FreeBSD 14.4 (2026-12-22): `portlint` finds nothing, the QA and packing-list checks pass, and the package holds the binary and the bash, fish and zsh completions. Submitted 2026-12-22 as [bug 302374](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=302374); then the update to v4.6.0 (on the same report if it is not committed by then).
 - **NetBSD:** `net/shint` at v4.5.2 builds, packages and installs on NetBSD 11.1 with pkgsrc of 2026-12-22: `pkglint -Wall` finds nothing, and the package holds the binary and the three completions. To send to pkgsrc-wip; then update to v4.6.0.
 - **OpenBSD:** waits. Ports are built with OpenBSD's own Go, which is older than the 1.27.5 `go.mod` asks for, and `go.mod` stays there for the security fixes in 1.27.4 and 1.27.5. When OpenBSD's `lang/go` reaches 1.27.5, the port is written and tested like the other two. Until then OpenBSD users have the release binary - and, from v4.7.0, our own package repository ([#156](https://github.com/dmartsapp/shint/issues/156)), which carries the release's binary and so does not depend on OpenBSD's Go.
 
