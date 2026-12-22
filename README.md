@@ -7,6 +7,8 @@ The ports of shint for FreeBSD, OpenBSD and NetBSD, as sent to each project, and
 | `freebsd/net/shint/` | The FreeBSD port: `Makefile`, `distinfo`, `pkg-descr` | v4.5.2: tested on FreeBSD 14.4, 2026-12-22; not submitted |
 | `freebsd/net-shint-4.5.2.patch` | The same, as `git format-patch` against the ports tree (adds `net/shint` and its line in `net/Makefile`) - what the Bugzilla report attaches | |
 | `freebsd/submit-4.5.2.md` | The Bugzilla report's text | |
+| `netbsd/net/shint/` | The pkgsrc package: `Makefile`, `DESCR`, `PLIST`, `distinfo`, `go-modules.mk` | v4.5.2: tested on NetBSD 11.1, 2026-12-22; not submitted |
+| `netbsd/submit-4.5.2.md` | How to send it - pkgsrc-wip, or a problem report - and the report's text | |
 
 ## Testing a FreeBSD port
 
@@ -21,4 +23,16 @@ cd net/shint && make makesum && make stage stage-qa check-plist package && portl
 sudo pkg add ~/packages/All/shint-*.pkg && shint --version
 ```
 
-`make makesum` writes `distinfo` (the module and its dependencies from the Go proxy). An update: change `DISTVERSION`, run `make makesum`, and test the same way.
+## Testing the pkgsrc package
+
+On NetBSD with `go127`, `git-base`, `pkglint`, `digest`, `mktools` and `cwrappers` installed from binary packages (`pkgin`), as a normal user, in a shallow clone of pkgsrc (a sparse one is not enough: its make files read the whole tree):
+
+```sh
+git clone --depth 1 https://github.com/NetBSD/pkgsrc.git && cp -R /path/to/netbsd/net/shint pkgsrc/net/
+cd pkgsrc/net/shint && A="WRKOBJDIR=$HOME/wrk DISTDIR=$HOME/distfiles PACKAGES=$HOME/packages"
+make $A NO_CHECKSUM=yes fetch && make $A NO_CHECKSUM=yes show-go-modules   # the GO_MODULE_FILES lines go into go-modules.mk
+make $A clean makesum && make $A package && pkglint -Wall
+su root -c "pkg_add $HOME/packages/All/shint-*.tgz" && shint --version
+```
+
+For FreeBSD, `make makesum` writes `distinfo` (the module and its dependencies from the Go proxy). An update: change `DISTVERSION`, run `make makesum`, and test the same way.

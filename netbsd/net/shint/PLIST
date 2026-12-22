@@ -1,0 +1,5 @@
+@comment $NetBSD$
+bin/shint
+share/bash-completion/completions/shint
+share/fish/vendor_completions.d/shint.fish
+share/zsh/site-functions/_shint
