@@ -1,0 +1,100 @@
+From 7368c8fd8774a16edd19a4b0a2a9ffb263b600fa Mon Sep 17 00:00:00 2001
+From: Farhan Sabbir Siddique <farhansabbir@dmarts.app>
+Date: Tue, 22 Dec 2026 01:38:10 -0700
+Subject: [PATCH] net/shint: New port: everyday network checks in one program
+
+shint (Simple Host INspection Toolkit) does the everyday network checks
+of ping, telnet, curl, openssl, nmap and dig in one static program, with
+one output format, --json on every command and the same exit codes
+everywhere.
+
+WWW: https://shint.dmarts.app/
+---
+ net/Makefile        |  1 +
+ net/shint/Makefile  | 32 ++++++++++++++++++++++++++++++++
+ net/shint/distinfo  |  5 +++++
+ net/shint/pkg-descr |  9 +++++++++
+ 4 files changed, 47 insertions(+)
+ create mode 100644 net/shint/Makefile
+ create mode 100644 net/shint/distinfo
+ create mode 100644 net/shint/pkg-descr
+
+diff --git a/net/Makefile b/net/Makefile
+index ad85e8f2..cdb2343c 100644
+--- a/net/Makefile
++++ b/net/Makefile
+@@ -1552,6 +1552,7 @@
+     SUBDIR += sflowtool
+     SUBDIR += shadowsocks-rust
+     SUBDIR += shelldap
++    SUBDIR += shint
+     SUBDIR += shmux
+     SUBDIR += sie-nmsg
+     SUBDIR += simpleproxy
+diff --git a/net/shint/Makefile b/net/shint/Makefile
+new file mode 100644
+index 00000000..f74d0d01
+--- /dev/null
++++ b/net/shint/Makefile
+@@ -0,0 +1,32 @@
++PORTNAME=	shint
++DISTVERSIONPREFIX=	v
++DISTVERSION=	4.5.2
++CATEGORIES=	net
++
++MAINTAINER=	farhansabbir@dmarts.app
++COMMENT=	Everyday network checks in one program: ping, telnet, DNS, TLS, HTTP
++WWW=		https://shint.dmarts.app/
++
++LICENSE=	MIT
++LICENSE_FILE=	${WRKSRC}/LICENSE
++
++USES=		go:modules
++GO_MODULE=	github.com/dmartsapp/shint/v4
++
++PLIST_FILES=	bin/${PORTNAME} \
++		share/bash-completion/completions/${PORTNAME} \
++		share/fish/vendor_completions.d/${PORTNAME}.fish \
++		share/zsh/site-functions/_${PORTNAME}
++
++post-install:
++	@${MKDIR} ${STAGEDIR}${PREFIX}/share/bash-completion/completions \
++		${STAGEDIR}${PREFIX}/share/fish/vendor_completions.d \
++		${STAGEDIR}${PREFIX}/share/zsh/site-functions
++	${STAGEDIR}${PREFIX}/bin/${PORTNAME} completion bash > \
++		${STAGEDIR}${PREFIX}/share/bash-completion/completions/${PORTNAME}
++	${STAGEDIR}${PREFIX}/bin/${PORTNAME} completion fish > \
++		${STAGEDIR}${PREFIX}/share/fish/vendor_completions.d/${PORTNAME}.fish
++	${STAGEDIR}${PREFIX}/bin/${PORTNAME} completion zsh > \
++		${STAGEDIR}${PREFIX}/share/zsh/site-functions/_${PORTNAME}
++
++.include <bsd.port.mk>
+diff --git a/net/shint/distinfo b/net/shint/distinfo
+new file mode 100644
+index 00000000..f8a846fa
+--- /dev/null
++++ b/net/shint/distinfo
+@@ -0,0 +1,5 @@
++TIMESTAMP = 1797928516
++SHA256 (go/net_shint/shint-v4.5.2/v4.5.2.mod) = 1d94f041e09927f2bb393ee926de0c7986431080bad1d2a6038571a8ae1edee6
++SIZE (go/net_shint/shint-v4.5.2/v4.5.2.mod) = 645
++SHA256 (go/net_shint/shint-v4.5.2/v4.5.2.zip) = 6076cc03148fde3457bc8d256b21d9fb97cc3b7375e78a6bf32511aca393d379
++SIZE (go/net_shint/shint-v4.5.2/v4.5.2.zip) = 3034533
+diff --git a/net/shint/pkg-descr b/net/shint/pkg-descr
+new file mode 100644
+index 00000000..8d7aeda2
+--- /dev/null
++++ b/net/shint/pkg-descr
+@@ -0,0 +1,9 @@
++shint (Simple Host INspection Toolkit) does the everyday network checks of
++ping, telnet, curl, openssl, nmap and dig in one static program: a TCP
++connect, ICMP ping, DNS lookups, a TLS certificate, an HTTP request with
++its timing, a port scan, UDP, NTP, the throughput between two machines,
++the sockets in use, and listeners to test against.
++
++Every command prints the same one-line format, takes --json, and exits 0
++when the check passed, 1 when it failed and 2 when it was used wrongly.
++It needs no root, no configuration file, and sends no telemetry.
+-- 
+2.56.1
+
