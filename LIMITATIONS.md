@@ -12,7 +12,7 @@ What shint deliberately does not do, what differs by platform, and which of its 
 |---|:-:|:-:|:-:|
 | macOS | ⬜ | ✅ every change | - |
 | Linux | ✅ every change | ✅ a dev build of 2026-12-21 | ⬜ arm &nbsp; ⬜ ppc64le |
-| Windows | ✅ a dev build of 2026-11-19 | ⬜ | - |
+| Windows | ✅ a dev build of 2026-12-22 | ⬜ | - |
 | FreeBSD | ✅ a dev build of 2026-12-21 | ⬜ | - |
 | NetBSD | ✅ a dev build of 2026-12-21 | ⬜ | - |
 | OpenBSD | ✅ a dev build of 2026-12-21 | ⬜ | - |
