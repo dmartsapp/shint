@@ -10,7 +10,7 @@
 - [Decisions](Decisions)
 - [Module history](Module-history)
 - [Help wanted](Help-wanted)
-- [Git, according to shint](Git-according-to-shint)
+- [Git book (coming)](Git-according-to-shint)
 - [Credits](Credits)
 
 **Elsewhere**
