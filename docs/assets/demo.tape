@@ -1,64 +1,54 @@
 # The README's demo. Record it from the repository root with:
 #   vhs docs/assets/demo.tape
-# It types the commands itself, so every recording is the same. Needs vhs
-# (brew install vhs), jq, and the shint to show at bin/shint.
+# It types the commands itself. Needs vhs (brew install vhs), jq, the shint to
+# show at bin/shint, and a host named freebsd on your network with a web server
+# on port 8080 and nothing on port 9000. disk writes 64 MiB, then 256 MiB, in
+# /tmp and removes them.
 
 Output docs/assets/demo.gif
 
+Require jq
+
+Set Padding 2
 Set Shell "bash"
-Set FontSize 14
-Set Width 1600
-Set Height 290
-Set Padding 24
-Set TypingSpeed 35ms
+Set FontSize 18
+Set Width 1200
+Set Height 520
+Set Framerate 60
+Set TypingSpeed 65ms
+Set WindowBar Colorful
+Set Theme "Chalkboard"
 
 Hide
-Type `export PS1='$ ' PATH="$PWD/bin:$PATH" && clear`
+Type `export PATH="$PWD/bin:$PATH" && clear`
 Enter
 Show
 
-# Can I connect?
-Type "shint telnet example.com 443 -4"
-Sleep 400ms
-Enter
-Sleep 3.5s
-Hide
-Type "clear"
-Enter
-Show
-
-# What does it return, and where did the time go?
-Type "shint web https://example.com -4 --timing"
-Sleep 400ms
-Enter
-Sleep 4s
-Hide
-Type "clear"
-Enter
-Show
-
-# What does DNS say?
-Type "shint dns github.com MX @1.1.1.1"
-Sleep 400ms
-Enter
-Sleep 3s
-Hide
-Type "clear"
-Enter
-Show
-
-# When does the certificate expire? (--json, for scripts)
-Type "shint tls example.com -4 --json | jq '.stats[0] | {tls_version, verified, expires_in_days}'"
-Sleep 400ms
-Enter
-Sleep 4.5s
-Hide
-Type "clear"
-Enter
-Show
-
-# What's open? (scanme.nmap.org is the Nmap project's host for light test scans)
-Type "shint nmap scanme.nmap.org -4 --from 20 --to 100 --timeout 1"
-Sleep 400ms
-Enter
+Type@25ms "# ping: round trips with loss and jitter, as any user, no root" Sleep 300ms Enter
+Type "shint ping freebsd -4 --count 4 --payload 64" Sleep 1s Enter
+Sleep 10s
+Type "clear" Sleep 300ms Enter
+Type@25ms "# web: an HTTP GET as JSON, the body picked out with jq" Sleep 300ms Enter
+Type "shint web http://freebsd:8080 --json --withbody | jq '.stats[].response.body'" Sleep 500ms Enter
 Sleep 5s
+Type "clear" Sleep 300ms Enter
+Type@25ms "# telnet: is the port open? The exit code says so too" Sleep 300ms Enter
+Type "shint telnet freebsd 9000; echo $?" Sleep 500ms Enter
+Sleep 5s
+Type "clear" Sleep 300ms Enter
+Type@25ms "# nmap: a TCP connect scan of ports 8000-8100" Sleep 300ms Enter
+Type "shint nmap freebsd --from 8000 --to 8100" Sleep 500ms Enter
+Sleep 7s
+Type "clear" Sleep 300ms Enter
+Type@25ms "# nmap: the same scan again" Sleep 300ms Enter
+Type "shint nmap freebsd --from 8000 --to 8100" Sleep 500ms Enter
+Sleep 7s
+Type "clear" Sleep 300ms Enter
+Type@25ms "# disk: random 4K writes, then reads - IOPS and latency percentiles" Sleep 300ms Enter
+Type "shint disk /tmp --duration 3 --size 64M" Sleep 500ms Enter
+Sleep 9s
+Type "clear" Sleep 300ms Enter
+Type@25ms "# disk --seq: 1M blocks, four in flight - throughput" Sleep 300ms Enter
+Type "shint disk /tmp --seq --duration 3 --size 256M --jobs 4" Sleep 500ms Enter
+Sleep 9s
+Type "clear" Sleep 300ms Enter
