@@ -97,10 +97,20 @@ function Record([string]$Status, [string]$Name, [string]$Detail) {
     }
 }
 
+# Start-Process joins -ArgumentList with spaces and quotes nothing, so a path with a
+# space in it (C:\Users\First Last\...) reached shint as two arguments. Quote each
+# one the way Windows splits a command line, as Go's syscall.EscapeArg does.
+function Join-Args([string[]]$A) {
+    ($A | ForEach-Object {
+        if ($_ -ne '' -and $_ -notmatch '[\s"]') { $_ }
+        else { '"' + (($_ -replace '(\\*)"', '$1$1\"') -replace '(\\+)$', '$1$1') + '"' }
+    }) -join ' '
+}
+
 function Invoke-Shint([string[]]$A) {
     $o = Join-Path $work 'stdout'
     $e = Join-Path $work 'stderr'
-    $p = Start-Process -FilePath $bin -ArgumentList $A -RedirectStandardOutput $o -RedirectStandardError $e -NoNewWindow -Wait -PassThru
+    $p = Start-Process -FilePath $bin -ArgumentList (Join-Args $A) -RedirectStandardOutput $o -RedirectStandardError $e -NoNewWindow -Wait -PassThru
     $script:code = $p.ExitCode
     $script:text = (Read-Text $o) + (Read-Text $e)
 }
@@ -135,7 +145,7 @@ function Soft([string]$Name, [string]$Reason, [int]$Want, [string]$Pattern, [str
 }
 
 function Start-Listener([string]$Name, [string]$Log, [string[]]$A) {
-    $p = Start-Process -FilePath $bin -ArgumentList $A -RedirectStandardOutput $Log -RedirectStandardError "$Log.err" -NoNewWindow -PassThru
+    $p = Start-Process -FilePath $bin -ArgumentList (Join-Args $A) -RedirectStandardOutput $Log -RedirectStandardError "$Log.err" -NoNewWindow -PassThru
     $script:listeners += $p
     for ($i = 0; $i -lt 10; $i++) {
         if (((Read-Text $Log) + (Read-Text "$Log.err")) -match 'listening address=') { Record 'PASS' $Name; return $p }
