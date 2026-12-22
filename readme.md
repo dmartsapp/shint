@@ -17,7 +17,7 @@
 
 **[Documentation](https://shint.dmarts.app/)** &nbsp;|&nbsp; **[Latest release](https://github.com/dmartsapp/shint/releases/latest)** &nbsp;|&nbsp; [Changelog](CHANGELOG.md) &nbsp;|&nbsp; [Discussions](https://github.com/dmartsapp/shint/discussions) &nbsp;|&nbsp; [Wiki](https://github.com/dmartsapp/shint/wiki)
 
-![shint checking a connection, an HTTP request with timing, DNS, a TLS certificate as JSON, and open ports](docs/assets/demo.gif)
+![shint pinging a host, fetching a page as JSON, checking a closed port, scanning for open ports, and measuring a disk](docs/assets/demo.gif)
 
 ## What is shint?
 
