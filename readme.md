@@ -52,6 +52,12 @@ Every system, with its binaries and its packages; each binary has its SHA-256 be
 <tr><td colspan="2"><img src="docs/assets/os/android.svg" width="16" height="16" alt=""> Android (Termux)</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.android.arm64">arm64</a></td><td>-</td></tr>
 </table>
 
+**One command** - macOS and Linux: it picks the best way below for the machine, and puts shint on PATH ([what it does](https://shint.dmarts.app/docs/install.html#one-command))
+
+```bash
+curl -fsSL https://shint.dmarts.app/install.sh | sh
+```
+
 <img src="docs/assets/os/homebrew.svg" width="16" height="16" alt=""> **Homebrew** - macOS, Linux
 
 ```bash

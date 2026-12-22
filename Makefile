@@ -337,6 +337,8 @@ workflows:
 	  "bash .github/scripts/test-changelog-section.sh" \
 	  "python3 .github/scripts/test_rc_notes.py" \
 	  "python3 .github/scripts/test_downloads.py" \
+	  "python3 .github/scripts/test_install_script.py" \
+	  "shellcheck -s sh install.sh" \
 	  "python3 .github/scripts/test_release_files.py" \
 	  "python3 .github/scripts/test_assurance.py" \
 	  "bash .github/scripts/test-changelog-minor.sh" \

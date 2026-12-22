@@ -199,9 +199,15 @@ def go_version():
     raise ValueError("go.mod names no go release")
 
 
+INSTALLER_URL = "https://shint.dmarts.app/install.sh"
+
+
 def commands(name, base="%s/releases/latest/download/" % REPO_URL, tag=None):
-    """One box's commands, (language, lines), by name: a package system's (apt), "go", "binary"
-    or "binary-windows" - for the Install page, which writes its own words around each."""
+    """One box's commands, (language, lines), by name: "installer", a package system's (apt),
+    "go", "binary" or "binary-windows" - for the Install page, which writes its own words around
+    each."""
+    if name == "installer":
+        return "bash", ["curl -fsSL %s | sh" % INSTALLER_URL]
     for _, system, _, lines in PACKAGE_SYSTEMS:
         if system.lower() == name:
             return "bash", [line.format(tag=tag or "latest") for line in lines]
@@ -229,6 +235,8 @@ def install_boxes(base, icon_file, tag=None, packages=True):
         out.extend(["```%s" % lang] + lines + ["```", ""])
 
     if packages:
+        box(None, "One command", "macOS and Linux: it picks the best way below for the machine, and puts shint on PATH "
+            "([what it does](%s#one-command))" % INSTALL_URL, *commands("installer"))
         for icon, name, who, _ in PACKAGE_SYSTEMS:
             box(icon, name, who, *commands(name.lower(), base, tag))
     else:
