@@ -118,10 +118,10 @@ class Markdown(unittest.TestCase):
 
 
 class Icons(unittest.TestCase):
-    def test_every_system_and_package_kind_has_its_icon(self):
-        keys = {goos for goos, _, _, _ in D.BINARIES} | {"deb", "rpm"}
+    def test_every_system_and_distribution_has_its_icon(self):
+        keys = {goos for goos, _, _, _ in D.BINARIES}
         self.assertEqual(set(D.ICONS), keys)
-        for key in keys:
+        for key in keys | {icon for distros in D.DISTROS.values() for icon, _ in distros}:
             path = os.path.join(TOP, D.icon_path(key))
             self.assertTrue(os.path.isfile(path), path)
             with open(path) as f:
@@ -147,11 +147,14 @@ class Readme(unittest.TestCase):
         linux = [r for r in rows if "rowspan" in r]
         self.assertEqual(len(linux), 1)
         self.assertIn('<td rowspan="3"><img src="docs/assets/os/linux.svg" width="16" height="16" alt=""> Linux</td>'
-                      '<td><img src="docs/assets/os/linux.svg" width="16" height="16" alt=""> Any distribution</td>', linux[0])
+                      '<td><img src="docs/assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Any&nbsp;distribution</td>', linux[0])
         self.assertTrue(linux[0].endswith("<td>-</td></tr>"))
         at = rows.index(linux[0])
         rpm, deb = rows[at + 1], rows[at + 2]
-        self.assertIn("openSUSE", rpm)
+        line = '<img src="docs/assets/os/%s.svg" width="16" height="16" alt="">&nbsp;%s'
+        self.assertIn("<td>%s<br>%s<br>" % (line % ("redhat", "RHEL"), line % ("fedora", "Fedora")), rpm)  # one per line
+        self.assertIn("%s<br>%s</td>" % (line % ("linux", "Amazon&nbsp;Linux"), line % ("opensuse", "openSUSE")), rpm)
+        self.assertIn("<td>%s<br>%s</td>" % (line % ("debian", "Debian"), line % ("ubuntu", "Ubuntu")), deb)
         self.assertIn('<a href="%s#opensuse-zypper">zypper</a> (<code>.rpm</code>: x86_64, aarch64, armv7hl, ppc64le)' % D.INSTALL_URL, rpm)
         self.assertIn('<a href="%s#debian-and-ubuntu-apt">apt</a> (<code>.deb</code>: amd64, arm64, armhf, ppc64el)' % D.INSTALL_URL, deb)
         for row in (rpm, deb):                                          # the same binaries as any distribution
@@ -167,13 +170,16 @@ class Readme(unittest.TestCase):
         order = [md.index(x) for x in ("</table>", "**Homebrew**", "**apt**", "**dnf**", "**zypper**", "**Docker**",
                                         "**Go**", "**Download a binary**")]
         self.assertEqual(order, sorted(order))
+        apt = md[md.index("**apt**"):md.index("**dnf**")]                # its distributions, then its commands
+        self.assertLess(apt.index('<img src="docs/assets/os/debian.svg" width="16" height="16" alt="">&nbsp;Debian<br>'), apt.index("```bash"))
         self.assertIn("docker run --rm farhansabbir/shint:latest telnet", md)
         self.assertIn("go install github.com/dmartsapp/shint/v4@latest", md)
         self.assertIn("curl.exe -fLo shint.exe https://github.com/o/r/releases/latest/download/shint.windows.amd64.exe", md)
 
     def test_every_install_link_has_its_section(self):
-        page = open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "install.html")).read()
-        for _, _, managers, _, _ in D.LINUX_FAMILIES:
+        with open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "install.html")) as f:
+            page = f.read()
+        for managers, _, _ in D.LINUX_FAMILIES:
             for _, url in managers:
                 self.assertIn('id="%s"' % url.split("#")[1], page)
 

@@ -39,9 +39,9 @@ Every system, with its binaries and its packages; each binary has its SHA-256 be
 <table>
 <tr><th colspan="2">System</th><th>Binary</th><th>Package</th></tr>
 <tr><td colspan="2"><img src="docs/assets/os/macos.svg" width="16" height="16" alt=""> macOS</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.darwin.arm64">arm64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.darwin.amd64">amd64</a></td><td><img src="docs/assets/os/homebrew.svg" width="16" height="16" alt=""> <a href="https://github.com/dmartsapp/homebrew-tap">Homebrew</a></td></tr>
-<tr><td rowspan="3"><img src="docs/assets/os/linux.svg" width="16" height="16" alt=""> Linux</td><td><img src="docs/assets/os/linux.svg" width="16" height="16" alt=""> Any distribution</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64">amd64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm64">arm64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm">arm</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.ppc64le">ppc64le</a></td><td>-</td></tr>
-<tr><td><img src="docs/assets/os/redhat.svg" width="16" height="16" alt=""> <img src="docs/assets/os/fedora.svg" width="16" height="16" alt=""> <img src="docs/assets/os/centos.svg" width="16" height="16" alt=""> <img src="docs/assets/os/rocky.svg" width="16" height="16" alt=""> <img src="docs/assets/os/almalinux.svg" width="16" height="16" alt=""> <img src="docs/assets/os/opensuse.svg" width="16" height="16" alt=""> RHEL, Fedora, CentOS Stream, Rocky, Alma, Oracle Linux, Amazon Linux, openSUSE</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64">amd64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm64">arm64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm">arm</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.ppc64le">ppc64le</a></td><td><a href="https://shint.dmarts.app/docs/install.html#fedora-rhel-rocky-and-alma-dnf">dnf</a> · <a href="https://shint.dmarts.app/docs/install.html#opensuse-zypper">zypper</a> (<code>.rpm</code>: x86_64, aarch64, armv7hl, ppc64le)</td></tr>
-<tr><td><img src="docs/assets/os/debian.svg" width="16" height="16" alt=""> <img src="docs/assets/os/ubuntu.svg" width="16" height="16" alt=""> Debian, Ubuntu</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64">amd64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm64">arm64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm">arm</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.ppc64le">ppc64le</a></td><td><a href="https://shint.dmarts.app/docs/install.html#debian-and-ubuntu-apt">apt</a> (<code>.deb</code>: amd64, arm64, armhf, ppc64el)</td></tr>
+<tr><td rowspan="3"><img src="docs/assets/os/linux.svg" width="16" height="16" alt=""> Linux</td><td><img src="docs/assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Any&nbsp;distribution</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64">amd64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm64">arm64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm">arm</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.ppc64le">ppc64le</a></td><td>-</td></tr>
+<tr><td><img src="docs/assets/os/redhat.svg" width="16" height="16" alt="">&nbsp;RHEL<br><img src="docs/assets/os/fedora.svg" width="16" height="16" alt="">&nbsp;Fedora<br><img src="docs/assets/os/centos.svg" width="16" height="16" alt="">&nbsp;CentOS&nbsp;Stream<br><img src="docs/assets/os/rocky.svg" width="16" height="16" alt="">&nbsp;Rocky&nbsp;Linux<br><img src="docs/assets/os/almalinux.svg" width="16" height="16" alt="">&nbsp;AlmaLinux<br><img src="docs/assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Oracle&nbsp;Linux<br><img src="docs/assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Amazon&nbsp;Linux<br><img src="docs/assets/os/opensuse.svg" width="16" height="16" alt="">&nbsp;openSUSE</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64">amd64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm64">arm64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm">arm</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.ppc64le">ppc64le</a></td><td><a href="https://shint.dmarts.app/docs/install.html#fedora-rhel-rocky-and-alma-dnf">dnf</a> · <a href="https://shint.dmarts.app/docs/install.html#opensuse-zypper">zypper</a> (<code>.rpm</code>: x86_64, aarch64, armv7hl, ppc64le)</td></tr>
+<tr><td><img src="docs/assets/os/debian.svg" width="16" height="16" alt="">&nbsp;Debian<br><img src="docs/assets/os/ubuntu.svg" width="16" height="16" alt="">&nbsp;Ubuntu</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.amd64">amd64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm64">arm64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.arm">arm</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.linux.ppc64le">ppc64le</a></td><td><a href="https://shint.dmarts.app/docs/install.html#debian-and-ubuntu-apt">apt</a> (<code>.deb</code>: amd64, arm64, armhf, ppc64el)</td></tr>
 <tr><td colspan="2"><img src="docs/assets/os/windows.svg" width="16" height="16" alt=""> Windows</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.windows.amd64.exe">amd64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.windows.arm64.exe">arm64</a></td><td>-</td></tr>
 <tr><td colspan="2"><img src="docs/assets/os/freebsd.svg" width="16" height="16" alt=""> FreeBSD</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.freebsd.amd64">amd64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.freebsd.arm64">arm64</a></td><td>-</td></tr>
 <tr><td colspan="2"><img src="docs/assets/os/openbsd.svg" width="16" height="16" alt=""> OpenBSD</td><td><a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.openbsd.amd64">amd64</a> · <a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.openbsd.arm64">arm64</a></td><td>-</td></tr>
@@ -58,7 +58,9 @@ Every system, with its binaries and its packages; each binary has its SHA-256 be
 brew install dmartsapp/tap/shint
 ```
 
-<img src="docs/assets/os/debian.svg" width="16" height="16" alt=""> **apt** - Debian, Ubuntu - add the repository once, then install
+**apt** - add the repository once, then install
+
+<img src="docs/assets/os/debian.svg" width="16" height="16" alt="">&nbsp;Debian<br><img src="docs/assets/os/ubuntu.svg" width="16" height="16" alt="">&nbsp;Ubuntu
 
 ```bash
 sudo install -d -m 0755 /etc/apt/keyrings
@@ -67,14 +69,18 @@ echo "deb [signed-by=/etc/apt/keyrings/dmarts.gpg] https://pkg.dmarts.app/apt st
 sudo apt update && sudo apt install shint
 ```
 
-<img src="docs/assets/os/redhat.svg" width="16" height="16" alt=""> **dnf** - RHEL, Fedora, CentOS Stream, Rocky, Alma, Oracle Linux, Amazon Linux
+**dnf** - add the repository once, then install
+
+<img src="docs/assets/os/redhat.svg" width="16" height="16" alt="">&nbsp;RHEL<br><img src="docs/assets/os/fedora.svg" width="16" height="16" alt="">&nbsp;Fedora<br><img src="docs/assets/os/centos.svg" width="16" height="16" alt="">&nbsp;CentOS&nbsp;Stream<br><img src="docs/assets/os/rocky.svg" width="16" height="16" alt="">&nbsp;Rocky&nbsp;Linux<br><img src="docs/assets/os/almalinux.svg" width="16" height="16" alt="">&nbsp;AlmaLinux<br><img src="docs/assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Oracle&nbsp;Linux<br><img src="docs/assets/os/linux.svg" width="16" height="16" alt="">&nbsp;Amazon&nbsp;Linux
 
 ```bash
 sudo curl -fsSL -o /etc/yum.repos.d/dmarts.repo https://pkg.dmarts.app/rpm/dmarts.repo
 sudo dnf install shint
 ```
 
-<img src="docs/assets/os/opensuse.svg" width="16" height="16" alt=""> **zypper** - openSUSE
+**zypper** - add the repository once, then install
+
+<img src="docs/assets/os/opensuse.svg" width="16" height="16" alt="">&nbsp;openSUSE
 
 ```bash
 sudo zypper addrepo --refresh https://pkg.dmarts.app/rpm/dmarts.repo

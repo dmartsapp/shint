@@ -56,15 +56,13 @@ PACKAGES = [
     ("arm", "armhf", "armv7hl", "32-bit ARM"),
     ("ppc64le", "ppc64el", "ppc64le", "IBM Power (ppc64le)"),
 ]
-DEB_SYSTEMS = "Debian, Ubuntu"
-RPM_SYSTEMS = "RHEL, Fedora, CentOS Stream, Rocky, Alma, Oracle Linux, Amazon Linux, openSUSE"
 
-# Each system's icon in docs/assets/os/, by GOOS; "deb" and "rpm" are the package rows'.
+# Each system's icon in docs/assets/os/, by GOOS.
 # Solaris and AIX have no logo that may be reused, so they share a plain server.
 ICON_DIR = "docs/assets/os"
 ICONS = {"darwin": "macos", "linux": "linux", "windows": "windows", "freebsd": "freebsd",
          "openbsd": "openbsd", "netbsd": "netbsd", "solaris": "server", "illumos": "illumos",
-         "aix": "server", "android": "android", "deb": "debian", "rpm": "redhat"}
+         "aix": "server", "android": "android"}
 
 # The rest of a release, made by release-files.py: (file, what it holds).
 EXTRAS = [
@@ -116,7 +114,9 @@ def systems():
 
 
 def icon_path(key):
-    """The icon of a GOOS (or "deb", "rpm"), as a path in the repository."""
+    """The icon of a GOOS, or any icon's name, as a path in the repository."""
+    if key not in ICONS:
+        return "%s/%s.svg" % (ICON_DIR, key)
     return "%s/%s.svg" % (ICON_DIR, ICONS[key])
 
 
@@ -140,33 +140,47 @@ def tree_url(repo_url, ref, path):
 # and 13, Ubuntu 22.04 and 24.04, Fedora, Rocky 9, Alma 9, CentOS Stream 9, Oracle Linux 8 and 9,
 # UBI 9, Amazon Linux 2023, openSUSE Leap 15.6 and Tumbleweed). The release page links each package
 # file too; the README cannot, as their names carry the version.
+# The distributions each Linux package manager was tested on, one per line with its own icon:
+# (icon, name). Oracle Linux and Amazon Linux have no logo we may reuse, so they show Tux.
+DISTROS = {
+    "apt": [("debian", "Debian"), ("ubuntu", "Ubuntu")],
+    "dnf": [("redhat", "RHEL"), ("fedora", "Fedora"), ("centos", "CentOS Stream"), ("rocky", "Rocky Linux"),
+            ("almalinux", "AlmaLinux"), ("linux", "Oracle Linux"), ("linux", "Amazon Linux")],
+    "zypper": [("opensuse", "openSUSE")],
+}
+
+
+def distro_lines(manager, icon_file):
+    """A package manager's distributions as HTML, one per line: icon and name, never broken."""
+    return "<br>".join("%s&nbsp;%s" % (img(icon_file(icon)), name.replace(" ", "&nbsp;")) for icon, name in DISTROS[manager])
+
+
 # The packages of the systems other than Linux, by GOOS: (icon, name, link).
 OTHER_PACKAGES = {"darwin": [("homebrew", "Homebrew", "https://github.com/dmartsapp/homebrew-tap")]}
+# Linux's package rows: (managers with their Install sections, file kind, a package's arch).
 LINUX_FAMILIES = [
-    (["redhat", "fedora", "centos", "rocky", "almalinux", "opensuse"],
-     "RHEL, Fedora, CentOS Stream, Rocky, Alma, Oracle Linux, Amazon Linux, openSUSE",
-     [("dnf", INSTALL_URL + "#fedora-rhel-rocky-and-alma-dnf"), ("zypper", INSTALL_URL + "#opensuse-zypper")],
+    ([("dnf", INSTALL_URL + "#fedora-rhel-rocky-and-alma-dnf"), ("zypper", INSTALL_URL + "#opensuse-zypper")],
      "rpm", lambda pkg: pkg[2]),
-    (["debian", "ubuntu"], "Debian, Ubuntu",
-     [("apt", INSTALL_URL + "#debian-and-ubuntu-apt")],
+    ([("apt", INSTALL_URL + "#debian-and-ubuntu-apt")],
      "deb", lambda pkg: pkg[1]),
 ]
 
 
 # How to install, in the order the README, the release page and the Install page show it: each
 # package system's commands, then Go's, then downloading a binary. One list, so the three agree.
-# (icon, name, who it is for, the commands).
+# (icon, name, who it is for, the commands); apt, dnf and zypper have no icon of their own: their
+# box lists its distributions (DISTROS), each with its icon.
 PACKAGE_SYSTEMS = [
     ("homebrew", "Homebrew", "macOS, Linux", ["brew install dmartsapp/tap/shint"]),
-    ("debian", "apt", "Debian, Ubuntu - add the repository once, then install", [
+    (None, "apt", "add the repository once, then install", [
         "sudo install -d -m 0755 /etc/apt/keyrings",
         "curl -fsSL https://pkg.dmarts.app/dmarts.gpg | sudo tee /etc/apt/keyrings/dmarts.gpg >/dev/null",
         'echo "deb [signed-by=/etc/apt/keyrings/dmarts.gpg] https://pkg.dmarts.app/apt stable main" | sudo tee /etc/apt/sources.list.d/dmarts.list',
         "sudo apt update && sudo apt install shint"]),
-    ("redhat", "dnf", "RHEL, Fedora, CentOS Stream, Rocky, Alma, Oracle Linux, Amazon Linux", [
+    (None, "dnf", "add the repository once, then install", [
         "sudo curl -fsSL -o /etc/yum.repos.d/dmarts.repo https://pkg.dmarts.app/rpm/dmarts.repo",
         "sudo dnf install shint"]),
-    ("opensuse", "zypper", "openSUSE", [
+    (None, "zypper", "add the repository once, then install", [
         "sudo zypper addrepo --refresh https://pkg.dmarts.app/rpm/dmarts.repo",
         "sudo zypper install shint"]),
     ("docker", "Docker", "any system with Docker; the images are linux/amd64 and linux/arm64", [
@@ -208,8 +222,10 @@ def install_boxes(base, icon_file, tag=None, packages=True):
     out = []
 
     def box(icon, title, who, lang, lines):
-        out.extend(["%s**%s** - %s" % ((img(icon_file(icon)) + " ") if icon else "", title, who), "",
-                    "```%s" % lang] + lines + ["```", ""])
+        out.extend(["%s**%s** - %s" % ((img(icon_file(icon)) + " ") if icon else "", title, who), ""])
+        if title in DISTROS:
+            out.extend([distro_lines(title, icon_file), ""])
+        out.extend(["```%s" % lang] + lines + ["```", ""])
 
     if packages:
         for icon, name, who, _ in PACKAGE_SYSTEMS:
@@ -246,15 +262,16 @@ def html_table(base, icon_file, version=None, marks=False):
             out.append('%s<td colspan="2">%s %s</td><td>%s</td><td>%s</td></tr>'
                        % (tr(goos), icon(ICONS[goos]), system, binaries(arches), pkgs))
             continue
-        rows = [("%s Any distribution" % icon("linux"), "-")]
-        for keys, names, managers, kind, arch_of in LINUX_FAMILIES:
+        rows = [("%s&nbsp;Any&nbsp;distribution" % icon("linux"), "-")]
+        for managers, kind, arch_of in LINUX_FAMILIES:
             pkgs = " · ".join('<a href="%s">%s</a>' % (url, m) for m, url in managers)
             if version:
                 name_of = deb_name if kind == "deb" else rpm_name
                 files = " · ".join('<a href="%s%s">%s</a>' % (base, name_of(version, arch_of(p)), arch_of(p)) for p in PACKAGES)
             else:
                 files = ", ".join(arch_of(p) for p in PACKAGES)
-            rows.append((" ".join(icon(k) for k in keys) + " " + names, "%s (<code>.%s</code>: %s)" % (pkgs, kind, files)))
+            who = "<br>".join(distro_lines(m, icon_file) for m, _ in managers)
+            rows.append((who, "%s (<code>.%s</code>: %s)" % (pkgs, kind, files)))
         for n, (who, pkg) in enumerate(rows):
             head = '<td rowspan="%d">%s %s</td>' % (len(rows), icon("linux"), system) if n == 0 else ""
             out.append("%s%s<td>%s</td><td>%s</td><td>%s</td></tr>" % (tr("linux") if n == 0 else "<tr>", head, who, binaries(arches, n == 0), pkg))

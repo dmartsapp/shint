@@ -2,7 +2,7 @@
 
 The small icons beside each system and package in the download tables: the README's, the release page's
 and the Install page's (`.github/scripts/downloads.py` names which file goes with which system).
-Each is in its own colours: the brand colour Simple Icons records for it, or the full-colour original. Solaris and AIX have no logo that may be reused - IBM allows only text references to its trademarks - so they share one grey server icon (`#848d97`).
+Each is in its own colours: the brand colour Simple Icons records for it, or the full-colour original. Solaris and AIX have no logo that may be reused - IBM allows only text references to its trademarks - so they share one grey server icon (`#848d97`). Oracle Linux and Amazon Linux have no logo we may reuse either, so they show Tux.
 
 | File | System | From | Licence |
 |---|---|---|---|
