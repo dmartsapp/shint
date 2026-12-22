@@ -2,13 +2,15 @@
 
 The ports of shint for FreeBSD, OpenBSD and NetBSD, as sent to each project, and what was sent. These channels build shint from source with their own Go; each project reviews a port before it is in. How they fit with shint's other channels, and the steps for each release: [Distribution channels](https://github.com/dmartsapp/shint/wiki/Distribution-channels).
 
+**Next steps** for each are at the top of its submission file: [FreeBSD](freebsd/submit-4.5.2.md#next-steps) (waiting for a Bugzilla account), [NetBSD](netbsd/submit-4.5.2.md#next-steps) (ask for pkgsrc-wip access). OpenBSD waits for OpenBSD's Go (below).
+
 | Folder | What | State |
 |---|---|---|
 | `freebsd/net/shint/` | The FreeBSD port: `Makefile`, `distinfo`, `pkg-descr` | v4.5.2: tested on FreeBSD 14.4, 2026-12-22; not submitted |
 | `freebsd/net-shint-4.5.2.patch` | The same, as `git format-patch` against the ports tree (adds `net/shint` and its line in `net/Makefile`) - what the Bugzilla report attaches | |
-| `freebsd/submit-4.5.2.md` | The Bugzilla report's text | |
+| `freebsd/submit-4.5.2.md` | Next steps; the account request; the Bugzilla report's fields and text; updating the port for a release | |
 | `netbsd/net/shint/` | The pkgsrc package: `Makefile`, `DESCR`, `PLIST`, `distinfo`, `go-modules.mk`, and the `COMMIT_MSG` pkgsrc-wip asks for | v4.5.2: tested on NetBSD 11.1, 2026-12-22; not submitted |
-| `netbsd/submit-4.5.2.md` | How to send it, as the pkgsrc guide says: pkgsrc-wip access (the mail), adding it to wip, then review and import on tech-pkg | |
+| `netbsd/submit-4.5.2.md` | Next steps; how to send it, as the pkgsrc guide says - pkgsrc-wip access (the mail), adding it to wip, review and import on tech-pkg; updating the package for a release | |
 | OpenBSD | Not yet: OpenBSD builds ports with its own Go, and has Go 1.27.1 in 8.0 and 1.27.3 in -current (2026-12-22), older than the 1.27.5 shint's `go.mod` asks for - which stays, for the security fixes in 1.27.4 and 1.27.5. The port is written and tested once OpenBSD's `lang/go` reaches 1.27.5. | waiting for OpenBSD's Go |
 
 ## Testing a FreeBSD port
