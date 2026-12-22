@@ -1,0 +1,473 @@
+.\" shint(1) - the manual page of shint, https://shint.dmarts.app/
+.\" One page for every package: Homebrew, apt, dnf, zypper, the BSD ports.
+.\" MIT licensed, as shint is. Check it with: mandoc -Tlint shint.1
+.Dd December 22, 2026
+.Dt SHINT 1
+.Os
+.Sh NAME
+.Nm shint
+.Nd everyday network checks in one program
+.Sh SYNOPSIS
+.Nm
+.Ar command
+.Op Ar arguments ...
+.Op Ar options
+.Nm
+.Op Ar command
+.Fl -help
+.Nm
+.Fl -version
+.Sh DESCRIPTION
+.Nm
+(Simple Host INspection Toolkit) does the everyday checks of
+.Xr ping 8 ,
+.Xr telnet 1 ,
+.Xr curl 1 ,
+.Xr openssl 1 ,
+.Xr nmap 1
+and
+.Xr dig 1
+in one static program, with one output format, JSON on every command, and
+the same exit status everywhere.
+It needs no root, no configuration file, and sends no telemetry.
+.Pp
+A check that names a host is made against every address the name resolves
+to, IPv4 and IPv6, unless
+.Fl 4
+or
+.Fl 6
+is given.
+.Fl -count
+repeats it, and a statistics block ends the run.
+.Sh SHARED OPTIONS
+These options are accepted by every command; a command that has no use for
+one ignores it, as its entry below says.
+.Bl -tag -width Ds
+.It Fl -count Ar n
+Make each check
+.Ar n
+times (default 1).
+For the listeners: the most connections, datagrams or requests to accept,
+0 for no limit.
+.It Fl -delay Ar ms
+Milliseconds between two checks of
+.Fl -count
+(default 1000).
+.It Fl -interface Ar name | address
+Send the checks from this interface
+.Pq Li en0 , eth0
+or this address of the machine.
+Names are still looked up as usual.
+.It Fl 4 , Fl -ipv4
+Resolve and check IPv4 addresses only.
+.It Fl 6 , Fl -ipv6
+Resolve and check IPv6 addresses only.
+.It Fl -json
+Print one JSON document instead of text lines.
+.It Fl -payload Ar bytes
+The payload size of
+.Cm ping
+and
+.Cm udp
+(default 4).
+.It Fl -throttle
+Wait a random 0 to 10 seconds between checks instead of
+.Fl -delay ,
+as uneven traffic would.
+.It Fl -timeout Ar seconds
+How long one check may take (default 5).
+For
+.Cm listen tcp
+and
+.Cm listen http :
+how long a connection may stay idle, 0 for no limit.
+.It Fl -verbose
+Print extra lines about internal steps, such as name resolution, to
+standard error.
+.Fl -json
+output is unaffected.
+.It Fl h , Fl -help
+Print help for
+.Nm
+or for a command.
+.It Fl v , Fl -version
+Print the version, the Go release it was built with, the platform, and the
+project's page.
+.El
+.Sh COMMANDS
+.Ss Reaching a host
+.Bl -tag -width Ds
+.It Nm Cm telnet Ar host port
+Open a TCP connection to
+.Ar port
+and close it: whether the port accepts connections, and how long that took.
+.It Nm Cm ping Ar host
+Send ICMP echo requests.
+A normal user can ping on macOS, Windows and most Linux systems; on
+.Fx ,
+.Nx ,
+.Ox ,
+Solaris, illumos and AIX only root can, as with
+the system's own
+.Xr ping 8 .
+.It Nm Cm udp Ar host port
+Send one UDP datagram and report whether a reply, an ICMP port
+unreachable, or nothing came back.
+Nothing at all is reported as
+.Li open|filtered :
+UDP cannot tell those apart.
+.Bl -tag -width Ds
+.It Fl D , Fl -data Ar text
+Send this text, exactly as typed.
+.It Fl -hex Ar digits
+Send these bytes, written as hex digits:
+.Li 00010203ff ,
+.Ql 00 01 02 03 ff
+or
+.Li 00:01:02:03:ff .
+Not with
+.Fl -data .
+.El
+.Pp
+Without either, it sends
+.Fl -payload
+bytes of filler.
+.It Nm Cm nmap Ar host | address | prefix ...
+Scan for open TCP ports with ordinary connections: no raw packets, no
+privileges.
+A prefix such as
+.Li 192.168.1.0/24
+sweeps its addresses, up to 65536 in one run.
+Scan only networks you run or may test: a sweep of public addresses
+prints a
+.Li WARN
+line and spaces its probes by
+.Fl -delay .
+.Bl -tag -width Ds
+.It Fl -from Ar port , Fl -to Ar port
+The range of ports (default 1 to 80).
+.It Fl p , Fl -ports Ar list
+A list of ports and ranges instead, such as
+.Li 22,80,443,8000-8100 .
+.El
+.It Nm Cm wol Ar mac
+Broadcast a Wake-on-LAN magic packet.
+There is no reply: success means the packet was sent.
+.Bl -tag -width Ds
+.It Fl -broadcast Ar address
+The IPv4 broadcast address (default 255.255.255.255).
+.It Fl -port Ar port
+The UDP port (default 9).
+.El
+.El
+.Ss Web and TLS
+.Bl -tag -width Ds
+.It Nm Cm web Ar url
+Make an HTTP request and report the response.
+A URL without a scheme is fetched over
+.Li https:// .
+Redirects are followed, up to 10.
+It never uses a proxy:
+.Ev HTTP_PROXY ,
+.Ev HTTPS_PROXY
+and
+.Ev NO_PROXY
+are ignored.
+.Bl -tag -width Ds
+.It Fl X , Fl -method Ar method
+The HTTP method (default GET).
+.It Fl H , Fl -header Ar name:value
+Send this header; repeatable.
+.It Fl P , Fl -payload Ar data
+Send this request body.
+.It Fl -timing
+Where each request's time went: DNS, connect, TLS, waiting for the first
+byte, download.
+.It Fl -headers-only
+Show only each response's status and headers.
+.It Fl W , Fl -withbody
+Put the response body in the JSON output.
+.It Fl -max-body Ar size
+With
+.Fl -json Fl W ,
+keep at most this much of each body (default 10M; 0 keeps all).
+.It Fl -cacert Ar file
+Also trust the CA certificates in this PEM file.
+.It Fl -cert Ar file , Fl -key Ar file
+A client certificate and its key, for mutual TLS.
+.It Fl k , Fl -insecure
+Skip certificate verification.
+For diagnosis only.
+.It Fl -show-credentials
+Print credential headers and passwords in URLs as they are, instead of
+.Li [redacted] .
+.El
+.It Nm Cm tls Ar host Op Ar port
+Complete a TLS handshake (port 443 by default) and report the version and
+cipher, every certificate the server sent, and whether the chain is
+trusted and valid for the name, as a browser decides.
+A chain that does not verify fails the check.
+.Bl -tag -width Ds
+.It Fl -servername Ar name
+Send and verify this name instead of
+.Ar host .
+.It Fl -cacert Ar file
+Also trust the CA certificates in this PEM file.
+.It Fl -warn-days Ar days
+A
+.Li WARN
+line for a certificate that expires within this many days (default 30).
+.It Fl -fail-days Ar days
+Fail the check for a certificate that expires within this many days.
+.El
+.El
+.Ss Names and time
+.Bl -tag -width Ds
+.It Nm Cm dns Ar name Oo Ar type Oc Op @ Ns Ar server
+Ask a DNS server, as
+.Xr dig 1
+does: A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, PTR or CAA; A and AAAA when
+no type is given; PTR for an IP address.
+Without
+.Ar server ,
+the system's servers are asked in order.
+A name with no record of that type fails the check.
+.Bl -tag -width Ds
+.It Fl -tcp
+Ask over TCP only.
+.It Fl -no-recurse
+Ask the server only for what it knows itself.
+.El
+.It Nm Cm rdns Ar host
+Look up the names an address maps back to (its PTR records).
+An address with none fails the check.
+.It Nm Cm ntp Ar server
+Ask an NTP server for the time, once (SNTP), and report the offset of this
+machine's clock, the round trip, and the server's stratum.
+.Bl -tag -width Ds
+.It Fl -max-offset Ar ms
+Fail the check if the clock is further out than this.
+.It Fl -port Ar port
+The server's UDP port (default 123).
+.El
+.El
+.Ss This machine
+These read the system's own tables and send nothing.
+Of the shared options, only
+.Fl -json ,
+.Fl 4
+and
+.Fl 6
+apply.
+.Bl -tag -width Ds
+.It Nm Cm ip Op Ar interface
+The network interfaces, their state, MTU and hardware address, and every
+address on them.
+.It Nm Cm ip route Op Ar address
+The routing table; or, for an address, the route, gateway, interface and
+source address its traffic would take.
+.It Nm Cm ip arp Op Ar interface
+The neighbour table: the hardware address learned for each IP, by ARP and
+NDP.
+Also
+.Cm ip neigh .
+.It Nm Cm ss
+The TCP and UDP sockets, with the process holding each.
+Without root on Linux, another user's process shows as
+.Li owner=hidden .
+It works on Linux, Windows,
+.Fx ,
+.Nx
+and
+.Ox .
+A filter that matches nothing fails the check.
+.Bl -tag -width Ds
+.It Fl t , Fl -tcp
+TCP sockets only.
+.It Fl u , Fl -udp
+UDP sockets only.
+.It Fl l , Fl -listening
+Listening sockets only.
+.It Fl -ports Ar list
+Sockets with one of these ports at either end.
+.It Fl -pid Ar pid
+Sockets this process holds.
+.El
+.It Nm Cm cidr Ar prefix ...
+Subnet arithmetic: network, masks, first and last address, size, and the
+kind of range.
+Offline.
+.It Nm Cm disk Ar directory | device ...
+Measure a disk: IOPS, throughput and latency percentiles, with direct I/O.
+A directory is measured in files of shint's own, written and read, then
+removed; a run that would leave less than 10% free is refused.
+A device is only ever read, as the user running
+.Nm .
+Several are measured at the same time.
+.Bl -tag -width Ds
+.It Fl -seq , Fl -rand
+Sequential or random (the default) I/O.
+.It Fl -bs Ar size
+The size of one I/O (default 4K random, 1M sequential).
+.It Fl -randombs Ar min-max
+A random size for each I/O, such as
+.Li 4K-64K .
+.It Fl -read , Fl -write , Fl -mix Ar percent
+Only read, only write, or one mixed phase.
+.It Fl -jobs Ar n
+I/Os in flight at once in each directory or device (default 1).
+.It Fl -size Ar size
+A directory's working set (default 1G); how much of a device is read.
+.It Fl -duration Ar seconds
+How long each phase runs (default 10).
+.It Fl -rate Ar n
+Pace each job to
+.Ar n
+I/Os a second.
+.It Fl -smallfiles
+Many small files, created, read and deleted, instead of large ones.
+.It Fl -keep
+Leave the files in place.
+.El
+.El
+.Ss Two machines
+.Bl -tag -width Ds
+.It Nm Cm speed Ar host Op Ar port
+Measure the throughput to a machine running
+.Nm Cm listen speed
+(port 5201 by default): what the receiving program got, each second and in
+total.
+It is not compatible with
+.Xr iperf3 1 .
+.Bl -tag -width Ds
+.It Fl R , Fl -reverse
+The far machine sends.
+.It Fl -bidir
+Both directions at once.
+.It Fl P , Fl -streams Ar n
+Connections in each direction (default 1).
+.It Fl u , Fl -udp
+UDP datagrams at
+.Fl -bitrate ,
+with loss, order and jitter.
+.It Fl b , Fl -bitrate Ar rate
+Bits a second in each direction, such as
+.Li 100M ;
+required with
+.Fl -udp .
+.It Fl -bs Ar size
+The size of each write or datagram.
+.It Fl -duration Ar seconds
+How long to send (default 10).
+.It Fl -omit Ar seconds
+Leave the first seconds out of the totals.
+.It Fl -interval Ar seconds
+Seconds between interval lines (default 1).
+.El
+.El
+.Ss Listeners
+For testing the commands above without another server.
+.Fl -count
+bounds what they accept; otherwise they run until interrupted.
+.Bl -tag -width Ds
+.It Nm Cm listen http Ar port
+Answer any request on
+.Pa /
+with a small JSON body, and anything else with 404.
+.It Nm Cm listen udp Ar port
+Receive datagrams.
+.It Nm Cm listen tcp Ar port
+Accept TCP connections.
+Version 4.8.0 is the last with it: use
+.Cm listen http .
+.It Nm Cm listen speed Op Ar port
+Answer
+.Nm Cm speed
+from another machine, one test at a time, within limits it tells the
+client:
+.Fl -max-duration
+(60 seconds),
+.Fl -max-streams
+(16) and
+.Fl -max-bitrate
+(1G).
+It sends only to the machine whose test it runs.
+.El
+.Pp
+The listeners also take:
+.Bl -tag -width Ds
+.It Fl -bind Ar address
+The address to listen on (default 0.0.0.0).
+.It Fl -echo
+Send received data back.
+.El
+.Ss Shell completion
+.Bl -tag -width Ds
+.It Nm Cm completion Cm bash | zsh | fish | powershell
+Print the completion script for that shell.
+.El
+.Sh OUTPUT
+Each event is one line:
+.Bd -literal -offset indent
+<time>: [<command>] OK|ERROR|WARN <message> key=value ...
+.Ed
+.Pp
+An
+.Li ERROR
+line is a failed step;
+.Li WARN
+is advice and does not fail the run.
+Results go to standard output, usage errors to standard error.
+With
+.Fl -json ,
+the run is one JSON document instead.
+Interrupting a run with
+.Li Ctrl+C
+prints how far it got.
+.Sh ENVIRONMENT
+.Nm
+reads no environment variables, and no configuration file.
+.Sh EXIT STATUS
+.Bl -tag -width Ds -compact
+.It 0
+Every check passed.
+.It 1
+At least one check failed.
+.It 2
+The command was used wrongly: a bad argument, option or value.
+Nothing ran.
+.El
+.Sh EXAMPLES
+Is port 443 open, and how fast does it answer?
+.Dl $ shint telnet example.com 443 --count 5
+.Pp
+Where does a web request spend its time?
+.Dl $ shint web https://example.com --timing
+.Pp
+When does the certificate expire? Fail inside 14 days:
+.Dl $ shint tls example.com --fail-days 14 --json
+.Pp
+Is anything listening on port 5432?
+.Dl $ shint ss -l --ports 5432
+.Pp
+Throughput between two machines:
+.Dl far$ shint listen speed
+.Dl near$ shint speed far --reverse --streams 4
+.Sh SEE ALSO
+.Xr curl 1 ,
+.Xr dig 1 ,
+.Xr nc 1 ,
+.Xr nmap 1 ,
+.Xr openssl 1 ,
+.Xr ping 8
+.Pp
+The full documentation, with every option of every command:
+.Lk https://shint.dmarts.app/
+.Sh AUTHORS
+.An Farhan Sabbir Siddique Aq Mt farhansabbir@dmarts.app
+.Sh BUGS
+What shint does not do yet, and which platforms have been tested:
+.Lk https://github.com/dmartsapp/shint/blob/main/LIMITATIONS.md
+.Pp
+Report bugs at
+.Lk https://github.com/dmartsapp/shint/issues

@@ -9,4 +9,6 @@ when its issue is worked on, and this folder is gone before v4.7.0 is released.
 | `147-release-flow/evidence/` | What that rehearsal left: each rc run's log, the repository's issues, pull requests, releases, rulesets and rule-suite results as GitHub's API gave them, the throw-away tools that drove it (`tools/`: the forged release for the impostor test among them), and `repo.bundle`, the toy's whole history (`git clone repo.bundle`). | [#147](https://github.com/dmartsapp/shint/issues/147) |
 | `rehearsal-v4.6.0/` | The 2026-12-18 rehearsal of v4.6.0's release flow in a throw-away fork: both runs' logs (gzipped) and job lists, and the assurance report that found the rebuild needed the binary's own tag ([Release assurance](https://shint.dmarts.app/docs/tech-release.html#release-assurance)). Kept as the rehearsal rules ask. | - |
 
+The manual page for [#157](https://github.com/dmartsapp/shint/issues/157) is already where it belongs: `man/shint.1` (mdoc, written against the v4.6.0 binary's `--help`), and `man_test.go`, which holds it to `--help` and to `mandoc -Tlint`. `shint man`, which embeds and prints it, and the packaging come with the issue.
+
 The docs validators for [#154](https://github.com/dmartsapp/shint/issues/154) are already where they belong, in `.github/scripts/`.
