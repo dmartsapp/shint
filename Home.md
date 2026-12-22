@@ -10,6 +10,7 @@ shint is the network checks you run every day, in one small program: ports, ping
 |---|---|
 | [Known issues](Known-issues) | Bugs in the current release, and how to work around them until the fix ships |
 | [shint in CI and automation](shint-in-CI-and-automation) | GitHub Actions, GitLab CI, Kubernetes, Docker, cron and Ansible |
+| [Distribution channels](Distribution-channels) | Every way shint reaches people - the project's own and the official BSD channels - where each stands, and checking each one after a release |
 | [Packaging shint](Packaging-shint) | Package maintainers: where shint is packaged, building and verifying a release |
 | [Logo and name](Logo-and-name) | The logo files and colours, and how you may use them |
 | [Colour palette](Colour-palette) | dmartsapp's colours, worked out from the name, and the checks they pass; the organisation's avatar uses them |
