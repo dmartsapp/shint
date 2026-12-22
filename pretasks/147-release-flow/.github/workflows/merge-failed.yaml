@@ -1,0 +1,54 @@
+# A merge whose tests failed - on the pull request or in the merge queue: an issue against the
+# pull request, assigned to its author and the maintainer. A follow-up workflow, because a pull
+# request from a fork runs with a read-only token. A rejected merge gate is a decision, not a
+# failure: no issue. The release branch is unchanged either way: nothing merges unless it passed.
+name: Merge failed
+on:
+  workflow_run:
+    workflows: [Merge]
+    types: [completed]
+permissions: {}
+jobs:
+  issue:
+    name: open an issue for the failed merge
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      EVENT: ${{ github.event.workflow_run.event }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      MAINTAINER: ${{ vars.MAINTAINER }}
+    steps:
+      - name: Open the issue
+        run: |
+          jobs=$(gh run view "$RUN_ID" --json jobs)
+          if [ "$EVENT" = pull_request ] && [ "$(jq -r '[.jobs[] | select(.conclusion=="failure") | .name] | join(",")' <<<"$jobs")" = "merge gate" ]; then
+            echo "the merge gate was rejected: a decision, no issue"; exit 0
+          fi
+          if [ "$EVENT" = merge_group ]; then
+            # gh-readonly-queue/<base>/pr-<n>-<sha>
+            n=$(sed -E 's#.*/pr-([0-9]+)-[0-9a-f]+$#\1#' <<<"$HEAD_BRANCH"); where="in the merge queue (the merged result)"
+          else
+            n=$(gh pr list --head "$HEAD_BRANCH" --state open --json number -q '.[0].number // empty'); where="on the pull request"
+          fi
+          [ -n "$n" ] || { echo "no pull request for $HEAD_BRANCH"; exit 0; }
+          pr=$(gh pr view "$n" --json number,author,baseRefName,url)
+          author=$(jq -r .author.login <<<"$pr"); base=$(jq -r .baseRefName <<<"$pr")
+          failed=$(jq -r '.jobs[] | select(.conclusion=="failure") | "- **\(.name)**: " + ([.steps[] | select(.conclusion=="failure") | .name] | join(", "))' <<<"$jobs")
+          log=$(gh run view "$RUN_ID" --log-failed | sed 's/^[^\t]*\t[^\t]*\t[^ ]* //' | grep -E 'FAIL|error|Error' | head -10 || true)
+          # shellcheck disable=SC2016
+          body=$(printf 'The merge of #%s into `%s` failed its tests %s, so `%s` stays as it was. Opened by @%s.\n\nWhat failed:\n\n%s\n\n```\n%s\n```\n\nThe run: %s\n\nFix it on the pull request'"'"'s branch and push: the merge gate and the tests run again.' "$n" "$base" "$where" "$base" "$author" "$failed" "$log" "$RUN_URL")
+          title="Merge of #$n into $base failed"
+          # The queue may test a pull request again by itself: one issue per pull request.
+          open=$(gh issue list --state open --json number,title -q ".[] | select(.title == \"$title\") | .number" | head -1)
+          if [ -n "$open" ]; then gh issue comment "$open" --body "Failed again. $body"; echo "commented on #$open"; exit 0; fi
+          gh issue create --title "$title" --body "$body" --assignee "$author,$MAINTAINER" ||
+            gh issue create --title "$title" --body "$body" --assignee "$MAINTAINER"

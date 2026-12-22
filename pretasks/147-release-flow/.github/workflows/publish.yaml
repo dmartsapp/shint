@@ -1,0 +1,150 @@
+# main: the only place anything is published. It builds nothing and tests nothing: it checks
+# that the release branch did its homework - the release-ready attestation of the rc on this
+# commit, signed by rc.yaml for this rc, commit and files - and then publishes exactly those
+# files. rc tags and release tags take the same road:
+#   a commit with no rc tag (a README fix):          nothing to publish - a green run
+#   an rc, not yet published (make release-promote PRERELEASE=1): the draft becomes a pre-release
+#   a release tag (make release-promote, after Gate 2): the rc's files become the release
+# Announcements: an rc published on its own gets one; a release gets one, and the rc's
+# announcement, if it had one, a comment saying what it became.
+name: Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: publish-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    name: verify the attestation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # read only, but a draft release is visible only with push access
+      actions: read
+      attestations: read
+    outputs:
+      what: ${{ steps.what.outputs.what }}
+      rc: ${{ steps.what.outputs.rc }}
+      tag: ${{ steps.what.outputs.tag }}
+      sums: ${{ steps.verify.outputs.sums }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: What this commit is
+        id: what
+        run: |
+          tag=$(git tag --points-at HEAD | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)
+          rc=$(git tag --points-at HEAD | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$' | sort -V | tail -1 || true)
+          state() { gh release view "$1" --json isDraft -q 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none; }
+          what=nothing
+          if [ -n "$tag" ]; then
+            [ -n "$rc" ] || { echo "FAIL: $tag is on ${GITHUB_SHA:0:7}, but no rc is: a release is always an rc first"; exit 1; }
+            [ "${rc%-rc.*}" = "$tag" ] || { echo "FAIL: $tag is on $rc's commit: another version"; exit 1; }
+            if [ "$(state "$tag")" = published ]; then echo "$tag is already published"; else what=prod; fi
+          elif [ -n "$rc" ]; then
+            if [ "$(state "$rc")" = published ]; then echo "$rc is already published"; else what=rc; fi
+          else
+            echo "${GITHUB_SHA:0:7} has no rc tag: nothing to publish"
+          fi
+          echo "what=$what rc=$rc tag=$tag"
+          { echo "what=$what"; echo "rc=$rc"; echo "tag=$tag"; } >> "$GITHUB_OUTPUT"
+      - name: Verify the release branch did its homework
+        id: verify
+        if: steps.what.outputs.what != 'nothing'
+        env:
+          RC: ${{ steps.what.outputs.rc }}
+          MODE: ${{ steps.what.outputs.what == 'prod' && 'release' || 'prerelease' }}
+        run: |
+          d=$(mktemp -d)
+          gh release download "$RC" -D "$d"
+          bash scripts/verify-release.sh "$RC" "$GITHUB_SHA" "$MODE" "$d"
+          echo "sums=$(sha256sum "$d/SHA256SUMS" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  publish:
+    name: publish
+    needs: verify
+    if: needs.verify.outputs.what != 'nothing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      WHAT: ${{ needs.verify.outputs.what }}
+      RC: ${{ needs.verify.outputs.rc }}
+      TAG: ${{ needs.verify.outputs.tag }}
+      SUMS: ${{ needs.verify.outputs.sums }}
+      PUBLISH_SECRET: ${{ secrets.PUBLISH_SECRET }}
+    steps:
+      - name: The files are still the ones verified
+        run: |
+          d=$(mktemp -d); gh release download "$RC" -D "$d"; cd "$d"
+          [ "$(sha256sum SHA256SUMS | cut -d' ' -f1)" = "$SUMS" ] || { echo "FAIL: $RC's SHA256SUMS changed after it was verified"; exit 1; }
+          sha256sum -c --quiet SHA256SUMS
+          [ "$(find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | sort)" = "$(awk '{print $2}' SHA256SUMS | sort)" ] || { echo "FAIL: $RC's files changed after they were verified"; exit 1; }
+          echo "$RC: the verified files, unchanged"
+      - name: Publish
+        run: |
+          if [ "$WHAT" = rc ]; then
+            gh release edit "$RC" --title "$RC" --draft=false --prerelease --latest=false
+            echo "published $RC as a pre-release"
+          elif [ "$(gh release view "$RC" --json isDraft -q .isDraft)" = true ]; then
+            gh release edit "$RC" --tag "$TAG" --title "$TAG" --draft=false --prerelease=false --latest \
+              --notes "$TAG, from $RC: the files its run built, tested and attested."
+            echo "the camera-ready draft of $RC is now the release $TAG"
+          else
+            d=$(mktemp -d); gh release download "$RC" -D "$d"
+            gh release create "$TAG" --verify-tag --title "$TAG" --latest \
+              --notes "$TAG, from the pre-release $RC: the same files its run built, tested and attested." "$d"/*
+            echo "the release $TAG, from the pre-release $RC's files"
+          fi
+      - name: Packages (a stand-in)
+        run: |
+          [ -n "$PUBLISH_SECRET" ] || { echo "FAIL: no publishing secret"; exit 1; }
+          echo "would publish the .deb of ${TAG:-$RC} to the package repository (secret of ${#PUBLISH_SECRET} characters)"
+  announce:
+    name: announce
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      discussions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      WHAT: ${{ needs.verify.outputs.what }}
+      RC: ${{ needs.verify.outputs.rc }}
+      TAG: ${{ needs.verify.outputs.tag }}
+    steps:
+      - name: Announce
+        run: |
+          owner=${GH_REPO%/*}; name=${GH_REPO#*/}
+          # shellcheck disable=SC2016
+          q=$(gh api graphql -f owner="$owner" -f name="$name" -f query='query($owner:String!,$name:String!){repository(owner:$owner,name:$name){id
+            discussionCategories(first:20){nodes{id name}} discussions(first:50,orderBy:{field:CREATED_AT,direction:DESC}){nodes{id title}}}}')
+          repo=$(jq -r .data.repository.id <<<"$q")
+          cat=$(jq -r '.data.repository.discussionCategories.nodes[] | select(.name=="Announcements") | .id' <<<"$q")
+          url="https://github.com/$GH_REPO/releases/tag/${TAG:-$RC}"
+          # shellcheck disable=SC2016
+          post() { gh api graphql -f repo="$repo" -f cat="$cat" -f title="$1" -f body="$2" -f query='mutation($repo:ID!,$cat:ID!,$title:String!,$body:String!){
+            createDiscussion(input:{repositoryId:$repo,categoryId:$cat,title:$title,body:$body}){discussion{url}}}' -q .data.createDiscussion.discussion.url; }
+          if [ "$WHAT" = rc ]; then
+            post "$RC pre-release" "$RC is out as a pre-release: $url"
+          else
+            post "$TAG released" "$TAG is released: $url"
+            rcd=$(jq -r --arg t "$RC pre-release" '.data.repository.discussions.nodes[] | select(.title==$t) | .id' <<<"$q" | head -1)
+            if [ -n "$rcd" ]; then
+              # shellcheck disable=SC2016
+              gh api graphql -f d="$rcd" -f body="$RC became $TAG: $url" -f query='mutation($d:ID!,$body:String!){addDiscussionComment(input:{discussionId:$d,body:$body}){comment{url}}}' -q .data.addDiscussionComment.comment.url
+            fi
+          fi
