@@ -1,6 +1,6 @@
 ---
 title: Releases and tagging
-lead: The philosophy behind shint's versions and tags, how a release is made with two commands, and how the version string gets into every kind of build.
+lead: The philosophy behind shint's versions and tags, what v4.6.0 changed in how a release is made, how a release is made with two commands, how a change is made and what it sets off, and how the version string gets into every kind of build.
 description: Semantic versioning, tag format, branch conventions, make release-start and make release, commit-message conventions and recovery procedures for shint releases.
 section: Technical
 order: 6
@@ -11,7 +11,7 @@ nav: Releases and tagging
 
 A release is one specific thing: a `vX.Y.Z` tag. An ordinary merge to `main` is not a release by itself - see [Merging a branch to main](tech-ci.md#merging-a-branch-to-main-a-practical-checklist) for that everyday case; everything below is about the tag. **To make a release, follow [Making a release](#making-a-release)**: two commands, step by step.
 
-**A tag is a release, and a release is forever.** Pushing a tag of the form `vX.Y.Z`, on a commit that is on `main`, starts the entire release pipeline ([CI/CD workflows](tech-ci.md)): binaries are built and attached to a GitHub Release, and container images are pushed under that version. People download those files and pull those images, so a published tag is treated as **immutable**. It is never moved, deleted or re-pushed. If something is wrong, the answer is a new, higher version.
+**A tag is a release, and a release is forever.** The tag `vX.Y.Z` exists only for a release that went out: since v4.6.0 a release candidate's tag, `vX.Y.Z-rc.N`, starts the release pipeline ([CI/CD workflows](tech-ci.md)), and the run makes `vX.Y.Z` itself, after the final approval, when it publishes the binaries, the packages and the container images under that version. People download those files and pull those images, so a published tag is treated as **immutable**. It is never moved, deleted or re-pushed. If something is wrong, the answer is a new, higher version.
 
 **Versions describe what users experience**, following [semantic versioning](https://semver.org):
 
@@ -26,6 +26,26 @@ When a patch changes something a script could observe (v4.0.3's exit status is t
 **The tag message and the release commit carry the story.** A tag is annotated, with a message of the form `vX.Y.Z: one-line summary` followed by the changelog, and the commit it points at carries the changelog too. `make release` writes the commit from `CHANGELOG.md`; the release run makes the tag from the same two, after the final approval; the GitHub release notes are the changelog's section for the tag.
 
 **Built whole, approved twice, then published.** A release is built and checked as a release candidate, `vX.Y.Z-rc.N`, before anything is published; I approve the rc as a pre-release, and then the release ([The approval gates](tech-ci.md#the-approval-gates)): no one sees a half-made release, and the tag `vX.Y.Z` only exists for a release that went out.
+
+## What v4.6.0 changed
+
+v4.6.0 is the first release made the way this page describes. Up to v4.5.2, `make release` pushed the final tag and `main` together, and the tag's run built and published at once, with nothing between. What changed, and where it is described:
+
+| | Up to v4.5.2 | From v4.6.0 |
+|---|---|---|
+| What starts the run | The final tag `vX.Y.Z`, pushed by `make release` from my machine | A release candidate's tag, `vX.Y.Z-rc.N`, pushed by `make release` ([Tag format](#tag-format)) |
+| Approval | None: the tag published | **Gate 1** publishes the rc as a pre-release; **Gate 2** publishes the release ([The approval gates](tech-ci.md#the-approval-gates)) |
+| The final tag | Made on my machine | Made by the run after Gate 2, on the rc's commit; its tagger is `github-actions[bot]` |
+| `main` | Pushed with the tag | Moved only once the release is out, a fast-forward to the release commit |
+| A failed build | Cost a version: v4.5.1 became v4.5.2 | Costs nothing: the release commit comes off, and the next rc builds again ([When a release goes wrong](#when-a-release-goes-wrong)) |
+| Container images | Built in their own jobs, tagged as they were pushed | The release binary itself, pushed by digest, tagged only after Gate 2 ([The container images](tech-ci.md#the-container-images)) |
+| Release files | Every file on its own: the binaries, the packages, their checksums, SBOMs and scan reports | The binaries and packages with their checksums, and the rest in four files: `SHA256SUMS`, `shint.intoto.jsonl`, `shint.sboms.zip`, `shint.reports.zip` ([The release files](tech-ci.md#the-release-files)) |
+| Assurance | By hand, after the release | In the run: the rc's report before Gate 2, the release's after it is published, posted under its announcement ([Release assurance](#release-assurance)) |
+| Release notes | The changelog's section | Also, for a patch, its minor's changes; and a **Downloads** section - the table, then the commands for each way in - from `.github/scripts/downloads.py`, the same as the README's and the Install page's ([Changing something](#changing-something-where-to-edit-and-what-follows)) |
+| Install channels | Docker; from v4.5.0 also Homebrew, apt and dnf | The same, and zypper from the same rpm repository; winget once Microsoft lists shint |
+| The README | Long, kept partly by hand, with a workflow job that proposed changes after a release | Short; `LIMITATIONS.md` and `ROADMAP.md` beside it; its install section generated; no workflow touches it ([Generated parts of the README](#generated-parts-of-the-readme)) |
+| Cadence | A release every two weeks | From v4.7.0, a feature release every three months and fixes as soon as they are ready, with hotfixes and security fixes also for the minor before ([Branches and cadence](#branches-and-cadence)) |
+| The pipeline | Changed with every release | Frozen after v4.6.0 ([The release pipeline is frozen](#the-release-pipeline-is-frozen)) |
 
 ## Making a release
 
@@ -159,6 +179,38 @@ Nothing. `main`'s roadmap already shows the release, its row links to `releases/
 `.github/scripts/release.py` is the reference for the order. By hand, the same release is: merge `origin/main` into the branch if it moved; set `Version` in `main.go`; date the changelog heading with today's date; run `python3 .github/scripts/readme-reconcile.py --tags-file <every tag and its date, plus the new one> --tag vX.Y.Z --summary "<Summary>"`; `python3 docs/build.py`; `make profile TAG=vX.Y.Z`; commit everything, `.profiling/` included, with the generated message; `make attest`; `make release-check`; push the branch; `git tag -a vX.Y.Z-rc.N -m "vX.Y.Z-rc.N: a release candidate for vX.Y.Z"` and push it; when the run waits at Gate 1, look at the draft and approve `rc` on the run's page, then `release` at Gate 2; once `vX.Y.Z` exists, push the release commit to `main`.
 :::
 
+## Changing something: where to edit, and what follows
+
+Most of what people read about shint - the README's install section, the documentation site, the release page, the roadmap - is generated from a few sources. **Edit the source, never what it generates.** A hand edit to a generated part is undone the next time it is generated, and the other pages built from the same source do not get it: on 2026-12-22 a fine-tune made by hand in the README's download table had to be carried into `downloads.py` before the release page and the Install page showed it too. `make check` fails while a generated part differs from its source.
+
+### The steps, for any change
+
+On the release branch:
+
+1. **Edit the source** - the table below says which one.
+2. **Generate**, in this order: `make readme`, then `python3 docs/build.py`. `make readme` writes the generated parts of the README, `LIMITATIONS.md`, `ROADMAP.md` and the Limitations page's source; `docs/build.py` then turns every page's source into the site's HTML, so it runs second.
+3. **Check**: `make check`. It fails if anything generated is stale, a link or an anchor is broken, or a test of the generators fails.
+4. **Commit the source and what it generated together**, and the change's `CHANGELOG.md` bullet if a user would notice it ([Step 2](#step-2-do-the-work-during-the-sprint)).
+5. **Push the branch.** A push to `release/**` starts nothing. The change reaches `main`, the site and the release page with the release; a correction to what is already published goes to `main` instead ([Changing a page](tech-docs.md#changing-a-page)).
+
+### What each source feeds
+
+| You edit | It changes | Generated by | Checked by `make check` |
+|---|---|---|---|
+| `.github/scripts/downloads.py`: the systems and architectures, the packages, the Linux distributions with their icons, the install commands | The README's **How is shint?** table and install boxes; the [Install](install.md) page's Download table and its `:::install` boxes; the release page's **Downloads** section | `make readme` (README), `docs/build.py` (Install page), the Release workflow (release page: at the rc, and again at the release) | `test_downloads.py`, `docs/test_build.py`, `readme-generate.py --check`, `docs/build.py --check` |
+| `docs/assets/os/*.svg`, an icon | The icons in those three tables | - | Every icon file must have its row in `docs/assets/os/README.md` (`test_downloads.py`); `CREDITS.md` is kept by hand |
+| `CHANGELOG.md` | The [Changelog](changelog.md) page; the release commit's message; the tag's message; the release page's **What's new**, and for a patch, **Also in this release** | `docs/build.py`; `make release` (the commit); the Release workflow (the tag and the notes) | `docs/build.py --check` |
+| `docs/src/*.md`, a page | The site: `docs/*.html`, served from `main` | `docs/build.py` | `docs/build.py --check`, `docs/test_build.py` |
+| `test/platforms/results/*.txt`, a platform test's results | `LIMITATIONS.md`'s platform grid; the Limitations page's **Last run** column | `make readme`, then `docs/build.py` | `readme-generate.py --check` |
+| On GitHub: the milestones, and the open issues labelled `bug` | `ROADMAP.md`'s planned rows; the Limitations page's open bugs | `make readme` (it asks GitHub) | no - it needs GitHub |
+| `branch_readme.md`: `Summary:`, `Includes:`, **To do** | The release's row in `ROADMAP.md`, its commit and its tag; `make release` will not publish while a to-do is open | `make release` | `make release`'s preflight |
+| `main.go`'s `Version` - stamped by `make release`, never typed | `\{{version}}` on every page, the site's version, and the files the Install page links to | `docs/build.py` | `docs/build.py --check` |
+| `go.mod`'s `go` line | `\{{go}}` on every page, and the Go box's "Go 1.27.5 or later" in all three places | `docs/build.py`, `make readme` | `docs/build.py --check`, `readme-generate.py --check` |
+| `.profiling/`, a profile run | The [Performance](tech-performance.md) page | `docs/build.py` (`make release` does it) | `docs/build.py --check` |
+| `.github/workflows/`, the rest of `.github/scripts/`, the `Makefile`'s release targets, the `Dockerfile` | The release run itself | - | `make check` (`make workflows`, and each script's tests); after v4.6.0 only as [the freeze](#the-release-pipeline-is-frozen) allows, and [rehearsed](#rehearsing-a-change-to-the-release-flow) when the flow changes |
+
+What a push then starts is in [the table above](#branches-and-cadence) ("What each kind of push starts").
+
 ## Tag format
 
 - `v` + `MAJOR.MINOR.PATCH`, **digits only**: `v4.0.3`. A release candidate adds `-rc.N`: `v4.6.0-rc.1`. The Release workflow starts on `v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+` and nothing else - no `-rc1`, no `+build`, no letter suffixes, and not the final `vX.Y.Z`.
@@ -269,9 +321,10 @@ Some of what the README links to - `LIMITATIONS.md` and `ROADMAP.md`, sections o
 | The Limitations page's "Last run" column | The same files: each run's release, system, user and counts, linked to its file. The row's platforms are the binaries named in its "Binaries" column; the "Notes" column is written by hand and kept | yes |
 | The Limitations page's open bugs | The open issues labelled `bug` | no (needs GitHub) |
 | `ROADMAP.md`'s planned rows | The open milestones: the release's `Summary:` from its working page while `release/vX.Y.Z` exists, otherwise a `Summary:` line in the milestone's description; a row links to the working page while the branch exists. A milestone with no row gets one; a planned row with no open milestone is flagged | no (needs GitHub) |
+| The README's download table and install commands (region `downloads`, in **How is shint?**) | `.github/scripts/downloads.py` - the same list the Install page and the release page are made from ([What each source feeds](#what-each-source-feeds)) | yes |
 | The README's install channels | Not written, checked: every channel the release workflow publishes (Homebrew, apt and dnf, Docker; winget once Microsoft has listed it) must be in its install section, **How is shint?** | yes |
 
-Each written part sits between `<!-- generated: NAME ... -->` and `<!-- end generated: NAME -->`, so the script touches nothing else, and the site's builder leaves the markers out. **When:** `make release` writes all of it into the release commit, so `main` is right the moment the release lands; `make readme` does it at any time; and `make check` fails when the offline parts - the platform parts and the install channels - drift, so a committed results file and its cell in `LIMITATIONS.md` always travel together. A platform's results are committed on the release branch when a tester's file comes in, and reach `main` with the release.
+Each written part sits between `<!-- generated: NAME ... -->` and `<!-- end generated: NAME -->`, so the script touches nothing else, and the site's builder leaves the markers out. **When:** `make release` writes all of it into the release commit, so `main` is right the moment the release lands; `make readme` does it at any time; and `make check` fails when the offline parts - the platform parts, the download table and the install channels - drift, so a committed results file and its cell in `LIMITATIONS.md` always travel together. A platform's results are committed on the release branch when a tester's file comes in, and reach `main` with the release.
 
 ## README after a release
 
