@@ -23,7 +23,7 @@ That installs the release's own binary - checked against its published SHA-256 -
 
 ## Debian and Ubuntu (apt)
 
-Add the dmarts.app package repository once, then install:
+Add the dmarts.app package repository once, then install, on:
 
 :::install apt
 :::
@@ -32,7 +32,7 @@ Tested on Debian 12 and 13, and Ubuntu 22.04 and 24.04.
 
 ## Fedora, RHEL, Rocky and Alma (dnf)
 
-The same on CentOS Stream, Oracle Linux and Amazon Linux:
+Add the repository once, then install, on:
 
 :::install dnf
 :::
@@ -40,6 +40,8 @@ The same on CentOS Stream, Oracle Linux and Amazon Linux:
 dnf asks once to trust the repository's key; its fingerprint is on [pkg.dmarts.app](https://pkg.dmarts.app). Tested on Fedora, RHEL (Red Hat's UBI 9), CentOS Stream 9, Rocky 9, Alma 9, Oracle Linux 8 and 9, and Amazon Linux 2023.
 
 ## openSUSE (zypper)
+
+Add the repository once, then install, on:
 
 :::install zypper
 :::

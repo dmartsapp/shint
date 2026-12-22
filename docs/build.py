@@ -271,6 +271,8 @@ def render_blocks(lines, headings, used_ids):
             elif kind == "downloads":
                 out.append(downloads_html(title))
             elif kind == "install":
+                if title in downloads.DISTROS:              # apt, dnf, zypper: each distribution, as in the README
+                    out.append('<p class="distros">%s</p>' % downloads.distro_lines(title, lambda name: "assets/os/%s.svg" % name))
                 lang, code = downloads.commands(title)
                 out.append(render_code("\n".join(code), lang))
             elif kind in CALLOUT_TITLES:
