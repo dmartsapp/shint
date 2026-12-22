@@ -21,6 +21,7 @@ Makefile's targets and linux-packages.sh's architectures. Standard library only,
 other scripts here.
 """
 import argparse
+import os
 import sys
 
 REPO_URL = "https://github.com/dmartsapp/shint"
@@ -56,13 +57,13 @@ PACKAGES = [
     ("ppc64le", "ppc64el", "ppc64le", "IBM Power (ppc64le)"),
 ]
 DEB_SYSTEMS = "Debian, Ubuntu"
-RPM_SYSTEMS = "Fedora, RHEL, Rocky, Alma"
+RPM_SYSTEMS = "RHEL, Fedora, CentOS Stream, Rocky, Alma, Oracle Linux, Amazon Linux, openSUSE"
 
 # Each system's icon in docs/assets/os/, by GOOS; "deb" and "rpm" are the package rows'.
-# Solaris, illumos and AIX have no freely licensed logo, so they share a plain server.
+# Solaris and AIX have no logo that may be reused, so they share a plain server.
 ICON_DIR = "docs/assets/os"
 ICONS = {"darwin": "macos", "linux": "linux", "windows": "windows", "freebsd": "freebsd",
-         "openbsd": "openbsd", "netbsd": "netbsd", "solaris": "server", "illumos": "server",
+         "openbsd": "openbsd", "netbsd": "netbsd", "solaris": "server", "illumos": "illumos",
          "aix": "server", "android": "android", "deb": "debian", "rpm": "redhat"}
 
 # The rest of a release, made by release-files.py: (file, what it holds).
@@ -132,36 +133,155 @@ def tree_url(repo_url, ref, path):
     return "%s/raw/%s/%s" % (repo_url, ref, path)
 
 
-def table(base, icon_src, version=None):
-    """The | System | Download | rows: every binary under base, and the packages when version is given."""
-    def links(pairs):
-        return " · ".join("[%s](%s%s)" % (label, base, name) for label, name in pairs)
+# The download table of the README and the release page, in HTML so Linux can span its three rows:
+# one row per system with its binaries, each named by its architecture, and under Linux, after the
+# binaries for any distribution, the two families with their package managers. Each distribution
+# named was installed from pkg.dmarts.app in a container before being listed (2026-12-22: Debian 12
+# and 13, Ubuntu 22.04 and 24.04, Fedora, Rocky 9, Alma 9, CentOS Stream 9, Oracle Linux 8 and 9,
+# UBI 9, Amazon Linux 2023, openSUSE Leap 15.6 and Tumbleweed). The release page links each package
+# file too; the README cannot, as their names carry the version.
+# The packages of the systems other than Linux, by GOOS: (icon, name, link).
+OTHER_PACKAGES = {"darwin": [("homebrew", "Homebrew", "https://github.com/dmartsapp/homebrew-tap")]}
+LINUX_FAMILIES = [
+    (["redhat", "fedora", "centos", "rocky", "almalinux", "opensuse"],
+     "RHEL, Fedora, CentOS Stream, Rocky, Alma, Oracle Linux, Amazon Linux, openSUSE",
+     [("dnf", INSTALL_URL + "#fedora-rhel-rocky-and-alma-dnf"), ("zypper", INSTALL_URL + "#opensuse-zypper")],
+     "rpm", lambda pkg: pkg[2]),
+    (["debian", "ubuntu"], "Debian, Ubuntu",
+     [("apt", INSTALL_URL + "#debian-and-ubuntu-apt")],
+     "deb", lambda pkg: pkg[1]),
+]
 
-    rows = ["| %s %s | %s |" % (img(icon_src(arches[0][0])), system, links((arch, name) for _, _, arch, name in arches))
-            for system, arches in systems()]
-    if version:
-        rows.append("| %s %s (`.deb`) | %s |" % (img(icon_src("deb")), DEB_SYSTEMS,
-                                                 links((label, deb_name(version, d)) for _, d, _, label in PACKAGES)))
-        rows.append("| %s %s (`.rpm`) | %s |" % (img(icon_src("rpm")), RPM_SYSTEMS,
-                                                 links((label, rpm_name(version, r)) for _, _, r, label in PACKAGES)))
-    return ["| System | Download |", "|---|---|"] + rows
+
+# How to install, in the order the README, the release page and the Install page show it: each
+# package system's commands, then Go's, then downloading a binary. One list, so the three agree.
+# (icon, name, who it is for, the commands).
+PACKAGE_SYSTEMS = [
+    ("homebrew", "Homebrew", "macOS, Linux", ["brew install dmartsapp/tap/shint"]),
+    ("debian", "apt", "Debian, Ubuntu - add the repository once, then install", [
+        "sudo install -d -m 0755 /etc/apt/keyrings",
+        "curl -fsSL https://pkg.dmarts.app/dmarts.gpg | sudo tee /etc/apt/keyrings/dmarts.gpg >/dev/null",
+        'echo "deb [signed-by=/etc/apt/keyrings/dmarts.gpg] https://pkg.dmarts.app/apt stable main" | sudo tee /etc/apt/sources.list.d/dmarts.list',
+        "sudo apt update && sudo apt install shint"]),
+    ("redhat", "dnf", "RHEL, Fedora, CentOS Stream, Rocky, Alma, Oracle Linux, Amazon Linux", [
+        "sudo curl -fsSL -o /etc/yum.repos.d/dmarts.repo https://pkg.dmarts.app/rpm/dmarts.repo",
+        "sudo dnf install shint"]),
+    ("opensuse", "zypper", "openSUSE", [
+        "sudo zypper addrepo --refresh https://pkg.dmarts.app/rpm/dmarts.repo",
+        "sudo zypper install shint"]),
+    ("docker", "Docker", "any system with Docker; the images are linux/amd64 and linux/arm64", [
+        "docker run --rm farhansabbir/shint:{tag} telnet example.com 443"]),
+]
+
+
+def go_version():
+    """The Go release go.mod asks for (1.27.5), which `go install` needs at least."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "..", "..", "go.mod")) as f:
+        for line in f:
+            if line.startswith("go "):
+                return line.split()[1]
+    raise ValueError("go.mod names no go release")
+
+
+def commands(name, base="%s/releases/latest/download/" % REPO_URL, tag=None):
+    """One box's commands, (language, lines), by name: a package system's (apt), "go", "binary"
+    or "binary-windows" - for the Install page, which writes its own words around each."""
+    for _, system, _, lines in PACKAGE_SYSTEMS:
+        if system.lower() == name:
+            return "bash", [line.format(tag=tag or "latest") for line in lines]
+    if name == "go":
+        return "bash", ["go install github.com/dmartsapp/shint/v4@%s" % (tag or "latest")]
+    if name == "binary":
+        return "bash", ["curl -fLo shint %sshint.linux.amd64" % base, "chmod +x shint && ./shint --version"]
+    if name == "binary-windows":
+        return "powershell", ["curl.exe -fLo shint.exe %sshint.windows.amd64.exe" % base, r".\shint.exe --version"]
+    raise ValueError("no install commands named %r" % name)
+
+
+def install_boxes(base, icon_file, tag=None, packages=True):
+    """The install section after the table, as markdown: a titled box of commands per package
+    system, Go's, then downloading a binary from base. icon_file turns an icon's name (docker)
+    into where the page finds it. tag pins Docker and Go to a release (v4.6.0); without it they
+    take the latest. packages=False leaves out the package systems, for an rc: they get a
+    release when it is published."""
+    out = []
+
+    def box(icon, title, who, lang, lines):
+        out.extend(["%s**%s** - %s" % ((img(icon_file(icon)) + " ") if icon else "", title, who), "",
+                    "```%s" % lang] + lines + ["```", ""])
+
+    if packages:
+        for icon, name, who, _ in PACKAGE_SYSTEMS:
+            box(icon, name, who, *commands(name.lower(), base, tag))
+    else:
+        out.extend(["Homebrew, apt, dnf, zypper and Docker get this version when it is published.", ""])
+    box("go", "Go", "anywhere Go %s or later runs" % go_version(), *commands("go", base, tag))
+    box(None, "Download a binary", "macOS, Linux, the BSDs, Solaris, illumos, AIX: put your system's file from the table in the URL",
+        *commands("binary", base, tag))
+    box(None, "Download a binary", "Windows 10 and later, in PowerShell", *commands("binary-windows", base, tag))
+    return out
+
+
+def html_table(base, icon_file, version=None, marks=False):
+    """System | Binary | Package, as HTML: binaries under base; with version, each package file too.
+    marks adds what the Install page's downloads.js reads to mark the reader's system: data-os on
+    each system's row (Linux's first), data-arch and data-label on its binaries' links."""
+    def icon(name):
+        return img(icon_file(name))
+
+    def binaries(arches, first=True):
+        tag = (lambda goarch, label: ' data-arch="%s" data-label="%s"' % (goarch, label)) if marks and first else (lambda *_: "")
+        return " · ".join('<a href="%s%s"%s>%s</a>' % (base, name, tag(goarch, label), goarch) for _, goarch, label, name in arches)
+
+    def tr(goos):
+        return '<tr data-os="%s">' % goos if marks else "<tr>"
+
+    out = ['<table class="downloads-table">' if marks else "<table>",
+           "<tr><th colspan=\"2\">System</th><th>Binary</th><th>Package</th></tr>"]
+    for system, arches in systems():
+        goos = arches[0][0]
+        if goos != "linux":
+            pkgs = " · ".join('%s <a href="%s">%s</a>' % (icon(key), url, name) for key, name, url in OTHER_PACKAGES.get(goos, [])) or "-"
+            out.append('%s<td colspan="2">%s %s</td><td>%s</td><td>%s</td></tr>'
+                       % (tr(goos), icon(ICONS[goos]), system, binaries(arches), pkgs))
+            continue
+        rows = [("%s Any distribution" % icon("linux"), "-")]
+        for keys, names, managers, kind, arch_of in LINUX_FAMILIES:
+            pkgs = " · ".join('<a href="%s">%s</a>' % (url, m) for m, url in managers)
+            if version:
+                name_of = deb_name if kind == "deb" else rpm_name
+                files = " · ".join('<a href="%s%s">%s</a>' % (base, name_of(version, arch_of(p)), arch_of(p)) for p in PACKAGES)
+            else:
+                files = ", ".join(arch_of(p) for p in PACKAGES)
+            rows.append((" ".join(icon(k) for k in keys) + " " + names, "%s (<code>.%s</code>: %s)" % (pkgs, kind, files)))
+        for n, (who, pkg) in enumerate(rows):
+            head = '<td rowspan="%d">%s %s</td>' % (len(rows), icon("linux"), system) if n == 0 else ""
+            out.append("%s%s<td>%s</td><td>%s</td><td>%s</td></tr>" % (tr("linux") if n == 0 else "<tr>", head, who, binaries(arches, n == 0), pkg))
+    return out + ["</table>", ""]
 
 
 def readme(repo_url=REPO_URL):
-    """The README's download table: every binary of the latest release, with the icons beside the README."""
-    return "\n".join(table("%s/releases/latest/download/" % repo_url, icon_path)) + "\n"
+    """The README's download table and install commands: the latest release's files."""
+    base = "%s/releases/latest/download/" % repo_url
+    local = lambda name: "%s/%s.svg" % (ICON_DIR, name)  # noqa: E731
+    return "\n".join(html_table(base, local) + install_boxes(base, local)).rstrip("\n") + "\n"
 
 
 def markdown(tag, version, repo_url=REPO_URL):
-    """The release page's Downloads section, linking the files of the release named tag."""
+    """The release page's Downloads section, linking the files of the release named tag: the
+    table, the install commands (an rc's only Go's and the binaries': the package systems get a
+    release when it is published) and the four files with the rest."""
     base = "%s/releases/download/%s/" % (repo_url, tag)
-    rows = table(base, lambda key: tree_url(repo_url, tag, icon_path(key)), version)
+    remote = lambda name: tree_url(repo_url, tag, "%s/%s.svg" % (ICON_DIR, name))  # noqa: E731
+    final = tag == "v" + version
     extras = ["- [`%s`](%s%s) - %s." % (name, base, name, what) for name, what in EXTRAS]
     return "\n".join(
         ["### Downloads", "",
          "Each binary is one file, with nothing else to install, and every file has its SHA-256 beside it "
-         "(`<file>.sha256`). Homebrew, apt, dnf and Docker: see [Install](%s)." % INSTALL_URL, ""] + rows +
-        ["", "Everything else is in four files:", ""] + extras) + "\n"
+         "(`<file>.sha256`). Then the commands for each way in; more on [Install](%s)." % INSTALL_URL, ""] +
+        html_table(base, remote, version) + install_boxes(base, remote, tag, packages=final) +
+        ["Everything else is in four files:", ""] + extras) + "\n"
 
 
 def main(argv):

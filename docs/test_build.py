@@ -51,23 +51,24 @@ class Tokens(unittest.TestCase):
 
 
 class Downloads(unittest.TestCase):
-    """:::downloads - the Install page's tables, from .github/scripts/downloads.py."""
+    """:::downloads - the Install page's table, the README's, from .github/scripts/downloads.py."""
     URL = "https://github.com/dmartsapp/shint/releases/download/v4.6.0/"
 
-    def test_every_file_of_the_release_is_linked_with_its_checksum(self):
+    def test_the_readmes_table_with_every_file_of_the_release(self):
         out = build.downloads_html("4.6.0")
         d = build.downloads
         for name in d.binaries() + d.packages("4.6.0"):
             with self.subTest(name=name):
                 self.assertIn('href="%s%s"' % (self.URL, name), out)
-                self.assertIn('href="%s%s.sha256"' % (self.URL, name), out)
         for name, _ in d.EXTRAS:
             self.assertIn('href="%s%s"' % (self.URL, name), out)
-        self.assertEqual(out.count("<tr data-os="), len(d.binaries()) + len(d.packages("4.6.0")))
-        self.assertIn('<th scope="rowgroup" rowspan="4"><span class="os"><img src="assets/os/linux.svg" width="16" height="16" alt="">'
-                      '<span>Linux</span></span></th>', out)
-        self.assertIn('<img src="assets/os/redhat.svg" width="16" height="16" alt=""><span>Fedora, RHEL, Rocky, Alma (.rpm)</span>', out)
-        self.assertIn('<tr data-os="darwin" data-arch="arm64">', out)
+        self.assertIn('<table class="downloads-table">', out)
+        self.assertIn('<th colspan="2">System</th><th>Binary</th><th>Package</th>', out)
+        self.assertIn('<td rowspan="3"><img src="assets/os/linux.svg"', out)
+        self.assertIn('<tr data-os="darwin">', out)
+        self.assertEqual(out.count('<tr data-os="linux">'), 1)          # only the first of Linux's three rows
+        self.assertIn('data-arch="arm64"', out)
+        self.assertIn("<code>.sha256</code>", out)
         self.assertIn('<script src="assets/downloads.js" defer></script>', out)
 
     def test_it_needs_a_version(self):
@@ -231,6 +232,18 @@ class Markdown(unittest.TestCase):
         self.assertIn('tok-ok">OK<', html)
         self.assertIn('tok-mod">[telnet]<', html)
 
+
+
+class InstallBoxes(unittest.TestCase):
+    def test_the_install_page_shows_each_way_ins_commands_from_downloads_py(self):
+        page = rendered_site()["install.html"]
+        for name in ("homebrew", "apt", "dnf", "zypper", "docker", "go", "binary", "binary-windows"):
+            lang, lines = build.downloads.commands(name)
+            self.assertIn(build.render_code("\n".join(lines), lang), page, name)
+
+    def test_an_unknown_one_is_an_error(self):
+        with self.assertRaises(ValueError):
+            build.render_blocks([":::install winget", ":::"], [], set())
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

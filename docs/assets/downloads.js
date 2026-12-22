@@ -1,7 +1,7 @@
-/* shint docs: the Install page's Download tables (docs/build.py, downloads_html). Marks the
-   rows for the reader's system and names that file above the tables. It is a guess from what the
+/* shint docs: the Install page's Download table (docs/build.py, downloads_html). Marks the
+   row for the reader's system and names that file above the table. It is a guess from what the
    browser says about itself - Chromium says the architecture too, other browsers only the system
-   (and Safari says "Intel" on every Mac) - so it only marks: every file stays in the tables. */
+   (and Safari says "Intel" on every Mac) - so it only marks: every file stays in the table. */
 (function () {
   "use strict";
   var box = document.querySelector(".downloads");
@@ -33,18 +33,23 @@
   }
 
   function mark(os, arch) {
-    var rows = Array.prototype.slice.call(box.querySelectorAll('.downloads-binaries tr[data-os="' + os + '"]'));
-    var mine = rows.filter(function (r) { return !arch || r.getAttribute("data-arch") === arch; });
-    if (!mine.length) mine = rows;
+    var row = box.querySelector('tr[data-os="' + os + '"]');
+    if (!row) return;
+    var links = Array.prototype.slice.call(row.querySelectorAll("a[data-arch]"));
+    var mine = links.filter(function (a) { return !arch || a.getAttribute("data-arch") === arch; });
+    if (!mine.length) mine = links;
     if (!mine.length) return;
+    row.classList.add("mine");
     var note = box.querySelector(".downloads-you");
     note.textContent = mine.length > 1 ? "For this computer, one of these: " : "For this computer: ";
-    mine.forEach(function (r, i) {
-      r.classList.add("mine");
-      var link = r.querySelector("td a").cloneNode(true);
+    mine.forEach(function (a, i) {
+      a.classList.add("mine");
+      var link = a.cloneNode(true);
+      link.removeAttribute("data-arch");
+      link.textContent = a.getAttribute("href").split("/").pop();
       if (i) note.appendChild(document.createTextNode(i === mine.length - 1 ? " or " : ", "));
       note.appendChild(link);
-      note.appendChild(document.createTextNode(" for " + r.querySelector("td").textContent));
+      note.appendChild(document.createTextNode(" for " + a.getAttribute("data-label")));
     });
     note.hidden = false;
   }

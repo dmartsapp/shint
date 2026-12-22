@@ -220,8 +220,8 @@ class Regions(unittest.TestCase):
         readme = rg.generate(with_region, LIMITS, LIMITATIONS, RUNS, [], WORKFLOW)[0]
         table = body(readme, "downloads")
         self.assertEqual(table, rg.downloads.readme())
-        self.assertIn('<img src="docs/assets/os/windows.svg" width="16" height="16" alt=""> Windows | ', table)
-        self.assertIn("(https://github.com/dmartsapp/shint/releases/latest/download/shint.aix.ppc64)", table)
+        self.assertIn('<td colspan="2"><img src="docs/assets/os/windows.svg" width="16" height="16" alt=""> Windows</td>', table)
+        self.assertIn('<a href="https://github.com/dmartsapp/shint/releases/latest/download/shint.aix.ppc64">', table)
         self.assertEqual(readme.replace(table, "old\n"), with_region)
 
     def test_the_readme_install_lines_are_checked(self):

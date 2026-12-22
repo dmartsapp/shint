@@ -74,24 +74,46 @@ class Markdown(unittest.TestCase):
 
     def setUp(self):
         self.md = D.markdown("v4.6.0-rc.4", "4.6.0", "https://github.com/o/r")
+        self.final = D.markdown("v4.6.0", "4.6.0", "https://github.com/o/r")
 
     def test_links_every_file_of_the_tag(self):
-        for name in D.binaries() + D.packages("4.6.0") + [n for n, _ in D.EXTRAS]:
+        for name in D.binaries() + D.packages("4.6.0"):
+            self.assertIn('<a href="%s%s">' % (self.URL, name), self.md)
+        for name, _ in D.EXTRAS:
             self.assertIn("](%s%s)" % (self.URL, name), self.md)
         self.assertNotIn("/v4.6.0/", self.md)
 
-    def test_one_row_per_system_and_package_kind(self):
-        rows = [line for line in self.md.splitlines() if line.startswith("| ") and not line.startswith("| System")]
-        self.assertEqual(len(rows), len(D.systems()) + 2)
+    def test_the_readmes_table_with_each_package_file(self):
         icon = '<img src="https://raw.githubusercontent.com/o/r/v4.6.0-rc.4/docs/assets/os/%s.svg" width="16" height="16" alt="">'
-        self.assertIn("| %s macOS | [Apple silicon (arm64)](%sshint.darwin.arm64) · [Intel (amd64)](%sshint.darwin.amd64) |"
+        self.assertIn('<tr><td colspan="2">%s macOS</td><td><a href="%sshint.darwin.arm64">arm64</a> · <a href="%sshint.darwin.amd64">amd64</a></td>'
                       % (icon % "macos", self.URL, self.URL), self.md)
-        self.assertTrue(rows[-1].startswith("| %s Fedora, RHEL, Rocky, Alma (`.rpm`) | [x86-64](%sshint-4.6.0-1.x86_64.rpm)"
-                                            % (icon % "redhat", self.URL)))
+        rows = [line for line in self.md.splitlines() if line.startswith("<tr><td")]
+        self.assertEqual(len(rows), len(D.systems()) + len(D.LINUX_FAMILIES))
+        self.assertIn('(<code>.rpm</code>: <a href="%sshint-4.6.0-1.x86_64.rpm">x86_64</a> · ' % self.URL, self.md)
+        self.assertIn('(<code>.deb</code>: <a href="%sshint_4.6.0_amd64.deb">amd64</a> · ' % self.URL, self.md)
+
+    def test_an_rc_shows_only_go_and_the_binaries(self):
+        # before it is published, Homebrew, apt, dnf, zypper and Docker still serve the last release
+        for _, name, _, _ in D.PACKAGE_SYSTEMS:
+            self.assertNotIn("**%s** - " % name, self.md)
+        self.assertIn("get this version when it is published", self.md)
+        self.assertIn("go install github.com/dmartsapp/shint/v4@v4.6.0-rc.4", self.md)
+        self.assertIn("curl -fLo shint %sshint.linux.amd64" % self.URL, self.md)
+
+    def test_the_release_shows_every_way_in_pinned_to_it(self):
+        for _, name, _, _ in D.PACKAGE_SYSTEMS:
+            self.assertIn("**%s** - " % name, self.final)
+        self.assertIn("docker run --rm farhansabbir/shint:v4.6.0 telnet", self.final)
+        self.assertIn("go install github.com/dmartsapp/shint/v4@v4.6.0", self.final)
+        self.assertNotIn("get this version when it is published", self.final)
+        order = [self.final.index(x) for x in ("<table>", "**Homebrew**", "**apt**", "**dnf**", "**zypper**",
+                                                "**Docker**", "**Go**", "**Download a binary**", "Everything else")]
+        self.assertEqual(order, sorted(order))
 
     def test_icons_come_from_the_tags_tree(self):
         # an rc's page is published before main has the icons, so they load from the tag
-        self.assertEqual(self.md.count("https://raw.githubusercontent.com/o/r/v4.6.0-rc.4/docs/assets/os/"), len(D.systems()) + 2)
+        self.assertNotIn('src="docs/', self.md)
+        self.assertIn("https://raw.githubusercontent.com/o/r/v4.6.0-rc.4/docs/assets/os/go.svg", self.md)
         self.assertEqual(D.tree_url("https://git.example/o/r", "v1.0.0", "a/b.svg"), "https://git.example/o/r/raw/v1.0.0/a/b.svg")
 
 
@@ -108,18 +130,57 @@ class Icons(unittest.TestCase):
     def test_every_icon_file_is_credited(self):
         with open(os.path.join(TOP, D.ICON_DIR, "README.md")) as f:
             credits = f.read()
-        for name in sorted(set(D.ICONS.values())):
-            self.assertIn("| `%s.svg` |" % name, credits)
+        for name in sorted(f for f in os.listdir(os.path.join(TOP, D.ICON_DIR)) if f.endswith(".svg")):
+            self.assertIn("| `%s` |" % name, credits)
 
 
 class Readme(unittest.TestCase):
-    def test_the_latest_releases_binaries_with_icons_beside_the_readme(self):
+    def test_a_row_per_system_and_linux_spans_three(self):
         md = D.readme("https://github.com/o/r")
-        rows = [line for line in md.splitlines() if line.startswith("| ") and not line.startswith("| System")]
-        self.assertEqual(len(rows), len(D.systems()))                   # no packages: their names carry the version
+        self.assertTrue(md.startswith("<table>\n<tr><th colspan=\"2\">System</th><th>Binary</th><th>Package</th></tr>\n"))
+        rows = [line for line in md.splitlines() if line.startswith("<tr><td")]
+        self.assertEqual(len(rows), len(D.systems()) + len(D.LINUX_FAMILIES))
         for name in D.binaries():
-            self.assertIn("](https://github.com/o/r/releases/latest/download/%s)" % name, md)
-        self.assertIn('| <img src="docs/assets/os/server.svg" width="16" height="16" alt=""> AIX | ', md)
+            self.assertIn('<a href="https://github.com/o/r/releases/latest/download/%s">' % name, md)
+        for name in D.packages("4.6.0"):
+            self.assertNotIn(name, md)                                  # their names carry the version
+        linux = [r for r in rows if "rowspan" in r]
+        self.assertEqual(len(linux), 1)
+        self.assertIn('<td rowspan="3"><img src="docs/assets/os/linux.svg" width="16" height="16" alt=""> Linux</td>'
+                      '<td><img src="docs/assets/os/linux.svg" width="16" height="16" alt=""> Any distribution</td>', linux[0])
+        self.assertTrue(linux[0].endswith("<td>-</td></tr>"))
+        at = rows.index(linux[0])
+        rpm, deb = rows[at + 1], rows[at + 2]
+        self.assertIn("openSUSE", rpm)
+        self.assertIn('<a href="%s#opensuse-zypper">zypper</a> (<code>.rpm</code>: x86_64, aarch64, armv7hl, ppc64le)' % D.INSTALL_URL, rpm)
+        self.assertIn('<a href="%s#debian-and-ubuntu-apt">apt</a> (<code>.deb</code>: amd64, arm64, armhf, ppc64el)' % D.INSTALL_URL, deb)
+        for row in (rpm, deb):                                          # the same binaries as any distribution
+            self.assertIn('<a href="https://github.com/o/r/releases/latest/download/shint.linux.ppc64le">ppc64le</a>', row)
+            self.assertNotIn("<img", row.split("</td>")[-2])            # no icons beside the packages
+        self.assertIn('<td colspan="2"><img src="docs/assets/os/server.svg" width="16" height="16" alt=""> AIX</td>', md)
+        macos = [r for r in rows if "> macOS</td>" in r][0]
+        self.assertTrue(macos.endswith('<td><img src="docs/assets/os/homebrew.svg" width="16" height="16" alt=""> '
+                                       '<a href="https://github.com/dmartsapp/homebrew-tap">Homebrew</a></td></tr>'))
+
+    def test_then_every_way_in_the_latest(self):
+        md = D.readme("https://github.com/o/r")
+        order = [md.index(x) for x in ("</table>", "**Homebrew**", "**apt**", "**dnf**", "**zypper**", "**Docker**",
+                                        "**Go**", "**Download a binary**")]
+        self.assertEqual(order, sorted(order))
+        self.assertIn("docker run --rm farhansabbir/shint:latest telnet", md)
+        self.assertIn("go install github.com/dmartsapp/shint/v4@latest", md)
+        self.assertIn("curl.exe -fLo shint.exe https://github.com/o/r/releases/latest/download/shint.windows.amd64.exe", md)
+
+    def test_every_install_link_has_its_section(self):
+        page = open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "install.html")).read()
+        for _, _, managers, _, _ in D.LINUX_FAMILIES:
+            for _, url in managers:
+                self.assertIn('id="%s"' % url.split("#")[1], page)
+
+    def test_every_icon_it_names_exists(self):
+        import re
+        for src in re.findall(r'<img src="([^"]+)"', D.readme()):
+            self.assertTrue(os.path.exists(os.path.join(os.path.dirname(__file__), "..", "..", src)), src)
 
     def test_cli(self):
         import contextlib
