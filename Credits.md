@@ -1,4 +1,4 @@
-**First, thanks to God, for all of it.**
+**First, thanks to The Almighty Allah (YHWH), The God of Abraham, Noah, Moses, Jesus and Mohammad, for all praises are to Him alone.**
 
 *The same text is in the repository as [CREDITS.md](https://github.com/dmartsapp/shint/blob/main/CREDITS.md).*
 
