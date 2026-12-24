@@ -945,6 +945,28 @@ func init() {
 		c.Flags().StringVar(&sourceIface, "interface", "", "Send the checks from this interface (en0, eth0, \"Ethernet 2\") or this address of the machine; names are still looked up as usual")
 	}
 
+	// The shared switches each command delivers (main_shared.go): its help
+	// shows those alone. telnet only connects - it sends no --payload - and
+	// web's -P/--payload is its own.
+	for _, c := range []*cobra.Command{telnetCmd, webCmd, tlsCmd, nmapCmd, rdnsCmd, dnsCmd, ntpCmd} {
+		delivers(c, checkSwitches...)
+	}
+	for _, c := range []*cobra.Command{pingCmd, udpCmd} {
+		delivers(c, append(checkSwitches, "payload")...)
+	}
+	// wol broadcasts to an address it is given: it looks up no name, so has
+	// nothing for --verbose, and is IPv4 only (-6 is refused, -4 changes nothing).
+	delivers(wolCmd, "count", "timeout", "delay", "throttle", "json")
+	delivers(cidrCmd, "json")
+	delivers(ipCmd, "json", "ipv4", "ipv6") // and ip route, ip arp
+	// --count, --bind and --echo are listen's own, for every listener;
+	// --timeout is the idle timeout of a connection, so listen udp has no use
+	// for it, and the HTTP listener answers with its own body, not an echo.
+	delivers(listenCmd, "json", "timeout", "count", "bind", "echo")
+	delivers(listenTCPCmd, "json", "timeout", "count", "bind", "echo")
+	delivers(listenHTTPCmd, "json", "timeout", "count", "bind")
+	delivers(listenUDPCmd, "json", "count", "bind", "echo")
+
 	rootCmd.SetVersionTemplate(`{{printf "%s\n" .Version}}`)
 	rootCmd.Version = versionLine()
 }
@@ -964,11 +986,16 @@ func main() {
 	// the commands above, since cobra skips it while the root has none - lets it treat
 	// an argument it does not know as a mistake, like listen.
 	rootCmd.InitDefaultCompletionCmd()
+	rootCmd.InitDefaultHelpCmd()
 	for _, c := range rootCmd.Commands() {
 		if c.Name() == "completion" {
 			c.Run = unknownSubcommand
 		}
+		if c.Name() == "completion" || c.Name() == "help" {
+			delivers(c) // none of the shared switches; completion's own take its declaration
+		}
 	}
+	hideUndelivered(os.Args[1:])
 	// cobra has already printed the error (and usage help) to stderr. Every
 	// error Execute returns is a usage error - the Run functions never return
 	// one; they report through usage() and finish() instead.

@@ -64,6 +64,18 @@ func isDevice(path string) bool {
 	return err == nil && info.Mode()&os.ModeDevice != 0
 }
 
+// AllDevices reports whether every one of targets - at least one - is a raw
+// device, as a run would take it: nothing is written then, and no files are
+// made, so --write, --mix, --smallfiles and --keep have nothing to do.
+func AllDevices(targets []string) bool {
+	for _, path := range targets {
+		if !isDevice(path) {
+			return false
+		}
+	}
+	return len(targets) > 0
+}
+
 // prepare opens one directory or device for measuring, and prints its start
 // line; nil when it cannot be used, said in an ERROR line.
 func (r *run) prepare(path string) *target {

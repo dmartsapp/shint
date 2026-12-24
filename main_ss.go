@@ -64,6 +64,7 @@ It reads the operating system's socket tables and sends nothing. It needs no pri
 }
 
 func init() {
+	delivers(ssCmd, "json", "ipv4", "ipv6")
 	ssCmd.Flags().BoolVarP(&ssTCP, "tcp", "t", false, "List only TCP sockets")
 	ssCmd.Flags().BoolVarP(&ssUDP, "udp", "u", false, "List only UDP sockets")
 	ssCmd.Flags().BoolVarP(&ssListening, "listening", "l", false, "List only listening sockets: TCP in LISTEN, UDP with no peer")

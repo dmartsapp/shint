@@ -273,12 +273,7 @@ func Run(ctx context.Context, o Options, jsonoutput *bool) (ok bool) {
 // is not ignored.
 func ignored(o Options) []string {
 	out := append([]string(nil), o.Ignored...)
-	if o.Keep && !o.SmallFiles && len(o.Targets) > 0 {
-		for _, path := range o.Targets {
-			if !isDevice(path) {
-				return out
-			}
-		}
+	if o.Keep && !o.SmallFiles && AllDevices(o.Targets) {
 		out = append(out, "--keep")
 	}
 	return out

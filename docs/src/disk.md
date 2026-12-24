@@ -45,7 +45,7 @@ shint disk <directory> [directory]... --smallfiles [--size SIZE] [--seq|--rand] 
 
 With no direction flag, a directory is written and then read (two phases); `--read --write` does the same. A device is read.
 
-Of the [shared flags](usage.md#flags-shared-by-every-command), only `--json` applies: `disk` does not resolve names, repeat, or wait on a network.
+Of the [shared flags](usage.md#flags-shared-by-every-command), only `--json` applies: `disk` does not resolve names, repeat, or wait on a network. `shint disk --help` lists only it; with only devices as targets (`shint disk /dev/sdb --help`), it leaves out `--write`, `--mix`, `--smallfiles` and `--keep` too, since a device is only read.
 
 From v4.7.0, a shared flag you give anyway is named instead of ignored without a word ([#151](https://github.com/dmartsapp/shint/issues/151)): the first `start` line ends with `ignored=` and the flags, in their long form, and `--json` has them as `"params_ignored"`. `--keep` with only devices is named the same way, since a device has no files to keep. Only flags set on the command line count, even at their default value; the exit status does not change.
 

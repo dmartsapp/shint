@@ -49,7 +49,7 @@ The numbers are shint's own - each read or write timed from the call to its retu
 		}
 		o := disk.Options{Targets: args, Sequential: diskSeq, Read: diskRead, Write: diskWrite, Mix: -1,
 			Jobs: diskJobs, Rate: diskRate, SmallFiles: diskSmall, Duration: time.Duration(diskDuration) * time.Second, Keep: diskKeep,
-			Ignored: ignoredFlags(cmd, "json")}
+			Ignored: ignoredFlags(cmd)}
 		if cmd.Flags().Changed("mix") {
 			o.Mix = diskMix
 			if diskMix < 0 {
@@ -107,6 +107,19 @@ The numbers are shint's own - each read or write timed from the call to its retu
 }
 
 func init() {
+	delivers(diskCmd, "json")
+	// With only devices to measure, nothing is written and no files are made:
+	// help leaves out the switches for that, as it leaves out the shared ones
+	// disk does not deliver. Typed anyway, --write and --mix are refused and
+	// --keep is named as ignored, as before.
+	diskCmd.SetHelpFunc(func(cmd *cobra.Command, args []string) {
+		if disk.AllDevices(cmd.Flags().Args()) {
+			for _, name := range []string{"write", "mix", "smallfiles", "keep"} {
+				cmd.Flags().Lookup(name).Hidden = true
+			}
+		}
+		cmd.Parent().HelpFunc()(cmd, args)
+	})
 	diskCmd.Flags().BoolVar(&diskSeq, "seq", false, "Sequential I/O: each job works through its part from start to end, over and over (1M blocks by default)")
 	diskCmd.Flags().BoolVar(&diskRand, "rand", false, "Random I/O, at block-aligned offsets anywhere in the working set (the default; 4K blocks by default)")
 	diskCmd.Flags().BoolVar(&diskRead, "read", false, "Only read (a directory's files are filled first, unmeasured); a device is always only read")

@@ -131,6 +131,10 @@ Anyone who can reach the port can run a test, so it has limits, and refuses a te
 }
 
 func init() {
+	// speed runs for --duration, its own; listen speed has no idle timeout and
+	// sends test data, not an echo.
+	delivers(speedCmd, "json", "ipv4", "ipv6", "verbose")
+	delivers(listenSpeedCmd, "json", "count", "bind")
 	speedCmd.Flags().BoolVarP(&speedReverse, "reverse", "R", false, "The far machine sends and this one receives")
 	speedCmd.Flags().BoolVar(&speedBidir, "bidir", false, "Both directions at once, each on its own connections")
 	speedCmd.Flags().BoolVarP(&speedUDP, "udp", "u", false, "UDP datagrams at --bitrate instead of TCP: what arrived, loss, order and jitter")

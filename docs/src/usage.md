@@ -74,6 +74,21 @@ These are defined once, so they mean the same thing everywhere they apply:
 | `-6`, `--ipv6` | off | Resolve and check **IPv6 addresses only**. |
 | `--verbose` | off | Print extra diagnostic lines about internal steps (a name resolving, ...) as they happen. See [Verbose](#verbose) below. |
 
+Not every command has a use for each of them, and from v4.7.0 a command's `--help` - and shell completion - lists only the shared flags it uses ([#151](https://github.com/dmartsapp/shint/issues/151)):
+
+| Command | Shared flags it uses |
+|---|---|
+| `telnet`, `web`, `tls`, `nmap`, `rdns`, `dns`, `ntp` | `--count`, `--timeout`, `--delay`, `--throttle`, `--json`, `-4`, `-6`, `--verbose` |
+| `ping`, `udp` | the same, and `--payload` |
+| `wol` | `--count`, `--timeout`, `--delay`, `--throttle`, `--json` (IPv4 only, and it looks up no name) |
+| `speed` | `--json`, `-4`, `-6`, `--verbose` |
+| `ip`, `ip route`, `ip arp`, `ss` | `--json`, `-4`, `-6` |
+| `cidr`, `disk` | `--json` |
+| `listen tcp`, `listen http` | `--json`, `--timeout` (and listen's own `--count`, `--bind`; `--echo` for tcp) |
+| `listen udp`, `listen speed` | `--json` (and listen's own `--count`, `--bind`; `--echo` for udp) |
+
+A flag a command does not use is still accepted, so a script that passes the same flags to every command keeps working. `disk` names one given anyway on its first line and in `--json` (`params_ignored`); the other commands will follow.
+
 :::note A value that is not a wait is refused
 `--timeout` and `--delay` become a duration in nanoseconds, which silently overflows above about 292 years: `--timeout 10000000000` used to turn into a check that "timed out" at once. A day is far more than any check waits, so anything outside the ranges above - and a negative `--delay` or `--count` - is a [usage error](#exit-status): exit `2`, one line on stderr saying what the range is, nothing run.
 :::
