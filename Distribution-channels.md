@@ -40,7 +40,7 @@ echo "install.sh:    $(curl -fsSL https://shint.dmarts.app/install.sh | sh -s --
 echo "winget:        $(gh pr list --repo microsoft/winget-pkgs --search "dmartsapp.shint $V" --state all --json number,state -q '.[] | "#\(.number) \(.state)"')"
 ```
 
-Each line should show the release: 56 assets (from v4.6.0), `download/v$V`, `Version: $V`, `ver="$V"`, `"v$V"`, `200`, `"Version":"v$V"` (the Go proxy can take a few minutes), an `installing ...` line once `make release` has moved `main`, and a winget pull request, open or merged.
+Each line should show the release: 58 assets (from v4.6.0: with the assurance report), `download/v$V`, `Version: $V`, `ver="$V"`, `"v$V"`, `200`, `"Version":"v$V"` (the Go proxy can take a few minutes), an `installing ...` line once `make release` has moved `main`, and a winget pull request, open or merged.
 
 Then, for each official BSD channel whose port is in, send the update (below), and add the release's row to [Supported versions](Supported-versions).
 
