@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-23 23:53:11 CST
+Showing nodes accounting for 84.77MB, 98.83% of 85.77MB total
+Showing top 30 nodes out of 128
+      flat  flat%   sum%        cum   cum%
+   29.05MB 33.87% 33.87%    29.05MB 33.87%  runtime.mallocgc
+   12.70MB 14.80% 48.67%    12.70MB 14.80%  runtime/pprof.StartCPUProfile
+    6.50MB  7.58% 56.25%     6.50MB  7.58%  internal/bytealg.MakeNoZero
+    5.12MB  5.97% 62.22%     6.83MB  7.96%  compress/flate.NewWriter
+    4.03MB  4.70% 66.93%     4.03MB  4.70%  compress/flate.(*fastGen).addBlock
+       4MB  4.66% 71.59%        4MB  4.66%  compress/gzip.NewWriterLevel
+    2.51MB  2.93% 74.52%     2.51MB  2.93%  bufio.NewReaderSize (inline)
+    2.06MB  2.41% 76.92%     2.06MB  2.41%  net/http.init.func2
+       2MB  2.33% 79.25%        2MB  2.33%  context.(*cancelCtx).Done
+       2MB  2.33% 81.59%        3MB  3.50%  net.(*netFD).connect
+    1.71MB  1.99% 83.58%     1.71MB  1.99%  compress/flate.newFastEnc (inline)
+    1.51MB  1.76% 85.33%     1.51MB  1.76%  bufio.NewWriterSize (inline)
+    1.01MB  1.17% 86.51%     2.51MB  2.92%  github.com/dmartsapp/go-net/web.(*Checker).Run.func1 (inline)
+       1MB  1.17% 87.67%        1MB  1.17%  main.interruptContext.func1
+       1MB  1.17% 88.84%     9.52MB 11.09%  net/http.(*Transport).dialConn
+       1MB  1.17% 90.00%        1MB  1.17%  syscall.anyToSockaddr
+       1MB  1.17% 91.17%        1MB  1.17%  os/signal.NotifyContext
+    0.56MB  0.65% 91.82%     3.06MB  3.57%  github.com/dmartsapp/go-net/web.(*Checker).Run
+    0.52MB   0.6% 92.42%     0.52MB   0.6%  regexp.(*bitState).reset
+    0.50MB  0.58% 93.00%     0.50MB  0.58%  runtime/pprof.(*profileBuilder).emitLocation
+    0.50MB  0.58% 93.59%     0.50MB  0.58%  net/textproto.MIMEHeader.Set
+    0.50MB  0.58% 94.17%     0.50MB  0.58%  net/http.send.func1
+    0.50MB  0.58% 94.75%     0.50MB  0.58%  fmt.Sprintf
+    0.50MB  0.58% 95.34%     0.50MB  0.58%  net/http.newTransferWriter
+    0.50MB  0.58% 95.92%     0.50MB  0.58%  net/url.(*URL).Clone
+    0.50MB  0.58% 96.50%     0.50MB  0.58%  net/url.parse
+    0.50MB  0.58% 97.09%     0.50MB  0.58%  github.com/dmartsapp/go-net/web.(*attempt).trace.func1
+    0.50MB  0.58% 97.67%        1MB  1.17%  runtime/pprof.(*profileBuilder).appendLocsForStack
+    0.50MB  0.58% 98.25%     0.50MB  0.58%  context.WithValue
+    0.50MB  0.58% 98.83%     0.50MB  0.58%  net.(*Resolver).internetAddrList.func1

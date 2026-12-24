@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-23 23:53:27 CST
+Duration: 4.14s, Total samples = 400ms ( 9.66%)
+Showing nodes accounting for 400ms, 100% of 400ms total
+Showing top 30 nodes out of 134
+      flat  flat%   sum%        cum   cum%
+     150ms 37.50% 37.50%      150ms 37.50%  syscall.rawsyscalln
+     130ms 32.50% 70.00%      130ms 32.50%  runtime.kevent
+      50ms 12.50% 82.50%       50ms 12.50%  runtime.pthread_cond_wait
+      30ms  7.50% 90.00%       30ms  7.50%  runtime.pthread_cond_signal
+      10ms  2.50% 92.50%       10ms  2.50%  internal/runtime/atomic.(*UnsafePointer).StoreNoWB
+      10ms  2.50% 95.00%       10ms  2.50%  runtime.(*itabTableType).find
+      10ms  2.50% 97.50%      170ms 42.50%  runtime.findRunnable
+      10ms  2.50%   100%       10ms  2.50%  runtime.tryDeferToSpanScan
+         0     0%   100%       10ms  2.50%  _.goready.func1
+         0     0%   100%       40ms 10.00%  bufio.(*Writer).Flush
+         0     0%   100%       10ms  2.50%  fmt.(*pp).doPrint
+         0     0%   100%       10ms  2.50%  fmt.(*pp).handleMethods
+         0     0%   100%       10ms  2.50%  fmt.(*pp).printArg
+         0     0%   100%       30ms  7.50%  fmt.Fprintln
+         0     0%   100%       30ms  7.50%  fmt.Println (inline)
+         0     0%   100%       10ms  2.50%  fmt.Sprint
+         0     0%   100%       10ms  2.50%  github.com/dmartsapp/shint/v4/lib.Fields
+         0     0%   100%       60ms 15.00%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.(*Conn).Close
+         0     0%   100%       60ms 15.00%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.(*Conn).Close.func1
+         0     0%   100%       40ms 10.00%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.(*Conn).Write
+         0     0%   100%       70ms 17.50%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.Listener.Accept
+         0     0%   100%       10ms  2.50%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP
+         0     0%   100%       30ms  7.50%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func2
+         0     0%   100%       20ms  5.00%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func3
+         0     0%   100%       30ms  7.50%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func4.1
+         0     0%   100%       70ms 17.50%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func5
+         0     0%   100%       10ms  2.50%  github.com/spf13/cobra.(*Command).Execute
+         0     0%   100%       10ms  2.50%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%       10ms  2.50%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100%       20ms  5.00%  internal/poll.(*FD).Accept

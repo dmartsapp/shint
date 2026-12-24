@@ -1,0 +1,37 @@
+File: lib-handlers-web.test
+Type: cpu
+Time: 2026-12-23 23:52:20 CST
+Duration: 7.29s, Total samples = 930ms (12.75%)
+Showing nodes accounting for 930ms, 100% of 930ms total
+Showing top 30 nodes out of 258
+      flat  flat%   sum%        cum   cum%
+     230ms 24.73% 24.73%      230ms 24.73%  syscall.rawsyscalln
+     140ms 15.05% 39.78%      190ms 20.43%  encoding/json/internal/jsonwire.ConsumeStringResumable
+      90ms  9.68% 49.46%       90ms  9.68%  runtime.madvise
+      90ms  9.68% 59.14%       90ms  9.68%  runtime.usleep
+      80ms  8.60% 67.74%       80ms  8.60%  runtime.memmove
+      70ms  7.53% 75.27%      110ms 11.83%  encoding/json/internal/jsonwire.appendEscapedUTF16 (inline)
+      30ms  3.23% 78.49%      150ms 16.13%  encoding/json/internal/jsonwire.AppendQuote
+      30ms  3.23% 81.72%       30ms  3.23%  encoding/json/internal/jsonwire.parseHexUint16 (inline)
+      30ms  3.23% 84.95%       30ms  3.23%  runtime.pthread_cond_wait
+      20ms  2.15% 87.10%       20ms  2.15%  encoding/json/internal/jsonwire.ConsumeSimpleString
+      20ms  2.15% 89.25%       20ms  2.15%  runtime.memclrNoHeapPointers
+      20ms  2.15% 91.40%       20ms  2.15%  runtime.pthread_cond_signal
+      10ms  1.08% 92.47%       10ms  1.08%  crypto/tls.(*encryptedExtensionsMsg).marshal.func1
+      10ms  1.08% 93.55%       10ms  1.08%  crypto/x509/internal/macos.syscall
+      10ms  1.08% 94.62%       10ms  1.08%  encoding/json/internal/jsonwire.ConsumeStringResumable.func1 (inline)
+      10ms  1.08% 95.70%      120ms 12.90%  encoding/json/internal/jsonwire.appendEscapedASCII
+      10ms  1.08% 96.77%       10ms  1.08%  internal/runtime/atomic.(*UnsafePointer).Load
+      10ms  1.08% 97.85%       10ms  1.08%  runtime.asyncPreempt
+      10ms  1.08% 98.92%       10ms  1.08%  runtime.mmap
+      10ms  1.08%   100%       10ms  1.08%  runtime.pthread_kill
+         0     0%   100%       20ms  2.15%  _.goready.func1
+         0     0%   100%       20ms  2.15%  bufio.(*Reader).Read
+         0     0%   100%       10ms  1.08%  bufio.(*Writer).Flush
+         0     0%   100%       40ms  4.30%  bufio.(*Writer).Write
+         0     0%   100%       50ms  5.38%  bytes.(*Buffer).ReadFrom
+         0     0%   100%       10ms  1.08%  bytes.Clone
+         0     0%   100%       30ms  3.23%  crypto/tls.(*Conn).HandshakeContext
+         0     0%   100%       20ms  2.15%  crypto/tls.(*Conn).clientHandshake
+         0     0%   100%       30ms  3.23%  crypto/tls.(*Conn).handshakeContext
+         0     0%   100%       10ms  1.08%  crypto/tls.(*Conn).serverHandshake

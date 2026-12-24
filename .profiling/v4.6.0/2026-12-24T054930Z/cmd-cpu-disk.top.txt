@@ -1,0 +1,38 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-23 23:53:31 CST
+Duration: 21.64s, Total samples = 3.04s (14.05%)
+Showing nodes accounting for 3.02s, 99.34% of 3.04s total
+Dropped 24 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 46
+      flat  flat%   sum%        cum   cum%
+     2.88s 94.74% 94.74%      2.88s 94.74%  syscall.rawsyscalln
+     0.10s  3.29% 98.03%      0.10s  3.29%  runtime.pthread_cond_signal
+     0.04s  1.32% 99.34%      0.04s  1.32%  internal/byteorder.LEPutUint64 (inline)
+         0     0% 99.34%      0.03s  0.99%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).cleanup
+         0     0% 99.34%      0.06s  1.97%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fill
+         0     0% 99.34%      0.06s  1.97%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).fillAll.func1
+         0     0% 99.34%      0.03s  0.99%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).measure
+         0     0% 99.34%      0.03s  0.99%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).measure.func1
+         0     0% 99.34%      2.79s 91.78%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*run).phase.func1
+         0     0% 99.34%      2.79s 91.78%  github.com/dmartsapp/shint/v4/lib/handlers/disk.(*worker).io
+         0     0% 99.34%      0.07s  2.30%  github.com/dmartsapp/shint/v4/lib/handlers/disk.Run
+         0     0% 99.34%      0.04s  1.32%  github.com/dmartsapp/shint/v4/lib/handlers/disk.newPool
+         0     0% 99.34%      0.07s  2.30%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0% 99.34%      0.07s  2.30%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0% 99.34%      0.07s  2.30%  github.com/spf13/cobra.(*Command).execute
+         0     0% 99.34%      1.24s 40.79%  internal/poll.(*FD).Pread
+         0     0% 99.34%      1.24s 40.79%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 99.34%      1.61s 52.96%  internal/poll.(*FD).Pwrite
+         0     0% 99.34%      1.24s 40.79%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 99.34%      0.07s  2.30%  main.init.func19
+         0     0% 99.34%      0.07s  2.30%  main.main
+         0     0% 99.34%      0.04s  1.32%  math/rand/v2.(*ChaCha8).Read
+         0     0% 99.34%      1.24s 40.79%  os.(*File).ReadAt
+         0     0% 99.34%      1.61s 52.96%  os.(*File).WriteAt
+         0     0% 99.34%      1.24s 40.79%  os.(*File).pread (inline)
+         0     0% 99.34%      1.61s 52.96%  os.(*File).pwrite (inline)
+         0     0% 99.34%      0.02s  0.66%  os.RemoveAll (inline)
+         0     0% 99.34%      0.02s  0.66%  os.ignoringEINTR (inline)
+         0     0% 99.34%      0.02s  0.66%  os.removeAll
+         0     0% 99.34%      0.02s  0.66%  os.removeAllFrom

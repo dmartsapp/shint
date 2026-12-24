@@ -1,0 +1,32 @@
+File: lib-tlsconf.test
+Type: alloc_space
+Time: 2026-12-23 23:53:04 CST
+Showing nodes accounting for 3376.89kB, 100% of 3376.89kB total
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 35.07% 35.07%  1184.27kB 35.07%  runtime/pprof.StartCPUProfile
+ 1025.05kB 30.35% 65.42%  1025.05kB 30.35%  runtime.mallocgc
+  655.29kB 19.41% 84.83%   655.29kB 19.41%  compress/flate.NewWriter (inline)
+  512.28kB 15.17%   100%   512.28kB 15.17%  testing.(*T).Run
+         0     0%   100%   655.29kB 19.41%  compress/gzip.(*Writer).Write
+         0     0%   100%  1696.55kB 50.24%  main.main
+         0     0%   100%   512.05kB 15.16%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 15.19%  runtime.allocm
+         0     0%   100%   512.05kB 15.16%  runtime.bgscavenge
+         0     0%   100%  1696.55kB 50.24%  runtime.main
+         0     0%   100%      513kB 15.19%  runtime.mstart
+         0     0%   100%      513kB 15.19%  runtime.mstart0
+         0     0%   100%      513kB 15.19%  runtime.mstart1
+         0     0%   100%      513kB 15.19%  runtime.newm
+         0     0%   100%  1025.05kB 30.35%  runtime.newobject
+         0     0%   100%      513kB 15.19%  runtime.resetspinning
+         0     0%   100%      513kB 15.19%  runtime.schedule
+         0     0%   100%      513kB 15.19%  runtime.startm
+         0     0%   100%      513kB 15.19%  runtime.wakep
+         0     0%   100%   655.29kB 19.41%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   655.29kB 19.41%  runtime/pprof.profileWriter
+         0     0%   100%  1696.55kB 50.24%  testing.(*M).Run
+         0     0%   100%  1184.27kB 35.07%  testing.(*M).before
+         0     0%   100%   512.28kB 15.17%  testing.runTests
+         0     0%   100%   512.28kB 15.17%  testing.runTests.func1
+         0     0%   100%   512.28kB 15.17%  testing.tRunner
+         0     0%   100%  1184.27kB 35.07%  testing/internal/testdeps.TestDeps.StartCPUProfile

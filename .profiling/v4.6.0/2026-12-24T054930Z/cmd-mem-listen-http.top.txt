@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-23 23:53:27 CST
+Showing nodes accounting for 75.71MB, 90.99% of 83.21MB total
+Showing top 30 nodes out of 152
+      flat  flat%   sum%        cum   cum%
+   15.52MB 18.65% 18.65%    15.52MB 18.65%  runtime.mallocgc
+   11.54MB 13.87% 32.52%    11.54MB 13.87%  runtime/pprof.StartCPUProfile
+       7MB  8.41% 40.93%        8MB  9.61%  net/textproto.(*Reader).ReadLine (inline)
+       6MB  7.21% 48.14%        6MB  7.21%  net.IP.String
+    5.50MB  6.61% 54.75%     5.50MB  6.61%  net.(*conn).Read
+    4.03MB  4.85% 59.60%     4.03MB  4.85%  compress/flate.(*fastGen).addBlock
+    3.50MB  4.21% 63.80%     3.50MB  4.21%  syscall.anyToSockaddr
+       2MB  2.40% 66.21%     3.50MB  4.21%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func3
+    1.92MB  2.31% 68.52%     3.59MB  4.31%  compress/flate.NewWriter
+    1.50MB  1.80% 70.32%     2.50MB  3.00%  github.com/dmartsapp/shint/v4/lib.Fields
+    1.50MB  1.80% 72.12%        2MB  2.40%  github.com/dmartsapp/shint/v4/lib.Escape
+    1.14MB  1.37% 73.49%     1.14MB  1.37%  compress/flate.newFastEnc (inline)
+       1MB  1.21% 74.70%        1MB  1.21%  bufio.NewReaderSize
+       1MB  1.20% 75.90%        1MB  1.20%  bufio.NewWriterSize
+       1MB  1.20% 77.10%        1MB  1.20%  net/textproto.readMIMEHeader
+       1MB  1.20% 78.30%       11MB 13.22%  net/http.readRequestLimit
+       1MB  1.20% 79.51%        1MB  1.20%  compress/gzip.NewWriterLevel
+       1MB  1.20% 80.71%        6MB  7.21%  github.com/dmartsapp/shint/v4/lib/handlers/internal/wire.Listener.Accept
+       1MB  1.20% 81.91%        2MB  2.40%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func4
+       1MB  1.20% 83.11%     5.50MB  6.61%  github.com/dmartsapp/shint/v4/lib/handlers/listen.HTTP.func2
+       1MB  1.20% 84.31%        1MB  1.20%  sync.NewCond (inline)
+       1MB  1.20% 85.51%        1MB  1.20%  net.sockaddrToTCP
+       1MB  1.20% 86.72%        1MB  1.20%  time.map.init.0
+    0.53MB  0.64% 87.36%     1.67MB  2.01%  compress/flate.(*compressor).init
+    0.52MB  0.62% 87.98%     0.52MB  0.62%  regexp.(*bitState).reset
+    0.50MB  0.61% 88.58%     0.50MB  0.61%  runtime/pprof.(*profMap).lookup
+    0.50MB   0.6% 89.18%     0.50MB   0.6%  sync.(*Pool).pinSlow
+    0.50MB   0.6% 89.78%        1MB  1.20%  runtime/pprof.(*profileBuilder).emitLocation
+    0.50MB   0.6% 90.39%     0.50MB   0.6%  net/textproto.MIMEHeader.Set (inline)
+    0.50MB   0.6% 90.99%     0.50MB   0.6%  github.com/spf13/pflag.NewFlagSet

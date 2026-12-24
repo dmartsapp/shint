@@ -1,0 +1,35 @@
+File: lib-handlers-ntp.test
+Type: cpu
+Time: 2026-12-23 23:52:38 CST
+Duration: 2.22s, Total samples = 20ms (  0.9%)
+Showing nodes accounting for 20ms, 100% of 20ms total
+      flat  flat%   sum%        cum   cum%
+      20ms   100%   100%       20ms   100%  syscall.rawsyscalln
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.Run
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestNTPHandlerInterruptedReportsHowFarItGot.func1
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.TestQueryNTPStopsWhenTheContextIsCancelled
+         0     0%   100%       20ms   100%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.queryNTP
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/handlers/ntp.queryNTP.func1
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 50.00%  github.com/dmartsapp/shint/v4/lib/internal/testutil.RunWithin
+         0     0%   100%       10ms 50.00%  internal/poll.(*FD).Close
+         0     0%   100%       10ms 50.00%  internal/poll.(*FD).decref
+         0     0%   100%       10ms 50.00%  internal/poll.(*FD).destroy
+         0     0%   100%       10ms 50.00%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       10ms 50.00%  net.(*Dialer).DialContext
+         0     0%   100%       10ms 50.00%  net.(*conn).Close
+         0     0%   100%       10ms 50.00%  net.(*netFD).Close
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialParallel
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialSerial
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialSingle
+         0     0%   100%       10ms 50.00%  net.(*sysDialer).dialUDP
+         0     0%   100%       10ms 50.00%  net.internetSocket
+         0     0%   100%       10ms 50.00%  net.socket
+         0     0%   100%       10ms 50.00%  net.sysSocket
+         0     0%   100%       10ms 50.00%  syscall.Close
+         0     0%   100%       10ms 50.00%  syscall.SetNonblock
+         0     0%   100%       10ms 50.00%  syscall.fcntl
+         0     0%   100%       20ms   100%  syscall.syscall
+         0     0%   100%       20ms   100%  syscall.syscalln
+         0     0%   100%       20ms   100%  testing.tRunner

@@ -1,0 +1,36 @@
+File: lib-handlers-listen.test
+Type: alloc_space
+Time: 2026-12-23 23:53:00 CST
+Showing nodes accounting for 20763.71kB, 100% of 20763.71kB total
+Showing top 30 nodes out of 80
+      flat  flat%   sum%        cum   cum%
+ 6166.28kB 29.70% 29.70%  8727.28kB 42.03%  github.com/dmartsapp/shint/v4/lib/handlers/internal/term.Preview
+ 4888.35kB 23.54% 53.24%  4888.35kB 23.54%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TestTCPListenerLogsABulkTransferAsAFewLines.func1
+    2561kB 12.33% 65.57%     2561kB 12.33%  strings.(*Builder).Write
+ 1184.27kB  5.70% 71.28%  1184.27kB  5.70%  runtime/pprof.StartCPUProfile
+ 1025.05kB  4.94% 76.21%  1025.05kB  4.94%  runtime.mallocgc
+ 1024.05kB  4.93% 81.15%  1024.05kB  4.93%  syscall.anyToSockaddr
+  688.56kB  3.32% 84.46%   688.56kB  3.32%  compress/flate.(*fastGen).addBlock
+  655.29kB  3.16% 87.62%  1167.92kB  5.62%  compress/flate.NewWriter (inline)
+  522.06kB  2.51% 90.13%   522.06kB  2.51%  bytes.(*Buffer).String
+  512.62kB  2.47% 92.60%   512.62kB  2.47%  compress/flate.newHuffmanEncoder (inline)
+  512.12kB  2.47% 95.07%   512.12kB  2.47%  internal/strconv.AppendUint
+  512.04kB  2.47% 97.53%   512.04kB  2.47%  net.(*TCPListener).Close
+  512.01kB  2.47%   100%   512.01kB  2.47%  github.com/dmartsapp/shint/v4/lib.Fields
+         0     0%   100%   688.56kB  3.32%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  3.32%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  3.32%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   512.62kB  2.47%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB  3.32%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   512.62kB  2.47%  compress/flate.newHuffmanBitWriter
+         0     0%   100%   688.56kB  3.32%  compress/gzip.(*Writer).Close
+         0     0%   100%  1167.92kB  5.62%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.12kB  2.47%  encoding/json.Marshal
+         0     0%   100%   512.12kB  2.47%  encoding/json/v2.Marshal
+         0     0%   100%   512.12kB  2.47%  encoding/json/v2.makeIntArshaler.func1
+         0     0%   100%   512.12kB  2.47%  encoding/json/v2.makeStructArshaler.func2
+         0     0%   100%   512.12kB  2.47%  encoding/json/v2.marshalEncode
+         0     0%   100%     2561kB 12.33%  fmt.Fprintf
+         0     0%   100%     2561kB 12.33%  github.com/dmartsapp/shint/v4/lib.Escape
+         0     0%   100%  1024.05kB  4.93%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TCP
+         0     0%   100%   512.04kB  2.47%  github.com/dmartsapp/shint/v4/lib/handlers/listen.TCP.func1

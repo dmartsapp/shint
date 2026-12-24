@@ -1,0 +1,36 @@
+File: lib-handlers-telnet.test
+Type: alloc_space
+Time: 2026-12-23 23:52:18 CST
+Showing nodes accounting for 8262.33kB, 100% of 8262.33kB total
+Showing top 30 nodes out of 76
+      flat  flat%   sum%        cum   cum%
+ 2563.06kB 31.02% 31.02%  2563.06kB 31.02%  runtime.mallocgc
+    1634kB 19.78% 50.80%     1634kB 19.78%  github.com/dmartsapp/go-net/telnet.(*Checker).Run
+ 1184.27kB 14.33% 65.13%  1184.27kB 14.33%  runtime/pprof.StartCPUProfile
+ 1024.03kB 12.39% 77.52%  1024.03kB 12.39%  syscall.anyToSockaddr
+  688.56kB  8.33% 85.86%   688.56kB  8.33%  compress/flate.(*fastGen).addBlock
+  655.29kB  7.93% 93.79%   655.29kB  7.93%  compress/flate.NewWriter (inline)
+  513.12kB  6.21%   100%   513.12kB  6.21%  encoding/json/v2.makeStructFields.func3
+         0     0%   100%   688.56kB  8.33%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  8.33%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  8.33%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  8.33%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  8.33%  compress/gzip.(*Writer).Close
+         0     0%   100%   655.29kB  7.93%  compress/gzip.(*Writer).Write
+         0     0%   100%   513.12kB  6.21%  encoding/json.Marshal (inline)
+         0     0%   100%   513.12kB  6.21%  encoding/json.MarshalIndent
+         0     0%   100%   513.12kB  6.21%  encoding/json/v2.Marshal
+         0     0%   100%   513.12kB  6.21%  encoding/json/v2.makeStructArshaler.func1
+         0     0%   100%   513.12kB  6.21%  encoding/json/v2.makeStructArshaler.func2
+         0     0%   100%   513.12kB  6.21%  encoding/json/v2.makeStructFields
+         0     0%   100%   513.12kB  6.21%  encoding/json/v2.marshalEncode
+         0     0%   100%  1024.03kB 12.39%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%  1024.03kB 12.39%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%  2147.12kB 25.99%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run
+         0     0%   100%   513.12kB  6.21%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.Run.func1
+         0     0%   100%   513.12kB  6.21%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerDelayIsFromTheEnd
+         0     0%   100%   513.12kB  6.21%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerDelayIsFromTheEnd.func1
+         0     0%   100%   544.67kB  6.59%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerInterruptedJSONIsOneCompleteDocument
+         0     0%   100%   544.67kB  6.59%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerInterruptedJSONIsOneCompleteDocument.func1
+         0     0%   100%   544.67kB  6.59%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerInterruptedReportsHowFarItGot
+         0     0%   100%   544.67kB  6.59%  github.com/dmartsapp/shint/v4/lib/handlers/telnet.TestTelnetHandlerInterruptedReportsHowFarItGot.func1

@@ -87,6 +87,7 @@ The open issues labelled `bug` when this page was last written - each release wr
 - [#141](https://github.com/dmartsapp/shint/issues/141): udp and dns on Windows: a closed UDP port reads as open|filtered
 - [#153](https://github.com/dmartsapp/shint/issues/153): ping: without an ICMP socket, it waits --delay between requests before saying so
 - [#155](https://github.com/dmartsapp/shint/issues/155): make check leaves temp folders behind
+- [#159](https://github.com/dmartsapp/shint/issues/159): web: take go-net web v0.3.2 - BytesSent could read 0 for a request that was sent
 <!-- end generated: bugs -->
 
 ## Quirks kept on purpose

@@ -1,0 +1,36 @@
+File: lib-handlers-ss.test
+Type: alloc_space
+Time: 2026-12-23 23:52:52 CST
+Showing nodes accounting for 5530.14kB, 100% of 5530.14kB total
+Showing top 30 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 21.41% 21.41%  1184.27kB 21.41%  runtime/pprof.StartCPUProfile
+ 1025.05kB 18.54% 39.95%  1025.05kB 18.54%  runtime.mallocgc
+  688.56kB 12.45% 52.40%   688.56kB 12.45%  compress/flate.(*fastGen).addBlock
+  583.01kB 10.54% 62.94%   583.01kB 10.54%  compress/flate.newFastEnc (inline)
+  512.56kB  9.27% 72.21%   512.56kB  9.27%  os.(*File).readdir
+  512.31kB  9.26% 81.48%   512.31kB  9.26%  github.com/dmartsapp/shint/v4/lib/handlers/ss.obTable
+  512.28kB  9.26% 90.74%   512.28kB  9.26%  testing.(*T).Run
+  512.09kB  9.26%   100%   512.09kB  9.26%  strings.Fields
+         0     0%   100%   688.56kB 12.45%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 12.45%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 12.45%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB 10.54%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB 12.45%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   583.01kB 10.54%  compress/flate.NewWriter (inline)
+         0     0%   100%   688.56kB 12.45%  compress/gzip.(*Writer).Close
+         0     0%   100%   583.01kB 10.54%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.31kB  9.26%  github.com/dmartsapp/shint/v4/lib/handlers/ss.FuzzParseOpenBSD
+         0     0%   100%   512.09kB  9.26%  github.com/dmartsapp/shint/v4/lib/handlers/ss.TestReadProcSocketsOwnSocketGone
+         0     0%   100%   512.09kB  9.26%  github.com/dmartsapp/shint/v4/lib/handlers/ss.parseProcNet
+         0     0%   100%   512.09kB  9.26%  github.com/dmartsapp/shint/v4/lib/handlers/ss.readProcSockets
+         0     0%   100%  1696.55kB 30.68%  main.main
+         0     0%   100%   512.56kB  9.27%  os.(*File).Readdirnames
+         0     0%   100%   512.56kB  9.27%  os.RemoveAll
+         0     0%   100%   512.56kB  9.27%  os.removeAll
+         0     0%   100%   512.56kB  9.27%  os.removeAllFrom
+         0     0%   100%   512.05kB  9.26%  runtime.(*scavengerState).init
+         0     0%   100%      513kB  9.28%  runtime.allocm
+         0     0%   100%   512.05kB  9.26%  runtime.bgscavenge
+         0     0%   100%  1696.55kB 30.68%  runtime.main
+         0     0%   100%      513kB  9.28%  runtime.mstart

@@ -1,0 +1,37 @@
+File: lib.test
+Type: cpu
+Time: 2026-12-23 23:53:03 CST
+Duration: 202.68ms, Total samples = 40ms (19.74%)
+Showing nodes accounting for 40ms, 100% of 40ms total
+Showing top 30 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+      10ms 25.00% 25.00%       10ms 25.00%  runtime.memclrNoHeapPointers
+      10ms 25.00% 50.00%       10ms 25.00%  runtime.pthread_cond_signal
+      10ms 25.00% 75.00%       10ms 25.00%  slices.partitionOrdered[go.shape.int]
+      10ms 25.00%   100%       10ms 25.00%  syscall.rawsyscalln
+         0     0%   100%       10ms 25.00%  _.goready.func1
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/go-net/iface.Find
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib.FuzzParsePorts.func1
+         0     0%   100%       20ms 50.00%  github.com/dmartsapp/shint/v4/lib.ParsePorts
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib.SetSourceInterface
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib.TestParsePorts
+         0     0%   100%       10ms 25.00%  github.com/dmartsapp/shint/v4/lib.TestSetSourceInterface
+         0     0%   100%       10ms 25.00%  internal/routebsd.FetchRIBMessages
+         0     0%   100%       10ms 25.00%  internal/routebsd.fetchRIB
+         0     0%   100%       10ms 25.00%  internal/runtime/maps.(*table).rehash
+         0     0%   100%       10ms 25.00%  internal/runtime/maps.(*table).reset
+         0     0%   100%       10ms 25.00%  internal/runtime/maps.(*table).split
+         0     0%   100%       10ms 25.00%  internal/runtime/maps.newGroups (inline)
+         0     0%   100%       10ms 25.00%  internal/runtime/maps.newTable
+         0     0%   100%       10ms 25.00%  internal/runtime/maps.newarray
+         0     0%   100%       10ms 25.00%  net.Interfaces
+         0     0%   100%       10ms 25.00%  net.interfaceMessages (inline)
+         0     0%   100%       10ms 25.00%  net.interfaceTable
+         0     0%   100%       10ms 25.00%  reflect.Value.Call
+         0     0%   100%       10ms 25.00%  reflect.Value.call
+         0     0%   100%       10ms 25.00%  runtime.mallocgc
+         0     0%   100%       10ms 25.00%  runtime.mallocgcSmallNoscan
+         0     0%   100%       10ms 25.00%  runtime.mapassign_fast64
+         0     0%   100%       10ms 25.00%  runtime.newarray
+         0     0%   100%       10ms 25.00%  runtime.notewakeup
+         0     0%   100%       10ms 25.00%  runtime.ready

@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-23 23:53:19 CST
+Showing nodes accounting for 101.55MB, 97.12% of 104.56MB total
+Dropped 19 nodes (cum <= 0.52MB)
+Showing top 30 nodes out of 76
+      flat  flat%   sum%        cum   cum%
+   35.06MB 33.53% 33.53%    35.06MB 33.53%  runtime.mallocgc
+   10.97MB 10.50% 44.02%    10.97MB 10.50%  runtime/pprof.StartCPUProfile
+    6.53MB  6.25% 50.27%     6.53MB  6.25%  context.(*cancelCtx).propagateCancel
+    6.50MB  6.22% 56.48%     6.50MB  6.22%  os.NewSyscallError (inline)
+       5MB  4.78% 61.27%        5MB  4.78%  net/netip.AddrPort.String
+    4.50MB  4.30% 65.57%     4.50MB  4.30%  net.newFD (inline)
+    3.50MB  3.35% 68.92%     8.03MB  7.68%  context.WithDeadlineCause
+    3.36MB  3.22% 72.13%     3.36MB  3.22%  compress/flate.(*fastGen).addBlock
+       3MB  2.87% 75.00%        3MB  2.87%  context.(*cancelCtx).Done
+       3MB  2.87% 77.87%        3MB  2.87%  time.newTimer
+       3MB  2.87% 80.74%        3MB  2.87%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+       3MB  2.87% 83.61%        3MB  2.87%  net.(*Resolver).internetAddrList.func1
+    2.56MB  2.45% 86.06%     3.62MB  3.47%  compress/flate.NewWriter (inline)
+    2.50MB  2.39% 88.45%    38.03MB 36.37%  net.(*Dialer).DialContext
+       2MB  1.91% 90.36%        2MB  1.91%  compress/gzip.NewWriterLevel
+    1.50MB  1.43% 91.80%     6.50MB  6.22%  context.AfterFunc
+    1.06MB  1.02% 92.82%     1.06MB  1.02%  compress/flate.(*compressor).init
+       1MB  0.96% 93.77%       20MB 19.13%  net.(*sysDialer).dialSingle
+       1MB  0.96% 94.73%        1MB  0.96%  net.ipToSockaddr
+    0.50MB  0.48% 95.21%        1MB  0.96%  os/signal.NotifyContext.func1
+    0.50MB  0.48% 95.69%        1MB  0.96%  net.(*Resolver).lookupIPAddr
+    0.50MB  0.48% 96.16%     8.53MB  8.16%  net.(*Dialer).dialCtx
+    0.50MB  0.48% 96.64%    13.50MB 12.91%  net.(*netFD).connect
+    0.50MB  0.48% 97.12%     3.50MB  3.35%  net.filterAddrList
+         0     0% 97.12%     3.36MB  3.22%  compress/flate.(*Writer).Close (inline)
+         0     0% 97.12%     3.36MB  3.22%  compress/flate.(*compressor).close
+         0     0% 97.12%     3.36MB  3.22%  compress/flate.(*compressor).deflateFast
+         0     0% 97.12%     3.36MB  3.22%  compress/flate.(*fastEncL1).encode
+         0     0% 97.12%     3.36MB  3.22%  compress/gzip.(*Writer).Close
+         0     0% 97.12%     3.62MB  3.47%  compress/gzip.(*Writer).Write

@@ -1,0 +1,36 @@
+File: lib-handlers-ip.test
+Type: alloc_space
+Time: 2026-12-23 23:52:51 CST
+Showing nodes accounting for 3816.37kB, 100% of 3816.37kB total
+Showing top 30 nodes out of 40
+      flat  flat%   sum%        cum   cum%
+ 1184.27kB 31.03% 31.03%  1184.27kB 31.03%  runtime/pprof.StartCPUProfile
+ 1025.05kB 26.86% 57.89%  1025.05kB 26.86%  runtime.mallocgc
+  583.01kB 15.28% 73.17%   583.01kB 15.28%  compress/flate.newFastEnc (inline)
+  512.02kB 13.42% 86.58%   512.02kB 13.42%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+  512.02kB 13.42%   100%   512.02kB 13.42%  internal/routebsd.parseKernelLinkAddr
+         0     0%   100%   583.01kB 15.28%  compress/flate.(*compressor).init
+         0     0%   100%   583.01kB 15.28%  compress/flate.NewWriter (inline)
+         0     0%   100%   583.01kB 15.28%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.02kB 13.42%  github.com/dmartsapp/shint/v4/lib/handlers/ip.Interfaces
+         0     0%   100%   512.02kB 13.42%  github.com/dmartsapp/shint/v4/lib/handlers/ip.TestIPRealInterfaces
+         0     0%   100%   512.02kB 13.42%  github.com/dmartsapp/shint/v4/lib/handlers/ip.TestIPRealInterfaces.func1
+         0     0%   100%   512.02kB 13.42%  github.com/dmartsapp/shint/v4/lib/handlers/ip.init.func1
+         0     0%   100%   512.02kB 13.42%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%   512.02kB 13.42%  internal/routebsd.(*wireFormat).parseInterfaceMessage
+         0     0%   100%   512.02kB 13.42%  internal/routebsd.FetchRIBMessages
+         0     0%   100%   512.02kB 13.42%  internal/routebsd.parseLinkAddr
+         0     0%   100%   512.02kB 13.42%  internal/routebsd.parseRIB
+         0     0%   100%  1184.27kB 31.03%  main.main
+         0     0%   100%   512.02kB 13.42%  net.Interfaces
+         0     0%   100%   512.02kB 13.42%  net.interfaceMessages (inline)
+         0     0%   100%   512.02kB 13.42%  net.interfaceTable
+         0     0%   100%   512.05kB 13.42%  runtime.(*scavengerState).init
+         0     0%   100%      513kB 13.44%  runtime.allocm
+         0     0%   100%   512.05kB 13.42%  runtime.bgscavenge
+         0     0%   100%  1184.27kB 31.03%  runtime.main
+         0     0%   100%      513kB 13.44%  runtime.mstart
+         0     0%   100%      513kB 13.44%  runtime.mstart0
+         0     0%   100%      513kB 13.44%  runtime.mstart1
+         0     0%   100%      513kB 13.44%  runtime.newm
+         0     0%   100%  1025.05kB 26.86%  runtime.newobject

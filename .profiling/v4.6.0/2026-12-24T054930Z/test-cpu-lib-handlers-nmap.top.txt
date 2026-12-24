@@ -1,0 +1,37 @@
+File: lib-handlers-nmap.test
+Type: cpu
+Time: 2026-12-23 23:52:29 CST
+Duration: 4.54s, Total samples = 520ms (11.45%)
+Showing nodes accounting for 520ms, 100% of 520ms total
+Showing top 30 nodes out of 142
+      flat  flat%   sum%        cum   cum%
+     360ms 69.23% 69.23%      360ms 69.23%  syscall.rawsyscalln
+      70ms 13.46% 82.69%       70ms 13.46%  runtime.kevent
+      20ms  3.85% 86.54%       20ms  3.85%  runtime.madvise
+      10ms  1.92% 88.46%       10ms  1.92%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      10ms  1.92% 90.38%       10ms  1.92%  reflect.typedmemmove
+      10ms  1.92% 92.31%       10ms  1.92%  runtime.nanotime1
+      10ms  1.92% 94.23%       10ms  1.92%  runtime.pthread_cond_signal
+      10ms  1.92% 96.15%       10ms  1.92%  runtime.pthread_cond_wait
+      10ms  1.92% 98.08%       10ms  1.92%  runtime.scanObjectsSmall
+      10ms  1.92%   100%       10ms  1.92%  runtime.usleep
+         0     0%   100%       10ms  1.92%  bytes.(*Buffer).ReadFrom
+         0     0%   100%       10ms  1.92%  encoding/json.Unmarshal
+         0     0%   100%       10ms  1.92%  encoding/json/v2.Unmarshal
+         0     0%   100%       10ms  1.92%  encoding/json/v2.makeInterfaceArshaler.func2
+         0     0%   100%       10ms  1.92%  encoding/json/v2.makeMapArshaler.func3
+         0     0%   100%       10ms  1.92%  encoding/json/v2.makeSliceArshaler.func3
+         0     0%   100%       10ms  1.92%  encoding/json/v2.makeStructArshaler.func3
+         0     0%   100%       10ms  1.92%  encoding/json/v2.unmarshalDecode
+         0     0%   100%       10ms  1.92%  fmt.(*buffer).writeString (inline)
+         0     0%   100%       10ms  1.92%  fmt.(*fmt).fmtS
+         0     0%   100%       10ms  1.92%  fmt.(*fmt).padString
+         0     0%   100%       10ms  1.92%  fmt.(*pp).doPrintln
+         0     0%   100%       10ms  1.92%  fmt.(*pp).fmtString
+         0     0%   100%       10ms  1.92%  fmt.(*pp).printArg
+         0     0%   100%       20ms  3.85%  fmt.Fprintln
+         0     0%   100%       20ms  3.85%  fmt.Println (inline)
+         0     0%   100%      370ms 71.15%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      370ms 71.15%  github.com/dmartsapp/shint/v4/lib.IsPortUp
+         0     0%   100%       20ms  3.85%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run
+         0     0%   100%      380ms 73.08%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.Run.func6

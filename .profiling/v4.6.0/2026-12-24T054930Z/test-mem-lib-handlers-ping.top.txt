@@ -1,0 +1,36 @@
+File: lib-handlers-ping.test
+Type: alloc_space
+Time: 2026-12-23 23:52:19 CST
+Showing nodes accounting for 6218.03kB, 100% of 6218.03kB total
+Showing top 30 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+ 1537.10kB 24.72% 24.72%  1537.10kB 24.72%  runtime.mallocgc
+ 1184.27kB 19.05% 43.77%  1184.27kB 19.05%  runtime/pprof.StartCPUProfile
+  688.56kB 11.07% 54.84%   688.56kB 11.07%  compress/flate.(*fastGen).addBlock
+  655.29kB 10.54% 65.38%  1238.30kB 19.91%  compress/flate.NewWriter (inline)
+  583.01kB  9.38% 74.75%   583.01kB  9.38%  compress/flate.newFastEnc (inline)
+  544.67kB  8.76% 83.51%   544.67kB  8.76%  github.com/dmartsapp/go-net/ping.(*run).read
+  513.12kB  8.25% 91.77%   513.12kB  8.25%  encoding/json/v2.makeStructFields.func3
+     512kB  8.23%   100%      512kB  8.23%  os.newFile
+         0     0%   100%   688.56kB 11.07%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB 11.07%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB 11.07%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   583.01kB  9.38%  compress/flate.(*compressor).init
+         0     0%   100%   688.56kB 11.07%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB 11.07%  compress/gzip.(*Writer).Close
+         0     0%   100%  1238.30kB 19.91%  compress/gzip.(*Writer).Write
+         0     0%   100%   513.12kB  8.25%  encoding/json.Marshal (inline)
+         0     0%   100%   513.12kB  8.25%  encoding/json.MarshalIndent
+         0     0%   100%   513.12kB  8.25%  encoding/json/v2.Marshal
+         0     0%   100%   513.12kB  8.25%  encoding/json/v2.makeStructArshaler.func1
+         0     0%   100%   513.12kB  8.25%  encoding/json/v2.makeStructArshaler.func2
+         0     0%   100%   513.12kB  8.25%  encoding/json/v2.makeStructFields
+         0     0%   100%   513.12kB  8.25%  encoding/json/v2.marshalEncode
+         0     0%   100%   513.12kB  8.25%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%   513.12kB  8.25%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run.func1
+         0     0%   100%   513.12kB  8.25%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPJSONMode
+         0     0%   100%   513.12kB  8.25%  github.com/dmartsapp/shint/v4/lib/handlers/ping.TestHandleICMPJSONMode.func1
+         0     0%   100%   513.12kB  8.25%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%  1696.28kB 27.28%  main.main
+         0     0%   100%      512kB  8.23%  os.Create (inline)
+         0     0%   100%      512kB  8.23%  os.OpenFile

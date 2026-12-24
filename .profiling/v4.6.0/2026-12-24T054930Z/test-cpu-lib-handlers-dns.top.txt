@@ -1,0 +1,37 @@
+File: lib-handlers-dns.test
+Type: cpu
+Time: 2026-12-23 23:52:46 CST
+Duration: 3.13s, Total samples = 80ms ( 2.56%)
+Showing nodes accounting for 80ms, 100% of 80ms total
+Showing top 30 nodes out of 83
+      flat  flat%   sum%        cum   cum%
+      30ms 37.50% 37.50%       30ms 37.50%  syscall.rawsyscalln
+      10ms 12.50% 50.00%       10ms 12.50%  runtime.(*stkframe).getStackMap
+      10ms 12.50% 62.50%       10ms 12.50%  runtime.kevent
+      10ms 12.50% 75.00%       10ms 12.50%  runtime.pthread_cond_signal
+      10ms 12.50% 87.50%       10ms 12.50%  runtime.pthread_cond_wait
+      10ms 12.50%   100%       10ms 12.50%  runtime.typePointers.next
+         0     0%   100%       10ms 12.50%  bytes.(*Buffer).ReadFrom
+         0     0%   100%       10ms 12.50%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+         0     0%   100%       10ms 12.50%  github.com/dmartsapp/shint/v4/lib.LogWithTimestamp (inline)
+         0     0%   100%       10ms 12.50%  github.com/dmartsapp/shint/v4/lib/handlers/dns.PrintAuthoritative
+         0     0%   100%       10ms 12.50%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestDNSAnnouncesEDNSAndTheRecursionBit
+         0     0%   100%       10ms 12.50%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestPrintAuthoritativeAndItsTimeout
+         0     0%   100%       10ms 12.50%  github.com/dmartsapp/shint/v4/lib/handlers/dns.TestPrintAuthoritativeAndItsTimeout.func1
+         0     0%   100%       10ms 12.50%  github.com/dmartsapp/shint/v4/lib/handlers/dns.startFakeDNS
+         0     0%   100%       10ms 12.50%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout
+         0     0%   100%       10ms 12.50%  github.com/dmartsapp/shint/v4/lib/internal/testutil.CaptureStdout.func1
+         0     0%   100%       10ms 12.50%  internal/poll.(*FD).Read
+         0     0%   100%       10ms 12.50%  internal/poll.ignoringEINTRIO (inline)
+         0     0%   100%       10ms 12.50%  internal/syscall/unix.Getaddrinfo
+         0     0%   100%       10ms 12.50%  io.Copy (inline)
+         0     0%   100%       10ms 12.50%  io.copyBuffer
+         0     0%   100%       10ms 12.50%  net.(*ListenConfig).Listen
+         0     0%   100%       10ms 12.50%  net.(*netFD).listenStream
+         0     0%   100%       10ms 12.50%  net.(*sysListener).listenMPTCP
+         0     0%   100%       10ms 12.50%  net.(*sysListener).listenTCP (inline)
+         0     0%   100%       10ms 12.50%  net.(*sysListener).listenTCPProto
+         0     0%   100%       10ms 12.50%  net.Listen
+         0     0%   100%       10ms 12.50%  net._C_getaddrinfo (inline)
+         0     0%   100%       10ms 12.50%  net.cgoLookupHostIP
+         0     0%   100%       10ms 12.50%  net.cgoLookupIP.func1

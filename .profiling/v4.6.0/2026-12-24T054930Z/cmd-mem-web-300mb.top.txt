@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-23 23:53:14 CST
+Showing nodes accounting for 41519.15kB, 100% of 41519.15kB total
+Showing top 30 nodes out of 81
+      flat  flat%   sum%        cum   cum%
+14358.80kB 34.58% 34.58% 14358.80kB 34.58%  runtime.mallocgc
+11815.79kB 28.46% 63.04% 11815.79kB 28.46%  runtime/pprof.StartCPUProfile
+ 3931.76kB  9.47% 72.51%  7391.46kB 17.80%  compress/flate.NewWriter (inline)
+ 2915.03kB  7.02% 79.53%  2915.03kB  7.02%  compress/flate.newFastEnc (inline)
+ 2754.23kB  6.63% 86.17%  2754.23kB  6.63%  compress/flate.(*fastGen).addBlock
+ 1024.11kB  2.47% 88.63%  1024.11kB  2.47%  context.(*cancelCtx).Done
+  570.04kB  1.37% 90.01%   570.04kB  1.37%  github.com/dmartsapp/go-net/web.(*Checker).Run
+  544.67kB  1.31% 91.32%  3459.70kB  8.33%  compress/flate.(*compressor).init
+  528.17kB  1.27% 92.59%   528.17kB  1.27%  net/http.init.func2
+  516.01kB  1.24% 93.83%   516.01kB  1.24%  runtime/pprof.(*profMap).lookup
+  512.44kB  1.23% 95.07%   512.44kB  1.23%  runtime/pprof.(*profileBuilder).emitLocation
+  512.08kB  1.23% 96.30%   512.08kB  1.23%  compress/gzip.NewWriterLevel
+  512.01kB  1.23% 97.53%   512.01kB  1.23%  os/signal.Stop
+  512.01kB  1.23% 98.77%   512.01kB  1.23%  runtime/pprof.(*protobuf).varint
+  512.01kB  1.23%   100%   512.01kB  1.23%  time.loadTzinfoFromDirOrZip
+         0     0%   100%  2754.23kB  6.63%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  2754.23kB  6.63%  compress/flate.(*compressor).close
+         0     0%   100%  2754.23kB  6.63%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  2754.23kB  6.63%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  2754.23kB  6.63%  compress/gzip.(*Writer).Close
+         0     0%   100%  7391.46kB 17.80%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.01kB  1.23%  github.com/dmartsapp/shint/v4/lib.LogWithLevel
+         0     0%   100%   512.01kB  1.23%  github.com/dmartsapp/shint/v4/lib.LogWithTimestamp (inline)
+         0     0%   100%  1082.05kB  2.61%  github.com/dmartsapp/shint/v4/lib/handlers/web.Run
+         0     0%   100%  1594.06kB  3.84%  github.com/spf13/cobra.(*Command).Execute (inline)
+         0     0%   100%  1594.06kB  3.84%  github.com/spf13/cobra.(*Command).ExecuteC
+         0     0%   100%  1594.06kB  3.84%  github.com/spf13/cobra.(*Command).execute
+         0     0%   100% 11815.79kB 28.46%  main.init.4
+         0     0%   100%  1594.06kB  3.84%  main.init.func3
+         0     0%   100%  1594.06kB  3.84%  main.main

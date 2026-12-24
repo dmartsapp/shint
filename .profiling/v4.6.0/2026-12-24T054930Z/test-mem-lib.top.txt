@@ -1,0 +1,36 @@
+File: lib.test
+Type: alloc_space
+Time: 2026-12-23 23:53:03 CST
+Showing nodes accounting for 22164.71kB, 100% of 22164.71kB total
+Showing top 30 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+16432.51kB 74.14% 74.14% 16432.51kB 74.14%  github.com/dmartsapp/shint/v4/lib.ParsePorts
+ 1184.27kB  5.34% 79.48%  1184.27kB  5.34%  runtime/pprof.StartCPUProfile
+ 1025.05kB  4.62% 84.11%  1537.05kB  6.93%  runtime.mallocgc
+ 1000.34kB  4.51% 88.62%  1000.34kB  4.51%  internal/bytealg.MakeNoZero
+  809.97kB  3.65% 92.27%   809.97kB  3.65%  github.com/dmartsapp/shint/v4/lib.PortRange (inline)
+  688.56kB  3.11% 95.38%   688.56kB  3.11%  compress/flate.(*fastGen).addBlock
+  512.01kB  2.31% 97.69%   512.01kB  2.31%  runtime.mallocgcSmallScanNoHeaderSC2
+  512.01kB  2.31%   100%   512.01kB  2.31%  runtime/pprof.(*protobuf).varint
+         0     0%   100%   688.56kB  3.11%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   688.56kB  3.11%  compress/flate.(*compressor).close
+         0     0%   100%   688.56kB  3.11%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   688.56kB  3.11%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   688.56kB  3.11%  compress/gzip.(*Writer).Close
+         0     0%   100%  9378.95kB 42.31%  github.com/dmartsapp/shint/v4/lib.FuzzParsePorts.func1
+         0     0%   100%  7053.57kB 31.82%  github.com/dmartsapp/shint/v4/lib.TestParsePorts
+         0     0%   100%  1000.34kB  4.51%  github.com/dmartsapp/shint/v4/lib.TestParsePortsRefuses
+         0     0%   100%   809.97kB  3.65%  github.com/dmartsapp/shint/v4/lib.TestPortsText
+         0     0%   100%  1184.27kB  5.34%  main.main
+         0     0%   100%  9378.95kB 42.31%  reflect.Value.Call
+         0     0%   100%  9378.95kB 42.31%  reflect.Value.call
+         0     0%   100%   512.05kB  2.31%  runtime.(*scavengerState).init
+         0     0%   100%   512.01kB  2.31%  runtime.(*scavengerState).sleep
+         0     0%   100%   512.01kB  2.31%  runtime.(*timer).maybeAdd
+         0     0%   100%   512.01kB  2.31%  runtime.(*timer).modify
+         0     0%   100%   512.01kB  2.31%  runtime.(*timer).reset (inline)
+         0     0%   100%   512.01kB  2.31%  runtime.(*timers).addHeap
+         0     0%   100%      513kB  2.31%  runtime.allocm
+         0     0%   100%  1024.05kB  4.62%  runtime.bgscavenge
+         0     0%   100%   512.01kB  2.31%  runtime.growslice
+         0     0%   100%  1184.27kB  5.34%  runtime.main

@@ -1,0 +1,37 @@
+File: shint-profiling
+Type: cpu
+Time: 2026-12-23 23:53:08 CST
+Duration: 2.03s, Total samples = 220ms (10.86%)
+Showing nodes accounting for 220ms, 100% of 220ms total
+Showing top 30 nodes out of 85
+      flat  flat%   sum%        cum   cum%
+     140ms 63.64% 63.64%      140ms 63.64%  syscall.rawsyscalln
+      30ms 13.64% 77.27%       30ms 13.64%  runtime.pthread_cond_signal
+      20ms  9.09% 86.36%       20ms  9.09%  runtime.pthread_cond_wait
+      10ms  4.55% 90.91%       10ms  4.55%  runtime.kevent
+      10ms  4.55% 95.45%       10ms  4.55%  runtime.stackpoolalloc
+      10ms  4.55%   100%       10ms  4.55%  runtime.usleep
+         0     0%   100%       10ms  4.55%  context.(*cancelCtx).propagateCancel
+         0     0%   100%       10ms  4.55%  context.WithDeadline (inline)
+         0     0%   100%       10ms  4.55%  context.WithDeadlineCause
+         0     0%   100%      170ms 77.27%  github.com/dmartsapp/go-net/telnet.(*Checker).Check
+         0     0%   100%      170ms 77.27%  github.com/dmartsapp/go-net/telnet.(*Checker).Run.func3
+         0     0%   100%       40ms 18.18%  internal/poll.(*FD).Close
+         0     0%   100%       10ms  4.55%  internal/poll.(*FD).Init
+         0     0%   100%       50ms 22.73%  internal/poll.(*FD).SetsockoptInt
+         0     0%   100%       40ms 18.18%  internal/poll.(*FD).decref
+         0     0%   100%       40ms 18.18%  internal/poll.(*FD).destroy
+         0     0%   100%       40ms 18.18%  internal/poll.(*SysFile).destroy (inline)
+         0     0%   100%       10ms  4.55%  internal/poll.(*pollDesc).init
+         0     0%   100%       10ms  4.55%  internal/poll.runtime_pollOpen
+         0     0%   100%       10ms  4.55%  internal/sync.(*Mutex).Unlock (inline)
+         0     0%   100%       10ms  4.55%  internal/sync.(*Mutex).unlockSlow
+         0     0%   100%       10ms  4.55%  internal/sync.runtime_Semrelease
+         0     0%   100%      130ms 59.09%  net.(*Dialer).DialContext
+         0     0%   100%       10ms  4.55%  net.(*Dialer).dialCtx
+         0     0%   100%       30ms 13.64%  net.(*TCPConn).SetKeepAliveConfig
+         0     0%   100%       40ms 18.18%  net.(*conn).Close
+         0     0%   100%       40ms 18.18%  net.(*netFD).Close
+         0     0%   100%       40ms 18.18%  net.(*netFD).connect
+         0     0%   100%       40ms 18.18%  net.(*netFD).dial
+         0     0%   100%      120ms 54.55%  net.(*sysDialer).dialParallel

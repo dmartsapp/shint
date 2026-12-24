@@ -1,0 +1,36 @@
+File: shint-profiling
+Type: alloc_space
+Time: 2026-12-23 23:53:22 CST
+Showing nodes accounting for 38993kB, 100% of 38993kB total
+Showing top 30 nodes out of 66
+      flat  flat%   sum%        cum   cum%
+12306.30kB 31.56% 31.56% 12306.30kB 31.56%  runtime.mallocgc
+ 8868.58kB 22.74% 54.30%  8868.58kB 22.74%  runtime/pprof.StartCPUProfile
+ 3931.76kB 10.08% 64.39%  6770.11kB 17.36%  compress/flate.NewWriter (inline)
+ 2754.23kB  7.06% 71.45%  2754.23kB  7.06%  compress/flate.(*fastGen).addBlock
+ 1749.02kB  4.49% 75.94%  1749.02kB  4.49%  compress/flate.newFastEnc (inline)
+ 1536.23kB  3.94% 79.88%  1536.23kB  3.94%  compress/gzip.NewWriterLevel
+ 1536.16kB  3.94% 83.82%  2048.22kB  5.25%  os/signal.NotifyContext.func1
+ 1089.33kB  2.79% 86.61%  2838.35kB  7.28%  compress/flate.(*compressor).init
+ 1056.33kB  2.71% 89.32%  1056.33kB  2.71%  regexp.(*bitState).reset
+ 1024.02kB  2.63% 91.94%  1024.02kB  2.63%  os/signal.NotifyContext
+  544.67kB  1.40% 93.34%  1056.67kB  2.71%  github.com/dmartsapp/go-net/ping.(*Pinger).Run
+  544.67kB  1.40% 94.74%   544.67kB  1.40%  github.com/dmartsapp/go-net/ping.(*run).read
+  515.19kB  1.32% 96.06%   515.19kB  1.32%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.map.init.0
+  512.44kB  1.31% 97.37%   512.44kB  1.31%  golang.org/x/net/dns/dnsmessage.map.init.0
+  512.05kB  1.31% 98.69%   512.05kB  1.31%  context.(*cancelCtx).Done
+  512.01kB  1.31%   100%   512.01kB  1.31%  github.com/dmartsapp/shint/v4/lib.Fields
+         0     0%   100%  2754.23kB  7.06%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%  2754.23kB  7.06%  compress/flate.(*compressor).close
+         0     0%   100%  2754.23kB  7.06%  compress/flate.(*compressor).deflateFast
+         0     0%   100%  2754.23kB  7.06%  compress/flate.(*fastEncL1).encode
+         0     0%   100%  2754.23kB  7.06%  compress/gzip.(*Writer).Close
+         0     0%   100%  6770.11kB 17.36%  compress/gzip.(*Writer).Write
+         0     0%   100%   512.01kB  1.31%  github.com/dmartsapp/go-net/ping.(*run).finish (inline)
+         0     0%   100%   512.01kB  1.31%  github.com/dmartsapp/go-net/ping.(*run).loop
+         0     0%   100%   512.01kB  1.31%  github.com/dmartsapp/go-net/ping.(*run).match
+         0     0%   100%   515.19kB  1.32%  github.com/dmartsapp/shint/v4/lib/handlers/nmap.init
+         0     0%   100%  1056.67kB  2.71%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run
+         0     0%   100%   512.01kB  1.31%  github.com/dmartsapp/shint/v4/lib/handlers/ping.Run.func2
+         0     0%   100%   512.01kB  1.31%  github.com/dmartsapp/shint/v4/lib/handlers/ping.replyLine
+         0     0%   100%  3137.02kB  8.05%  github.com/spf13/cobra.(*Command).Execute
