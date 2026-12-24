@@ -136,7 +136,9 @@ if TABLES:
     add("M.arp-json", ["ip", "arp", "--json"], group="M ip", max=6,
         check=lambda r: None if all(set(s) <= {"family", "address", "mac", "interface", "state", "router", "gateway"} for s in json.loads(r["out"])["stats"]) else "a neighbour entry has a key it should not have")
 else:
-    add("M.route-not-supported", ["ip", "route"], rc=1, group="M ip", max=6, contains=["ip route is not supported on "])
+    # not offered here (#151): one line on stderr, exit 2, nothing run
+    add("M.route-not-offered", ["ip", "route"], rc=2, group="M ip", max=6, contains=["ip route is not in the "], absent=["[ip-route]"])
+    add("M.route-not-in-help", ["ip", "--help"], rc=0, group="M ip", max=6, absent=["  route ", "  arp "])
 
 # --interface (#69): the checks send from an interface or an address of this machine
 add("M.interface-address", ["telnet", "127.0.0.1", "{tcp_echo}", "--delay", "0", "--interface", "127.0.0.1"], rc=0, group="M ip", max=10,
@@ -171,7 +173,8 @@ for cid, args in [("argument", ["extra"]), ("both-families", ["-4", "-6"]), ("pi
                   ("ports-zero", ["--ports", "0"]), ("ports-empty", ["--ports", ""]), ("ports-bad-range", ["--ports", "1-x"]),
                   ("ports-backwards", ["--ports", "80-22"]), ("ports-injection", ["--ports", "22;id"]), ("ports-too-big", ["--ports", "65536"])]:
     ss(cid, args, rc=2)
-if not sys.platform.startswith("aix"):
+SS_HERE = sys.platform.startswith(("linux", "win32", "freebsd", "netbsd", "openbsd"))
+if SS_HERE:
     ss("help", ["--help"], rc=0, contains=["--listening", "--ports", "--pid", "--tcp", "--udp"])
 
 if sys.platform.startswith("linux"):
@@ -190,7 +193,9 @@ if sys.platform.startswith("linux"):
     ss("ignores-shared-flags", ["-l", "--count", "5", "--timeout", "1", "--delay", "3000"], rc=0)
 elif sys.platform.startswith("aix"):
     ss("not-in-the-aix-binary", [], rc=2)  # left out at build time: AIX has no unprivileged way to list sockets and their processes
-else:
-    ss("not-supported", [], rc=1, contains=["[ss] ERROR failed error=\"ss is not supported on "])
-    ss("not-supported-json", ["--json"], rc=1,
-       check=lambda r: None if "is not supported on" in json.loads(r["out"])["error"] and json.loads(r["out"])["stats"] == [] else "the JSON does not say why, or lists sockets")
+elif not SS_HERE:
+    # not offered here (#151): left out of the help, and typed anyway one line on stderr, exit 2
+    ss("not-offered", [], rc=2, contains=["ss is not in the "], absent=["[ss]"])
+    ss("not-offered-json", ["--json"], rc=2, contains=["ss is not in the "], check=lambda r: None if r["out"] == "" else "it printed something on stdout")
+    ss("not-offered-help", ["--help"], rc=2, contains=["ss is not in the "])
+    add("P.ss-not-in-help", ["--help"], rc=0, group="P ss", max=6, absent=["  ss  "])

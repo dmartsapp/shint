@@ -100,8 +100,8 @@ func TestEachCommandsHelpListsOnlyTheSharedSwitchesItDelivers(t *testing.T) {
 	} {
 		args := append(strings.Fields(cmd), "--help")
 		code, out, errs := runShint(t, args...)
-		if cmd == "ss" && runtime.GOOS == "aix" {
-			continue // no ss command there
+		if cmd == "ss" && !ssRunsHere() {
+			continue // not offered here: TestACommandThatCannotRunHereIsNotOffered
 		}
 		if code != 0 {
 			t.Errorf("%s --help: exit %d: %s", cmd, code, errs)
@@ -170,4 +170,13 @@ func TestDiskHelpForDevicesLeavesOutWhatTheyCannotDo(t *testing.T) {
 			t.Errorf("%v: --size or --rate missing: %v", c.args, own)
 		}
 	}
+}
+
+// ssRunsHere: the systems ss reads the socket tables of.
+func ssRunsHere() bool {
+	switch runtime.GOOS {
+	case "linux", "windows", "freebsd", "netbsd", "openbsd":
+		return true
+	}
+	return false
 }

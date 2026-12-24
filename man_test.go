@@ -16,6 +16,7 @@ import (
 // written by hand; this keeps it from drifting from the binary, as the README
 // once did.
 func TestTheManPageHasEveryCommandAndFlag(t *testing.T) {
+	t.Setenv("SHINT_TEST_OFFER_ALL", "1") // the page has every command, offered here or not
 	b, err := os.ReadFile("man/shint.1")
 	if err != nil {
 		t.Fatal(err)

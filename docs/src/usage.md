@@ -58,6 +58,29 @@ Use "shint [command] --help" for more information about a command.
 ```
 `shint <command> --help` shows the details for one command, and `shint --version` prints the version, with the Go version and the platform it was built for, and the project's page.
 
+## What shint offers
+
+From v4.7.0 shint shows a command only when this binary, on this system, run by this user, can do it ([#151](https://github.com/dmartsapp/shint/issues/151)) - in `shint --help`, a command's own help and shell completion alike. Each command decides for itself as shint starts:
+
+| Command | Offered |
+|---|---|
+| `ss` | on Linux, Windows, FreeBSD, NetBSD and OpenBSD; not yet on macOS ([#152](https://github.com/dmartsapp/shint/issues/152)), Solaris ([#113](https://github.com/dmartsapp/shint/issues/113)) or illumos ([#114](https://github.com/dmartsapp/shint/issues/114)); the AIX binary has no `ss` |
+| `ip route`, `ip arp` | on Linux, macOS, the BSDs and Windows; not yet on Solaris, illumos or AIX |
+| `ping` | to a process that can open an ICMP socket: any user on macOS and Windows; on Linux root, `CAP_NET_RAW` or a group in `net.ipv4.ping_group_range`; on FreeBSD, NetBSD, OpenBSD, DragonFly, Solaris, illumos and AIX root alone. shint finds out by opening one and closing it at once - nothing is sent - so the same binary run with `sudo` offers `ping` where it did not before ([Permissions](ping.md#permissions)) |
+| `disk` | where shint can read a filesystem's free space: every system there is a binary for |
+| the others | everywhere |
+
+A command that is not offered still answers when typed - from the docs, a script, or another machine's habits - in one line on stderr, with exit status `2`, doing nothing:
+
+```text
+$ shint ss
+shint: ss is not in the macOS build yet: it works on Linux, Windows, FreeBSD, NetBSD and OpenBSD (#152)
+$ shint ping 127.0.0.1        # a normal user on FreeBSD
+shint: ping needs root on FreeBSD: run it as root (the system's own ping is set up to), or see https://shint.dmarts.app/docs/ping.html#permissions
+```
+
+The manual page (`man shint`) and these pages still describe every command, with the systems it works on and what it needs.
+
 ## Flags shared by every command
 
 These are defined once, so they mean the same thing everywhere they apply:
@@ -269,7 +292,7 @@ shint checks several things per run - every address a name resolves to, every `-
 |---|---|
 | `0` | Every check passed. |
 | `1` | At least one check failed: connection refused or timed out, DNS failure, no HTTP response, a UDP port reported closed, a lost ping, a scan cut short, a run stopped by `Ctrl+C` before its `--count` was done, no usable time reply, an address with no reverse name, or a Wake-on-LAN packet that could not be sent. |
-| `2` | The command was used wrongly - a bad argument, flag or value. Nothing ran. |
+| `2` | The command was used wrongly - a bad argument, flag or value - or it is not offered here: not on this system, or not to this user ([What shint offers](#what-shint-offers)). Nothing ran. |
 
 That makes shint usable in shell conditions and CI:
 
@@ -297,9 +320,9 @@ What counts as a failure, per command:
 | `wol` | a magic packet could not be sent. A packet that was sent is a success: there is no reply to check |
 | `cidr` | never. Bad input is exit `2` and nothing is printed |
 | `ip` | the named interface does not exist, or the interface table (or one interface's addresses) could not be read |
-| `ip route` | there is no route to the address asked about, the routing table could not be read, or the system is not supported yet |
-| `ip arp` | the named interface does not exist, no neighbour is known, the table could not be read, or the system is not supported yet |
-| `ss` | no socket matches the filters (so `ss -l --ports 5432` fails when nothing listens there), the socket tables could not be read, or the system is not supported yet (Linux, Windows, FreeBSD, NetBSD and OpenBSD are, so far; the AIX binary has no `ss` - see [ss](ss.md#platforms)) |
+| `ip route` | there is no route to the address asked about, or the routing table could not be read |
+| `ip arp` | the named interface does not exist, no neighbour is known, or the table could not be read |
+| `ss` | no socket matches the filters (so `ss -l --ports 5432` fails when nothing listens there), or the socket tables could not be read (`ss` is offered on Linux, Windows, FreeBSD, NetBSD and OpenBSD so far - see [ss](ss.md#platforms)) |
 | `disk` | a target could not be used or was refused (too little free space, a write to a device) - the others still run - an I/O failed, or the run was stopped with `Ctrl+C` |
 | `speed` | the lookup failed, nothing answered on the port, the listener refused the test (too long, too many streams, too fast, or another test running), the test failed part-way, or it was stopped with `Ctrl+C` |
 | `listen` | the port could not be bound |

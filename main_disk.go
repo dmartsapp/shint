@@ -108,6 +108,7 @@ The numbers are shint's own - each read or write timed from the call to its retu
 
 func init() {
 	delivers(diskCmd, "json")
+	availableWhen(diskCmd, disk.Available)
 	// With only devices to measure, nothing is written and no files are made:
 	// help leaves out the switches for that, as it leaves out the shared ones
 	// disk does not deliver. Typed anyway, --write and --mix are refused and

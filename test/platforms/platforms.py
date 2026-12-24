@@ -28,12 +28,13 @@ TOP = os.path.dirname(os.path.dirname(HERE))
 REPO = "dmartsapp/shint"
 
 # What the platform-dependent commands do on each platform (and why):
-#   ss:    yes = lists sockets (Linux /proc, Windows iphlpapi, the BSDs' sysctl tables); no = "not supported yet", exit 1;
+#   ss:    yes = lists sockets (Linux /proc, Windows iphlpapi, the BSDs' sysctl tables); no = not offered
+#          (#151): left out of the help, and typed anyway one line, exit 2;
 #          absent = not in the binary at all (AIX: main_ss.go is built !aix), exit 2
-#   route: ip route and ip arp - yes on Linux, macOS, the BSDs and Windows; no elsewhere (exit 1)
+#   route: ip route and ip arp - yes on Linux, macOS, the BSDs and Windows; no elsewhere (not offered, exit 2)
 #   ping:  yes = 127.0.0.1 must answer; sysctl = Linux kernels, where a normal user may ping
 #          only if net.ipv4.ping_group_range allows it, so a permission error is a skip;
-#          no = no unprivileged ICMP socket (#112), so ping must fail saying so (#111) -
+#          no = no unprivileged ICMP socket (#112), so ping is not offered to a normal user (#151) -
 #          seen on FreeBSD 14.4, NetBSD 11.1, OpenBSD 8.0 and Solaris 11.4, expected (not
 #          yet seen) on illumos and AIX, whose own ping is setuid root or needs a privilege
 PLATFORMS = [
@@ -60,6 +61,9 @@ PLATFORMS = [
 
 FIELDS = ["platform", "release", "commit", "built", "go", "binary", "binary_sha256", "tested_at",
           "os", "privileges", "internet", "passed", "failed", "skipped", "result"]
+# Written by the scripts from v4.7.0 on, so a file from an older script has none:
+# commands is what the binary offered there, as that user (#151).
+OPTIONAL_FIELDS = ["commands"]
 
 
 def read(path, **kw):
@@ -95,8 +99,8 @@ def render(p, here=HERE):
         settings = ["$Platform = '%s'" % p.name,
                     "$Slug = '%s'" % p.slug,
                     "$Asset = '%s'" % p.asset,
-                    "$ExpectSS = '%s'      # ss: yes = works; no = says \"not supported yet\"; absent = not in this binary" % p.ss,
-                    "$ExpectRoute = '%s'   # ip route and ip arp: yes = work; no = say \"not supported yet\"" % p.route,
+                    "$ExpectSS = '%s'      # ss: yes = works; no = not offered here (exit 2); absent = not in this binary" % p.ss,
+                    "$ExpectRoute = '%s'   # ip route and ip arp: yes = work; no = not offered here (exit 2)" % p.route,
                     "$ExpectPing = '%s'    # ping 127.0.0.1: yes = must answer; no = must say it cannot open an ICMP socket, and answer as root (raw socket)" % p.ping]
         template = "template.ps1"
     else:
@@ -104,8 +108,8 @@ def render(p, here=HERE):
         settings = ["PLATFORM=%s" % p.name,
                     "SLUG=%s" % p.slug,
                     "ASSET=%s" % p.asset,
-                    "EXPECT_SS=%s      # ss: yes = works; no = says \"not supported yet\"; absent = not in this binary" % p.ss,
-                    "EXPECT_ROUTE=%s   # ip route and ip arp: yes = work; no = say \"not supported yet\"" % p.route,
+                    "EXPECT_SS=%s      # ss: yes = works; no = not offered here (exit 2); absent = not in this binary" % p.ss,
+                    "EXPECT_ROUTE=%s   # ip route and ip arp: yes = work; no = not offered here (exit 2)" % p.route,
                     "EXPECT_PING=%s    # ping 127.0.0.1: yes = must answer; sysctl = a permission error is a skip; no = must say it cannot open an ICMP socket, and answer as root (raw socket)" % p.ping]
         template = "template.sh"
     header = ["# shint platform test for %s - made by test/platforms/platforms.py from %s:" % (p.name, template),
@@ -180,7 +184,7 @@ def validate_results(p, text, root=False):
     fields, checks = parse_results(text)
     errors = []
     missing = [k for k in FIELDS if k not in fields]
-    extra = [k for k in fields if k not in FIELDS]
+    extra = [k for k in fields if k not in FIELDS and k not in OPTIONAL_FIELDS]
     if missing:
         errors.append("missing %s" % ", ".join(missing))
     if extra:

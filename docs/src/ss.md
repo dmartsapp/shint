@@ -13,7 +13,7 @@ nav: ss
 
 It reads the operating system's socket tables and **sends nothing**. It needs no privileges: run as a normal user, it lists every socket, but for a socket that belongs to another user's process it cannot say which process holds it. Such a socket shows `owner=hidden`, and a `WARN` line counts them. Run it as root to see every process. That is Linux: Windows and the BSDs show every socket's process to any user.
 
-It works on **Linux**, **Windows**, **FreeBSD**, **NetBSD** and **OpenBSD**. Other systems are covered under [Platforms](#platforms): macOS, Solaris and illumos say `ss` is not supported yet, and the AIX binary does not have it at all.
+It works on **Linux**, **Windows**, **FreeBSD**, **NetBSD** and **OpenBSD**. Other systems are covered under [Platforms](#platforms): on macOS, Solaris and illumos shint does not offer `ss` yet - it is not in `shint --help`, and typed anyway it says so in one line and exits `2` - and the AIX binary does not have it at all.
 
 ## Syntax
 
@@ -180,13 +180,13 @@ One object per socket, holding everything about it. A field a platform does not 
 | FreeBSD | Supported (since v4.6.0): it reads `net.inet.tcp.pcblist`, `net.inet.udp.pcblist` and `kern.file`, as `sockstat` does. A normal user sees every socket and its process, unless `security.bsd.see_other_uids` is `0`: then other users' sockets are not listed at all, and a `WARN` line says so. `uid` is the socket's own user, kept through `TIME-WAIT`. |
 | NetBSD | Supported (since v4.6.0): it reads `net.inet.tcp.pcblist`, `net.inet6.tcp6.pcblist`, the UDP ones and `kern.file2`, as `sockstat` does. A normal user sees every socket and its process. `uid` is the user of the descriptor holding the socket, so a socket no process holds (`TIME-WAIT`) has none. |
 | OpenBSD | Supported (since v4.6.0): it reads `kern.file` twice, as `netstat` and `fstat` do - by file for every socket, and by process for who holds them. A normal user sees every socket and its process. `uid` is the holding process's user, so a socket no process holds (`TIME-WAIT`) has none. |
-| macOS, Solaris, illumos | Not supported yet: `ss` says so and exits `1`. Planned for v4.7.0: macOS ([#152](https://github.com/dmartsapp/shint/issues/152)), Solaris 11 ([#113](https://github.com/dmartsapp/shint/issues/113)) and illumos ([#114](https://github.com/dmartsapp/shint/issues/114)). |
+| macOS, Solaris, illumos | Not offered yet: `ss` is left out of `shint --help` and completion, and typed anyway it says so in one line and exits `2` ([#151](https://github.com/dmartsapp/shint/issues/151); up to v4.6.0 it ran and exited `1`). Planned for v4.7.0: macOS ([#152](https://github.com/dmartsapp/shint/issues/152)), Solaris 11 ([#113](https://github.com/dmartsapp/shint/issues/113)) and illumos ([#114](https://github.com/dmartsapp/shint/issues/114)). |
 | AIX | **Not in the AIX binary.** AIX has no documented way to list its sockets, with the process holding each, without root. Its own tools (`netstat -A` with `rmsock`, and `lsof`) read kernel memory as root. Its `/proc/<pid>/fd` cannot open a socket, nor say that an entry is one. shint never asks for root, so `ss` is left out of the AIX binary rather than shipped as a command that can never work: `shint ss` there is an unknown command (exit `2`). |
 
 ## Exit status
 
 - `0` when at least one socket was listed.
-- `1` when nothing matched the filters, the socket tables could not be read, or the system is not supported yet.
+- `1` when nothing matched the filters, or the socket tables could not be read.
 - `2` for using it wrongly: an argument, `-4` and `-6` together, a `--ports` list that is not one, or a `--pid` that is not a number of 1 or more. On AIX, `ss` itself, which the AIX binary does not have.
 
 ## Good to know

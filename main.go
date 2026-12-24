@@ -300,8 +300,10 @@ var telnetCmd = &cobra.Command{
 var pingCmd = &cobra.Command{
 	Use:   "ping [host]",
 	Short: "Send ICMP ECHO_REQUEST to a host",
-	Long:  `This command sends ICMP ECHO_REQUEST packets to a host to test reachability.`,
-	Args:  cobra.ExactArgs(1),
+	Long: `This command sends ICMP ECHO_REQUEST packets to a host to test reachability.
+
+It needs an ICMP socket, which not every system lets every user open: macOS and Windows do, Linux for the groups in net.ipv4.ping_group_range (and root, or CAP_NET_RAW), and FreeBSD, NetBSD, OpenBSD, DragonFly, Solaris, illumos and AIX only root. shint offers ping only to a process that can open one - so it may appear when run with sudo and not without - and typed anyway it says in one line what it takes (exit status 2).`,
+	Args: cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		if !applyFamily(args[0]) {
 			return
@@ -673,7 +675,7 @@ var ipRouteCmd = &cobra.Command{
 
 Given an address, it says which way traffic to it would go instead: the route that matches it, its gateway, and the interface and source address the system would use (found by connecting a UDP socket, which sends nothing). It takes an address, never a name: nothing is looked up.
 
-It reads the system's routing table and sends nothing, so it needs no network and no privileges. It works on Linux, macOS, the BSDs and Windows; elsewhere it says it is not supported yet (exit status 1). -4 and -6 list one family. Only --json, -4 and -6 apply.`,
+It reads the system's routing table and sends nothing, so it needs no network and no privileges. It works on Linux, macOS, the BSDs and Windows; elsewhere shint does not offer it yet (typed anyway, it says so in one line, exit status 2). -4 and -6 list one family. Only --json, -4 and -6 apply.`,
 	Args: cobra.MaximumNArgs(1),
 	Example: rootCmd.Name() + ` ip route` + "\n" +
 		rootCmd.Name() + ` ip route 8.8.8.8` + "\n" +
@@ -705,7 +707,7 @@ var ipArpCmd = &cobra.Command{
 	Short:   "Show this machine's neighbour table: the hardware addresses learned for IPs (ARP and NDP)",
 	Long: `This command lists this machine's neighbour table - the hardware (MAC) address it has learned for each IP address on its local networks: ARP for IPv4, NDP for IPv6. One line per neighbour, with the interface and, where the system reports it (Linux, Windows), its state: REACHABLE, STALE, FAILED, ... An entry with no MAC is one still being resolved, or one that failed - often the answer to "why can't I reach that host on my own network?". The neighbour that is the next hop of a default route is marked gateway=true. Give an interface name to see only its neighbours; a name that does not exist is a failed check that lists the ones that do.
 
-Addresses are shown as they are: nothing is looked up, so it is instant and works when DNS does not (shint rdns looks up a name for an address). It reads the system's table and sends nothing, so it needs no network and no privileges. It works on Linux, macOS, the BSDs and Windows; elsewhere it says it is not supported yet (exit status 1). -4 and -6 list one family. Only --json, -4 and -6 apply.`,
+Addresses are shown as they are: nothing is looked up, so it is instant and works when DNS does not (shint rdns looks up a name for an address). It reads the system's table and sends nothing, so it needs no network and no privileges. It works on Linux, macOS, the BSDs and Windows; elsewhere shint does not offer it yet (typed anyway, it says so in one line, exit status 2). -4 and -6 list one family. Only --json, -4 and -6 apply.`,
 	Args: cobra.MaximumNArgs(1),
 	Example: rootCmd.Name() + ` ip arp` + "\n" +
 		rootCmd.Name() + ` ip arp en0 -4` + "\n" +
@@ -967,6 +969,11 @@ func init() {
 	delivers(listenHTTPCmd, "json", "timeout", "count", "bind")
 	delivers(listenUDPCmd, "json", "count", "bind", "echo")
 
+	// What each module can do here, as this user (main_available.go).
+	availableWhen(pingCmd, ping.Available)
+	availableWhen(ipRouteCmd, ip.RoutesAvailable)
+	availableWhen(ipArpCmd, ip.NeighboursAvailable)
+
 	rootCmd.SetVersionTemplate(`{{printf "%s\n" .Version}}`)
 	rootCmd.Version = versionLine()
 }
@@ -995,7 +1002,9 @@ func main() {
 			delivers(c) // none of the shared switches; completion's own take its declaration
 		}
 	}
-	hideUndelivered(os.Args[1:])
+	target := commandFor(os.Args[1:])
+	offerOnlyWhatRuns(target)
+	hideUndelivered(target)
 	// cobra has already printed the error (and usage help) to stderr. Every
 	// error Execute returns is a usage error - the Run functions never return
 	// one; they report through usage() and finish() instead.

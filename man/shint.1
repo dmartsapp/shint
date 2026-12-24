@@ -39,9 +39,20 @@ or
 is given.
 .Fl -count
 repeats it, and a statistics block ends the run.
+.Pp
+Its help lists only what this binary, on this system, run by this user, can
+do.
+A command left out for that reason still answers when typed, in one line
+with exit status 2.
+This page describes every command, with where it works and what it needs.
 .Sh SHARED OPTIONS
-These options are accepted by every command; a command that has no use for
-one ignores it, as its entry below says.
+These options are accepted by every command, but a command's own help, and
+shell completion, list only those it uses.
+One it has no use for, given anyway, is ignored, and the command's first line
+names it, as
+.Li ignored=--delay ,
+and its JSON as
+.Li params_ignored .
 .Bl -tag -width Ds
 .It Fl -count Ar n
 Make each check
@@ -110,6 +121,12 @@ A normal user can ping on macOS, Windows and most Linux systems; on
 Solaris, illumos and AIX only root can, as with
 the system's own
 .Xr ping 8 .
+.Nm
+offers
+.Cm ping
+only to a process that can open an ICMP socket, so run with
+.Xr sudo 8
+it may list it where it did not before.
 .It Nm Cm udp Ar host port
 Send one UDP datagram and report whether a reply, an ICMP port
 unreachable, or nothing came back.
@@ -266,6 +283,8 @@ address on them.
 .It Nm Cm ip route Op Ar address
 The routing table; or, for an address, the route, gateway, interface and
 source address its traffic would take.
+Offered on Linux, macOS, the BSDs and Windows, as is
+.Cm ip arp .
 .It Nm Cm ip arp Op Ar interface
 The neighbour table: the hardware address learned for each IP, by ARP and
 NDP.
@@ -279,7 +298,8 @@ It works on Linux, Windows,
 .Fx ,
 .Nx
 and
-.Ox .
+.Ox ,
+and is offered only there.
 A filter that matches nothing fails the check.
 .Bl -tag -width Ds
 .It Fl t , Fl -tcp
@@ -435,6 +455,7 @@ Every check passed.
 At least one check failed.
 .It 2
 The command was used wrongly: a bad argument, option or value.
+Or it is not offered here: not on this system, or not to this user.
 Nothing ran.
 .El
 .Sh EXAMPLES

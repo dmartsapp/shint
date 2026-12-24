@@ -131,7 +131,7 @@ ICMP normally needs privileges. shint uses the unprivileged ICMP sockets some sy
 
 From v4.7.0, shint shows `ping` only to a user who can run it there: a normal user on FreeBSD, NetBSD, OpenBSD, DragonFly, Solaris, illumos and AIX, or on Linux outside `ping_group_range`, does not see it, and typed anyway it says in one line that it needs root ([#151](https://github.com/dmartsapp/shint/issues/151)).
 
-When the socket cannot be opened, the run says so before its statistics - `ERROR ping failed host=127.0.0.1 error="cannot open an ICMP socket for IPv4: ...; raw socket: ..." note="could not open an ICMP socket: ..."` - with why each kind of socket was refused, and exits `1`. It says so at once, without waiting `--delay` between the requests it cannot send (up to v4.5.2 it waited, [#153](https://github.com/dmartsapp/shint/issues/153)). With `--json`, the document's `error` holds the same reason.
+If a socket still cannot be opened when the run starts - shint opened one for IPv4, say, and the address is IPv6 - the run says so before its statistics - `ERROR ping failed host=127.0.0.1 error="cannot open an ICMP socket for IPv4: ...; raw socket: ..." note="could not open an ICMP socket: ..."` - with why each kind of socket was refused, and exits `1`. It says so at once, without waiting `--delay` between the requests it cannot send (up to v4.5.2 it waited, [#153](https://github.com/dmartsapp/shint/issues/153)). With `--json`, the document's `error` holds the same reason.
 
 ## Good to know
 

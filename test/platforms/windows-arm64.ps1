@@ -22,8 +22,8 @@
 $Platform = 'windows/arm64'
 $Slug = 'windows-arm64'
 $Asset = 'shint.windows.arm64.exe'
-$ExpectSS = 'yes'      # ss: yes = works; no = says "not supported yet"; absent = not in this binary
-$ExpectRoute = 'yes'   # ip route and ip arp: yes = work; no = say "not supported yet"
+$ExpectSS = 'yes'      # ss: yes = works; no = not offered here (exit 2); absent = not in this binary
+$ExpectRoute = 'yes'   # ip route and ip arp: yes = work; no = not offered here (exit 2)
 $ExpectPing = 'yes'    # ping 127.0.0.1: yes = must answer; no = must say it cannot open an ICMP socket, and answer as root (raw socket)
 
 $ErrorActionPreference = 'Continue'
@@ -226,8 +226,8 @@ try {
         Check 'ip route 127.0.0.1: goes out through loopback' 0 'source=127\.0\.0\.1' @('ip', 'route', '127.0.0.1')
         Check 'ip arp: reads the neighbour table' 0 'OK done' @('ip', 'arp')
     } else {
-        Check 'ip route: says it is not supported yet (exit 1)' 1 'not supported' @('ip', 'route')
-        Check 'ip arp: says it is not supported yet (exit 1)' 1 'not supported' @('ip', 'arp')
+        Check 'ip route: not offered here (one line, exit 2)' 2 'ip route is not in the ' @('ip', 'route')
+        Check 'ip arp: not offered here (one line, exit 2)' 2 'ip arp is not in the ' @('ip', 'arp')
     }
 
     switch ($ExpectSS) {
@@ -236,13 +236,13 @@ try {
             Check "ss --json: the listener's process" 0 "`"pid`": $tcpPid\b" @('ss', '-l', '--ports', "$tcpPort", '--json')
             Check 'ss: nothing matching is a failed check (exit 1)' 1 '.' @('ss', '--ports', "$closedPort")
         }
-        'no' { Check 'ss: says it is not supported yet (exit 1)' 1 'not supported' @('ss', '-l') }
+        'no' { Check 'ss: not offered here (one line, exit 2)' 2 'ss is not in the ' @('ss', '-l') }
         'absent' { Check 'ss: not in this binary (unknown command, exit 2)' 2 'unknown command' @('ss', '-l') }
     }
 
     if ($ExpectPing -eq 'no') {
-        # No ICMP socket for this user here (#112): ping must say so, not fail silently (#111).
-        Check 'ping: says it cannot open an ICMP socket (exit 1)' 1 'ping failed .*socket:' @('ping', '127.0.0.1')
+        # No ICMP socket for this user here (#112), so shint does not offer ping (#151).
+        Check 'ping: not offered to this user (one line, exit 2)' 2 'ping cannot open an ICMP socket' @('ping', '127.0.0.1')
     } else {
         Check 'ping: 127.0.0.1 answers' 0 'received reply' @('ping', '127.0.0.1')
     }
@@ -273,6 +273,10 @@ $cim = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
 if ($cim) { $osInfo = "$($cim.Caption) $($cim.Version)" }
 $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $bin).Hash.ToLower()
 
+# The commands this binary offered here, as this user (#151).
+Invoke-Shint @('--help')
+$listed = ($script:text -split 'Available Commands:', 2)[-1] -split "`r?`n`r?`n", 2
+$commands = (($listed[0] -split "`r?`n" | Where-Object { $_ -match '^  [a-z][a-z-]* ' } | ForEach-Object { ($_.Trim() -split '\s+')[0] }) | Where-Object { $_ -ne 'help' -and $_ -ne 'completion' }) -join ' '
 $content = @(
     "# shint platform test: $Platform",
     "# Written by test/platforms/$scriptName; run it again to replace this file.",
@@ -287,6 +291,7 @@ $content = @(
     "os: $osInfo",
     "privileges: $privileges",
     "internet: $internet",
+    "commands: $commands",
     "passed: $($script:passed)",
     "failed: $($script:failed)",
     "skipped: $($script:skipped)",

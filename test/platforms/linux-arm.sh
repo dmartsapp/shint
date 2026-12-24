@@ -23,8 +23,8 @@
 PLATFORM=linux/arm
 SLUG=linux-arm
 ASSET=shint.linux.arm
-EXPECT_SS=yes      # ss: yes = works; no = says "not supported yet"; absent = not in this binary
-EXPECT_ROUTE=yes   # ip route and ip arp: yes = work; no = say "not supported yet"
+EXPECT_SS=yes      # ss: yes = works; no = not offered here (exit 2); absent = not in this binary
+EXPECT_ROUTE=yes   # ip route and ip arp: yes = work; no = not offered here (exit 2)
 EXPECT_PING=sysctl    # ping 127.0.0.1: yes = must answer; sysctl = a permission error is a skip; no = must say it cannot open an ICMP socket, and answer as root (raw socket)
 
 set -u
@@ -143,6 +143,17 @@ errors() {
     | sed 's/^[A-Z][a-z][a-z] [A-Z][a-z][a-z] [ 0-9]*[0-9] [0-9:]* [^ ]* [0-9]*: //' | cut -c1-300
 }
 
+absent() { # NAME PATTERN shint-arguments...: exit 0, and no line matches PATTERN
+  name=$1; pattern=$2; shift 2
+  run "$@"
+  if [ "$code" = 0 ] && ! grep -E -q -- "$pattern" "$work/out"; then
+    record PASS "$name"
+  else
+    record FAIL "$name" "exit=$code (wanted 0), and a line matching $pattern (wanted none)
+$(grep -E -- "$pattern" "$work/out" | head -n 3)"
+  fi
+}
+
 check() { # NAME EXIT PATTERN shint-arguments...
   name=$1; want=$2; pattern=$3; shift 3
   run "$@"
@@ -239,8 +250,10 @@ if [ "$EXPECT_ROUTE" = yes ]; then
   check "ip route 127.0.0.1: goes out through loopback" 0 "source=127\.0\.0\.1" ip route 127.0.0.1
   check "ip arp: reads the neighbour table" 0 "OK done" ip arp
 else
-  check "ip route: says it is not supported yet (exit 1)" 1 "not supported" ip route
-  check "ip arp: says it is not supported yet (exit 1)" 1 "not supported" ip arp
+  # Not offered here (#151): left out of the help; typed anyway, one line and exit 2.
+  check "ip route: not offered here (one line, exit 2)" 2 "ip route is not in the " ip route
+  check "ip arp: not offered here (one line, exit 2)" 2 "ip arp is not in the " ip arp
+  absent "ip --help: lists neither ip route nor ip arp" "^  (route|arp) " ip --help
 fi
 
 case $EXPECT_SS in
@@ -250,7 +263,8 @@ case $EXPECT_SS in
     check "ss: nothing matching is a failed check (exit 1)" 1 "." ss --ports "$closed_port"
     ;;
   no)
-    check "ss: says it is not supported yet (exit 1)" 1 "not supported" ss -l
+    check "ss: not offered here (one line, exit 2)" 2 "ss is not in the " ss -l
+    absent "shint --help: does not list ss" "^  ss " --help
     ;;
   absent)
     check "ss: not in this binary (unknown command, exit 2)" 2 "unknown command" ss -l
@@ -268,20 +282,23 @@ if [ "$EXPECT_PING" = no ] && [ "$privileges" = root ]; then
 $(errors)"
   fi
 elif [ "$EXPECT_PING" = no ]; then
-  # No unprivileged ICMP socket here (#112): ping must say so, not fail silently (#111).
-  if [ "$code" = 1 ] && grep -q "ping failed .*socket:" "$work/out"; then
-    record PASS "ping: says it cannot open an ICMP socket (exit 1)"
+  # No unprivileged ICMP socket here (#112), so shint does not offer ping to a
+  # normal user (#151): typed anyway, one line saying it needs root, exit 2.
+  if [ "$code" = 2 ] && grep -q "ping needs root" "$work/out"; then
+    record PASS "ping: not offered to a normal user (needs root, exit 2)"
   elif [ "$code" = 0 ]; then
-    record FAIL "ping: says it cannot open an ICMP socket (exit 1)" "127.0.0.1 answered: ping works here after all - set EXPECT_PING=yes for $PLATFORM in test/platforms/platforms.py"
+    record FAIL "ping: not offered to a normal user (needs root, exit 2)" "127.0.0.1 answered: ping works here after all - set EXPECT_PING=yes for $PLATFORM in test/platforms/platforms.py"
   else
-    record FAIL "ping: says it cannot open an ICMP socket (exit 1)" "exit=$code (wanted 1), wanted a line matching: ping failed .*socket:
+    record FAIL "ping: not offered to a normal user (needs root, exit 2)" "exit=$code (wanted 2), wanted a line matching: ping needs root
 $(errors)"
   fi
+  absent "shint --help: does not list ping for a normal user" "^  ping " --help
 elif [ "$code" = 0 ] && grep -q "received reply" "$work/out"; then
   record PASS "ping: 127.0.0.1 answers"
-elif [ "$EXPECT_PING" = sysctl ] && grep -qiE "socket: (permission denied|operation not permitted)" "$work/out"; then
-  record SKIP "ping: 127.0.0.1 answers" "this system does not allow ICMP for normal users (net.ipv4.ping_group_range); run as root, or see the ping page
+elif [ "$EXPECT_PING" = sysctl ] && [ "$code" = 2 ] && grep -q "ping_group_range" "$work/out"; then
+  record SKIP "ping: 127.0.0.1 answers" "this system does not allow ICMP for normal users (net.ipv4.ping_group_range), so shint does not offer ping; run as root, or see the ping page
 $(errors)"
+  absent "shint --help: does not list ping, as it cannot run" "^  ping " --help
 else
   record FAIL "ping: 127.0.0.1 answers" "exit=$code (wanted 0)
 $(errors)"
@@ -319,6 +336,7 @@ if [ "$failed" = 0 ]; then result=pass; else result=fail; fi
   echo "os: $(os_name)"
   echo "privileges: $privileges"
   echo "internet: $internet"
+  echo "commands: $("$bin" --help 2>/dev/null | sed -n '/^Available Commands:/,/^$/p' | sed -n 's/^  \([a-z][a-z-]*\) .*/\1/p' | grep -v -e '^help$' -e '^completion$' | tr '\n' ' ' | sed 's/ $//')"
   echo "passed: $passed"
   echo "failed: $failed"
   echo "skipped: $skipped"

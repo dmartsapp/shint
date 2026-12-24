@@ -117,8 +117,8 @@ One object per interface, and nothing nested in it: the addresses are plain stri
 ## Exit status
 
 - **`ip`**: `0` when at least one interface was listed. `1` when the named interface does not exist, the interface table could not be read, or the addresses of an interface could not be read (that interface is reported with an `ERROR` line and the others are still listed). `2` for using it wrongly: `-4` and `-6` together, or more than one interface name.
-- **`ip route`**: `0` when it listed routes, or found the way to the address. `1` when there is no route to the address, the table could not be read, or the system is not supported yet. `2` for a name or anything else that is not an IP address, an address of the family `-4`/`-6` excludes, or more than one argument.
-- **`ip arp`**: `0` when at least one neighbour was listed. `1` when the named interface does not exist, no neighbour is known (on it), the table could not be read, or the system is not supported yet. `2` for `-4` and `-6` together, or more than one interface name.
+- **`ip route`**: `0` when it listed routes, or found the way to the address. `1` when there is no route to the address, or the table could not be read. Where it is not offered (Solaris, illumos, AIX), typed anyway it says so in one line and exits `2`. `2` for a name or anything else that is not an IP address, an address of the family `-4`/`-6` excludes, or more than one argument.
+- **`ip arp`**: `0` when at least one neighbour was listed. `1` when the named interface does not exist, no neighbour is known (on it), or the table could not be read. Where it is not offered, typed anyway it says so in one line and exits `2`. `2` for `-4` and `-6` together, or more than one interface name.
 
 ## Good to know
 
@@ -210,6 +210,6 @@ The machine's own addresses, multicast and broadcast entries are not neighbours,
 | Linux (and Android, where apps may read the tables) | yes | yes (`/proc`) | yes (netlink) |
 | macOS, FreeBSD, NetBSD, OpenBSD | yes | yes (the routing socket) | yes (the routing socket) |
 | Windows | yes | yes | yes |
-| Solaris, illumos, AIX | yes | not supported yet (exit `1`) | not supported yet (exit `1`) |
+| Solaris, illumos, AIX | yes | not offered yet: left out of `shint ip --help`; typed anyway, one line and exit `2` | not offered yet, the same |
 
 The Windows tables are read through `GetIpForwardTable2` and `GetIpNetTable2`, which any user may call.

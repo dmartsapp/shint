@@ -28,6 +28,7 @@ import (
 // output streams - the things a shell script sees.
 func TestMain(m *testing.M) {
 	if os.Getenv("SHINT_TEST_RUN_MAIN") == "1" {
+		testAvailability()
 		main() // exits the process itself
 		return
 	}

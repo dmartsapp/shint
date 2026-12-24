@@ -53,25 +53,37 @@ func delivered(cmd *cobra.Command) (map[string]bool, bool) {
 	return nil, false
 }
 
-// hideUndelivered hides, for this run, the shared switches the command args
-// name does not deliver, so its help, its usage text and its shell completion
-// list only what it can do. Each run is one command, so hiding a shared
-// switch - one flag, which every command under it shares - hides it for that
-// command alone. A hidden switch still parses. args is the command line
-// without the program name; "help disk" and a completion request name the
-// command after them.
-func hideUndelivered(args []string) {
+// commandFor is the command the command line args names, without the
+// program name: "help disk" and a completion request name the one after them
+// (a request ends with the word being completed, "" after a space).
+// nil if it names none (cobra says so when it runs).
+func commandFor(args []string) *cobra.Command {
 	if len(args) > 0 && (args[0] == cobra.ShellCompRequestCmd || args[0] == cobra.ShellCompNoDescRequestCmd) {
-		args = args[1:]
+		args = args[1:] // and the last word is the one being completed
+		if len(args) > 0 {
+			args = args[:len(args)-1]
+		}
 	}
 	cmd, rest, err := rootCmd.Find(args)
 	if err != nil {
-		return
+		return nil
 	}
 	if cmd.Name() == "help" && cmd.Parent() == rootCmd {
 		if target, _, err := rootCmd.Find(rest); err == nil {
 			cmd = target
 		}
+	}
+	return cmd
+}
+
+// hideUndelivered hides, for this run, the shared switches cmd - the command
+// being run - does not deliver, so its help, its usage text and its shell
+// completion list only what it can do. Each run is one command, so hiding a
+// shared switch - one flag, which every command under it shares - hides it
+// for that command alone. A hidden switch still parses.
+func hideUndelivered(cmd *cobra.Command) {
+	if cmd == nil {
+		return
 	}
 	used, ok := delivered(cmd)
 	if !ok {

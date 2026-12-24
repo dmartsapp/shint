@@ -18,6 +18,14 @@ import (
 // the IP Helper API), which began as shint's own readers. Here they are put in
 // shint's shape, with shint's wording.
 
+// RoutesAvailable says whether ip route works in this build: here it does,
+// for any user.
+func RoutesAvailable() error { return nil }
+
+// NeighboursAvailable says whether ip arp works in this build: here it does,
+// for any user.
+func NeighboursAvailable() error { return nil }
+
 // platformRoutes reads the routing table.
 func platformRoutes() ([]sysRoute, error) {
 	table, err := route.Table()
