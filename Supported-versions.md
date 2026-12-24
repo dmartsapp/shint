@@ -4,8 +4,8 @@ Which shint releases get fixes, now and over the next year. The rules are in the
 
 | Release | Gets |
 |---|---|
-| The newest: **v4.5.2** today, **v4.6.0** from Dec 24, 2026 | every fix, in patch releases |
-| Anything older | nothing: move to the [latest release](https://github.com/dmartsapp/shint/releases/latest) |
+| The newest: **v4.6.0**, released Dec 24, 2026 | every fix, in patch releases |
+| v4.5.2 and older | nothing: move to the [latest release](https://github.com/dmartsapp/shint/releases/latest) |
 
 **Next change: v4.7.0**, planned for the end of March 2027. From then on the minor before the newest is patched too: v4.6 gets hotfixes and security fixes until v4.8.0.
 
