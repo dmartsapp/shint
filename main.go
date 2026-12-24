@@ -895,6 +895,11 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&verbose, "verbose", false, "Print extra diagnostic lines about internal steps (name resolution, ...) to stderr as they happen; --json is unaffected. Not every command has something to add.")
 	rootCmd.PersistentPreRun = func(cmd *cobra.Command, args []string) {
 		lib.SetVerbose(verbose)
+		// What this command ignores is named on its first line and in its JSON
+		// (#151); disk says it itself, with --keep for a device.
+		if cmd != diskCmd {
+			lib.SetParamsIgnored(ignoredFlags(cmd), !jsonoutput)
+		}
 		web.UserAgent = userAgent()
 	}
 

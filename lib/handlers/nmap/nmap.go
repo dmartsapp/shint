@@ -74,7 +74,7 @@ func Run(ctx context.Context, scan Scan, iterations, timeout int, throttle bool,
 			Protocol:  "tcp",
 			Timeout:   timeout,
 			Count:     iterations,
-			Delay:     0,
+			Delay:     int(scan.Delay / time.Millisecond), // paces a sweep of public addresses only (#106)
 			Payload:   0,
 			Throttle:  throttle,
 		}

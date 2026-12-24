@@ -110,7 +110,14 @@ Not every command has a use for each of them, and from v4.7.0 a command's `--hel
 | `listen tcp`, `listen http` | `--json`, `--timeout` (and listen's own `--count`, `--bind`; `--echo` for tcp) |
 | `listen udp`, `listen speed` | `--json` (and listen's own `--count`, `--bind`; `--echo` for udp) |
 
-A flag a command does not use is still accepted, so a script that passes the same flags to every command keeps working. `disk` names one given anyway on its first line and in `--json` (`params_ignored`); the other commands will follow.
+A flag a command does not use is still accepted, so a script that passes the same flags to every command keeps working - and named, so it does not look as if it did something: the first line of the output ends with `ignored=` and the flags, in their long form, and `--json` has them as `"params_ignored"` at the top level (a listener's first JSON line, for `listen`). Only flags set on the command line count; nothing is named when nothing was ignored, and the exit status does not change.
+
+```text
+$ shint ip --timeout 3 -4
+... [ip] OK interface name=lo0 state=up ipv4=[127.0.0.1/8] ... ignored=--timeout
+$ shint cidr 10.0.0.0/8 --count 3 --json | jq -c .params_ignored
+["--count"]
+```
 
 :::note A value that is not a wait is refused
 `--timeout` and `--delay` become a duration in nanoseconds, which silently overflows above about 292 years: `--timeout 10000000000` used to turn into a check that "timed out" at once. A day is far more than any check waits, so anything outside the ranges above - and a negative `--delay` or `--count` - is a [usage error](#exit-status): exit `2`, one line on stderr saying what the range is, nothing run.

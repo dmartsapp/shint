@@ -56,7 +56,7 @@ var noticeOut io.Writer = os.Stderr
 // tcpEndsNotice prints the line that says listen tcp ends after v4.8.0, and
 // what to run instead.
 func tcpEndsNotice(port int) {
-	_, _ = fmt.Fprintln(noticeOut, lib.LogWithLevel(listenTCPModule, lib.LevelWarn, "v4.8.0 is the last release with listen tcp "+lib.Fields(
+	_, _ = fmt.Fprintln(noticeOut, lib.LogToStderr(listenTCPModule, lib.LevelWarn, "v4.8.0 is the last release with listen tcp "+lib.Fields(
 		"use", "shint listen http "+strconv.Itoa(port),
 		"note", "from v5.0.0 listen tcp runs listen http on its port",
 		"see", tcpEndsPage)))

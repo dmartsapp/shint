@@ -127,6 +127,7 @@ Latency: minimum: 4.606042ms, average: 4.606042ms, maximum: 4.606042ms
 | `total_time_taken_µs` | integer | Duration of the whole run. |
 | `error` | string | A run-level error (for example a failed lookup); empty on success. |
 | `warnings` | array | The run's `WARN` lines, when it has any - `web -k`'s *tls verification disabled*, or `nmap`'s note that a sweep covers public addresses. Advisory: the run can pass. Absent when there are none. |
+| `params_ignored` | array | The shared flags given on the command line that this command does not use, in their long form (`["--delay", "--ipv4"]`), from v4.7.0 ([#151](https://github.com/dmartsapp/shint/issues/151)); `disk` adds `--keep` when every target is a device. Absent when nothing was ignored. See [Flags shared by every command](usage.md#flags-shared-by-every-command). |
 | `dns_lookups` | array | `nmap` given more than one target: one [`dns_lookup`](#dnslookup) per host name or address, in the order given (a prefix has none), in place of `dns_lookup`. Absent otherwise. |
 
 ### input_params

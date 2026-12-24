@@ -55,6 +55,33 @@ func TestDiskNamesTheSharedSwitchesItIgnores(t *testing.T) {
 	}
 }
 
+// sharedDelivered is the shared switches each command delivers, as its help
+// must list them - written out here, not read from the declarations.
+var sharedDelivered = func() map[string][]string {
+	check := []string{"count", "delay", "ipv4", "ipv6", "json", "throttle", "timeout", "verbose"}
+	withPayload := []string{"count", "delay", "ipv4", "ipv6", "json", "payload", "throttle", "timeout", "verbose"}
+	family := []string{"ipv4", "ipv6", "json"}
+	return map[string][]string{
+		"telnet": check, "web": check, "tls": check, "nmap": check, "rdns": check, "dns": check, "ntp": check,
+		"ping": withPayload, "udp": withPayload,
+		"wol":             {"count", "delay", "json", "throttle", "timeout"},
+		"speed":           {"ipv4", "ipv6", "json", "verbose"},
+		"cidr":            {"json"},
+		"disk":            {"json"},
+		"ip":              family,
+		"ip route":        family,
+		"ip arp":          family,
+		"ss":              family,
+		"listen":          {"json", "timeout"},
+		"listen tcp":      {"bind", "count", "echo", "json", "timeout"},
+		"listen udp":      {"bind", "count", "echo", "json"},
+		"listen http":     {"bind", "count", "json", "timeout"},
+		"listen speed":    {"bind", "count", "json"},
+		"completion":      nil,
+		"completion bash": nil,
+	}
+}()
+
 // flagsIn is the long names of the flags in one section ("Flags:", "Global
 // Flags:") of a help text, in order; nil if it has no such section.
 func flagsIn(help, heading string) []string {
@@ -76,28 +103,7 @@ func flagsIn(help, heading string) []string {
 // #151: a command's help lists the shared switches it delivers and no other:
 // what it cannot do, or has no use for, is not offered.
 func TestEachCommandsHelpListsOnlyTheSharedSwitchesItDelivers(t *testing.T) {
-	check := []string{"count", "delay", "ipv4", "ipv6", "json", "throttle", "timeout", "verbose"}
-	withPayload := []string{"count", "delay", "ipv4", "ipv6", "json", "payload", "throttle", "timeout", "verbose"}
-	family := []string{"ipv4", "ipv6", "json"}
-	for cmd, want := range map[string][]string{
-		"telnet": check, "web": check, "tls": check, "nmap": check, "rdns": check, "dns": check, "ntp": check,
-		"ping": withPayload, "udp": withPayload,
-		"wol":             {"count", "delay", "json", "throttle", "timeout"},
-		"speed":           {"ipv4", "ipv6", "json", "verbose"},
-		"cidr":            {"json"},
-		"disk":            {"json"},
-		"ip":              family,
-		"ip route":        family,
-		"ip arp":          family,
-		"ss":              family,
-		"listen":          {"json", "timeout"},
-		"listen tcp":      {"bind", "count", "echo", "json", "timeout"},
-		"listen udp":      {"bind", "count", "echo", "json"},
-		"listen http":     {"bind", "count", "json", "timeout"},
-		"listen speed":    {"bind", "count", "json"},
-		"completion":      nil,
-		"completion bash": nil,
-	} {
+	for cmd, want := range sharedDelivered {
 		args := append(strings.Fields(cmd), "--help")
 		code, out, errs := runShint(t, args...)
 		if cmd == "ss" && !ssRunsHere() {
@@ -179,4 +185,111 @@ func ssRunsHere() bool {
 		return true
 	}
 	return false
+}
+
+// #151: every command names each shared switch it does not deliver, given on
+// its command line, in --json's params_ignored, and none that it does; the
+// exit status is the run's own. Each runs against nothing that answers - the
+// notice does not depend on the outcome.
+func TestEveryCommandNamesTheSharedSwitchesItIgnores(t *testing.T) {
+	values := map[string][]string{"count": {"--count", "1"}, "delay": {"--delay", "0"}, "timeout": {"--timeout", "1"},
+		"payload": {"--payload", "8"}, "throttle": {"--throttle"}, "ipv4": {"-4"}, "verbose": {"--verbose"}}
+	shared := []string{"count", "delay", "ipv4", "payload", "throttle", "timeout", "verbose"} // -6 with -4 is a usage error
+	for cmd, args := range map[string][]string{
+		"telnet": {"telnet", "127.0.0.1", "1"}, "ping": {"ping", "127.0.0.1"}, "web": {"web", "http://127.0.0.1:1"},
+		"tls": {"tls", "127.0.0.1", "1"}, "nmap": {"nmap", "127.0.0.1", "-p", "1"}, "udp": {"udp", "127.0.0.1", "9"},
+		"rdns": {"rdns", "127.0.0.1"}, "dns": {"dns", "localhost", "A", "@127.0.0.1:1"}, "ntp": {"ntp", "127.0.0.1"},
+		"wol": {"wol", "aa:bb:cc:dd:ee:ff", "--broadcast", "127.0.0.1"}, "cidr": {"cidr", "10.0.0.0/8"}, "ip": {"ip"},
+		"ip route": {"ip", "route"}, "ip arp": {"ip", "arp"}, "ss": {"ss", "-l"}, "speed": {"speed", "127.0.0.1", "1"},
+	} {
+		if cmd == "ss" && !ssRunsHere() {
+			continue
+		}
+		delivered := map[string]bool{}
+		for _, name := range sharedDelivered[cmd] {
+			delivered[name] = true
+		}
+		var given, want []string
+		var usedArgs []string
+		for _, name := range shared {
+			if cmd == "web" && name == "payload" {
+				continue // web's -P/--payload is its own: the request body
+			}
+			if delivered[name] {
+				usedArgs = append(usedArgs, values[name]...)
+			} else {
+				given = append(given, values[name]...)
+				want = append(want, "--"+name)
+			}
+		}
+		for _, c := range []struct {
+			extra []string
+			want  []string
+		}{{given, want}, {usedArgs, nil}} {
+			run := append(append(append([]string{}, args...), c.extra...), "--json")
+			code, out, errs := runShint(t, run...)
+			if code == 2 {
+				if cmd == "ping" && strings.Contains(errs, "ping ") {
+					break // not offered here, as this user
+				}
+				t.Errorf("%v: usage error: %s", run, errs)
+				continue
+			}
+			var doc struct {
+				Ignored []string `json:"params_ignored"`
+			}
+			if err := json.Unmarshal([]byte(out), &doc); err != nil {
+				t.Errorf("%v: not JSON (%v):\n%s", run, err, out)
+				continue
+			}
+			if !reflect.DeepEqual(doc.Ignored, c.want) {
+				t.Errorf("%v: params_ignored %v, want %v", run, doc.Ignored, c.want)
+			}
+		}
+	}
+}
+
+// #151, the other way: a shared switch a command lists reaches it. Two runs
+// that differ in that switch alone must say so in --json's input_params - a
+// switch the command never passed on would leave them alike. -4/-6 and
+// --verbose have tests of their own (lib/family_test.go, lib/output_test.go).
+func TestEverySharedSwitchACommandListsReachesIt(t *testing.T) {
+	variants := map[string][2][]string{
+		"count": {{"--count", "1"}, {"--count", "2"}}, "delay": {{"--delay", "0"}, {"--delay", "1"}},
+		"timeout": {{"--timeout", "1"}, {"--timeout", "2"}}, "payload": {{"--payload", "8"}, {"--payload", "16"}},
+		"throttle": {{}, {"--throttle"}},
+	}
+	for cmd, args := range map[string][]string{
+		"telnet": {"telnet", "127.0.0.1", "1"}, "ping": {"ping", "127.0.0.1"}, "web": {"web", "http://127.0.0.1:1"},
+		"tls": {"tls", "127.0.0.1", "1"}, "nmap": {"nmap", "127.0.0.1", "-p", "1"}, "udp": {"udp", "127.0.0.1", "9"},
+		"rdns": {"rdns", "127.0.0.1"}, "dns": {"dns", "localhost", "A", "@127.0.0.1:1"}, "ntp": {"ntp", "127.0.0.1"},
+		"wol": {"wol", "aa:bb:cc:dd:ee:ff", "--broadcast", "127.0.0.1"},
+	} {
+		for _, name := range sharedDelivered[cmd] {
+			v, ok := variants[name]
+			if !ok {
+				continue
+			}
+			var params [2]string
+			skip := false
+			for i := range v {
+				run := append(append(append([]string{}, args...), v[i]...), "--json")
+				code, out, errs := runShint(t, run...)
+				if code == 2 && cmd == "ping" {
+					skip = true // not offered here, as this user
+					break
+				}
+				var doc struct {
+					Params json.RawMessage `json:"input_params"`
+				}
+				if err := json.Unmarshal([]byte(out), &doc); err != nil {
+					t.Fatalf("%v: exit %d, not JSON (%v): %s", run, code, err, errs)
+				}
+				params[i] = string(doc.Params)
+			}
+			if !skip && params[0] == params[1] {
+				t.Errorf("%s lists --%s, but %v and %v give the same input_params: %s", cmd, name, v[0], v[1], params[0])
+			}
+		}
+	}
 }

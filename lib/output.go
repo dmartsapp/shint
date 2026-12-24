@@ -253,6 +253,8 @@ type ListenEvent struct {
 	Preview          string `json:"preview,omitempty"`
 	UnixTimeUs       int64  `json:"unixtime_µs"`
 	Error            string `json:"error,omitempty"`
+	// ParamsIgnored is on the first event alone (#151): see SetParamsIgnored.
+	ParamsIgnored []string `json:"params_ignored,omitempty"`
 }
 
 // HTTPListenEvent describes a single request observed by "listen http",
@@ -275,6 +277,8 @@ type HTTPListenEvent struct {
 	// finished sending ("incomplete", StatusCode 0: nothing was answered) or one
 	// that was answered 400 because it could not be read ("rejected").
 	Error string `json:"error,omitempty"`
+	// ParamsIgnored is on the first event alone (#151): see SetParamsIgnored.
+	ParamsIgnored []string `json:"params_ignored,omitempty"`
 }
 
 // TLSStats is one tls check: one handshake with one address, what the server
@@ -334,6 +338,10 @@ type JSONOutput struct {
 	// Warnings are the run's WARN lines, in the JSON (#100): advisory, the
 	// run can pass - web -k's "tls verification disabled", for one.
 	Warnings []string `json:"warnings,omitempty"`
+	// ParamsIgnored is the shared switches set on the command line that the
+	// command does not use, in their long form ("--delay"); left out when
+	// there are none (#151).
+	ParamsIgnored []string `json:"params_ignored,omitempty"`
 }
 
 // CIDRStats is one subnet as "cidr" reports it. Addresses and UsableHosts are
@@ -577,6 +585,10 @@ type NmapJSONOutput struct {
 	Error          string      `json:"error"`
 	// Warnings are the run's WARN lines: a sweep of public addresses (#106).
 	Warnings []string `json:"warnings,omitempty"`
+	// ParamsIgnored is the shared switches set on the command line that the
+	// command does not use, in their long form ("--delay"); left out when
+	// there are none (#151).
+	ParamsIgnored []string `json:"params_ignored,omitempty"`
 }
 
 // LocalJSONOutput is the JSON document of a command that never looks up a
@@ -594,7 +606,8 @@ type LocalJSONOutput struct {
 	Warnings []string `json:"warnings,omitempty"`
 	// ParamsIgnored is the switches set on the command line that did nothing in
 	// this run, in their long form ("--delay"); left out when there are none
-	// (#151). Only disk fills it so far.
+	// (#151). disk sets it itself; for the others it comes from
+	// SetParamsIgnored.
 	ParamsIgnored []string `json:"params_ignored,omitempty"`
 }
 
@@ -679,6 +692,8 @@ type SpeedTestEvent struct {
 	Stats      []SpeedStats   `json:"stats,omitempty"`
 	Refused    bool           `json:"refused,omitempty"`
 	Error      string         `json:"error,omitempty"`
+	// ParamsIgnored is on the first event alone (#151): see SetParamsIgnored.
+	ParamsIgnored []string `json:"params_ignored,omitempty"`
 }
 
 // DiskStats is one direction of one phase of "disk" on one target: what shint
@@ -758,6 +773,13 @@ const (
 // LogWithLevel is LogWithTimestamp with the level given: one of the Level
 // constants.
 func LogWithLevel(module, level, message string) string {
+	return fmt.Sprintf("%s: [%s] %s %s", time.Now().Format(DATETIMEFORMAT), module, level, message) + ignoredSuffix()
+}
+
+// LogToStderr is LogWithLevel for a line that goes to stderr, as listen
+// tcp's notice does: it never carries the ignored= field, which belongs on
+// the first line of the output itself.
+func LogToStderr(module, level, message string) string {
 	return fmt.Sprintf("%s: [%s] %s %s", time.Now().Format(DATETIMEFORMAT), module, level, message)
 }
 

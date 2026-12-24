@@ -159,6 +159,29 @@ add("M.interface-ping-wrong-family", ["ping", "::1", "--count", "1", "--delay", 
     contains=["has no IPv6 address to send from"])
 add("M.interface-not-on-ip", ["ip", "--interface", "127.0.0.1"], rc=2, group="M ip", max=6)
 
+# #151: a shared switch a command does not use is accepted, and named - on the first line alone, and in --json
+def first_line_names(want):
+    def check(r):
+        lines = r["out"].splitlines()
+        if not lines or not lines[0].endswith(" ignored=" + want):
+            return "the first line does not end with ignored=%s" % want
+        if r["out"].count("ignored=") != 1:
+            return "ignored= said more than once"
+        return None
+    return check
+
+
+add("M.ignored-telnet", ["telnet", "127.0.0.1", "{tcp_echo}", "--delay", "0", "--payload", "9"], rc=0, group="M ip", max=10,
+    check=first_line_names("--payload"))
+add("M.ignored-cidr", ["cidr", "10.0.0.0/8", "--count", "3", "-4"], rc=0, group="M ip", max=6, check=first_line_names("--count,--ipv4"))
+add("M.ignored-ip", ["ip", "--timeout", "3", "--verbose"], rc=0, group="M ip", max=6, check=first_line_names("--timeout,--verbose"))
+add("M.ignored-udp-json", ["udp", "127.0.0.1", "{udp_echo}", "--delay", "0", "--verbose", "--json"], rc=0, group="M ip", max=10,
+    check=lambda r: None if "params_ignored" not in json.loads(r["out"]) else "udp delivers --verbose: nothing is ignored")
+add("M.ignored-nmap-json", ["nmap", "127.0.0.1", "-p", "{tcp_echo}", "--payload", "16", "--json"], rc=0, group="M ip", max=10,
+    check=lambda r: None if json.loads(r["out"]).get("params_ignored") == ["--payload"] else "params_ignored is not [--payload]")
+add("M.ignored-nothing", ["cidr", "10.0.0.0/8", "--json"], rc=0, group="M ip", max=6,
+    check=lambda r: None if "params_ignored" not in json.loads(r["out"]) else "params_ignored with nothing ignored")
+
 # ---------------- P: ss (reads this machine's socket tables; Linux and Windows only)
 SS_KEYS = {"protocol", "family", "state", "local_address", "local_port", "remote_address", "remote_port",
            "recv_q", "send_q", "uid", "user", "processes", "owner_hidden"}
