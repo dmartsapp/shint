@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -52,6 +53,15 @@ func (t *target) has(p phase) bool {
 		}
 	}
 	return false
+}
+
+// isDevice: the target is a raw device, as prepare will take it.
+func isDevice(path string) bool {
+	if isDevicePath(path) {
+		return true
+	}
+	info, err := os.Stat(path)
+	return err == nil && info.Mode()&os.ModeDevice != 0
 }
 
 // prepare opens one directory or device for measuring, and prints its start
@@ -245,6 +255,10 @@ func (r *run) start(t *target, working string) {
 		fields = append(fields, "rate", fmt.Sprintf("%d/s per job", r.o.Rate))
 	}
 	fields = append(fields, "phases", phaseNames(t.phases), "duration", r.o.Duration)
+	if !r.said && len(r.ignored) > 0 { // the run's first start line: what it ignores (#151)
+		fields = append(fields, "ignored", strings.Join(r.ignored, ","))
+		r.said = true
+	}
 	r.line(lib.LevelOK, "start "+lib.Fields(fields...))
 }
 

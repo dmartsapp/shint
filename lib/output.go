@@ -592,6 +592,10 @@ type LocalJSONOutput struct {
 	Error          string      `json:"error"`
 	// Warnings are the run's WARN lines: disk's buffered I/O, for one.
 	Warnings []string `json:"warnings,omitempty"`
+	// ParamsIgnored is the switches set on the command line that did nothing in
+	// this run, in their long form ("--delay"); left out when there are none
+	// (#151). Only disk fills it so far.
+	ParamsIgnored []string `json:"params_ignored,omitempty"`
 }
 
 // DiskSettings is what "disk" was asked to do (#85): the run's knobs, as they

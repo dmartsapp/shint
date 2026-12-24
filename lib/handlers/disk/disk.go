@@ -77,6 +77,11 @@ type Options struct {
 	Size       int64         // --size: each target's working set (0: DefaultSize, or a whole device); a file's size with --smallfiles
 	Duration   time.Duration // --duration, of each phase
 	Keep       bool          // --keep the directory run's files
+	// Ignored is the shared switches set on the command line that disk does not
+	// use (all but --json), as main found them; Run adds its own that did
+	// nothing in this run (--keep when every target is a device). The first line
+	// names them as ignored=..., the JSON as "params_ignored" (#151).
+	Ignored []string
 }
 
 // Check is the flags' own consistency - a usage error, before anything is opened.
@@ -195,6 +200,10 @@ type run struct {
 	warnings []string
 	err      string // the first error, the JSON document's
 	pool     pool
+	// ignored is the switches that did nothing (Options.Ignored, and --keep with
+	// only devices); said is set once the first start line has named them.
+	ignored []string
+	said    bool
 }
 
 func (r *run) line(level, msg string) {
@@ -226,7 +235,7 @@ func (r *run) warn(msg string) {
 // it measured, removes the run's files, and reports false.
 func Run(ctx context.Context, o Options, jsonoutput *bool) (ok bool) {
 	start := time.Now()
-	r := &run{o: o, json: *jsonoutput, pool: newPool()}
+	r := &run{o: o, json: *jsonoutput, pool: newPool(), ignored: ignored(o)}
 	ok = true
 	var ts []*target
 	for _, path := range o.Targets {
@@ -250,8 +259,29 @@ func Run(ctx context.Context, o Options, jsonoutput *bool) (ok bool) {
 		r.printJSON(start, ts)
 		return ok
 	}
-	r.line(lib.LevelOK, "done "+lib.Fields("targets", len(o.Targets), "total_time", time.Since(start).Round(time.Millisecond)))
+	fields := []any{"targets", len(o.Targets), "total_time", time.Since(start).Round(time.Millisecond)}
+	if !r.said && len(r.ignored) > 0 { // no target started: the done line says it instead
+		fields = append(fields, "ignored", strings.Join(r.ignored, ","))
+	}
+	r.line(lib.LevelOK, "done "+lib.Fields(fields...))
 	return ok
+}
+
+// ignored is what a run says it ignored: the shared switches main found, and
+// --keep when every target is a device - a device has no files to keep. With a
+// directory among the targets --keep does keep that directory's files, so it
+// is not ignored.
+func ignored(o Options) []string {
+	out := append([]string(nil), o.Ignored...)
+	if o.Keep && !o.SmallFiles && len(o.Targets) > 0 {
+		for _, path := range o.Targets {
+			if !isDevice(path) {
+				return out
+			}
+		}
+		out = append(out, "--keep")
+	}
+	return out
 }
 
 func (r *run) printJSON(start time.Time, ts []*target) {
@@ -289,6 +319,7 @@ func (r *run) printJSON(start time.Time, ts []*target) {
 		TotalTimeTaken: end.Sub(start).Microseconds(),
 		Error:          r.err,
 		Warnings:       r.warnings,
+		ParamsIgnored:  r.ignored,
 	}
 	if out.Stats == nil {
 		out.Stats = []lib.DiskStats{}

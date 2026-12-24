@@ -47,6 +47,17 @@ With no direction flag, a directory is written and then read (two phases); `--re
 
 Of the [shared flags](usage.md#flags-shared-by-every-command), only `--json` applies: `disk` does not resolve names, repeat, or wait on a network.
 
+From v4.7.0, a shared flag you give anyway is named instead of ignored without a word ([#151](https://github.com/dmartsapp/shint/issues/151)): the first `start` line ends with `ignored=` and the flags, in their long form, and `--json` has them as `"params_ignored"`. `--keep` with only devices is named the same way, since a device has no files to keep. Only flags set on the command line count, even at their default value; the exit status does not change.
+
+```text
+$ shint disk /data --read --delay 100 -4
+... [disk] OK start target=/data kind=directory ... phases=read duration=10s ignored=--delay,--ipv4
+$ shint disk /data --read --delay 100 --json | jq -c .params_ignored
+["--delay"]
+```
+
+`params_ignored` is left out when nothing was ignored.
+
 ## What it reports
 
 One result line for each phase and direction (a mixed phase has two: its reads and its writes), for each directory or device; with more than one, a `total` line adds them up (`target=total targets=2`):

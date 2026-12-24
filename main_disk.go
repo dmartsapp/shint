@@ -48,7 +48,8 @@ The numbers are shint's own - each read or write timed from the call to its retu
 			return
 		}
 		o := disk.Options{Targets: args, Sequential: diskSeq, Read: diskRead, Write: diskWrite, Mix: -1,
-			Jobs: diskJobs, Rate: diskRate, SmallFiles: diskSmall, Duration: time.Duration(diskDuration) * time.Second, Keep: diskKeep}
+			Jobs: diskJobs, Rate: diskRate, SmallFiles: diskSmall, Duration: time.Duration(diskDuration) * time.Second, Keep: diskKeep,
+			Ignored: ignoredFlags(cmd, "json")}
 		if cmd.Flags().Changed("mix") {
 			o.Mix = diskMix
 			if diskMix < 0 {

@@ -23,6 +23,7 @@ Includes:
 
 | Target | Issue | State |
 |---|---|---|
+| Show only what works (#151) - relevance, first part: `disk` names the flags it ignores, on its first line (`ignored=`) and in `--json` (`params_ignored`) | [#151](https://github.com/dmartsapp/shint/issues/151) | In progress - `disk` done; the other commands, and help listing only what a command uses, to follow |
 
 ## Bugs
 
