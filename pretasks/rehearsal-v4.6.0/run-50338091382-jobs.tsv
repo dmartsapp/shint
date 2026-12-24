@@ -1,0 +1,39 @@
+Verify v4.6.0-rc.6 (stamped, attested, on top of main, tag free)	success
+govulncheck	success
+golangci-lint	success
+hadolint (Dockerfile)	success
+Build linux/amd64	success
+Build openbsd/arm64	success
+Build darwin/amd64	success
+Build freebsd/arm64	success
+Build netbsd/arm64	success
+Build windows/arm64	success
+Build netbsd/amd64	success
+Build linux/arm64	success
+Build aix/ppc64	success
+Build linux/ppc64le	success
+Build android/arm64	success
+Build darwin/arm64	success
+Build freebsd/amd64	success
+Build openbsd/amd64	success
+Build windows/amd64	success
+Build linux/arm	success
+Build illumos/amd64	success
+Build solaris/amd64	success
+GHCR image	success
+Draft v4.6.0-rc.6	success
+Docker Hub image	skipped
+deb and rpm packages	success
+Attestations, SBOMs and reports	success
+Gate 1 (rc): publish v4.6.0-rc.6 as a pre-release	success
+Assurance (rc): check v4.6.0-rc.6	success
+Gate 2 (final): release v4.6.0 from v4.6.0-rc.6	success
+Publish v4.6.0	success
+winget pull request	success
+Package repository	success
+Assurance (release): check v4.6.0	failure
+GHCR tags	success
+Homebrew tap	success
+Docker Hub tags	skipped
+Open an issue for the failure	failure
+Announce the result	success

@@ -1,0 +1,810 @@
+build and test	Set up job	﻿2026-12-19T17:25:51.5893075Z Current runner version: '2.338.2'
+build and test	Set up job	2026-12-19T17:25:51.5911276Z ##[group]Runner Image Provisioner
+build and test	Set up job	2026-12-19T17:25:51.5911947Z Hosted Compute Agent
+build and test	Set up job	2026-12-19T17:25:51.5912366Z Version: 20261207.648
+build and test	Set up job	2026-12-19T17:25:51.5912815Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+build and test	Set up job	2026-12-19T17:25:51.5913312Z Build Date: 2026-12-07T12:11:09Z
+build and test	Set up job	2026-12-19T17:25:51.5914095Z Worker ID: {97ae0979-c167-4ad9-a3f8-a5b89c606b69}
+build and test	Set up job	2026-12-19T17:25:51.5914586Z Region: centralus
+build and test	Set up job	2026-12-19T17:25:51.5915158Z Cloud: Azure
+build and test	Set up job	2026-12-19T17:25:51.5915609Z ##[endgroup]
+build and test	Set up job	2026-12-19T17:25:51.5916537Z ##[group]Operating System
+build and test	Set up job	2026-12-19T17:25:51.5916964Z Ubuntu
+build and test	Set up job	2026-12-19T17:25:51.5917310Z 26.04.1
+build and test	Set up job	2026-12-19T17:25:51.5917642Z LTS
+build and test	Set up job	2026-12-19T17:25:51.5918032Z ##[endgroup]
+build and test	Set up job	2026-12-19T17:25:51.5918406Z ##[group]Runner Image
+build and test	Set up job	2026-12-19T17:25:51.5918850Z Image: ubuntu-26.04
+build and test	Set up job	2026-12-19T17:25:51.5919225Z Version: 20261214.36.1
+build and test	Set up job	2026-12-19T17:25:51.5919897Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+build and test	Set up job	2026-12-19T17:25:51.5921067Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+build and test	Set up job	2026-12-19T17:25:51.5921739Z ##[endgroup]
+build and test	Set up job	2026-12-19T17:25:51.5922542Z ##[group]GITHUB_TOKEN Permissions
+build and test	Set up job	2026-12-19T17:25:51.5924340Z Attestations: write
+build and test	Set up job	2026-12-19T17:25:51.5924755Z Contents: read
+build and test	Set up job	2026-12-19T17:25:51.5925460Z Metadata: read
+build and test	Set up job	2026-12-19T17:25:51.5925911Z ##[endgroup]
+build and test	Set up job	2026-12-19T17:25:51.5927406Z Secret source: Actions
+build and test	Set up job	2026-12-19T17:25:51.5928063Z Cache mode: write
+build and test	Set up job	2026-12-19T17:25:51.5928524Z Prepare workflow directory
+build and test	Set up job	2026-12-19T17:25:51.6168014Z Prepare all required actions
+build and test	Set up job	2026-12-19T17:25:51.6213925Z Getting action download info
+build and test	Set up job	2026-12-19T17:25:51.9811176Z Download action repository 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+build and test	Set up job	2026-12-19T17:25:52.1049852Z Download action repository 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6' (SHA:1e69f48acb82d1966a394da916b4c1698aa569d6)
+build and test	Set up job	2026-12-19T17:25:52.4586887Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+build and test	Set up job	2026-12-19T17:25:52.6056418Z Complete job name: build and test
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	﻿2026-12-19T17:25:52.6722715Z ##[group]Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6723671Z with:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6724068Z   fetch-depth: 0
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6724489Z   persist-credentials: false
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6725250Z   repository: dmartsapp/release-flow-rehearsal
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6728270Z   token: ***
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6728733Z   ssh-strict: true
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6729134Z   ssh-user: git
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6729528Z   clean: true
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6729951Z   sparse-checkout-cone-mode: true
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6730415Z   fetch-tags: false
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6730851Z   show-progress: true
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6731258Z   lfs: false
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6731624Z   submodules: false
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6732053Z   set-safe-directory: true
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6732530Z   allow-unsafe-pr-checkout: false
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.6733207Z ##[endgroup]
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7576782Z Syncing repository: dmartsapp/release-flow-rehearsal
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7578796Z ##[group]Getting Git version info
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7579999Z Working directory is '/home/runner/work/release-flow-rehearsal/release-flow-rehearsal'
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7581285Z [command]/usr/bin/git version
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7593416Z git version 2.56.1
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7611940Z ##[endgroup]
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7625631Z Temporarily overriding HOME='/home/runner/work/_temp/438743be-d6a7-4113-bf09-2d598299ea8f' before making global git config changes
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7627294Z Adding repository directory to the temporary git global config as a safe directory
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7630689Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/release-flow-rehearsal/release-flow-rehearsal
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7685450Z Deleting the contents of '/home/runner/work/release-flow-rehearsal/release-flow-rehearsal'
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7690575Z ##[group]Initializing the repository
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7694466Z [command]/usr/bin/git init /home/runner/work/release-flow-rehearsal/release-flow-rehearsal
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7797595Z hint: Using 'master' as the name for the initial branch. This default branch name
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7798755Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7799632Z hint: to use in all of your new repositories, which will suppress this warning,
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7800454Z hint: call:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7800944Z hint:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7801485Z hint: 	git config --global init.defaultBranch <name>
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7802039Z hint:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7802533Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7803471Z hint: 'development'. The just-created branch can be renamed via this command:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7804115Z hint:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7804644Z hint: 	git branch -m <name>
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7805371Z hint:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7806054Z hint: Disable this message with "git config set advice.defaultBranchName false"
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7807535Z Initialized empty Git repository in /home/runner/work/release-flow-rehearsal/release-flow-rehearsal/.git/
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7816927Z [command]/usr/bin/git remote add origin https://github.com/dmartsapp/release-flow-rehearsal
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7872132Z ##[endgroup]
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7873252Z ##[group]Disabling automatic garbage collection
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7874412Z [command]/usr/bin/git config --local gc.auto 0
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7906477Z ##[endgroup]
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7907623Z ##[group]Setting up auth
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7912109Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.7951433Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.8318963Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.8346977Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.8541297Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.8566626Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.8748981Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.8780325Z ##[endgroup]
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.8781305Z ##[group]Fetching the repository
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:52.8788555Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2450769Z From https://github.com/dmartsapp/release-flow-rehearsal
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2453339Z  * [new branch]      dev/3-a-change-that-breaks-the-tests -> origin/dev/3-a-change-that-breaks-the-tests
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2455539Z  * [new branch]      dev/impostor   -> origin/dev/impostor
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2456760Z  * [new branch]      main           -> origin/main
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2458017Z  * [new branch]      release/v1.1.0 -> origin/release/v1.1.0
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2459384Z  * [new branch]      release/v1.2.0 -> origin/release/v1.2.0
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2460675Z  * [new tag]         v1.1.0         -> v1.1.0
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2462194Z  * [new tag]         v1.1.0-rc.1    -> v1.1.0-rc.1
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2463441Z  * [new tag]         v1.1.0-rc.2    -> v1.1.0-rc.2
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2464535Z  * [new tag]         v1.1.0-rc.3    -> v1.1.0-rc.3
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2465795Z  * [new tag]         v1.2.0-rc.1    -> v1.2.0-rc.1
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2468840Z [command]/usr/bin/git tag --list v1.2.0-rc.1
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2513824Z v1.2.0-rc.1
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2519770Z [command]/usr/bin/git rev-parse refs/tags/v1.2.0-rc.1
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2539310Z e4deb8c425a420cebfa04341c867c78745c747ab
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2547701Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +4334c793df5104928de13d6491633731051e9129:refs/tags/v1.2.0-rc.1
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2597506Z From https://github.com/dmartsapp/release-flow-rehearsal
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2599395Z  t [tag update]      4334c793df5104928de13d6491633731051e9129 -> v1.2.0-rc.1
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2603057Z ##[endgroup]
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2605048Z ##[group]Determining the checkout info
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2606810Z ##[endgroup]
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2608240Z [command]/usr/bin/git sparse-checkout disable
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2698646Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2717795Z ##[group]Checking out the ref
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2720194Z [command]/usr/bin/git checkout --progress --force refs/tags/v1.2.0-rc.1
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2758572Z Note: switching to 'refs/tags/v1.2.0-rc.1'.
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2759631Z 
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2760580Z You are in 'detached HEAD' state. You can look around, make experimental
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2762825Z changes and commit them, and you can discard any commits you make in this
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2765713Z state without impacting any branches by switching back to a branch.
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2767424Z 
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2768498Z If you want to create a new branch to retain commits you create, you may
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2771107Z do so (now or later) by using -c with the switch command. Example:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2772537Z 
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2773257Z   git switch -c <new-branch-name>
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2774289Z 
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2775268Z Or undo this operation with:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2776083Z 
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2776483Z   git switch -
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2777084Z 
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2777905Z Turn off this advice by setting config variable advice.detachedHead to false
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2779271Z 
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2780170Z HEAD is now at 4334c79 Merge pull request #26 from dmartsapp/main
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2784108Z ##[endgroup]
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2802563Z [command]/usr/bin/git log -1 --format=%H
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2821122Z 4334c793df5104928de13d6491633731051e9129
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2828808Z ##[group]Removing auth
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2832179Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.2857120Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.3057643Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.3074712Z http.https://github.com/.extraheader
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.3082464Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.3115796Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.3307453Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.3331653Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build and test	Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:25:53.3517865Z ##[endgroup]
+build and test	The rc is on its release branch, and on top of main	﻿2026-12-19T17:25:53.3734290Z ##[group]Run rb="release/${RC%-rc.*}"
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3735845Z ^[[36;1mrb="release/${RC%-rc.*}"^[[0m
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3737461Z ^[[36;1mgit merge-base --is-ancestor HEAD "origin/$rb" || { echo "FAIL: $RC is not on $rb"; exit 1; }^[[0m
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3739307Z ^[[36;1mlacks=$(git rev-list HEAD..origin/main --oneline)^[[0m
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3740738Z ^[[36;1mv=${RC#v}; v=${v%-rc.*}^[[0m
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3743204Z ^[[36;1m[ -z "$lacks" ] || { printf 'FAIL: main has commits %s lacks - publishing it would undo them:\n%s\nmake release-pr FROM=main VERSION=%s, then a new rc\n' "$RC" "$lacks" "$v"; exit 1; }^[[0m
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3746189Z ^[[36;1mecho "PASS: $RC is on $rb and has everything on main"^[[0m
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3773803Z shell: /usr/bin/bash -e {0}
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3774735Z env:
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3775693Z   RC: v1.2.0-rc.1
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3776503Z ##[endgroup]
+build and test	The rc is on its release branch, and on top of main	2026-12-19T17:25:53.3875772Z PASS: v1.2.0-rc.1 is on release/v1.2.0 and has everything on main
+build and test	Test everything	﻿2026-12-19T17:25:53.3952069Z ##[group]Run FULL=1 BRANCH="release/${GITHUB_REF_NAME%-rc.*}" bash scripts/test.sh
+build and test	Test everything	2026-12-19T17:25:53.3954009Z ^[[36;1mFULL=1 BRANCH="release/${GITHUB_REF_NAME%-rc.*}" bash scripts/test.sh^[[0m
+build and test	Test everything	2026-12-19T17:25:53.3975200Z shell: /usr/bin/bash -e {0}
+build and test	Test everything	2026-12-19T17:25:53.3976157Z ##[endgroup]
+build and test	Test everything	2026-12-19T17:25:53.4032460Z ==> make test: full (branch release/v1.2.0)
+build and test	Test everything	2026-12-19T17:25:53.4079400Z PASS basic
+build and test	Test everything	2026-12-19T17:25:53.4093791Z PASS greet
+build and test	Test everything	2026-12-19T17:25:53.4136771Z PASS full
+build and test	Build	﻿2026-12-19T17:25:53.4200945Z ##[group]Run VERSION="$(sed -E 's/^v//; s/-rc\.[0-9]+$//' <<<"$RC")" bash scripts/build.sh
+build and test	Build	2026-12-19T17:25:53.4202802Z ^[[36;1mVERSION="$(sed -E 's/^v//; s/-rc\.[0-9]+$//' <<<"$RC")" bash scripts/build.sh^[[0m
+build and test	Build	2026-12-19T17:25:53.4221406Z shell: /usr/bin/bash -e {0}
+build and test	Build	2026-12-19T17:25:53.4222269Z env:
+build and test	Build	2026-12-19T17:25:53.4222932Z   RC: v1.2.0-rc.1
+build and test	Build	2026-12-19T17:25:53.4223713Z ##[endgroup]
+build and test	Build	2026-12-19T17:25:53.4757351Z SHA256SUMS
+build and test	Build	2026-12-19T17:25:53.4758454Z toy-darwin
+build and test	Build	2026-12-19T17:25:53.4759466Z toy-darwin.cdx.json
+build and test	Build	2026-12-19T17:25:53.4760289Z toy-linux
+build and test	Build	2026-12-19T17:25:53.4761325Z toy-linux.cdx.json
+build and test	Build	2026-12-19T17:25:53.4762878Z toy-windows
+build and test	Build	2026-12-19T17:25:53.4763717Z toy-windows.cdx.json
+build and test	Build	2026-12-19T17:25:53.4764498Z toy_1.2.0_all.deb
+build and test	Provenance of every artifact	﻿2026-12-19T17:25:53.4900704Z ##[group]Run actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+build and test	Provenance of every artifact	2026-12-19T17:25:53.4901932Z with:
+build and test	Provenance of every artifact	2026-12-19T17:25:53.4903012Z   subject-path: dist/toy-linux
+build and test	Provenance of every artifact	dist/toy-darwin
+build and test	Provenance of every artifact	dist/toy-windows
+build and test	Provenance of every artifact	dist/*.deb
+build and test	Provenance of every artifact	
+build and test	Provenance of every artifact	2026-12-19T17:25:53.4904342Z   push-to-registry: false
+build and test	Provenance of every artifact	2026-12-19T17:25:53.4905376Z   create-storage-record: true
+build and test	Provenance of every artifact	2026-12-19T17:25:53.4906246Z   show-summary: true
+build and test	Provenance of every artifact	2026-12-19T17:25:53.4912781Z   github-token: ***
+build and test	Provenance of every artifact	2026-12-19T17:25:53.4913509Z ##[endgroup]
+build and test	Provenance of every artifact	2026-12-19T17:25:53.6261175Z Attestation type: Build Provenance
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9887324Z Attestation created for 4 subjects
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9890219Z ##[group]^[[36mAttestation signed using certificate from Public Good Sigstore instance^[[39m
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9891289Z -----BEGIN CERTIFICATE-----
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9892355Z MIIHVDCCBtqgAwIBAgIUAtkttuZc5OrRa6SKDGOVqsRnBD8wCgYIKoZIzj0EAwMw
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9893231Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9894668Z cm1lZGlhdGUwHhcNMjYxMjE5MTcyNTU0WhcNMjYxMjE5MTczNTU0WjAAMFkwEwYH
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9895676Z KoZIzj0CAQYIKoZIzj0DAQcDQgAEGMGwxOX8FPyQIWwzeJLeCys3qK0yz1jbi9JY
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9896335Z poaIrt2so994k8jRziQqAkhZ88BgUXa2LP2gD4pkWzdTjGAvzKOCBfkwggX1MA4G
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9896859Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9897373Z 0+nPViQRlvmo2OkoVaLGLhhkPzBxBgNVHREBAf8EZzBlhmNodHRwczovL2dpdGh1
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9897949Z Yi5jb20vZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWwvLmdpdGh1Yi93
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9898501Z b3JrZmxvd3MvcmMueWFtbEByZWZzL3RhZ3MvdjEuMi4wLXJjLjEwOQYKKwYBBAGD
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9899064Z vzABAQQraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9899597Z bTASBgorBgEEAYO/MAECBARwdXNoMDYGCisGAQQBg78wAQMEKDQzMzRjNzkzZGY1
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9900154Z MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwEAYKKwYBBAGDvzABBAQCUkMw
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9900729Z LgYKKwYBBAGDvzABBQQgZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWww
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9901315Z IwYKKwYBBAGDvzABBgQVcmVmcy90YWdzL3YxLjIuMC1yYy4xMDsGCisGAQQBg78w
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9901910Z AQgELQwraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9902883Z bTBzBgorBgEEAYO/MAEJBGUMY2h0dHBzOi8vZ2l0aHViLmNvbS9kbWFydHNhcHAv
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9903370Z cmVsZWFzZS1mbG93LXJlaGVhcnNhbC8uZ2l0aHViL3dvcmtmbG93cy9yYy55YW1s
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9903905Z QHJlZnMvdGFncy92MS4yLjAtcmMuMTA4BgorBgEEAYO/MAEKBCoMKDQzMzRjNzkz
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9904483Z ZGY1MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwHQYKKwYBBAGDvzABCwQP
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9905214Z DA1naXRodWItaG9zdGVkMEMGCisGAQQBg78wAQwENQwzaHR0cHM6Ly9naXRodWIu
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9905829Z Y29tL2RtYXJ0c2FwcC9yZWxlYXNlLWZsb3ctcmVoZWFyc2FsMDgGCisGAQQBg78w
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9906465Z AQ0EKgwoNDMzNGM3OTNkZjUxMDQ5MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAl
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9907193Z BgorBgEEAYO/MAEOBBcMFXJlZnMvdGFncy92MS4yLjAtcmMuMTAaBgorBgEEAYO/
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9907989Z MAEPBAwMCjE1MDI2NzMzODYwLAYKKwYBBAGDvzABEAQeDBxodHRwczovL2dpdGh1
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9908785Z Yi5jb20vZG1hcnRzYXBwMBkGCisGAQQBg78wAREECwwJMTk5NDQ1MjU3MHMGCisG
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9909606Z AQQBg78wARIEZQxjaHR0cHM6Ly9naXRodWIuY29tL2RtYXJ0c2FwcC9yZWxlYXNl
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9910520Z LWZsb3ctcmVoZWFyc2FsLy5naXRodWIvd29ya2Zsb3dzL3JjLnlhbWxAcmVmcy90
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9911488Z YWdzL3YxLjIuMC1yYy4xMDgGCisGAQQBg78wARMEKgwoNDMzNGM3OTNkZjUxMDQ5
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9912259Z MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAUBgorBgEEAYO/MAEUBAYMBHB1c2gw
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9913015Z ZwYKKwYBBAGDvzABFQRZDFdodHRwczovL2dpdGh1Yi5jb20vZG1hcnRzYXBwL3Jl
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9913706Z bGVhc2UtZmxvdy1yZWhlYXJzYWwvYWN0aW9ucy9ydW5zLzUwNTE3MTI4NjU3L2F0
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9914502Z dGVtcHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJsaWMwZAYKKwYBBAGDvzABGARW
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9915590Z DFRyZXBvOmRtYXJ0c2FwcEAxOTk0NDUyNTcvcmVsZWFzZS1mbG93LXJlaGVhcnNh
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9916310Z bEAxNTAyNjczMzg2OnJlZjpyZWZzL3RhZ3MvdjEuMi4wLXJjLjEwgYkGCisGAQQB
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9917080Z 1nkCBAIEewR5AHcAdQDdPTBqxscRMmMZHhyZZzcCokpeuN48rf+HinKALynujgAA
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9917840Z AaKPVrcZAAAEAwBGMEQCIEYQa7iX7kyXtjqKp2hg56+hAUD7BxxmxlEFXDwzpAxm
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9918925Z AiAIbWgmQdFEr/uvjbGJtY+baTaYlrKzf79UKrsLw3sD6jAKBggqhkjOPQQDAwNo
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9919748Z ADBlAjEA5x5HHJMUMPJMVoHKPPkyt3l6xjsRNswWRIcdEtsTRoO/tOx2qgjo9PUy
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9920462Z tNp7P8NEAjBXNu66VSBgOvIDrXwn/IXIhNDFpfgFXdrCISkDYubG4ALUIGKrkNrJ
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9921095Z yktxef8fg3c=
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9921513Z -----END CERTIFICATE-----
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9921822Z 
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9922526Z ##[endgroup]
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9923289Z ^[[36mAttestation signature uploaded to Rekor transparency log^[[39m
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9924048Z https://search.sigstore.dev?logIndex=4492676624
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9924625Z ^[[36mAttestation uploaded to repository^[[39m
+build and test	Provenance of every artifact	2026-12-19T17:25:55.9925406Z https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954790
+build and test	SBOM of toy-linux	﻿2026-12-19T17:25:56.0319704Z ##[group]Run actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+build and test	SBOM of toy-linux	2026-12-19T17:25:56.0320175Z with:
+build and test	SBOM of toy-linux	2026-12-19T17:25:56.0320530Z   subject-path: dist/toy-linux
+build and test	SBOM of toy-linux	2026-12-19T17:25:56.0320867Z   sbom-path: dist/toy-linux.cdx.json
+build and test	SBOM of toy-linux	2026-12-19T17:25:56.0321223Z   push-to-registry: false
+build and test	SBOM of toy-linux	2026-12-19T17:25:56.0321596Z   create-storage-record: true
+build and test	SBOM of toy-linux	2026-12-19T17:25:56.0321916Z   show-summary: true
+build and test	SBOM of toy-linux	2026-12-19T17:25:56.0323914Z   github-token: ***
+build and test	SBOM of toy-linux	2026-12-19T17:25:56.0324198Z ##[endgroup]
+build and test	SBOM of toy-linux	2026-12-19T17:25:56.1685692Z Attestation type: SBOM
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0722856Z Attestation created for toy-linux@sha256:1d283bce9a5d1539b8056d77e13ef1d38c412643582139bd49fcb3ab6f9073da
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0724557Z ##[group]^[[36mAttestation signed using certificate from Public Good Sigstore instance^[[39m
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0725414Z -----BEGIN CERTIFICATE-----
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0725908Z MIIHVDCCBtugAwIBAgIUQ4fh03ErDqxR8OFhaOWACnllXC4wCgYIKoZIzj0EAwMw
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0726516Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0727228Z cm1lZGlhdGUwHhcNMjYxMjE5MTcyNTU2WhcNMjYxMjE5MTczNTU2WjAAMFkwEwYH
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0727873Z KoZIzj0CAQYIKoZIzj0DAQcDQgAEFW0DXZTMEL6/Cq4HFu79b/9XAQF0P+5gzg83
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0728719Z pISymK4EOC79fFDaQgZL+ufXhKyTUsfi5PNycrzEpTd5t8U/tqOCBfowggX2MA4G
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0729251Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0729788Z 0+nPViQRlvmo2OkoVaLGLhhkPzBxBgNVHREBAf8EZzBlhmNodHRwczovL2dpdGh1
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0730339Z Yi5jb20vZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWwvLmdpdGh1Yi93
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0730855Z b3JrZmxvd3MvcmMueWFtbEByZWZzL3RhZ3MvdjEuMi4wLXJjLjEwOQYKKwYBBAGD
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0731447Z vzABAQQraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0731977Z bTASBgorBgEEAYO/MAECBARwdXNoMDYGCisGAQQBg78wAQMEKDQzMzRjNzkzZGY1
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0732535Z MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwEAYKKwYBBAGDvzABBAQCUkMw
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0733069Z LgYKKwYBBAGDvzABBQQgZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWww
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0733612Z IwYKKwYBBAGDvzABBgQVcmVmcy90YWdzL3YxLjIuMC1yYy4xMDsGCisGAQQBg78w
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0734556Z AQgELQwraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0735213Z bTBzBgorBgEEAYO/MAEJBGUMY2h0dHBzOi8vZ2l0aHViLmNvbS9kbWFydHNhcHAv
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0735722Z cmVsZWFzZS1mbG93LXJlaGVhcnNhbC8uZ2l0aHViL3dvcmtmbG93cy9yYy55YW1s
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0736188Z QHJlZnMvdGFncy92MS4yLjAtcmMuMTA4BgorBgEEAYO/MAEKBCoMKDQzMzRjNzkz
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0736693Z ZGY1MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwHQYKKwYBBAGDvzABCwQP
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0746967Z DA1naXRodWItaG9zdGVkMEMGCisGAQQBg78wAQwENQwzaHR0cHM6Ly9naXRodWIu
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0747838Z Y29tL2RtYXJ0c2FwcC9yZWxlYXNlLWZsb3ctcmVoZWFyc2FsMDgGCisGAQQBg78w
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0748450Z AQ0EKgwoNDMzNGM3OTNkZjUxMDQ5MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAl
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0749114Z BgorBgEEAYO/MAEOBBcMFXJlZnMvdGFncy92MS4yLjAtcmMuMTAaBgorBgEEAYO/
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0749676Z MAEPBAwMCjE1MDI2NzMzODYwLAYKKwYBBAGDvzABEAQeDBxodHRwczovL2dpdGh1
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0750265Z Yi5jb20vZG1hcnRzYXBwMBkGCisGAQQBg78wAREECwwJMTk5NDQ1MjU3MHMGCisG
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0750833Z AQQBg78wARIEZQxjaHR0cHM6Ly9naXRodWIuY29tL2RtYXJ0c2FwcC9yZWxlYXNl
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0751439Z LWZsb3ctcmVoZWFyc2FsLy5naXRodWIvd29ya2Zsb3dzL3JjLnlhbWxAcmVmcy90
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0752019Z YWdzL3YxLjIuMC1yYy4xMDgGCisGAQQBg78wARMEKgwoNDMzNGM3OTNkZjUxMDQ5
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0752565Z MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAUBgorBgEEAYO/MAEUBAYMBHB1c2gw
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0753112Z ZwYKKwYBBAGDvzABFQRZDFdodHRwczovL2dpdGh1Yi5jb20vZG1hcnRzYXBwL3Jl
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0753708Z bGVhc2UtZmxvdy1yZWhlYXJzYWwvYWN0aW9ucy9ydW5zLzUwNTE3MTI4NjU3L2F0
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0754250Z dGVtcHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJsaWMwZAYKKwYBBAGDvzABGARW
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0755032Z DFRyZXBvOmRtYXJ0c2FwcEAxOTk0NDUyNTcvcmVsZWFzZS1mbG93LXJlaGVhcnNh
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0755616Z bEAxNTAyNjczMzg2OnJlZjpyZWZzL3RhZ3MvdjEuMi4wLXJjLjEwgYoGCisGAQQB
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0756179Z 1nkCBAIEfAR6AHgAdgDdPTBqxscRMmMZHhyZZzcCokpeuN48rf+HinKALynujgAA
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0757132Z AaKPVr7tAAAEAwBHMEUCIQDzCBbMHXkRPW49Ra7D+UW9QXmefR1isIBHlEfiGVBu
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0757688Z QAIgT8QbwdAD559asPSCu8f9VHe+sOewXAnD2uUTIvE3M3swCgYIKoZIzj0EAwMD
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0758267Z ZwAwZAIwA8/0+qpiYHAmZ4L+mEkEM5SjQA1DD9mwh8Ni0JqHLqBtcLIcUJsmICpX
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0758923Z KPya/BdwAjBDao69EKllhE0JvUaEXvAQPOPFbvRgfx2RwXzdHkrP3vKxnkyNHY7+
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0759360Z 110WXM/b0n4=
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0759709Z -----END CERTIFICATE-----
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0759915Z 
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0760428Z ##[endgroup]
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0761033Z ^[[36mAttestation signature uploaded to Rekor transparency log^[[39m
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0761512Z https://search.sigstore.dev?logIndex=4492677211
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0761963Z ^[[36mAttestation uploaded to repository^[[39m
+build and test	SBOM of toy-linux	2026-12-19T17:25:58.0762481Z https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954798
+build and test	SBOM of toy-darwin	﻿2026-12-19T17:25:58.1986651Z ##[group]Run actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+build and test	SBOM of toy-darwin	2026-12-19T17:25:58.1987018Z with:
+build and test	SBOM of toy-darwin	2026-12-19T17:25:58.1987239Z   subject-path: dist/toy-darwin
+build and test	SBOM of toy-darwin	2026-12-19T17:25:58.1987508Z   sbom-path: dist/toy-darwin.cdx.json
+build and test	SBOM of toy-darwin	2026-12-19T17:25:58.1987783Z   push-to-registry: false
+build and test	SBOM of toy-darwin	2026-12-19T17:25:58.1988127Z   create-storage-record: true
+build and test	SBOM of toy-darwin	2026-12-19T17:25:58.1988422Z   show-summary: true
+build and test	SBOM of toy-darwin	2026-12-19T17:25:58.1990017Z   github-token: ***
+build and test	SBOM of toy-darwin	2026-12-19T17:25:58.1990234Z ##[endgroup]
+build and test	SBOM of toy-darwin	2026-12-19T17:25:58.3158703Z Attestation type: SBOM
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8074468Z Attestation created for toy-darwin@sha256:0ea30b2f4dcd657d4df42998ce5d206bfe3f074f8386567c5657df10955e78dd
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8078123Z ##[group]^[[36mAttestation signed using certificate from Public Good Sigstore instance^[[39m
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8078886Z -----BEGIN CERTIFICATE-----
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8079585Z MIIHVTCCBtugAwIBAgIUVrbpaH26Kl0wEHB67cYB+9SET00wCgYIKoZIzj0EAwMw
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8080458Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8081464Z cm1lZGlhdGUwHhcNMjYxMjE5MTcyNTU4WhcNMjYxMjE5MTczNTU4WjAAMFkwEwYH
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8082310Z KoZIzj0CAQYIKoZIzj0DAQcDQgAE1gydY/PXamEl9kqnWh1Sh36mZinyPxcariIO
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8083094Z X6IVR6H3Ex8hdR4f6UGVtKc6HqI7fftzuBm41Sf+Uujlx7O8h6OCBfowggX2MA4G
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8083922Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8084653Z 0+nPViQRlvmo2OkoVaLGLhhkPzBxBgNVHREBAf8EZzBlhmNodHRwczovL2dpdGh1
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8085772Z Yi5jb20vZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWwvLmdpdGh1Yi93
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8086523Z b3JrZmxvd3MvcmMueWFtbEByZWZzL3RhZ3MvdjEuMi4wLXJjLjEwOQYKKwYBBAGD
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8087154Z vzABAQQraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8087750Z bTASBgorBgEEAYO/MAECBARwdXNoMDYGCisGAQQBg78wAQMEKDQzMzRjNzkzZGY1
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8088274Z MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwEAYKKwYBBAGDvzABBAQCUkMw
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8088891Z LgYKKwYBBAGDvzABBQQgZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWww
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8089422Z IwYKKwYBBAGDvzABBgQVcmVmcy90YWdzL3YxLjIuMC1yYy4xMDsGCisGAQQBg78w
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8089911Z AQgELQwraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8090425Z bTBzBgorBgEEAYO/MAEJBGUMY2h0dHBzOi8vZ2l0aHViLmNvbS9kbWFydHNhcHAv
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8090982Z cmVsZWFzZS1mbG93LXJlaGVhcnNhbC8uZ2l0aHViL3dvcmtmbG93cy9yYy55YW1s
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8091493Z QHJlZnMvdGFncy92MS4yLjAtcmMuMTA4BgorBgEEAYO/MAEKBCoMKDQzMzRjNzkz
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8091988Z ZGY1MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwHQYKKwYBBAGDvzABCwQP
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8092492Z DA1naXRodWItaG9zdGVkMEMGCisGAQQBg78wAQwENQwzaHR0cHM6Ly9naXRodWIu
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8093065Z Y29tL2RtYXJ0c2FwcC9yZWxlYXNlLWZsb3ctcmVoZWFyc2FsMDgGCisGAQQBg78w
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8093630Z AQ0EKgwoNDMzNGM3OTNkZjUxMDQ5MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAl
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8094150Z BgorBgEEAYO/MAEOBBcMFXJlZnMvdGFncy92MS4yLjAtcmMuMTAaBgorBgEEAYO/
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8094654Z MAEPBAwMCjE1MDI2NzMzODYwLAYKKwYBBAGDvzABEAQeDBxodHRwczovL2dpdGh1
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8095636Z Yi5jb20vZG1hcnRzYXBwMBkGCisGAQQBg78wAREECwwJMTk5NDQ1MjU3MHMGCisG
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8096136Z AQQBg78wARIEZQxjaHR0cHM6Ly9naXRodWIuY29tL2RtYXJ0c2FwcC9yZWxlYXNl
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8096580Z LWZsb3ctcmVoZWFyc2FsLy5naXRodWIvd29ya2Zsb3dzL3JjLnlhbWxAcmVmcy90
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8097029Z YWdzL3YxLjIuMC1yYy4xMDgGCisGAQQBg78wARMEKgwoNDMzNGM3OTNkZjUxMDQ5
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8097420Z MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAUBgorBgEEAYO/MAEUBAYMBHB1c2gw
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8097817Z ZwYKKwYBBAGDvzABFQRZDFdodHRwczovL2dpdGh1Yi5jb20vZG1hcnRzYXBwL3Jl
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8098226Z bGVhc2UtZmxvdy1yZWhlYXJzYWwvYWN0aW9ucy9ydW5zLzUwNTE3MTI4NjU3L2F0
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8098650Z dGVtcHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJsaWMwZAYKKwYBBAGDvzABGARW
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8099098Z DFRyZXBvOmRtYXJ0c2FwcEAxOTk0NDUyNTcvcmVsZWFzZS1mbG93LXJlaGVhcnNh
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8099501Z bEAxNTAyNjczMzg2OnJlZjpyZWZzL3RhZ3MvdjEuMi4wLXJjLjEwgYoGCisGAQQB
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8099909Z 1nkCBAIEfAR6AHgAdgDdPTBqxscRMmMZHhyZZzcCokpeuN48rf+HinKALynujgAA
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8100578Z AaKPVsb8AAAEAwBHMEUCIQD9PG00im/xvImW2hFLm5/FW+UMKUlFk2TJV1qAU3mk
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8100965Z owIgWHTQAtSNDv3CrPaRmOuQB38EO25q4jY2b4CpCaXPGvIwCgYIKoZIzj0EAwMD
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8101396Z aAAwZQIwC7DweEsiAV+E+w+WUvjc0qGZhuVw/vvCQHg8QkssFn3vNHk6k8ttzbSM
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8101867Z n09GNA35AjEA3uFCWXCdf5NqFU5NqaELmXRPaac/ELWizN2NWTd6nH/833hJG9L+
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8102176Z RREmfqEmuOcI
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8102425Z -----END CERTIFICATE-----
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8102592Z 
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8102967Z ##[endgroup]
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8103436Z ^[[36mAttestation signature uploaded to Rekor transparency log^[[39m
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8103798Z https://search.sigstore.dev?logIndex=4492677681
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8104959Z ^[[36mAttestation uploaded to repository^[[39m
+build and test	SBOM of toy-darwin	2026-12-19T17:25:59.8105440Z https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954803
+build and test	SBOM of toy-windows	﻿2026-12-19T17:25:59.8476401Z ##[group]Run actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+build and test	SBOM of toy-windows	2026-12-19T17:25:59.8476741Z with:
+build and test	SBOM of toy-windows	2026-12-19T17:25:59.8476941Z   subject-path: dist/toy-windows
+build and test	SBOM of toy-windows	2026-12-19T17:25:59.8477224Z   sbom-path: dist/toy-windows.cdx.json
+build and test	SBOM of toy-windows	2026-12-19T17:25:59.8477485Z   push-to-registry: false
+build and test	SBOM of toy-windows	2026-12-19T17:25:59.8477726Z   create-storage-record: true
+build and test	SBOM of toy-windows	2026-12-19T17:25:59.8478027Z   show-summary: true
+build and test	SBOM of toy-windows	2026-12-19T17:25:59.8479645Z   github-token: ***
+build and test	SBOM of toy-windows	2026-12-19T17:25:59.8479896Z ##[endgroup]
+build and test	SBOM of toy-windows	2026-12-19T17:25:59.9614058Z Attestation type: SBOM
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4224193Z Attestation created for toy-windows@sha256:0d901587f17b65b6908c0d42cdcf6d82f67650006ccca85d811a6d3377570001
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4226409Z ##[group]^[[36mAttestation signed using certificate from Public Good Sigstore instance^[[39m
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4227251Z -----BEGIN CERTIFICATE-----
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4228075Z MIIHVTCCBtygAwIBAgIUKvOYWPpEXk9++/zqkWMUS6Smq3AwCgYIKoZIzj0EAwMw
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4232475Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4235538Z cm1lZGlhdGUwHhcNMjYxMjE5MTcyNjAwWhcNMjYxMjE5MTczNjAwWjAAMFkwEwYH
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4236517Z KoZIzj0CAQYIKoZIzj0DAQcDQgAEyZ95YaboIshiAYtf5U+d8lBzcmdu08UxEUee
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4237194Z jvmQPrif0w0wFL+9/9aesBXKdR8rnKYI7WlTuGFBp1yojfgP4qOCBfswggX3MA4G
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4237856Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4238857Z 0+nPViQRlvmo2OkoVaLGLhhkPzBxBgNVHREBAf8EZzBlhmNodHRwczovL2dpdGh1
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4239526Z Yi5jb20vZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWwvLmdpdGh1Yi93
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4240194Z b3JrZmxvd3MvcmMueWFtbEByZWZzL3RhZ3MvdjEuMi4wLXJjLjEwOQYKKwYBBAGD
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4240908Z vzABAQQraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4241534Z bTASBgorBgEEAYO/MAECBARwdXNoMDYGCisGAQQBg78wAQMEKDQzMzRjNzkzZGY1
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4242137Z MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwEAYKKwYBBAGDvzABBAQCUkMw
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4242757Z LgYKKwYBBAGDvzABBQQgZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWww
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4243347Z IwYKKwYBBAGDvzABBgQVcmVmcy90YWdzL3YxLjIuMC1yYy4xMDsGCisGAQQBg78w
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4244040Z AQgELQwraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4244707Z bTBzBgorBgEEAYO/MAEJBGUMY2h0dHBzOi8vZ2l0aHViLmNvbS9kbWFydHNhcHAv
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4245561Z cmVsZWFzZS1mbG93LXJlaGVhcnNhbC8uZ2l0aHViL3dvcmtmbG93cy9yYy55YW1s
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4246271Z QHJlZnMvdGFncy92MS4yLjAtcmMuMTA4BgorBgEEAYO/MAEKBCoMKDQzMzRjNzkz
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4246987Z ZGY1MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwHQYKKwYBBAGDvzABCwQP
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4247622Z DA1naXRodWItaG9zdGVkMEMGCisGAQQBg78wAQwENQwzaHR0cHM6Ly9naXRodWIu
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4248177Z Y29tL2RtYXJ0c2FwcC9yZWxlYXNlLWZsb3ctcmVoZWFyc2FsMDgGCisGAQQBg78w
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4248879Z AQ0EKgwoNDMzNGM3OTNkZjUxMDQ5MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAl
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4249500Z BgorBgEEAYO/MAEOBBcMFXJlZnMvdGFncy92MS4yLjAtcmMuMTAaBgorBgEEAYO/
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4250275Z MAEPBAwMCjE1MDI2NzMzODYwLAYKKwYBBAGDvzABEAQeDBxodHRwczovL2dpdGh1
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4251079Z Yi5jb20vZG1hcnRzYXBwMBkGCisGAQQBg78wAREECwwJMTk5NDQ1MjU3MHMGCisG
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4251825Z AQQBg78wARIEZQxjaHR0cHM6Ly9naXRodWIuY29tL2RtYXJ0c2FwcC9yZWxlYXNl
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4252456Z LWZsb3ctcmVoZWFyc2FsLy5naXRodWIvd29ya2Zsb3dzL3JjLnlhbWxAcmVmcy90
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4253393Z YWdzL3YxLjIuMC1yYy4xMDgGCisGAQQBg78wARMEKgwoNDMzNGM3OTNkZjUxMDQ5
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4254130Z MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAUBgorBgEEAYO/MAEUBAYMBHB1c2gw
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4255001Z ZwYKKwYBBAGDvzABFQRZDFdodHRwczovL2dpdGh1Yi5jb20vZG1hcnRzYXBwL3Jl
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4255700Z bGVhc2UtZmxvdy1yZWhlYXJzYWwvYWN0aW9ucy9ydW5zLzUwNTE3MTI4NjU3L2F0
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4256443Z dGVtcHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJsaWMwZAYKKwYBBAGDvzABGARW
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4257080Z DFRyZXBvOmRtYXJ0c2FwcEAxOTk0NDUyNTcvcmVsZWFzZS1mbG93LXJlaGVhcnNh
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4257833Z bEAxNTAyNjczMzg2OnJlZjpyZWZzL3RhZ3MvdjEuMi4wLXJjLjEwgYsGCisGAQQB
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4258571Z 1nkCBAIEfQR7AHkAdwDdPTBqxscRMmMZHhyZZzcCokpeuN48rf+HinKALynujgAA
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4259657Z AaKPVs1WAAAEAwBIMEYCIQDQidq6rPvGgiIdGS0CuisDWbGj5Dlu6DVQk5eIYAYK
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4260499Z ewIhALHGNQW7+dUcPW0L3g9HoLEihY7NSWLPGZVO5QNK6WZjMAoGCCqGSM49BAMD
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4261182Z A2cAMGQCMHhYEedCHpJ/fMuSMI43vol+HatMztk398qWkmgaxL6hJaK+YCgHBrTT
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4261994Z Hxbc9kBmiAIwYberixBYttWyUywpY0LSGhLFfzu6HLDUHppB2J843ZM7+qpZ9QKY
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4262539Z JNCVXVCXx19T
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4263640Z -----END CERTIFICATE-----
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4263940Z 
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4264674Z ##[endgroup]
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4265692Z ^[[36mAttestation signature uploaded to Rekor transparency log^[[39m
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4266391Z https://search.sigstore.dev?logIndex=4492678056
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4267050Z ^[[36mAttestation uploaded to repository^[[39m
+build and test	SBOM of toy-windows	2026-12-19T17:26:01.4267743Z https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954809
+build and test	Record the SBOM attestations	﻿2026-12-19T17:26:01.4580483Z ##[group]Run printf 'toy-linux %s\ntoy-darwin %s\ntoy-windows %s\n' "$L" "$D" "$W" |
+build and test	Record the SBOM attestations	2026-12-19T17:26:01.4581017Z ^[[36;1mprintf 'toy-linux %s\ntoy-darwin %s\ntoy-windows %s\n' "$L" "$D" "$W" |^[[0m
+build and test	Record the SBOM attestations	2026-12-19T17:26:01.4581616Z ^[[36;1m  jq -cRn '[inputs | split(" ") | {describes: .[0], attestation_id: .[1], attestation_url: .[2]}]' > sboms.json^[[0m
+build and test	Record the SBOM attestations	2026-12-19T17:26:01.4582089Z ^[[36;1mecho "sboms=$(cat sboms.json)" >> "$GITHUB_OUTPUT"^[[0m
+build and test	Record the SBOM attestations	2026-12-19T17:26:01.4605151Z shell: /usr/bin/bash -e {0}
+build and test	Record the SBOM attestations	2026-12-19T17:26:01.4605556Z env:
+build and test	Record the SBOM attestations	2026-12-19T17:26:01.4605958Z   L: 83954798 https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954798
+build and test	Record the SBOM attestations	2026-12-19T17:26:01.4606412Z   D: 83954803 https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954803
+build and test	Record the SBOM attestations	2026-12-19T17:26:01.4606890Z   W: 83954809 https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954809
+build and test	Record the SBOM attestations	2026-12-19T17:26:01.4607253Z ##[endgroup]
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	﻿2026-12-19T17:26:01.4737680Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.4738055Z with:
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.4738284Z   name: dist
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.4738499Z   path: dist/
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.4738750Z   if-no-files-found: error
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.4739002Z   compression-level: 6
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.4739350Z   overwrite: false
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.4739628Z   include-hidden-files: false
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.4739878Z   archive: true
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.4740510Z ##[endgroup]
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.5977930Z With the provided path, there will be 8 files uploaded
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.5978815Z Artifact name is valid!
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.5979360Z Root directory input is valid!
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.8533344Z Uploading artifact: dist.zip
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:01.8565048Z Beginning upload of artifact content to blob storage
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:02.0228836Z Uploaded bytes 2939
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:02.0619709Z Finished uploading artifact content to blob storage!
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:02.0620662Z SHA256 digest of uploaded artifact is 6571bf1d6a4dafbf8c7c628bcaebc2c305b8fe9367e06a5753ac9a9f357fc030
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:02.0621519Z Finalizing artifact upload
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:02.4585428Z Artifact dist successfully finalized. Artifact ID 17321800285
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:02.4586239Z Artifact dist has been successfully uploaded! Final size is 2939 bytes. Artifact ID is 17321800285
+build and test	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2026-12-19T17:26:02.4589220Z Artifact download URL: https://github.com/dmartsapp/release-flow-rehearsal/actions/runs/50517128657/artifacts/17321800285
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	﻿2026-12-19T17:26:02.4747591Z Post job cleanup.
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5378196Z [command]/usr/bin/git version
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5411989Z git version 2.56.1
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5442193Z Temporarily overriding HOME='/home/runner/work/_temp/83113b16-2de7-4072-b5fe-939f4744d5d2' before making global git config changes
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5442926Z Adding repository directory to the temporary git global config as a safe directory
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5447427Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/release-flow-rehearsal/release-flow-rehearsal
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5477871Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5502059Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5713443Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5738892Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5938519Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build and test	Post Run actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09	2026-12-19T17:26:02.5963266Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build and test	Complete job	﻿2026-12-19T17:26:02.6259573Z Evaluate and set job outputs
+build and test	Complete job	2026-12-19T17:26:02.6265394Z Set output 'provenance_id'
+build and test	Complete job	2026-12-19T17:26:02.6266997Z Set output 'provenance_url'
+build and test	Complete job	2026-12-19T17:26:02.6268310Z Set output 'sboms'
+build and test	Complete job	2026-12-19T17:26:02.6268833Z Cleaning up orphan processes
+camera-ready draft	Set up job	﻿2026-12-19T17:26:11.5839190Z Current runner version: '2.338.2'
+camera-ready draft	Set up job	2026-12-19T17:26:11.5873515Z ##[group]Runner Image Provisioner
+camera-ready draft	Set up job	2026-12-19T17:26:11.5874761Z Hosted Compute Agent
+camera-ready draft	Set up job	2026-12-19T17:26:11.5875669Z Version: 20261207.648
+camera-ready draft	Set up job	2026-12-19T17:26:11.5876670Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+camera-ready draft	Set up job	2026-12-19T17:26:11.5877735Z Build Date: 2026-12-07T12:11:09Z
+camera-ready draft	Set up job	2026-12-19T17:26:11.5878717Z Worker ID: {704068cc-5fed-4540-bd07-8e7995c950a9}
+camera-ready draft	Set up job	2026-12-19T17:26:11.5879814Z Region: eastus
+camera-ready draft	Set up job	2026-12-19T17:26:11.5880554Z Cloud: Azure
+camera-ready draft	Set up job	2026-12-19T17:26:11.5881381Z ##[endgroup]
+camera-ready draft	Set up job	2026-12-19T17:26:11.5883740Z ##[group]Operating System
+camera-ready draft	Set up job	2026-12-19T17:26:11.5884693Z Ubuntu
+camera-ready draft	Set up job	2026-12-19T17:26:11.5885560Z 26.04.1
+camera-ready draft	Set up job	2026-12-19T17:26:11.5886267Z LTS
+camera-ready draft	Set up job	2026-12-19T17:26:11.5887006Z ##[endgroup]
+camera-ready draft	Set up job	2026-12-19T17:26:11.5887824Z ##[group]Runner Image
+camera-ready draft	Set up job	2026-12-19T17:26:11.5888656Z Image: ubuntu-26.04
+camera-ready draft	Set up job	2026-12-19T17:26:11.5889557Z Version: 20261214.36.1
+camera-ready draft	Set up job	2026-12-19T17:26:11.5891070Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+camera-ready draft	Set up job	2026-12-19T17:26:11.5893659Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+camera-ready draft	Set up job	2026-12-19T17:26:11.5894968Z ##[endgroup]
+camera-ready draft	Set up job	2026-12-19T17:26:11.5896653Z ##[group]GITHUB_TOKEN Permissions
+camera-ready draft	Set up job	2026-12-19T17:26:11.5900679Z Contents: write
+camera-ready draft	Set up job	2026-12-19T17:26:11.5901675Z Metadata: read
+camera-ready draft	Set up job	2026-12-19T17:26:11.5902538Z ##[endgroup]
+camera-ready draft	Set up job	2026-12-19T17:26:11.5905537Z Secret source: Actions
+camera-ready draft	Set up job	2026-12-19T17:26:11.5906850Z Cache mode: write
+camera-ready draft	Set up job	2026-12-19T17:26:11.5907927Z Prepare workflow directory
+camera-ready draft	Set up job	2026-12-19T17:26:11.6354537Z Prepare all required actions
+camera-ready draft	Set up job	2026-12-19T17:26:11.6427773Z Getting action download info
+camera-ready draft	Set up job	2026-12-19T17:26:11.9459386Z Download action repository 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+camera-ready draft	Set up job	2026-12-19T17:26:12.2418327Z Complete job name: camera-ready draft
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	﻿2026-12-19T17:26:12.3235589Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.3236698Z with:
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.3237181Z   name: dist
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.3237704Z   path: dist
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.3238220Z   merge-multiple: false
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.3238879Z   repository: dmartsapp/release-flow-rehearsal
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.3239541Z   run-id: 50517128657
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.3240069Z   skip-decompress: false
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.3240627Z   digest-mismatch: error
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.3241297Z ##[endgroup]
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.4680117Z Downloading single artifact
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.6028140Z Preparing to download the following artifacts:
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.6030249Z - dist (ID: 17321800285, Size: 2939, Expected Digest: sha256:6571bf1d6a4dafbf8c7c628bcaebc2c305b8fe9367e06a5753ac9a9f357fc030)
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.8209641Z Redirecting to blob download url: https://productionresultssa13.blob.core.windows.net/actions-results/1a5bd506-5286-8383-be19-2c9062a04949/workflow-job-run-471f56a8-dbf6-5ade-b140-aafecf123b69/artifacts/bcae0416621b3db43d8cba1e4454a792c7af9e4b7287e51056efc5a215d95839.zip
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.8212449Z Starting download of artifact to: /home/runner/work/release-flow-rehearsal/release-flow-rehearsal/dist
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.8520937Z (node:1983) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.8523167Z (Use `node --trace-deprecation ...` to show where the warning was created)
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.8619335Z SHA256 digest of downloaded artifact is 6571bf1d6a4dafbf8c7c628bcaebc2c305b8fe9367e06a5753ac9a9f357fc030
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.8620564Z Artifact download completed successfully.
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.8621444Z Total of 1 artifact(s) downloaded
+camera-ready draft	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:12.8623241Z Download artifact has finished successfully
+camera-ready draft	The draft holds everything	﻿2026-12-19T17:26:12.8843146Z ##[group]Run if [ "$(gh release view "$RC" --json isDraft -q .isDraft 2>/dev/null)" = true ]; then gh release delete "$RC" --yes; fi
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8844796Z ^[[36;1mif [ "$(gh release view "$RC" --json isDraft -q .isDraft 2>/dev/null)" = true ]; then gh release delete "$RC" --yes; fi^[[0m
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8846250Z ^[[36;1mgh release create "$RC" --draft --prerelease --verify-tag --title "$RC (camera ready)" \^[[0m
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8847710Z ^[[36;1m  --notes "Built, tested and attested from $GITHUB_SHA by $RUN. Not published: main publishes it, after checking the attestations." dist/*^[[0m
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8876704Z shell: /usr/bin/bash -e {0}
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8877337Z env:
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8881371Z   GH_TOKEN: ***
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8881925Z   GH_REPO: dmartsapp/release-flow-rehearsal
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8882580Z   RC: v1.2.0-rc.1
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8883718Z   RUN: https://github.com/dmartsapp/release-flow-rehearsal/actions/runs/50517128657
+camera-ready draft	The draft holds everything	2026-12-19T17:26:12.8884598Z ##[endgroup]
+camera-ready draft	The draft holds everything	2026-12-19T17:26:15.5224727Z https://github.com/dmartsapp/release-flow-rehearsal/releases/tag/untagged-716ccf2789ce966f4a4b
+camera-ready draft	Complete job	﻿2026-12-19T17:26:15.5345666Z Cleaning up orphan processes
+release ready	Set up job	﻿2026-12-19T17:26:23.6376840Z Current runner version: '2.338.2'
+release ready	Set up job	2026-12-19T17:26:23.6400807Z ##[group]Runner Image Provisioner
+release ready	Set up job	2026-12-19T17:26:23.6401837Z Hosted Compute Agent
+release ready	Set up job	2026-12-19T17:26:23.6402507Z Version: 20261207.648
+release ready	Set up job	2026-12-19T17:26:23.6403172Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+release ready	Set up job	2026-12-19T17:26:23.6404094Z Build Date: 2026-12-07T12:11:09Z
+release ready	Set up job	2026-12-19T17:26:23.6405189Z Worker ID: {db1aaa13-967c-464e-9c37-3297d23b4129}
+release ready	Set up job	2026-12-19T17:26:23.6405969Z Region: centralus
+release ready	Set up job	2026-12-19T17:26:23.6406563Z Cloud: Azure
+release ready	Set up job	2026-12-19T17:26:23.6407235Z ##[endgroup]
+release ready	Set up job	2026-12-19T17:26:23.6408514Z ##[group]Operating System
+release ready	Set up job	2026-12-19T17:26:23.6409057Z Ubuntu
+release ready	Set up job	2026-12-19T17:26:23.6409472Z 26.04.1
+release ready	Set up job	2026-12-19T17:26:23.6409860Z LTS
+release ready	Set up job	2026-12-19T17:26:23.6410285Z ##[endgroup]
+release ready	Set up job	2026-12-19T17:26:23.6410759Z ##[group]Runner Image
+release ready	Set up job	2026-12-19T17:26:23.6411749Z Image: ubuntu-26.04
+release ready	Set up job	2026-12-19T17:26:23.6412236Z Version: 20261214.36.1
+release ready	Set up job	2026-12-19T17:26:23.6413044Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+release ready	Set up job	2026-12-19T17:26:23.6414663Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+release ready	Set up job	2026-12-19T17:26:23.6415443Z ##[endgroup]
+release ready	Set up job	2026-12-19T17:26:23.6416479Z ##[group]GITHUB_TOKEN Permissions
+release ready	Set up job	2026-12-19T17:26:23.6418829Z Actions: read
+release ready	Set up job	2026-12-19T17:26:23.6419361Z Attestations: write
+release ready	Set up job	2026-12-19T17:26:23.6419812Z Contents: read
+release ready	Set up job	2026-12-19T17:26:23.6420260Z Metadata: read
+release ready	Set up job	2026-12-19T17:26:23.6420683Z ##[endgroup]
+release ready	Set up job	2026-12-19T17:26:23.6422505Z Secret source: Actions
+release ready	Set up job	2026-12-19T17:26:23.6423255Z Cache mode: write
+release ready	Set up job	2026-12-19T17:26:23.6423781Z Prepare workflow directory
+release ready	Set up job	2026-12-19T17:26:23.6690354Z Prepare all required actions
+release ready	Set up job	2026-12-19T17:26:23.6730699Z Getting action download info
+release ready	Set up job	2026-12-19T17:26:24.0591503Z Download action repository 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+release ready	Set up job	2026-12-19T17:26:24.5366618Z Download action repository 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6' (SHA:1e69f48acb82d1966a394da916b4c1698aa569d6)
+release ready	Set up job	2026-12-19T17:26:24.9116581Z Complete job name: release ready
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	﻿2026-12-19T17:26:24.9833608Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:24.9835654Z with:
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:24.9836564Z   name: dist
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:24.9837388Z   path: dist
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:24.9838309Z   merge-multiple: false
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:24.9839312Z   repository: dmartsapp/release-flow-rehearsal
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:24.9840467Z   run-id: 50517128657
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:24.9841385Z   skip-decompress: false
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:24.9842272Z   digest-mismatch: error
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:24.9843344Z ##[endgroup]
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.1095432Z Downloading single artifact
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.2749869Z Preparing to download the following artifacts:
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.2752909Z - dist (ID: 17321800285, Size: 2939, Expected Digest: sha256:6571bf1d6a4dafbf8c7c628bcaebc2c305b8fe9367e06a5753ac9a9f357fc030)
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.6485013Z Redirecting to blob download url: https://productionresultssa13.blob.core.windows.net/actions-results/1a5bd506-5286-8383-be19-2c9062a04949/workflow-job-run-471f56a8-dbf6-5ade-b140-aafecf123b69/artifacts/bcae0416621b3db43d8cba1e4454a792c7af9e4b7287e51056efc5a215d95839.zip
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.6490202Z Starting download of artifact to: /home/runner/work/release-flow-rehearsal/release-flow-rehearsal/dist
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.8215244Z (node:1988) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.8278767Z (Use `node --trace-deprecation ...` to show where the warning was created)
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.8281693Z SHA256 digest of downloaded artifact is 6571bf1d6a4dafbf8c7c628bcaebc2c305b8fe9367e06a5753ac9a9f357fc030
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.8283996Z Artifact download completed successfully.
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.8285898Z Total of 1 artifact(s) downloaded
+release ready	Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333	2026-12-19T17:26:25.8287313Z Download artifact has finished successfully
+release ready	What this run did, from the jobs API	﻿2026-12-19T17:26:25.8511995Z ##[group]Run stages=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8514906Z ^[[36;1mstages=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8517010Z ^[[36;1m  -q '[.jobs[] | select(.status=="completed") | {name, conclusion, id}]')^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8518954Z ^[[36;1mfiles=$(cd dist && for f in *; do [ "$f" = SHA256SUMS ] || printf '%s %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$f"; done)^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8521360Z ^[[36;1mjq -n --arg repository "$GITHUB_REPOSITORY" --arg repository_id "$REPO_ID" --arg rc "$RC" --arg commit "$GITHUB_SHA" \^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8523560Z ^[[36;1m  --arg sums "$(sha256sum dist/SHA256SUMS | cut -d' ' -f1)" --arg files "$files" \^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8525852Z ^[[36;1m  --arg prov_id "$PROV_ID" --arg prov_url "$PROV_URL" --argjson sboms "$SBOMS" --argjson stages "$stages" \^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8527854Z ^[[36;1m  --arg wf_ref "$GITHUB_WORKFLOW_REF" --arg wf_sha "$GITHUB_WORKFLOW_SHA" \^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8529836Z ^[[36;1m  --arg run_id "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg run_url "$RUN_URL" '^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8532239Z ^[[36;1m  ($files | split("\n") | map(select(. != "") | split(" ") | {sha256: .[0], name: .[1]})) as $all |^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8534423Z ^[[36;1m  {repository: $repository, repository_id: $repository_id, rc: $rc, commit: $commit,^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8535966Z ^[[36;1m   sha256sums: $sums,^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8537143Z ^[[36;1m   artifacts: [$all[] | select(.name | endswith(".cdx.json") | not)],^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8538967Z ^[[36;1m   sboms: [$all[] | select(.name | endswith(".cdx.json")) | . + {describes: (.name | rtrimstr(".cdx.json"))}],^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8540968Z ^[[36;1m   provenance: {attestation_id: $prov_id, attestation_url: $prov_url},^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8542366Z ^[[36;1m   sbom_attestations: $sboms,^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8543428Z ^[[36;1m   stages: $stages,^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8544554Z ^[[36;1m   workflow: {ref: $wf_ref, sha: $wf_sha},^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8545934Z ^[[36;1m   run: {id: $run_id, attempt: $attempt, url: $run_url}}' > predicate.json^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8547258Z ^[[36;1mjq . predicate.json^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8548675Z ^[[36;1mjq -e '(.stages | length) >= 2 and all(.stages[]; .conclusion == "success")' predicate.json >/dev/null^[[0m
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8580511Z shell: /usr/bin/bash -e {0}
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8581600Z env:
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8589565Z   GH_TOKEN: ***
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8590414Z   RC: v1.2.0-rc.1
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8591303Z   REPO_ID: 1502673386
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8592149Z   PROV_ID: 83954790
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8593465Z   PROV_URL: https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954790
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8600142Z   SBOMS: [{"describes":"toy-linux","attestation_id":"83954798","attestation_url":"https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954798"},{"describes":"toy-darwin","attestation_id":"83954803","attestation_url":"https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954803"},{"describes":"toy-windows","attestation_id":"83954809","attestation_url":"https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954809"}]
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8605741Z   RUN_URL: https://github.com/dmartsapp/release-flow-rehearsal/actions/runs/50517128657
+release ready	What this run did, from the jobs API	2026-12-19T17:26:25.8607205Z ##[endgroup]
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3651713Z {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3652568Z   "repository": "dmartsapp/release-flow-rehearsal",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3653230Z   "repository_id": "1502673386",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3653599Z   "rc": "v1.2.0-rc.1",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3654016Z   "commit": "4334c793df5104928de13d6491633731051e9129",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3654725Z   "sha256sums": "5cc0ea7fc59c71283b7f139166a174774c8bb28dfc6fd610532ce0af2154afa4",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3655239Z   "artifacts": [
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3655576Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3656001Z       "sha256": "0ea30b2f4dcd657d4df42998ce5d206bfe3f074f8386567c5657df10955e78dd",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3657063Z       "name": "toy-darwin"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3657396Z     },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3657711Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3658148Z       "sha256": "1d283bce9a5d1539b8056d77e13ef1d38c412643582139bd49fcb3ab6f9073da",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3658625Z       "name": "toy-linux"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3659023Z     },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3659349Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3659759Z       "sha256": "0d901587f17b65b6908c0d42cdcf6d82f67650006ccca85d811a6d3377570001",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3660226Z       "name": "toy-windows"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3660566Z     },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3660869Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3661318Z       "sha256": "8d8cb91f49eead2db8dfa5ca22e67179ba5f24a4df9f2f1a3a4489a71a4283d4",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3661795Z       "name": "toy_1.2.0_all.deb"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3662168Z     }
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3662440Z   ],
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3662745Z   "sboms": [
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3663065Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3663513Z       "sha256": "1b709cfe302d083e051d4c57da0c9424404ab5341906f1c9fa9d7935852a57e4",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3664017Z       "name": "toy-darwin.cdx.json",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3664560Z       "describes": "toy-darwin"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3664931Z     },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3665275Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3665708Z       "sha256": "8d2a0228724dc181c78bfc7d4f5baa290c39ec520391255cfc5762bee8cb6128",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3666178Z       "name": "toy-linux.cdx.json",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3666537Z       "describes": "toy-linux"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3666927Z     },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3667200Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3667677Z       "sha256": "10cb8854a44abc1b9a12a5a464d9d2110634238da42cad2f321777b8d36a7fe2",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3668154Z       "name": "toy-windows.cdx.json",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3668548Z       "describes": "toy-windows"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3668909Z     }
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3669178Z   ],
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3669474Z   "provenance": {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3669822Z     "attestation_id": "83954790",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3670459Z     "attestation_url": "https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954790"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3671433Z   },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3671832Z   "sbom_attestations": [
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3672231Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3672609Z       "describes": "toy-linux",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3672963Z       "attestation_id": "83954798",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3673490Z       "attestation_url": "https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954798"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3674039Z     },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3674519Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3674873Z       "describes": "toy-darwin",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3675244Z       "attestation_id": "83954803",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3675847Z       "attestation_url": "https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954803"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3676366Z     },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3676653Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3677391Z       "describes": "toy-windows",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3677874Z       "attestation_id": "83954809",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3678589Z       "attestation_url": "https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954809"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3679199Z     }
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3679518Z   ],
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3679906Z   "stages": [
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3680300Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3680715Z       "conclusion": "success",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3681175Z       "id": 155874041841,
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3681627Z       "name": "build and test"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3681992Z     },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3682297Z     {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3682710Z       "conclusion": "success",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3683120Z       "id": 155874144929,
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3683585Z       "name": "camera-ready draft"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3684094Z     }
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3684755Z   ],
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3685155Z   "workflow": {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3685837Z     "ref": "dmartsapp/release-flow-rehearsal/.github/workflows/rc.yaml@refs/tags/v1.2.0-rc.1",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3686439Z     "sha": "4334c793df5104928de13d6491633731051e9129"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3686951Z   },
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3687406Z   "run": {
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3687774Z     "id": "50517128657",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3688154Z     "attempt": "1",
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3688731Z     "url": "https://github.com/dmartsapp/release-flow-rehearsal/actions/runs/50517128657"
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3689264Z   }
+release ready	What this run did, from the jobs API	2026-12-19T17:26:26.3689652Z }
+release ready	Attest the release is ready	﻿2026-12-19T17:26:26.3778766Z ##[group]Run actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+release ready	Attest the release is ready	2026-12-19T17:26:26.3779289Z with:
+release ready	Attest the release is ready	2026-12-19T17:26:26.3779702Z   subject-path: dist/SHA256SUMS
+release ready	Attest the release is ready	2026-12-19T17:26:26.3780227Z   predicate-type: https://shint.dmarts.app/attestations/release-ready/v1
+release ready	Attest the release is ready	2026-12-19T17:26:26.3780751Z   predicate-path: predicate.json
+release ready	Attest the release is ready	2026-12-19T17:26:26.3781168Z   push-to-registry: false
+release ready	Attest the release is ready	2026-12-19T17:26:26.3781599Z   create-storage-record: true
+release ready	Attest the release is ready	2026-12-19T17:26:26.3781981Z   show-summary: true
+release ready	Attest the release is ready	2026-12-19T17:26:26.3784667Z   github-token: ***
+release ready	Attest the release is ready	2026-12-19T17:26:26.3785026Z ##[endgroup]
+release ready	Attest the release is ready	2026-12-19T17:26:26.5094920Z Attestation type: Custom
+release ready	Attest the release is ready	2026-12-19T17:26:28.0010135Z Attestation created for SHA256SUMS@sha256:5cc0ea7fc59c71283b7f139166a174774c8bb28dfc6fd610532ce0af2154afa4
+release ready	Attest the release is ready	2026-12-19T17:26:28.0114899Z ##[group]^[[36mAttestation signed using certificate from Public Good Sigstore instance^[[39m
+release ready	Attest the release is ready	2026-12-19T17:26:28.0115414Z -----BEGIN CERTIFICATE-----
+release ready	Attest the release is ready	2026-12-19T17:26:28.0115746Z MIIHVTCCBtygAwIBAgIULoGCJDwAx4V6jVnV9t7YYJFl3wUwCgYIKoZIzj0EAwMw
+release ready	Attest the release is ready	2026-12-19T17:26:28.0116301Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+release ready	Attest the release is ready	2026-12-19T17:26:28.0116697Z cm1lZGlhdGUwHhcNMjYxMjE5MTcyNjI2WhcNMjYxMjE5MTczNjI2WjAAMFkwEwYH
+release ready	Attest the release is ready	2026-12-19T17:26:28.0117089Z KoZIzj0CAQYIKoZIzj0DAQcDQgAEyY0Bn94U/+ynl5uF6dHJRvAUmF6NL5LBB/WG
+release ready	Attest the release is ready	2026-12-19T17:26:28.0117462Z TQm42l0P4To1bG10NrW1WOVPLFzSC7EvQ8S6nFP0BxDfxmDb/6OCBfswggX3MA4G
+release ready	Attest the release is ready	2026-12-19T17:26:28.0117855Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+release ready	Attest the release is ready	2026-12-19T17:26:28.0118248Z 0+nPViQRlvmo2OkoVaLGLhhkPzBxBgNVHREBAf8EZzBlhmNodHRwczovL2dpdGh1
+release ready	Attest the release is ready	2026-12-19T17:26:28.0118649Z Yi5jb20vZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWwvLmdpdGh1Yi93
+release ready	Attest the release is ready	2026-12-19T17:26:28.0119046Z b3JrZmxvd3MvcmMueWFtbEByZWZzL3RhZ3MvdjEuMi4wLXJjLjEwOQYKKwYBBAGD
+release ready	Attest the release is ready	2026-12-19T17:26:28.0119443Z vzABAQQraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+release ready	Attest the release is ready	2026-12-19T17:26:28.0119815Z bTASBgorBgEEAYO/MAECBARwdXNoMDYGCisGAQQBg78wAQMEKDQzMzRjNzkzZGY1
+release ready	Attest the release is ready	2026-12-19T17:26:28.0120221Z MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwEAYKKwYBBAGDvzABBAQCUkMw
+release ready	Attest the release is ready	2026-12-19T17:26:28.0120643Z LgYKKwYBBAGDvzABBQQgZG1hcnRzYXBwL3JlbGVhc2UtZmxvdy1yZWhlYXJzYWww
+release ready	Attest the release is ready	2026-12-19T17:26:28.0121041Z IwYKKwYBBAGDvzABBgQVcmVmcy90YWdzL3YxLjIuMC1yYy4xMDsGCisGAQQBg78w
+release ready	Attest the release is ready	2026-12-19T17:26:28.0121425Z AQgELQwraHR0cHM6Ly90b2tlbi5hY3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNv
+release ready	Attest the release is ready	2026-12-19T17:26:28.0121805Z bTBzBgorBgEEAYO/MAEJBGUMY2h0dHBzOi8vZ2l0aHViLmNvbS9kbWFydHNhcHAv
+release ready	Attest the release is ready	2026-12-19T17:26:28.0122179Z cmVsZWFzZS1mbG93LXJlaGVhcnNhbC8uZ2l0aHViL3dvcmtmbG93cy9yYy55YW1s
+release ready	Attest the release is ready	2026-12-19T17:26:28.0122557Z QHJlZnMvdGFncy92MS4yLjAtcmMuMTA4BgorBgEEAYO/MAEKBCoMKDQzMzRjNzkz
+release ready	Attest the release is ready	2026-12-19T17:26:28.0122939Z ZGY1MTA0OTI4ZGUxM2Q2NDkxNjMzNzMxMDUxZTkxMjkwHQYKKwYBBAGDvzABCwQP
+release ready	Attest the release is ready	2026-12-19T17:26:28.0123339Z DA1naXRodWItaG9zdGVkMEMGCisGAQQBg78wAQwENQwzaHR0cHM6Ly9naXRodWIu
+release ready	Attest the release is ready	2026-12-19T17:26:28.0123724Z Y29tL2RtYXJ0c2FwcC9yZWxlYXNlLWZsb3ctcmVoZWFyc2FsMDgGCisGAQQBg78w
+release ready	Attest the release is ready	2026-12-19T17:26:28.0124118Z AQ0EKgwoNDMzNGM3OTNkZjUxMDQ5MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAl
+release ready	Attest the release is ready	2026-12-19T17:26:28.0124739Z BgorBgEEAYO/MAEOBBcMFXJlZnMvdGFncy92MS4yLjAtcmMuMTAaBgorBgEEAYO/
+release ready	Attest the release is ready	2026-12-19T17:26:28.0125184Z MAEPBAwMCjE1MDI2NzMzODYwLAYKKwYBBAGDvzABEAQeDBxodHRwczovL2dpdGh1
+release ready	Attest the release is ready	2026-12-19T17:26:28.0125589Z Yi5jb20vZG1hcnRzYXBwMBkGCisGAQQBg78wAREECwwJMTk5NDQ1MjU3MHMGCisG
+release ready	Attest the release is ready	2026-12-19T17:26:28.0125977Z AQQBg78wARIEZQxjaHR0cHM6Ly9naXRodWIuY29tL2RtYXJ0c2FwcC9yZWxlYXNl
+release ready	Attest the release is ready	2026-12-19T17:26:28.0126606Z LWZsb3ctcmVoZWFyc2FsLy5naXRodWIvd29ya2Zsb3dzL3JjLnlhbWxAcmVmcy90
+release ready	Attest the release is ready	2026-12-19T17:26:28.0127058Z YWdzL3YxLjIuMC1yYy4xMDgGCisGAQQBg78wARMEKgwoNDMzNGM3OTNkZjUxMDQ5
+release ready	Attest the release is ready	2026-12-19T17:26:28.0127435Z MjhkZTEzZDY0OTE2MzM3MzEwNTFlOTEyOTAUBgorBgEEAYO/MAEUBAYMBHB1c2gw
+release ready	Attest the release is ready	2026-12-19T17:26:28.0127816Z ZwYKKwYBBAGDvzABFQRZDFdodHRwczovL2dpdGh1Yi5jb20vZG1hcnRzYXBwL3Jl
+release ready	Attest the release is ready	2026-12-19T17:26:28.0128468Z bGVhc2UtZmxvdy1yZWhlYXJzYWwvYWN0aW9ucy9ydW5zLzUwNTE3MTI4NjU3L2F0
+release ready	Attest the release is ready	2026-12-19T17:26:28.0128865Z dGVtcHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJsaWMwZAYKKwYBBAGDvzABGARW
+release ready	Attest the release is ready	2026-12-19T17:26:28.0129264Z DFRyZXBvOmRtYXJ0c2FwcEAxOTk0NDUyNTcvcmVsZWFzZS1mbG93LXJlaGVhcnNh
+release ready	Attest the release is ready	2026-12-19T17:26:28.0129654Z bEAxNTAyNjczMzg2OnJlZjpyZWZzL3RhZ3MvdjEuMi4wLXJjLjEwgYsGCisGAQQB
+release ready	Attest the release is ready	2026-12-19T17:26:28.0130275Z 1nkCBAIEfQR7AHkAdwDdPTBqxscRMmMZHhyZZzcCokpeuN48rf+HinKALynujgAA
+release ready	Attest the release is ready	2026-12-19T17:26:28.0130671Z AaKPVzU7AAAEAwBIMEYCIQDU0jp4G13yU58IRmkkUtAmG+8GYKjZAvHwYHqCvXdM
+release ready	Attest the release is ready	2026-12-19T17:26:28.0131061Z cQIhAPPiTUU81ExQ5PHgGGr5hli2CyaWhjNyDCakpd+jobgLMAoGCCqGSM49BAMD
+release ready	Attest the release is ready	2026-12-19T17:26:28.0131452Z A2cAMGQCMCFBsiOQxKhIZtZW8zb0XUn6kOF5hNPjyONfonwDTK0YWbhvfV1AOv1j
+release ready	Attest the release is ready	2026-12-19T17:26:28.0131862Z VVFW9Syl+gIwM6p5x9W9tbSWvqMVWTYfwdq07a+Pjx7AwBByLi50TaNT/8MOmyLU
+release ready	Attest the release is ready	2026-12-19T17:26:28.0132157Z zekgS0cDcUiO
+release ready	Attest the release is ready	2026-12-19T17:26:28.0132344Z -----END CERTIFICATE-----
+release ready	Attest the release is ready	2026-12-19T17:26:28.0132487Z 
+release ready	Attest the release is ready	2026-12-19T17:26:28.0132936Z ##[endgroup]
+release ready	Attest the release is ready	2026-12-19T17:26:28.0133330Z ^[[36mAttestation signature uploaded to Rekor transparency log^[[39m
+release ready	Attest the release is ready	2026-12-19T17:26:28.0133673Z https://search.sigstore.dev?logIndex=4492683657
+release ready	Attest the release is ready	2026-12-19T17:26:28.0134004Z ^[[36mAttestation uploaded to repository^[[39m
+release ready	Attest the release is ready	2026-12-19T17:26:28.0134541Z https://github.com/dmartsapp/release-flow-rehearsal/attestations/83954883
+release ready	Complete job	﻿2026-12-19T17:26:28.0406382Z Cleaning up orphan processes
+Gate 2 (prod)	Set up job	﻿2026-12-19T17:26:54.3256044Z Current runner version: '2.338.2'
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3277339Z ##[group]Runner Image Provisioner
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3278097Z Hosted Compute Agent
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3278645Z Version: 20261207.648
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3279162Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3280169Z Build Date: 2026-12-07T12:11:09Z
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3280743Z Worker ID: {9787473e-44ff-4bbb-aab1-a2ae434d1235}
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3281361Z Region: westus2
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3281852Z Cloud: Azure
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3282290Z ##[endgroup]
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3283460Z ##[group]Operating System
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3283975Z Ubuntu
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3284389Z 26.04.1
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3284904Z LTS
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3285332Z ##[endgroup]
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3285852Z ##[group]Runner Image
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3286433Z Image: ubuntu-26.04
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3286885Z Version: 20261214.36.1
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3287837Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3289590Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3290382Z ##[endgroup]
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3291221Z ##[group]GITHUB_TOKEN Permissions
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3292778Z Metadata: read
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3293252Z ##[endgroup]
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3294992Z Secret source: Actions
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3295764Z Cache mode: write
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3296454Z Prepare workflow directory
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3561702Z Prepare all required actions
+Gate 2 (prod)	Set up job	2026-12-19T17:26:54.3789193Z Complete job name: Gate 2 (prod)
+Gate 2 (prod)	Run echo "v1.2.0-rc.1 approved for production, in run 50517128657"	﻿2026-12-19T17:26:54.4706968Z ##[group]Run echo "v1.2.0-rc.1 approved for production, in run 50517128657"
+Gate 2 (prod)	Run echo "v1.2.0-rc.1 approved for production, in run 50517128657"	2026-12-19T17:26:54.4708435Z ^[[36;1mecho "v1.2.0-rc.1 approved for production, in run 50517128657"^[[0m
+Gate 2 (prod)	Run echo "v1.2.0-rc.1 approved for production, in run 50517128657"	2026-12-19T17:26:54.5094030Z shell: /usr/bin/bash -e {0}
+Gate 2 (prod)	Run echo "v1.2.0-rc.1 approved for production, in run 50517128657"	2026-12-19T17:26:54.5095230Z ##[endgroup]
+Gate 2 (prod)	Run echo "v1.2.0-rc.1 approved for production, in run 50517128657"	2026-12-19T17:26:54.5255075Z v1.2.0-rc.1 approved for production, in run 50517128657
+Gate 2 (prod)	Complete job	﻿2026-12-19T17:26:54.5387557Z Cleaning up orphan processes

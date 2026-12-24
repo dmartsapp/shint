@@ -1,0 +1,167 @@
+# An rc tag on a release branch: today's full cycle, ending in a camera-ready draft. Nothing is
+# published here: main publishes, and only what this run attests. "release ready" is the check
+# main's ruleset requires; its attestation is made only after every stage passed, and binds the
+# repository, the rc, the commit, every file's digest, the stages, the SBOM and provenance
+# attestations, and this workflow and run. Gate 2 approves production for this rc's run only.
+name: RC
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']
+permissions: {}
+jobs:
+  build:
+    name: build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    outputs:
+      provenance_id: ${{ steps.provenance.outputs.attestation-id }}
+      provenance_url: ${{ steps.provenance.outputs.attestation-url }}
+      sboms: ${{ steps.sbom_ids.outputs.sboms }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The rc is on its release branch, and on top of main
+        env:
+          RC: ${{ github.ref_name }}
+        run: |
+          rb="release/${RC%-rc.*}"
+          git merge-base --is-ancestor HEAD "origin/$rb" || { echo "FAIL: $RC is not on $rb"; exit 1; }
+          lacks=$(git rev-list HEAD..origin/main --oneline)
+          v=${RC#v}; v=${v%-rc.*}
+          [ -z "$lacks" ] || { printf 'FAIL: main has commits %s lacks - publishing it would undo them:\n%s\nmake release-pr FROM=main VERSION=%s, then a new rc\n' "$RC" "$lacks" "$v"; exit 1; }
+          echo "PASS: $RC is on $rb and has everything on main"
+      - name: Test everything
+        run: FULL=1 BRANCH="release/${GITHUB_REF_NAME%-rc.*}" bash scripts/test.sh
+      - name: Build
+        env:
+          RC: ${{ github.ref_name }}
+        run: VERSION="$(sed -E 's/^v//; s/-rc\.[0-9]+$//' <<<"$RC")" bash scripts/build.sh
+      - name: Provenance of every artifact
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/toy-linux
+            dist/toy-darwin
+            dist/toy-windows
+            dist/*.deb
+      - name: SBOM of toy-linux
+        id: sbom_linux
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/toy-linux
+          sbom-path: dist/toy-linux.cdx.json
+      - name: SBOM of toy-darwin
+        id: sbom_darwin
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/toy-darwin
+          sbom-path: dist/toy-darwin.cdx.json
+      - name: SBOM of toy-windows
+        id: sbom_windows
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/toy-windows
+          sbom-path: dist/toy-windows.cdx.json
+      - name: Record the SBOM attestations
+        id: sbom_ids
+        env:
+          L: ${{ steps.sbom_linux.outputs.attestation-id }} ${{ steps.sbom_linux.outputs.attestation-url }}
+          D: ${{ steps.sbom_darwin.outputs.attestation-id }} ${{ steps.sbom_darwin.outputs.attestation-url }}
+          W: ${{ steps.sbom_windows.outputs.attestation-id }} ${{ steps.sbom_windows.outputs.attestation-url }}
+        run: |
+          printf 'toy-linux %s\ntoy-darwin %s\ntoy-windows %s\n' "$L" "$D" "$W" |
+            jq -cRn '[inputs | split(" ") | {describes: .[0], attestation_id: .[1], attestation_url: .[2]}]' > sboms.json
+          echo "sboms=$(cat sboms.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+  draft:
+    name: camera-ready draft
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: The draft holds everything
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RC: ${{ github.ref_name }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$(gh release view "$RC" --json isDraft -q .isDraft 2>/dev/null)" = true ]; then gh release delete "$RC" --yes; fi
+          gh release create "$RC" --draft --prerelease --verify-tag --title "$RC (camera ready)" \
+            --notes "Built, tested and attested from $GITHUB_SHA by $RUN. Not published: main publishes it, after checking the attestations." dist/*
+  ready:
+    name: release ready
+    needs: [build, draft]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: What this run did, from the jobs API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC: ${{ github.ref_name }}
+          REPO_ID: ${{ github.repository_id }}
+          PROV_ID: ${{ needs.build.outputs.provenance_id }}
+          PROV_URL: ${{ needs.build.outputs.provenance_url }}
+          SBOMS: ${{ needs.build.outputs.sboms }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          stages=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            -q '[.jobs[] | select(.status=="completed") | {name, conclusion, id}]')
+          files=$(cd dist && for f in *; do [ "$f" = SHA256SUMS ] || printf '%s %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$f"; done)
+          jq -n --arg repository "$GITHUB_REPOSITORY" --arg repository_id "$REPO_ID" --arg rc "$RC" --arg commit "$GITHUB_SHA" \
+            --arg sums "$(sha256sum dist/SHA256SUMS | cut -d' ' -f1)" --arg files "$files" \
+            --arg prov_id "$PROV_ID" --arg prov_url "$PROV_URL" --argjson sboms "$SBOMS" --argjson stages "$stages" \
+            --arg wf_ref "$GITHUB_WORKFLOW_REF" --arg wf_sha "$GITHUB_WORKFLOW_SHA" \
+            --arg run_id "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg run_url "$RUN_URL" '
+            ($files | split("\n") | map(select(. != "") | split(" ") | {sha256: .[0], name: .[1]})) as $all |
+            {repository: $repository, repository_id: $repository_id, rc: $rc, commit: $commit,
+             sha256sums: $sums,
+             artifacts: [$all[] | select(.name | endswith(".cdx.json") | not)],
+             sboms: [$all[] | select(.name | endswith(".cdx.json")) | . + {describes: (.name | rtrimstr(".cdx.json"))}],
+             provenance: {attestation_id: $prov_id, attestation_url: $prov_url},
+             sbom_attestations: $sboms,
+             stages: $stages,
+             workflow: {ref: $wf_ref, sha: $wf_sha},
+             run: {id: $run_id, attempt: $attempt, url: $run_url}}' > predicate.json
+          jq . predicate.json
+          jq -e '(.stages | length) >= 2 and all(.stages[]; .conclusion == "success")' predicate.json >/dev/null
+      - name: Attest the release is ready
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/SHA256SUMS
+          predicate-type: https://shint.dmarts.app/attestations/release-ready/v1
+          predicate-path: predicate.json
+  gate2:
+    name: Gate 2 (prod)
+    needs: ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    steps:
+      - run: echo "${{ github.ref_name }} approved for production, in run ${{ github.run_id }}"

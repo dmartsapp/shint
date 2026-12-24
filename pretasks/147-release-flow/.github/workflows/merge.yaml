@@ -1,0 +1,53 @@
+# A pull request into a release branch. On the pull request: the merge gate (an approval), then
+# the full test cycle. Once both pass and auto-merge is on, it joins the merge queue, which runs
+# both again on the merge-group commit - the release branch as it will be, with everything
+# queued ahead - and merges only that tested commit. The release branch's ruleset requires
+# "merge gate" and "full test" on the pull request and on the merge group.
+name: Merge
+on:
+  pull_request:
+    branches: ['release/**']
+  merge_group:
+permissions: {}
+concurrency:
+  group: merge-${{ github.event.pull_request.number || github.event.merge_group.head_ref }}
+  cancel-in-progress: true
+jobs:
+  gate:
+    name: merge gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: ${{ github.event_name == 'pull_request' && 'merge' || '' }}
+    permissions:
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      EVENT: ${{ github.event_name }}
+      PR: ${{ github.event.pull_request.number }}
+      QUEUE_REF: ${{ github.event.merge_group.head_ref }}
+    steps:
+      - name: Approved
+        run: |
+          if [ "$EVENT" = pull_request ]; then echo "merge of #$PR approved"; exit 0; fi
+          # The merge group: every pull request in it had its own gate approved, at its head.
+          n=$(sed -E 's#.*/pr-([0-9]+)-[0-9a-f]+$#\1#' <<<"$QUEUE_REF")
+          head=$(gh api "repos/$GH_REPO/pulls/$n" -q .head.sha)
+          ok=$(gh api "repos/$GH_REPO/commits/$head/check-runs?check_name=merge%20gate" -q '[.check_runs[] | select(.conclusion=="success")] | length')
+          [ "$ok" -ge 1 ] || { echo "FAIL: #$n's merge gate is not approved at its head ${head:0:7}"; exit 1; }
+          echo "#$n's merge gate was approved at ${head:0:7}"
+  test:
+    name: full test
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Test everything, on the code as it will be merged
+        run: |
+          git log -1 --format='testing %h: %s'
+          FULL=1 bash scripts/test.sh
