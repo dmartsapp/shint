@@ -1,0 +1,66 @@
+{
+  "commit": "f0fd286e6ce741c37cbac4a27eb73e3cfd7e36fd",
+  "created": "2026-12-24T06:03:26Z",
+  "host": {
+    "arch": "arm64",
+    "os": "darwin"
+  },
+  "log_sha256": "aa4c57e69f94d23c9ee914bb643a0e7d2787a0abe8980c0febdc09ae87016760",
+  "result": "pass",
+  "schema": 1,
+  "stages": [
+    {
+      "name": "gofmt",
+      "ok": true
+    },
+    {
+      "name": "go vet",
+      "ok": true
+    },
+    {
+      "detail": "22 packages ok",
+      "name": "go test -race",
+      "ok": true
+    },
+    {
+      "name": "golangci-lint",
+      "ok": true
+    },
+    {
+      "name": "hadolint",
+      "ok": true
+    },
+    {
+      "detail": "No vulnerabilities found",
+      "name": "govulncheck",
+      "ok": true
+    },
+    {
+      "name": "documentation",
+      "ok": true
+    },
+    {
+      "name": "workflows",
+      "ok": true
+    },
+    {
+      "detail": "713 cases: 713 passed, 0 known issues, 0 skipped, 0 failed",
+      "name": "black-box battery",
+      "ok": true
+    }
+  ],
+  "tools": {
+    "actionlint": "v1.7.12",
+    "go": "go version go1.27.5 darwin/arm64",
+    "golangci-lint": "golangci-lint has version 2.15.0 built with go1.27.3 from (unknown, modified: ?, mod sum: \"h1:w94zf8",
+    "govulncheck": "Go: go1.27.5",
+    "python": "python 3.9.6"
+  },
+  "tree": "33cae8f42398fe1bfee819fd697d241301b4ab8c"
+}
+-----BEGIN SSH SIGNATURE-----
+U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgclolOqjbr3nEn+LK4YGC5PugC6
+sitc51ESQN1wxjCp4AAAALc2hpbnQtY2hlY2sAAAAAAAAABnNoYTUxMgAAAFMAAAALc3No
+LWVkMjU1MTkAAABA428v1fCtFq5Nq3EUoa5dSDsa18k3nq+X2QyacgAyfvX3c1fhgBJYzw
+KFTYfH8yrTShbsl0wst04E4I/Z4ESHDA==
+-----END SSH SIGNATURE-----
