@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Git, according to shint · shint</title>
-<meta name="description" content="Git, according to shint - a free book by Farhan Sabbir Siddique that teaches Git, Make, GitHub Actions and the way to the cloud in simple words and pictures, with 235 worked examples. PDF, under CC BY-NC-SA 4.0.">
+<meta name="description" content="Git, according to shint - a free book by Farhan Sabbir Siddique that teaches Git, Make, GitHub Actions and the way to the cloud in simple words and pictures, with 247 worked examples and 20 mock exams for CKA and CKS. PDF, under CC BY-NC-SA 4.0.">
 <meta name="google-site-verification" content="f8HZndbzPlmiY4bsjViQCpBxHRTPAp1wtew-RUsIJws" />
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Git, according to shint · shint">
-<meta property="og:description" content="Git, according to shint - a free book by Farhan Sabbir Siddique that teaches Git, Make, GitHub Actions and the way to the cloud in simple words and pictures, with 235 worked examples. PDF, under CC BY-NC-SA 4.0.">
+<meta property="og:description" content="Git, according to shint - a free book by Farhan Sabbir Siddique that teaches Git, Make, GitHub Actions and the way to the cloud in simple words and pictures, with 247 worked examples and 20 mock exams for CKA and CKS. PDF, under CC BY-NC-SA 4.0.">
 <meta property="og:image" content="https://shint.dmarts.app/docs/assets/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.ico" sizes="32x32">
@@ -40,22 +40,26 @@
 <article>
 <p class="eyebrow">Guides</p>
 <h1>Git, according to shint</h1>
-<p class="lead">A free book I wrote while building shint. Git, Make, GitHub Actions and the cloud in simple words and pictures, with 235 worked examples.</p>
+<p class="lead">A free book I wrote while building shint. Git, Make, GitHub Actions and the cloud in simple words and pictures, with 247 worked examples and 20 mock exams for CKA and CKS.</p>
 <div class="hero-actions">
   <a class="btn primary" href="https://github.com/dmartsapp/shint/raw/book/git-according-to-shint.pdf">Download the PDF</a>
   <a class="btn" href="https://github.com/dmartsapp/shint/blob/book/git-according-to-shint.pdf">Read it on GitHub</a>
 </div>
 <h2 id="what-it-is">What it is<a class="anchor" href="#what-it-is" aria-label="Link to this section">#</a></h2>
 <p>Working on shint taught me how to keep a clean history, how to check my work with one command, and how to let a robot publish a release. I wrote it down as a book, for myself and for anybody who walks the same road. I publish it myself, only online, and it is free.</p>
-<p>You build one small network tool in Go, from the first line to a published release and on to the cloud. Each section starts with one idea, then real situations: what to type, what happens to your files, commits, branches and <code>HEAD</code>, and other ways to do the same job. Pictures come before rules.</p>
+<p>You build one small network tool in Go, from the first line to a published release and on to the cloud. Each section starts with one idea, then real situations: what to type, what happens to your files, commits, branches and <code>HEAD</code>, and other ways to do the same job. Every example has its own picture, with the hashes from the example. Pictures come before rules.</p>
+<p><strong>Part 1. Git and its friends</strong></p>
 <div class="tablewrap"><table><thead><tr><th>Chapter</th><th>What you learn</th></tr></thead><tbody><tr><td>1. Git</td><td>save work in small steps, branches, undo almost anything, work with others, releases, bisect and blame, submodules, worktrees, hooks, and rescue recipes for when something went wrong</td></tr><tr><td>2. Make</td><td>read and write a Makefile, variables, one <code>make check</code> for everything, checks that run by themselves, skipping work that is already done</td></tr><tr><td>3. GitHub Actions</td><td>workflows, events, a release that builds itself, <code>env</code> and secrets, <code>gh</code> and <code>gh api</code>, a daily robot, attestations, and what to do when a run is red</td></tr><tr><td>4. Moving history</td><td>turn a folder, some files or some commits into a new repo, and bring history in from another repo</td></tr><tr><td>5. To the cloud</td><td>a Docker image, Google Cloud, Kubernetes and Cloudflare, and how to go back after a bad deploy</td></tr><tr><td>6. Hack Git</td><td>the <code>.git</code> folder, branches and commits made by hand, the index, config tricks, and repairing a broken repo</td></tr></tbody></table></div>
+<p>Part 1 closes with a big cheat sheet: every command again, and what it changes in the folder, the staging area, the commits and the remote.</p>
+<p><strong>Part 2. Kubernetes</strong> is only a plan in this edition: Architecture, Networking, CKA, Cilium and CKS. The second edition writes it out.</p>
+<p><strong>Part 3. Mock exams</strong> has 10 CKA and 10 CKS exams, 15 questions each and 300 in all, weighted like the real exams, with an answer for every question.</p>
 <p>It ends with a quick reference of every everyday command and a word list.</p>
 <h2 id="who-it-is-for">Who it is for<a class="anchor" href="#who-it-is-for" aria-label="Link to this section">#</a></h2>
-<ul><li>You are new to Git and want to start without fear.</li><li>You use Git every day, but rebase or a detached <code>HEAD</code> still make you nervous.</li><li>You are tired of doing the same work by hand, and want Make and GitHub to do it for you.</li></ul>
+<ul><li>You are new to Git and want to start without fear.</li><li>You use Git every day, but rebase or a detached <code>HEAD</code> still make you nervous.</li><li>You are tired of doing the same work by hand, and want Make and GitHub to do it for you.</li><li>You prepare for the CKA or the CKS exam and want to practise.</li></ul>
 <p>Go in order: each section uses the files and commits of the sections before it.</p>
 <h2 id="good-to-know">Good to know<a class="anchor" href="#good-to-know" aria-label="Link to this section">#</a></h2>
-<ul><li><strong>First edition, December 2026</strong>, 234 pages. Tested with Git 2.43, Go 1.27 and GNU Make 4.3 on Linux.</li><li><strong>Not the full shint.</strong> The program in the book is a small example that borrows shint's name and idea, so you need nothing from outside the book. Facts about the real shint are from 18 December 2026; <a href="tech-release.html">Releasing</a> has shint's own release steps as they are now.</li><li><strong>Format:</strong> PDF, for screens and printing.</li><li><strong>Licence:</strong> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. You may share and adapt it, with credit, not for sale, under the same licence. shint itself stays under the MIT License.</li><li><strong>Mistakes, or something not clear?</strong> Write to me at farhansabbir@dmarts.app, or open a <a href="https://github.com/dmartsapp/shint/discussions">discussion</a>.</li></ul>
-<p>The file lives on the <a href="https://github.com/dmartsapp/shint/tree/book"><code>book</code> branch</a> of shint's repository.</p>
+<ul><li><strong>First edition, revision 1, December 2026</strong>, 436 pages. Tested with Git 2.43, Go 1.27, GNU Make 4.3 and Kubernetes 1.37 on Linux.</li><li><strong>New in revision 1:</strong> a picture for every example, the dangerous commands (<code>reset --hard</code>, merge, rebase, force push) tested in a safe place, the big cheat sheet, and the mock exams of Part 3.</li><li><strong>Coming in January 2027: the second edition</strong>, with Part 2 on Kubernetes written out.</li><li><strong>Not the full shint.</strong> The program in the book is a small example that borrows shint's name and idea, so you need nothing from outside the book. Facts about the real shint are from 18 December 2026; <a href="tech-release.html">Releasing</a> has shint's own release steps as they are now.</li><li><strong>Format:</strong> PDF, for screens and printing.</li><li><strong>Licence:</strong> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. You may share and adapt it, with credit, not for sale, under the same licence. shint itself stays under the MIT License.</li><li><strong>Mistakes, or something not clear?</strong> Write to me at farhansabbir@dmarts.app, or open a <a href="https://github.com/dmartsapp/shint/discussions">discussion</a>.</li></ul>
+<p>The file lives on the <a href="https://github.com/dmartsapp/shint/tree/book"><code>book</code> branch</a> of shint's repository; earlier editions are in its history.</p>
 </article>
 <nav class="pager" aria-label="Pagination"><a class="prev" href="troubleshooting.html"><span>Previous</span>Troubleshooting &amp; FAQ</a><a class="next" href="output.html"><span>Next</span>Output formats</a></nav>
 <footer class="pagefoot"><a href="https://github.com/dmartsapp/shint/edit/main/docs/src/git-book.md">Edit this page on GitHub</a><span>shint v4.6.0 &middot; MIT License</span></footer>
