@@ -19,6 +19,7 @@ Includes:
 - [ ] every platform test run for this release has its results file committed in `test/platforms/results/` (`.root.txt` for a run as root), and `make readme` has written `LIMITATIONS.md` and the Limitations page from them
 - [ ] `pretasks/` is gone: each item taken into its issue's work, or dropped
 - [ ] #151 run on a real BSD (FreeBSD or NetBSD): `ping` hidden from a normal user, offered with `sudo`
+- [ ] the release-line flow of #171 is in place, and v4.6.1 went through it first
 - [ ] every go-net module this release needs is tagged, and `go.mod` is on the tags, not on pseudo-versions
 - [ ] the release pipeline is unchanged since v4.6.0, or changed only as [the freeze](https://shint.dmarts.app/docs/tech-release.html#the-release-pipeline-is-frozen) allows - a fix, a change GitHub forced, an update of a pinned action or tool, or an exception with its issue, listed here (`git diff --stat v4.6.0 -- .github Makefile Dockerfile` shows what changed)
 
@@ -68,9 +69,10 @@ Everything planned is built, on what we have: hardware we have no access to (Fib
 
 | Target | Issue | State |
 |---|---|---|
-| Release flow: to-dos as branches of the release branch, merged through an approval, the full tests and a merge queue; release branches build; `main` only verifies and publishes; backports to the previous minor | [#147](https://github.com/dmartsapp/shint/issues/147) | Rehearsed 2026-12-18/19 (`pretasks/147-release-flow/`); not built |
+| Release lines: the app releases alone - `release/vX.Y` for an x.y.0 and all its patches, `dev/vX.Y.Z/<topic>` branches by pull request, tag rules per branch; docs on `docs/vX.Y` with their own checks and a version dropdown, live only after their app version; the README static on `main` | [#171](https://github.com/dmartsapp/shint/issues/171) | Planned 2026-12-25; built from Jan 15, the separation when I say so; first run v4.6.1 |
+| Release flow: to-dos as branches of the release branch, merged through an approval, the full tests and a merge queue; release branches build; `main` only verifies and publishes; backports to the previous minor | [#147](https://github.com/dmartsapp/shint/issues/147) | Rehearsed 2026-12-18/19 (`pretasks/147-release-flow/`); the plan is now #171 |
 | Faster assurance, and a short summary - tests and attestation - in the Gate 2 approval | [#163](https://github.com/dmartsapp/shint/issues/163) | Not started (with #147) |
-| Docs checks in `make check`, and the install content in one data file | [#154](https://github.com/dmartsapp/shint/issues/154) | Validators in `.github/scripts/`; the rest to do |
+| Docs checks in `make check`, and the install content in one data file | [#154](https://github.com/dmartsapp/shint/issues/154) | Turned around by #171: docs checks leave `make check`; the validators move to the docs branches' checks |
 | Fuzzing: long runs on a schedule, crashes become issues and seeds | [#165](https://github.com/dmartsapp/shint/issues/165) | Not started - a second scheduled workflow needs my OK first |
 | Scorecard SAST: CodeQL from a workflow file, so Scorecard sees it | [#143](https://github.com/dmartsapp/shint/issues/143) | Not started |
 | Scorecard Signed-Releases: every release's provenance counts; immutable releases considered | [#144](https://github.com/dmartsapp/shint/issues/144) | Not started (immutability tested 2026-12-18: kept off) |
@@ -87,9 +89,9 @@ Everything planned is built, on what we have: hardware we have no access to (Fib
 
 | Issue | State |
 |---|---|
-| [#162](https://github.com/dmartsapp/shint/issues/162) Docker Hub tags job gets an empty image name: GitHub drops a job output that contains a secret (v4.6.0's tags were made by hand) - priority HIGH | Not started - the workflow fix needs my OK |
-| [#159](https://github.com/dmartsapp/shint/issues/159) `web`: take go-net web v0.3.2 - `BytesSent` could read 0 for a request that was sent | Planned for January, after Jan 15 |
-| [#167](https://github.com/dmartsapp/shint/issues/167) `make release-start` leaves `docs/changelog.html` stale, so the new branch fails `make check` | Not started |
+| [#162](https://github.com/dmartsapp/shint/issues/162) Docker Hub tags job gets an empty image name: GitHub drops a job output that contains a secret (v4.6.0's tags were made by hand) - priority HIGH | Moved to v4.6.1 (#171's first run); must land on this line too - the workflow fix needs my OK |
+| [#159](https://github.com/dmartsapp/shint/issues/159) `web`: take go-net web v0.3.2 - `BytesSent` could read 0 for a request that was sent | Moved to v4.6.1, after Jan 15; must land on this line too (it also made #168 and #170 red) |
+| [#167](https://github.com/dmartsapp/shint/issues/167) `make release-start` leaves `docs/changelog.html` stale, so the new branch fails `make check` | Goes away with #171 (no committed HTML) |
 | [#155](https://github.com/dmartsapp/shint/issues/155) `make check` leaves temp folders behind | Not started |
 
 ## Other changes
