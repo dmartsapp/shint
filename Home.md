@@ -18,7 +18,7 @@ shint is the network checks you run every day, in one small program: ports, ping
 | [Decisions](Decisions) | The major decisions, when they were made, and why |
 | [Module history](Module-history) | Which commands and libraries came in, and in which release |
 | [Help wanted](Help-wanted) | Machines, hardware and funding for shint and go-net: AIX, Solaris, illumos, other CPUs, Fibre Channel and SAS storage, NICs with LACP |
-| [Git, according to shint (free book)](Git-according-to-shint) | My free book: Git, Make, GitHub Actions and the cloud in simple words and pictures; errata |
+| [Git, according to shint (free book)](Git-according-to-shint) | My free book: Git, Make, GitHub Actions and the cloud in simple words and pictures, with CKA and CKS mock exams; errata |
 | [Credits](Credits) | The people, the tools, the artwork and the ideas behind shint |
 
 ## Quick links
