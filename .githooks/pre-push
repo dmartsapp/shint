@@ -1,16 +1,26 @@
 #!/usr/bin/env bash
-# Pushing main or a release tag needs a signed check report for the commit (see
-# .github/scripts/attest.sh); this makes one if there is none. Installed by `make hooks`.
+# Every tag pushed must be one this repository uses, on its branch (.github/scripts/tag-rules.py,
+# #171): vX.Y.Z-rc.N on the stamped release commit of release/vX.Y, vX.Y.Z on its newest rc's
+# commit, dev-vX.Y.Z-<label> on a dev/vX.Y.Z/<topic> branch, docs-vX.Y.Z[-revN] on docs/vX.Y.
+# An rc tag also needs a signed check report for its commit (see .github/scripts/attest.sh);
+# this makes one if there is none. Installed by `make hooks`.
 #
 # It is a convenience, not the gate: a hook lives on one machine and `git push --no-verify`
-# skips it. The gate is CI, which runs the whole suite whenever there is no valid report.
-# SHINT_SKIP_ATTEST=1 pushes without one, on purpose.
+# skips it. The gates are the release runs, which check the tag again and run the whole suite
+# whenever there is no valid report. SHINT_SKIP_ATTEST=1 pushes an rc without a report, on purpose.
 set -uo pipefail
 root="$(git rev-parse --show-toplevel)"
 zeros='^0+$'
+rc_tag='^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$'
+
+# Read once: the tag rules see every ref of this push (a branch and its tag can go together).
+pushing="$(cat)"
+printf '%s\n' "$pushing" | python3 "$root/.github/scripts/tag-rules.py" pre-push || {
+  echo "pre-push: a tag above breaks the tag rules (see #171): not pushing" >&2; exit 1; }
 
 while read -r local_ref local_sha remote_ref remote_sha; do
-  case "$remote_ref" in refs/heads/main|refs/tags/v[0-9]*) ;; *) continue;; esac
+  [ -n "$remote_ref" ] || continue
+  [[ "$remote_ref" =~ $rc_tag ]] || continue        # only an rc tag starts a build
   [[ "$local_sha" =~ $zeros ]] && continue          # a deletion
   if [ -n "${SHINT_SKIP_ATTEST:-}" ]; then
     echo "pre-push: SHINT_SKIP_ATTEST is set: pushing $remote_ref without a signed check report (CI will run the whole suite)"; continue
@@ -29,5 +39,5 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   fi
   echo "pre-push: no valid signed check report for ${commit:0:12}: running make attest (a minute or two; SHINT_SKIP_ATTEST=1 skips it)"
   (cd "$root" && make attest) || { echo "pre-push: the check or the signing failed: not pushing" >&2; exit 1; }
-done
+done <<< "$pushing"
 exit 0
