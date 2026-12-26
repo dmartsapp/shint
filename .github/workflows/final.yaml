@@ -1,0 +1,520 @@
+name: Final release
+run-name: "Release ${{ github.ref_name }}"
+
+# The final run (docs: Technical > CI/CD, "The release workflows"; #171). make release
+# pushes the tag vX.Y.Z on the commit of the rc that Gate 1 published and that was
+# tested; that tag starts this run, and nothing else does. It builds nothing: it
+# waits at Gate 2, then releases the rc's own files and names the rc's images.
+#
+#   verify-tag: the tag on its newest rc's commit, that rc out as a pre-release, its
+#               run's build record (the image digests), and which line this is
+#   GATE 2:   approve (environment "release"): I approve the final release
+#   PUBLISH - small steps, each re-runnable on its own, nothing rebuilt:
+#   publish (the release, on the tag, from the rc's files) ─┬─ assure (its assurance report)
+#                                                           ├─ docker-hub-tags, ghcr-tags
+#                                                           ├─ package-repo (apt and dnf)
+#                                                           ├─ homebrew, winget (the newest line only)
+#                                                           └─ readme-row (main's README row for the line)
+#   then:  report-failure (only when a job failed) ── announce (always)
+#
+# The newest line - no published release of a higher minor - moves everything:
+# GitHub's Latest release, the images' :latest, :X and :X.Y, Homebrew and winget. An
+# older line moves only its own names - vX.Y.Z, X.Y.Z and X.Y on the images, and
+# apt and dnf - and is never Latest (verify-tag's `newest`).
+#
+# The trigger rule (.github/scripts/check-workflow-triggers.py): a push of a tag
+# vX.Y.Z, nothing else; an `approve` job in the environment release; every
+# publishing job waits for it, with its own `if:`; the publishing secrets only in
+# jobs that wait for it.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+# Nothing by default: each job asks for what it needs, and no more.
+permissions: {}
+
+# One run per release tag (a re-run waits for the first).
+concurrency:
+  group: final-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  # What this run releases, and whether it may (.github/scripts/verify-final.py, with
+  # the rules of tag-rules.py): the tag vX.Y.Z on the commit of vX.Y.Z's newest rc,
+  # that rc's run past Gate 1 and its pre-release out, the run's build record for this
+  # commit and rc - and whether this is the newest line. Every other job waits for it.
+  verify-tag:
+    name: "Verify ${{ github.ref_name }} (on its published rc)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read      # the rc's run, its jobs and its build record
+    outputs:
+      tag: ${{ steps.verify.outputs.tag }}                       # v4.6.1
+      rc: ${{ steps.verify.outputs.rc }}                         # v4.6.1-rc.1
+      version: ${{ steps.verify.outputs.version }}               # 4.6.1
+      minor: ${{ steps.verify.outputs.minor }}                   # 4.6
+      major: ${{ steps.verify.outputs.major }}                   # 4
+      newest: ${{ steps.verify.outputs.newest }}                 # true: the newest line
+      rc_run: ${{ steps.verify.outputs.rc_run }}                 # the rc run's id, for its artifacts
+      docker_hub_digest: ${{ steps.verify.outputs.docker_hub_digest }}
+      ghcr_digest: ${{ steps.verify.outputs.ghcr_digest }}
+      ghcr_image: ${{ steps.verify.outputs.ghcr_image }}
+    steps:
+      # Every branch and tag: the tag rules look for the rcs of this version.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check what this run may release
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: python3 .github/scripts/verify-final.py
+
+  # Gate 2: my approval in the environment "release" (required reviewer, release
+  # tags only); the environment's page keeps who approved which release, and when.
+  # Nothing after it starts without it.
+  approve:
+    name: "Gate 2 (final): release ${{ needs.verify-tag.outputs.tag }} from ${{ needs.verify-tag.outputs.rc }}"
+    needs: [verify-tag]
+    if: ${{ !cancelled() && needs.verify-tag.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: release
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.verify-tag.outputs.rc }}
+    permissions: {}
+    steps:
+      - name: Approved
+        env:
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
+        run: |
+          echo "Approved: $TAG is released from $RC's files - nothing is built again." >> "$GITHUB_STEP_SUMMARY"
+
+  # The release, on the tag make release pushed, with the rc's files and the notes
+  # the rc run wrote; Latest only for the newest line. Re-running this job finds the
+  # release already there and carries on.
+  publish:
+    name: "Publish ${{ needs.verify-tag.outputs.tag }}"
+    needs: [verify-tag, approve]
+    # explicit: a skipped job further up (Docker Hub outside dmartsapp/shint) would skip this one
+    if: ${{ !cancelled() && needs.approve.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write    # the release
+      actions: read      # the rc run's notes
+    outputs:
+      url: ${{ steps.publish.outputs.url }}
+    steps:
+      - name: Download the notes the rc run wrote
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          run-id: ${{ needs.verify-tag.outputs.rc_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: The release
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
+          NEWEST: ${{ needs.verify-tag.outputs.newest }}
+        run: |
+          if gh release view "$TAG" --json tagName >/dev/null 2>&1; then
+            echo "the release $TAG exists already (a re-run)"
+          else
+            mkdir -p files
+            gh release download "$RC" --dir files
+            # the rc's assurance report is the rc's: the release gets its own (assure)
+            rm -f "files/shint-$RC-assurance.md" "files/shint-$RC-assurance.json"
+            shopt -s nullglob
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file release_notes.md --latest="$NEWEST" files/*
+          fi
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true ]; then gh release edit "$TAG" --draft=false; fi
+          URL="$(gh release view "$TAG" --json url --jq .url)"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Published [$TAG]($URL) on its tag, \`$GITHUB_SHA\`, with $RC's files$([ "$NEWEST" = true ] && echo ' - the Latest release' || echo ' - an older line: not Latest')." >> "$GITHUB_STEP_SUMMARY"
+          # The rc that became the release goes: its files are the release's now. Its tag
+          # stays, the record of what Gate 1 approved; an rc that was not released stays a
+          # pre-release. Only once the release is out - a re-run finds it gone.
+          if gh release view "$RC" --json tagName >/dev/null 2>&1; then
+            gh release delete "$RC" --yes
+            echo "Deleted the pre-release $RC, released as $TAG (its tag $RC stays)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # The release's own assurance report, the moment it is published: the same
+  # checks on the release itself (its tag, and its files as GitHub serves them),
+  # with the report on the release (shint-vX.Y.Z-assurance.md and .json) and, from
+  # announce, under its announcement in Discussions. The rc it came from is not
+  # announced: its report went with its pre-release.
+  assure:
+    name: "Assurance (release): check ${{ needs.verify-tag.outputs.tag }}"
+    needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write      # the report goes on the release
+      attestations: read   # gh attestation verify
+    outputs:
+      result: ${{ steps.assure.outputs.result }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0   # the script fetches the tag, main and the check notes itself
+          persist-credentials: false
+
+      # The Go of go.mod for the script; each binary is rebuilt with the Go its build
+      # information records (GOTOOLCHAIN), fetched when it differs.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+
+      - name: Check the release, and put the report on it
+        id: assure
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHINT_REPO: ${{ github.repository }}
+          RELEASE: ${{ needs.verify-tag.outputs.tag }}
+        run: bash .github/scripts/assure-release.sh "$RELEASE"
+
+  # The images get their names, on the digest the rc run pushed: the full tag and its
+  # 4.6.1 / 4.6 roll-ups, and for the newest line 4 and latest too - nothing is
+  # rebuilt, and the digest, and so every attestation, stays the same (checked). One
+  # job per registry, for the credentials.
+  docker-hub-tags:
+    name: Docker Hub tags
+    needs: [verify-tag, publish]
+    # no digest: the rc run had no Docker Hub (a fork, a rehearsal repository)
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.verify-tag.outputs.docker_hub_digest != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # The name from the secret, here: a job output holding it would be dropped (#162).
+      - name: Tag the image
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DIGEST: ${{ needs.verify-tag.outputs.docker_hub_digest }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          VERSION: ${{ needs.verify-tag.outputs.version }}
+          MINOR: ${{ needs.verify-tag.outputs.minor }}
+          MAJOR: ${{ needs.verify-tag.outputs.major }}
+          NEWEST: ${{ needs.verify-tag.outputs.newest }}
+        run: |
+          if [ "$NEWEST" = true ]; then set -- "$MAJOR" latest; else set --; fi
+          bash .github/scripts/image-tags.sh "docker.io/$DOCKERHUB_USERNAME/shint" "$DIGEST" "$TAG" "$VERSION" "$MINOR" "$@"
+
+  ghcr-tags:
+    name: GHCR tags
+    needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag the image
+        env:
+          IMAGE: ${{ needs.verify-tag.outputs.ghcr_image }}
+          DIGEST: ${{ needs.verify-tag.outputs.ghcr_digest }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          VERSION: ${{ needs.verify-tag.outputs.version }}
+          MINOR: ${{ needs.verify-tag.outputs.minor }}
+          MAJOR: ${{ needs.verify-tag.outputs.major }}
+          NEWEST: ${{ needs.verify-tag.outputs.newest }}
+        run: |
+          if [ "$NEWEST" = true ]; then set -- "$MAJOR" latest; else set --; fi
+          bash .github/scripts/image-tags.sh "$IMAGE" "$DIGEST" "$TAG" "$VERSION" "$MINOR" "$@"
+
+  # Writes the Homebrew formula for the release, from its .sha256 files, and pushes
+  # it to the tap, github.com/dmartsapp/homebrew-tap: `brew install
+  # dmartsapp/tap/shint` then installs this release. It pushes with a deploy key
+  # that may write to the tap and nothing else (secret HOMEBREW_TAP_DEPLOY_KEY);
+  # without one - a fork - it says so and succeeds. The tap's own workflow
+  # installs and tests the formula on macOS and Linux.
+  homebrew:
+    name: Homebrew tap
+    needs: [verify-tag, publish]
+    # the newest line only: an older line's release is not what `brew install` should get
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.verify-tag.outputs.newest == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read     # the release's .sha256 files
+    outputs:
+      formula: ${{ steps.tap.outputs.formula }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Write the formula, and push it to the tap
+        id: tap
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: bash .github/scripts/homebrew-tap.sh
+
+  # The packages the build attached go into the apt and dnf repository at
+  # https://pkg.dmarts.app (github.com/dmartsapp/packages, GitHub Pages): signed
+  # with PACKAGES_GPG_KEY, pushed with PACKAGES_DEPLOY_KEY. Without them - a fork -
+  # the repository is left as it is, and the job says so and succeeds.
+  package-repo:
+    name: Package repository
+    needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read      # the rc run's packages
+    outputs:
+      repo: ${{ steps.repo.outputs.repo }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: The repository tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends rpm createrepo-c apt-utils gnupg git openssh-client
+
+      - name: Download the packages the rc run built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-packages
+          path: dist
+          run-id: ${{ needs.verify-tag.outputs.rc_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Put them in the package repository
+        id: repo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          REPO_KEY: ${{ secrets.PACKAGES_DEPLOY_KEY }}
+          GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
+        run: bash .github/scripts/package-repo.sh dist
+
+  # Submits the release to winget: a pull request to microsoft/winget-pkgs with
+  # the Windows binaries as portable installers, made by komac (pinned, checked
+  # against its SHA-256). Microsoft's validation merges it; then `winget install
+  # dmartsapp.shint` installs this release. The token (secret WINGET_TOKEN, a
+  # classic token with public_repo) forks winget-pkgs and opens the pull
+  # request; without it - a fork - and until the package's first version, which
+  # is submitted by hand, is in winget-pkgs, the job says so and succeeds.
+  winget:
+    name: winget pull request
+    needs: [verify-tag, publish]
+    # the newest line only, as for Homebrew
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.verify-tag.outputs.newest == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read     # the scripts; the pull request goes through WINGET_TOKEN
+    outputs:
+      state: ${{ steps.submit.outputs.state }}
+      pr: ${{ steps.submit.outputs.pr }}
+    env:
+      KOMAC_VERSION: 2.17.2
+      KOMAC_SHA256: b03b020eec98acfb0b53e284a6e21815b884be33de6785b97e7a120f0e748966
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Komac, pinned and checked
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/komac.tar.gz" "https://github.com/russellbanks/Komac/releases/download/v$KOMAC_VERSION/komac-$KOMAC_VERSION-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$KOMAC_SHA256  $RUNNER_TEMP/komac.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/komac" && tar -xzf "$RUNNER_TEMP/komac.tar.gz" -C "$RUNNER_TEMP/komac" komac
+          echo "KOMAC=$RUNNER_TEMP/komac/komac" >> "$GITHUB_ENV"
+
+      - name: Submit the release
+        id: submit
+        env:
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: bash .github/scripts/winget-submit.sh
+
+  # main's README has one row per live line; this one's is replaced in place, through
+  # the API (so the commit is GitHub's, signed), between its marker and nothing else
+  # (.github/scripts/readme-row.py). If it cannot, it warns and the release stays green:
+  # the row is then edited by hand.
+  readme-row:
+    name: "main's README: the ${{ needs.verify-tag.outputs.minor }} row"
+    needs: [verify-tag, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write    # README.md on main
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Replace the row
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          URL: ${{ needs.publish.outputs.url }}
+        run: python3 .github/scripts/readme-row.py
+
+  # ---- the outcome -------------------------------------------------------------------
+
+
+  # One issue for a failed final run, naming each failed job and the step it failed
+  # in (from every job's result in `needs`, and the run's jobs). Not for a refused
+  # release - nothing ran, and verify-tag's error says why - and not for a gate
+  # rejected: a rejection is a decision, and the gate jobs fail only that way.
+  report-failure:
+    name: Open an issue for the failure
+    needs: [verify-tag, approve, publish, assure, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, readme-row]
+    if: >-
+      always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure') &&
+      needs.approve.result != 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read      # the run's jobs and their failed steps
+      issues: write
+    outputs:
+      issue: ${{ steps.issue.outputs.issue-number }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Write the issue body
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          SERVER_URL: ${{ github.server_url }}
+          ISSUE_BODY: ${{ runner.temp }}/issue.md
+        run: python3 .github/scripts/notify-slack.py
+
+      - name: Open the issue
+        id: issue
+        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710 # v6.0.0
+        with:
+          title: "CI Failure: Release ${{ needs.verify-tag.outputs.tag }}"
+          content-filepath: ${{ runner.temp }}/issue.md
+          labels: bug, ci-failure
+          assignees: ${{ github.actor }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  # The last word: every part's result to Slack (with the failure issue, if one was
+  # opened) - and, when the release was published, its announcement in Slack and
+  # in Discussions, with its assurance report as a comment under it. An rc that
+  # was not released (Gate 2 rejected, or the run cancelled there) is announced in Discussions
+  # on its own, with its report; an rc that became the release is not - the
+  # release is. It publishes nothing else; without the webhook secret (a fork) it
+  # says so and succeeds.
+  announce:
+    name: Announce the result
+    needs: [verify-tag, approve, publish, assure, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, readme-row, report-failure]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read      # the release and the commit message
+      actions: read       # the run's jobs, their steps and durations
+      discussions: write  # the release's announcement in Discussions
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 1
+
+      # The assurance report the assure job put on the release - or, for an rc that
+      # was not released, the one assure-rc put on its pre-release - for the comment
+      # under the announcement. A release without one: no comment.
+      - name: The assurance report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
+          DIR: ${{ runner.temp }}/assurance
+        run: |
+          mkdir -p "$DIR"
+          for t in "$TAG" "$RC"; do
+            if [ -n "$t" ]; then
+              gh release download "$t" --pattern "shint-$t-assurance.md" --dir "$DIR" 2>/dev/null || echo "no assurance report on $t"
+            fi
+          done
+
+      - name: Post the result, and announce a published release
+        # Everything reaches the script through env, never interpolated into the
+        # shell: the webhook is a credential, and the tag and actor are text
+        # somebody chose.
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify-tag.outputs.tag || github.ref_name }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+          RUN_ID: ${{ github.run_id }}
+          SERVER_URL: ${{ github.server_url }}
+          ANNOUNCE_DISCUSSIONS: "1"
+          ASSURANCE_DIR: ${{ runner.temp }}/assurance
+        run: python3 -u .github/scripts/notify-slack.py

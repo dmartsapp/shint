@@ -9,7 +9,7 @@ nav: Releases and tagging
 
 ## Philosophy
 
-A release is one specific thing: a `vX.Y.Z` tag. An ordinary merge to `main` is not a release by itself - see [Merging a branch to main](tech-ci.md#merging-a-branch-to-main-a-practical-checklist) for that everyday case; everything below is about the tag. **To make a release, follow [Making a release](#making-a-release)**: two commands, step by step.
+A release is one specific thing: a `vX.Y.Z` tag. An ordinary merge into a release line is not a release by itself - see [Getting work into a line](tech-ci.md#getting-work-into-a-line-a-practical-checklist) for that everyday case; everything below is about the tag. **To make a release, follow [Making a release](#making-a-release)**: two commands, step by step.
 
 **A tag is a release, and a release is forever.** The tag `vX.Y.Z` exists only for a release that went out: since v4.6.0 a release candidate's tag, `vX.Y.Z-rc.N`, starts the release pipeline ([CI/CD workflows](tech-ci.md)), and the run makes `vX.Y.Z` itself, after the final approval, when it publishes the binaries, the packages and the container images under that version. People download those files and pull those images, so a published tag is treated as **immutable**. It is never moved, deleted or re-pushed. If something is wrong, the answer is a new, higher version.
 
@@ -214,10 +214,10 @@ What a push then starts is in [the table above](#branches-and-cadence) ("What ea
 
 ## Tag format
 
-- `v` + `MAJOR.MINOR.PATCH`, **digits only**: `v4.0.3`. A release candidate adds `-rc.N`: `v4.6.0-rc.1`. The Release workflow starts on `v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+` and nothing else - no `-rc1`, no `+build`, no letter suffixes, and not the final `vX.Y.Z`.
-- **Annotated**, never lightweight, so a tag has an author, a date and a message: `vX.Y.Z: <Summary>` and the changelog's section. Since v4.6.0 the release run makes it, after the final approval (`.github/scripts/release-tag.sh`, through GitHub's API), so its tagger is the workflow (`github-actions[bot]`) and its approver is in the `release` environment's history; tags up to v4.5.2 were made by `make release` on my machine.
-- The tag points at the commit that contains the version bump and the changelog - the rc's commit, the one the run built - and the run checks it does. The rc tags stay beside it (`make release` makes them, annotated: `vX.Y.Z-rc.N: a release candidate for vX.Y.Z`); Go's module proxy lists them as pre-releases, so `@latest` never picks one.
-- **Nobody pushes a final tag.** No workflow starts on `vX.Y.Z`, so a final tag pushed by hand would publish nothing - and would make the [guard](tech-ci.md#the-release-guard) refuse every rc of that version. Don't. rc tags are pushed by `make release`.
+- `v` + `MAJOR.MINOR.PATCH`, **digits only**: `v4.0.3`. A release candidate adds `-rc.N`: `v4.6.0-rc.1`. The rc run starts on `v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+`, the final run on `v[0-9]+.[0-9]+.[0-9]+` - no `-rc1`, no `+build`, no letter suffixes. Every tag must also follow [the tag rules](tech-ci.md#the-tag-rules) (#171), which the pre-push hook and both runs check: which tag goes on which branch.
+- **Annotated**, never lightweight, so a tag has an author, a date and a message: `vX.Y.Z: <Summary>` and the changelog's section. Since v4.6.1 `make release` makes it on my machine, after asking, on the newest rc's commit once that rc is a pre-release, and pushing it starts the final run - whose Gate 2 is the approval. For v4.6.0 alone the release run made it after Gate 2, through GitHub's API (its tagger is `github-actions[bot]`); tags up to v4.5.2 were made by `make release`, as now.
+- The tag points at the commit that contains the version bump and the changelog - the rc's commit, the one the rc run built - and the final run checks it does. The rc tags stay beside it (`make release` makes them, annotated: `vX.Y.Z-rc.N: a release candidate for vX.Y.Z`); Go's module proxy lists them as pre-releases, so `@latest` never picks one.
+- **A final tag goes only on a published rc.** Pushed anywhere else it is refused by the pre-push hook, and the final run's guard refuses it and publishes nothing. If Gate 2 is rejected, the tag stays with no release on it: delete it (`git push origin :refs/tags/vX.Y.Z`) before the next rc, whose guard refuses a version whose tag exists.
 
 :::note History you will see in the tag list
 Tags up to `v2.2.6` predate the current process, and the list contains a run of letter-suffixed tags (`v2.2.2a`, `v2.2.4ae`, ...) that appear to have been created while the CI pipeline was being developed. They are historical; the current rule is one tag per real release. Since v4.0.4 a tag like those - or `v3.0.0-dryrun-test`, which once started a build - would start nothing: the pattern does not match it. The tags that are real releases (`v3.0.0`, `v3.1.0`, `v4.0.0` ... `v4.0.3`) all match.
@@ -254,7 +254,7 @@ What each kind of push starts (see [CI/CD workflows](tech-ci.md)):
 | Push | Starts |
 |---|---|
 | a `release/**` branch | nothing |
-| `main` (a merge) | the documentation site deploy, CodeQL, the [Check](tech-ci.md#check-after-a-merge-to-main) workflow (`make check`) and [Scorecard](tech-ci.md#openssf-scorecard) - but no release workflow. Nothing at all if the push only changes `.github/`, apart from the site deploy and CodeQL, which GitHub manages |
+| `main` (a merge) | the documentation site deploy, CodeQL and [Scorecard](tech-ci.md#openssf-scorecard) - no check (since v4.6.1 there is none on `main`, [#171](https://github.com/dmartsapp/shint/issues/171)) and no release workflow. Nothing at all if the push only changes `.github/`, apart from the site deploy and CodeQL, which GitHub manages |
 | an rc tag `vX.Y.Z-rc.N` | the [Release workflow](tech-ci.md#the-release-workflow) - `make release` pushes it |
 | any other tag | nothing |
 

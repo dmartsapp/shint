@@ -156,13 +156,16 @@ def secret_output_problems(name, source):
 
 
 def required_outputs(source):
-    """{(job before the gates, output): [jobs after them that read it]}, from release.yaml."""
+    """{(job before the gates, output): [jobs that read it]}, from release.yaml: the jobs after
+    Gate 1, and gate-outputs itself - its build record carries the image digests to the final
+    run (final.yaml, #171), so an output it reads is one the release needs as much."""
     jobs = T.jobs_of(source)
     after = {j for j in jobs if j == RC_GATE or T.waits_for(j, RC_GATE, jobs)}
+    readers = after | ({GATE_JOB} if GATE_JOB in jobs else set())
     needed = {}
-    for job in sorted(after):
+    for job in sorted(readers):
         for dep, output in re.findall(r"needs\.([A-Za-z0-9_-]+)\.outputs\.([A-Za-z0-9_-]+)", "\n".join(jobs[job][1])):
-            if dep in jobs and dep not in after:
+            if dep in jobs and dep not in after and dep != job:
                 needed.setdefault((dep, output), [])
                 if job not in needed[(dep, output)]:
                     needed[(dep, output)].append(job)
