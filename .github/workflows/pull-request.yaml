@@ -6,8 +6,10 @@ name: Pull request
 # edited on main). Then, only if the guard passed: make check - the tests with the race
 # detector, the black-box battery, lint with gosec, govulncheck, the documentation and
 # workflow checks - as I run it; govulncheck again on its own, so its result is a check of
-# its own on the pull request; and the Go tests on macOS and Windows, which make check (on
-# Linux) cannot run. No pull request goes into main: main takes the README and the release.
+# its own on the pull request; and the Go tests on Windows, which make check (on Linux)
+# cannot run. Not macOS: every release is made on a Mac, where make attest runs the whole
+# suite, and GitHub's macOS runners are often not there to run it at all. No pull request
+# goes into main: main takes the README and the release.
 #
 # The one exception to "only main runs actions" that someone outside the project can start,
 # and held to more for it by .github/scripts/check-workflow-triggers.py (part of make check):
@@ -128,7 +130,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [windows-latest]
     defaults:
       run:
         shell: bash
