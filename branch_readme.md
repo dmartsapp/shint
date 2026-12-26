@@ -17,7 +17,7 @@ Includes:
 - [ ] the changelog has an entry for every change a user would notice
 - [ ] `Summary:` above says what this release is, in plain language
 - [ ] every platform test run for this release has its results file committed in `test/platforms/results/` (`.root.txt` for a run as root), and `make readme` has written `LIMITATIONS.md` and the Limitations page from them
-- [ ] #159's and #162's fixes are on `release/v4.7` too
+- [ ] #159's and #162's fixes are on `release/v4.7` too (PRs #175, #176)
 - [ ] the release pipeline is unchanged since v4.6.0, or changed only as [the freeze](https://shint.dmarts.app/docs/tech-release.html#the-release-pipeline-is-frozen) allows - a fix, a change GitHub forced, an update of a pinned action or tool, or an exception with its issue, listed here (`git diff --stat v4.6.0 -- .github Makefile Dockerfile` shows what changed)
 
 ## Targets
@@ -30,7 +30,7 @@ Includes:
 
 | Issue | State |
 |---|---|
-| [#159](https://github.com/dmartsapp/shint/issues/159) `web`: take go-net web v0.3.2 - `BytesSent` could read 0 for a request that was sent | In progress: `dev/v4.6.1/web` |
-| [#162](https://github.com/dmartsapp/shint/issues/162) Docker Hub tags job gets an empty image name: GitHub drops a job output that contains a secret - priority HIGH | In progress: `dev/v4.6.1/docker-hub-tags` |
+| [#159](https://github.com/dmartsapp/shint/issues/159) `web`: take go-net web v0.3.2 - `BytesSent` could read 0 for a request that was sent | Built, in review: [#173](https://github.com/dmartsapp/shint/pull/173) (4.7: [#175](https://github.com/dmartsapp/shint/pull/175)) |
+| [#162](https://github.com/dmartsapp/shint/issues/162) Docker Hub tags job gets an empty image name: GitHub drops a job output that contains a secret - priority HIGH | Built, in review: [#174](https://github.com/dmartsapp/shint/pull/174) (4.7: [#176](https://github.com/dmartsapp/shint/pull/176)) - `gate-outputs` first runs in v4.6.1's own release |
 
 ## Other changes
