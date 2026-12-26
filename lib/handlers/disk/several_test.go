@@ -74,16 +74,19 @@ func TestADeviceIsReadWithADirectorysReadPhase(t *testing.T) {
 
 func TestRateIsPaced(t *testing.T) {
 	o := quick(t.TempDir())
-	o.Write, o.Rate, o.Duration = true, 100, 500*time.Millisecond
+	// A rate slow enough for a slow disk: a job that cannot keep up does not burst
+	// to catch up, so --rate 100 (an I/O every 10ms) read 33 and 50 on GitHub's
+	// Windows runner, whose writes take about 20ms. At 20 a second an I/O has 50ms.
+	o.Write, o.Rate, o.Duration = true, 20, time.Second
 	doc, stats, ok := runJSON(t, context.Background(), o)
 	if !ok || len(stats) != 1 {
 		t.Fatalf("ok %v error %q stats %+v", ok, doc.Error, stats)
 	}
-	// 2 jobs at 100 a second for half a second: 100, give or take the ends
-	if n := stats[0].Ops; n < 60 || n > 104 {
-		t.Errorf("%d writes at --rate 100 for 2 jobs in 500ms, want about 100", n)
+	// 2 jobs at 20 a second for a second: 40, give or take the ends
+	if n := stats[0].Ops; n < 30 || n > 42 {
+		t.Errorf("%d writes at --rate 20 for 2 jobs in 1s, want about 40", n)
 	}
-	if stats[0].RatePerJob != 100 || doc.InputParams.Disk.RatePerJob != 100 {
+	if stats[0].RatePerJob != 20 || doc.InputParams.Disk.RatePerJob != 20 {
 		t.Errorf("the rate is said: %+v %+v", stats[0], doc.InputParams.Disk)
 	}
 }
