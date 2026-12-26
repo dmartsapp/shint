@@ -11,27 +11,27 @@ The rule (only main runs actions - and, below, the checks of a pull request into
   * The only events are `push` and `workflow_call`. No pull_request, schedule,
     workflow_dispatch, workflow_run, ... - nothing a branch or a person can
     start.
-  * A `push` trigger is one of two shapes, and nothing else:
-      - tags: exactly ['v[0-9]+.[0-9]+.[0-9]+'], or
-      - branches: [main] together with paths-ignore: ['.github/**'], so a merge
-        that only touches .github (workflow changes) runs nothing.
+  * A `push` trigger is `branches: [main]` together with `paths-ignore: ['.github/**']`,
+    so a merge that only touches .github (workflow changes) runs nothing - and nothing
+    else; the two tag triggers are the release's (below).
   * A reusable workflow (`workflow_call`) has no other trigger, so it cannot be
     started directly.
 
-The release (RELEASE, release.yaml) is started by a release-candidate tag -
-`push: tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']` (RC_TAG_PATTERN), and nothing
-else; make release pushes it, and the first job refuses a commit that is not
-stamped, attested and on top of main. Since anyone with write access could push
-such a tag, the file is held to more, so that a run can build but never publish
-on its own:
-  * a job `rc-gate` with `environment:` `name: rc`, and a job `approve` with
-    `environment:` `name: release` that waits for it - the environments' required
-    reviewer is each gate;
-  * every job in PUBLISH_JOBS exists and waits for `approve` (through `needs:`,
-    directly or not);
-  * the secrets that publish (PUBLISH_SECRETS: the tap's and the package
-    repository's deploy keys, the winget token) appear only in jobs that wait
-    for `approve`.
+The release is two runs (#171), and the files are held to more, so that neither can
+publish on its own and only the second publishes at all:
+  * the rc run (RELEASE, release.yaml) is started by a release-candidate tag -
+    `push: tags: ['v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+']` (RC_TAG_PATTERN), and nothing else;
+    make release pushes it, and the first job refuses a commit that is not stamped,
+    attested and on its line. It has a job `rc-gate` with `environment:` `name: rc`, and
+    no publishing job (PUBLISH_JOBS) and no publishing secret (PUBLISH_SECRETS) at all;
+  * the final run (FINAL, final.yaml) is started by a release tag - `push: tags:
+    ['v[0-9]+.[0-9]+.[0-9]+']` (TAG_PATTERN) - and nothing else; make release pushes it on
+    the rc's commit. It has a job `approve` with `environment:` `name: release` - the
+    environment's required reviewer is the gate; every job in PUBLISH_JOBS exists, waits
+    for `approve` (through `needs:`, directly or not) and states its own `if:`; and the
+    secrets that publish (the tap's and the package repository's deploy keys, the winget
+    token) appear only in jobs that wait for `approve`.
+No other file may be started by a tag.
 
 The other exception, as narrow as it can be: the daily vulnerability check
 (SCHEDULED, vulncheck-daily.yaml) may run on a `schedule` - one `- cron:` line -
@@ -55,7 +55,8 @@ project can start, so it can read and nothing more:
     whole value of an environment variable (`NAME: ${{ ... }}`), never inside a script;
   * a top-level `permissions:` block, every value `read` or `none`, and no `write` (nor
     `write-all`) anywhere in the file, so no job can ask for more;
-  * no secret at all, and no `environment:`.
+  * no secret at all, and no `environment:` but the last job's: `approve`, in the environment
+    `pull-request` (PR_GATE_ENVIRONMENT; my approval, no secrets), waiting for every other job.
 GitHub itself gives a fork's pull request a read-only token and no secrets, whatever the file
 says; these rules keep the file honest about it, and keep a branch of this repository's own
 from getting more than a fork would.
@@ -76,13 +77,15 @@ SCHEDULED_WRITES = {"issues", "discussions"}
 SCHEDULED_SECRETS = {"GITHUB_TOKEN", "SLACK_WEBHOOK_URL"}
 PULL_REQUEST = {"pull-request.yaml"}
 PR_BRANCHES = "release/v[0-9]+.[0-9]+"
+PR_GATE_JOB, PR_GATE_ENVIRONMENT = "approve", "pull-request"
 OPENER_CHOSE = re.compile(r"github\.head_ref|github\.event\.pull_request\.(?!number\b)")
 ENV_VALUE = re.compile(r"^\s+[A-Z][A-Z0-9_]*:\s*\$\{\{[^}]*\}\}\s*$")
 RELEASE = {"release.yaml"}
+FINAL = {"final.yaml"}
 RC_TAG_PATTERN = "v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+"
 RC_GATE_JOB, RC_GATE_ENVIRONMENT = "rc-gate", "rc"
 GATE_JOB, GATE_ENVIRONMENT = "approve", "release"
-PUBLISH_JOBS = {"publish", "docker-hub-tags", "ghcr-tags", "homebrew", "package-repo", "winget"}
+PUBLISH_JOBS = {"publish", "docker-hub-tags", "ghcr-tags", "homebrew", "package-repo", "winget", "readme-row"}
 PUBLISH_SECRETS = {"HOMEBREW_TAP_DEPLOY_KEY", "PACKAGES_DEPLOY_KEY", "WINGET_TOKEN"}
 
 
@@ -213,10 +216,8 @@ def problems_in(tree):
     if extra:
         found.append("`push:` has unsupported keys: " + ", ".join(sorted(extra)))
     if "tags" in push:
-        if push["tags"] != [TAG_PATTERN]:
-            found.append("`push: tags:` must be exactly ['%s'], found %r" % (TAG_PATTERN, push["tags"]))
-        if set(push) != {"tags"}:
-            found.append("a tag trigger must not be combined with branches or paths filters")
+        found.append("a tag starts only the release: release.yaml (`push: tags: ['%s']`) and final.yaml "
+                     "(`push: tags: ['%s']`), found %r" % (RC_TAG_PATTERN, TAG_PATTERN, push["tags"]))
     elif "branches" in push:
         if push["branches"] != ["main"]:
             found.append("`push: branches:` must be exactly [main], found %r" % (push["branches"],))
@@ -309,8 +310,20 @@ def pull_request_problems(tree, source):
             found.append("`%s` - no job of the pull request checks may write" % line)
     for secret in sorted(set(re.findall(r"secrets\.([A-Za-z0-9_]+)", source))):
         found.append("secret %s is not allowed in the pull request checks: they use none" % secret)
-    if re.search(r"^\s+environment:", "\n".join(strip_comment(l) for l in source.splitlines()), re.M):
-        found.append("`environment:` is not allowed in the pull request checks")
+    for name, (_, body) in sorted(jobs.items()):
+        lines = [strip_comment(l).strip() for l in body]
+        if any(l.startswith("environment:") for l in lines):
+            if name != PR_GATE_JOB or "environment:" not in lines or "name: %s" % PR_GATE_ENVIRONMENT not in lines:
+                found.append("`environment:` is not allowed in the pull request checks, but in the job `%s` with `name: %s`"
+                             % (PR_GATE_JOB, PR_GATE_ENVIRONMENT))
+    if PR_GATE_JOB not in jobs:
+        found.append("the pull request checks need a last job `%s` in the environment `%s`: my approval" % (PR_GATE_JOB, PR_GATE_ENVIRONMENT))
+    else:
+        if "name: %s" % PR_GATE_ENVIRONMENT not in [strip_comment(l).strip() for l in jobs[PR_GATE_JOB][1]]:
+            found.append("the job `%s` must have `environment:` with `name: %s`" % (PR_GATE_JOB, PR_GATE_ENVIRONMENT))
+        for name in sorted(jobs):
+            if name != PR_GATE_JOB and not waits_for(PR_GATE_JOB, name, jobs):
+                found.append("`%s` does not wait for `%s`: my approval comes after every check" % (PR_GATE_JOB, name))
     return found
 
 
@@ -370,27 +383,49 @@ def own_condition_problems(job, jobs):
             "(Docker Hub outside dmartsapp/shint) skips it" % (job, "".join(" and `%s`" % w for w in want))]
 
 
+def gate_problems(jobs, job, environment):
+    gate = jobs.get(job)
+    if gate is None:
+        return ["no `%s` job: nothing gates it" % job]
+    body = [l.strip() for l in gate[1]]
+    if "environment:" not in body or "name: %s" % environment not in body:
+        return ["the `%s` job must have `environment:` with `name: %s` (the required reviewer is the gate)" % (job, environment)]
+    return []
+
+
 def release_problems(tree, source):
-    """The release's own rules, for a file in RELEASE."""
+    """The rc run's own rules, for a file in RELEASE: built and gated, and nothing published."""
     found = []
     push = tree.get("push")
     if set(tree) != {"push"} or not isinstance(push, dict) or push != {"tags": [RC_TAG_PATTERN]}:
-        found.append("the release may only be started by `push: tags: ['%s']` (a release-candidate tag), found: %r"
+        found.append("the rc run may only be started by `push: tags: ['%s']` (a release-candidate tag), found: %r"
                      % (RC_TAG_PATTERN, tree))
     try:
         jobs = jobs_of(source)
     except ValueError as err:
         return found + [str(err)]
-    for job, environment in ((RC_GATE_JOB, RC_GATE_ENVIRONMENT), (GATE_JOB, GATE_ENVIRONMENT)):
-        gate = jobs.get(job)
-        if gate is None:
-            found.append("no `%s` job: nothing gates publishing" % job)
-            continue
-        body = [l.strip() for l in gate[1]]
-        if "environment:" not in body or "name: %s" % environment not in body:
-            found.append("the `%s` job must have `environment:` with `name: %s` (the required reviewer is the gate)" % (job, environment))
-    if GATE_JOB in jobs and not waits_for(GATE_JOB, RC_GATE_JOB, jobs):
-        found.append("the final gate `%s` must wait for the rc gate `%s`" % (GATE_JOB, RC_GATE_JOB))
+    found += gate_problems(jobs, RC_GATE_JOB, RC_GATE_ENVIRONMENT)
+    for job in sorted(set(jobs) & (PUBLISH_JOBS | {GATE_JOB})):
+        found.append("the rc run has a job `%s`: publishing is the final run's (final.yaml)" % job)
+    for job, (_, body) in sorted(jobs.items()):
+        used = set(re.findall(r"secrets\.([A-Za-z0-9_]+)", "\n".join(body))) & PUBLISH_SECRETS
+        if used:
+            found.append("job `%s` uses %s: no job of the rc run may - only the final run's, after its gate" % (job, ", ".join(sorted(used))))
+    return found
+
+
+def final_problems(tree, source):
+    """The final run's own rules, for a file in FINAL: nothing published before its gate."""
+    found = []
+    push = tree.get("push")
+    if set(tree) != {"push"} or not isinstance(push, dict) or push != {"tags": [TAG_PATTERN]}:
+        found.append("the final run may only be started by `push: tags: ['%s']` (a release tag), found: %r"
+                     % (TAG_PATTERN, tree))
+    try:
+        jobs = jobs_of(source)
+    except ValueError as err:
+        return found + [str(err)]
+    found += gate_problems(jobs, GATE_JOB, GATE_ENVIRONMENT)
     for job in sorted(PUBLISH_JOBS):
         if job not in jobs:
             found.append("the publishing job `%s` is missing" % job)
@@ -418,6 +453,8 @@ def check_file(path):
         return pull_request_problems(tree, source)
     if os.path.basename(path) in RELEASE:
         return release_problems(tree, source)
+    if os.path.basename(path) in FINAL:
+        return final_problems(tree, source)
     return problems_in(tree)
 
 

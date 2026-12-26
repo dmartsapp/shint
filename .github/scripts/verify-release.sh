@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# The release guard: the Release workflow's first job. A release run is started by
-# pushing a release-candidate tag, vX.Y.Z-rc.N (make release does it); the tag vX.Y.Z
-# itself is made by the run only after the second approval, so it only ever exists for
-# a release that built whole and was approved twice.
+# The rc run's guard: release.yaml's first job. An rc run is started by pushing a
+# release-candidate tag, vX.Y.Z-rc.N (make release does it, on its line, #171); the tag
+# vX.Y.Z comes later, from make release, on the rc's commit once Gate 1 has published it,
+# and starts the final run (final.yaml, verify-final.py).
 #
 # This decides whether the run may build, and which release:
 #   - it was started by a tag vX.Y.Z-rc.N (REF is refs/tags/vX.Y.Z-rc.N);
 #   - main.go's `Version` is X.Y.Z - the version the tag names;
 #   - CHANGELOG.md's newest section is vX.Y.Z, dated (make release stamps it);
-#   - the commit is on top of main (compare main...SHA is "ahead" or "identical"), so
-#     main can be fast-forwarded to it once the release is out;
+#   - the tag fits (tag-rules.py): the commit is on the line release/vX.Y - every branch
+#     is fetched first (fetch-depth 0);
 #   - the tag vX.Y.Z does not exist yet: a published release is never built again.
 # The signed check report (make attest) is checked by the step after this one.
 #
@@ -22,7 +22,7 @@
 #   GITHUB_OUTPUT        when set, tag=, rc=, version=, minor= and major= are written to it
 #
 # It guards against mistakes (a tag for an unstamped version, a version already
-# released, a commit main cannot be fast-forwarded to), not against someone who can
+# released, a commit that is not on its line), not against someone who can
 # change the workflow itself. It fails closed: if it cannot tell, it refuses.
 set -euo pipefail
 
@@ -56,15 +56,13 @@ if ! [[ "$newest" =~ ^##\ ${tag//./\\.}\ -\ [0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
   fail "$changelog's newest section is '$newest', not '## $tag - <date>': make release stamps it. Nothing was built or published."
 fi
 
-# `compare main...<sha>`: "ahead" - main plus the release's commits; "identical" -
-# main's tip itself. "behind" or "diverged" - main cannot be fast-forwarded to it.
-if ! status="$(gh api "repos/${repo}/compare/main...${sha}" --jq .status)"; then
-  fail "could not compare ${sha} with main; refusing to build without knowing main can be fast-forwarded to it."
+# The tag rules (tag-rules.py, the same as make hooks' pre-push check): an rc goes on a
+# commit of its line, release/vX.Y.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if ! out="$(python3 "$here/tag-rules.py" check "$rc" "$sha" 2>&1)"; then
+  fail "$(sed -n 's/^error: //p' <<<"$out" | head -n 3 | tr '\n' ' ')Nothing was built or published."
 fi
-case "$status" in
-  ahead | identical) ;;
-  *) fail "commit ${sha} is not on top of main (compare says: ${status}): main could not be fast-forwarded to it. Merge main into the release branch and stamp again (make release)." ;;
-esac
+line="release/v${version%.*}"
 
 # The tag must be free. `gh api` exits non-zero for a 404 - the answer wanted -
 # and for any other failure, so the output tells the two apart.
@@ -79,4 +77,4 @@ major="${minor%.*}"
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
   { echo "tag=$tag"; echo "rc=$rc"; echo "version=$version"; echo "minor=$minor"; echo "major=$major"; } >> "$GITHUB_OUTPUT"
 fi
-echo "Release candidate ${rc} of ${sha} for ${tag}: stamped, on top of main (${status}), and the tag ${tag} is free."
+echo "Release candidate ${rc} of ${sha} for ${tag}: stamped, on ${line}, and the tag ${tag} is free."

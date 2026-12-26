@@ -297,8 +297,8 @@ docs-check:
 	python3 .github/scripts/test_readme_generate.py
 	python3 .github/scripts/readme-generate.py --offline --check
 
-# The release pipeline. The Release workflow only runs on an rc tag, so it cannot be
-# tried out any other way: the trigger rule, the scripts they call (against a
+# The release pipeline. Its two runs only start on a tag - release.yaml on an rc tag,
+# final.yaml on the final tag (#171) - so they cannot be tried out any other way: the trigger rule, the scripts they call (against a
 # fake gh, and so on) and actionlint, with shellcheck over every `run:` script
 # (#51). `make tools` requires shellcheck, so the result is the same on every
 # machine; CI installs it by name.
@@ -313,7 +313,9 @@ workflows:
 	  "python3 .github/scripts/test_job_outputs.py" \
 	  "python3 .github/scripts/job-outputs.py check" \
 	  "bash .github/scripts/test-verify-release.sh" \
-	  "bash .github/scripts/test-release-tag.sh" \
+	  "python3 .github/scripts/test_tag_rules.py" \
+	  "python3 .github/scripts/test_verify_final.py" \
+	  "python3 .github/scripts/test_readme_row.py" \
 	  "bash .github/scripts/test-image-tags.sh" \
 	  "bash .github/scripts/test-write-ci-failure-issue.sh" \
 	  "bash .github/scripts/test-write-checksums.sh" \

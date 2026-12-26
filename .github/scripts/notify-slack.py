@@ -1,30 +1,41 @@
 #!/usr/bin/env python3
-"""The outcome of a release, from the Release workflow's own jobs: to Slack, to a
-failure issue, and - for a release that was published - as an announcement.
+"""The outcome of a release run, from the run's own jobs: to Slack, to a failure
+issue, and - for a release that was published - as an announcement.
 
     python3 .github/scripts/notify-slack.py
 
-Run by two jobs at the end of .github/workflows/release.yaml, which `need` every
-other job, so nothing is waited for: each job's result (success, failure,
-cancelled, skipped) and outputs arrive in NEEDS (the workflow's toJSON(needs)),
-and the run's job list (GitHub's API) adds durations and the step each failed
-job failed in.
+A release is two runs (#171), and this serves both, telling them apart by their jobs
+(NEEDS has `approve` only in the final run):
+- the rc run, .github/workflows/release.yaml, started by vX.Y.Z-rc.N: the build,
+  Gate 1 (the rc published as a pre-release) and the rc's assurance report. Its
+  message says the rc is out, or what stopped it; it announces nothing.
+- the final run, .github/workflows/final.yaml, started by vX.Y.Z on the newest rc's
+  commit: Gate 2, the release published from the rc's files, the images' tags, the
+  tap, apt and dnf, winget and main's README row.
 
-- announce: posts one message to Slack - the tag, whether the release was
-  published, one line per part with its result, what failed and where (and why
-  a part was skipped: the part it needs did not pass), the failure issue if one
-  was opened - and, when the release was published, announces it, for the people
-  who use shint rather than the ones who build it: a second Slack post, and a
-  discussion in the repository's Announcements category ("vX.Y.Z released",
-  once per version). Both hold the release's one-line summary (releases/vX.Y.Z.md),
-  the headline of each changelog entry for the version, how to get it, and links
-  to the release notes, the changelog and the documentation.
+Run by two jobs at the end of each, which `need` every other job, so nothing is
+waited for: each job's result (success, failure, cancelled, skipped) and outputs
+arrive in NEEDS (the workflow's toJSON(needs)), and the run's job list (GitHub's
+API) adds durations and the step each failed job failed in.
+
+- announce: posts one message to Slack - the tag, what went out, one line per part
+  with its result, what failed and where (and why a part was skipped: the part it
+  needs did not pass), the failure issue if one was opened - and, when the final
+  run published the release, announces it, for the people who use shint rather
+  than the ones who build it: a second Slack post, and a discussion in the
+  repository's Announcements category ("vX.Y.Z released", once per version). Both
+  hold the release's one-line summary (releases/vX.Y.Z.md), the headline of each
+  changelog entry for the version, how to get it, and links to the release notes,
+  the changelog and the documentation.
   An rc that went out as a pre-release and was not released (Gate 2 rejected, or
-  the run cancelled there) gets its own discussion, "vX.Y.Z-rc.N pre-release";
-  an rc that became the release does not - the release is announced. Under
-  either, as a comment: the release assurance report the assurance job made
-  the moment it went live (ASSURANCE_DIR/shint-<tag>-assurance.md), whole when
-  it fits in a comment. A re-run finds the discussion and updates its comment.
+  the final run cancelled there) gets its own discussion, "vX.Y.Z-rc.N
+  pre-release"; an rc that became the release does not - the release is
+  announced. Under either, as a comment: the release assurance report the
+  assurance job made the moment it went live
+  (ASSURANCE_DIR/shint-<tag>-assurance.md), whole when it fits in a comment. A
+  re-run finds the discussion and updates its comment.
+  An older line's release (verify-tag's `newest` is false) goes to neither
+  Homebrew nor winget: those parts skipped are not a gap.
 - report-failure (ISSUE_BODY set): writes the failure issue's body - every part
   with its result, each failed job and step, the run's link - and posts nothing.
 
@@ -60,10 +71,12 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 
-# The Release workflow's jobs, in the order they are shown: (job id, the start of
-# the job's `name:` - a matrix job's names share it -, the label shown). Tests keep
-# this list, and NEEDS_OF, in step with release.yaml.
-PARTS = [
+# The release is two runs (#171): the rc run (release.yaml: the build, Gate 1, the rc's
+# assurance) and the final run (final.yaml: Gate 2, then the publishing). Each run's
+# jobs, in the order they are shown: (job id, the start of the job's `name:` - a matrix
+# job's names share it -, the label shown). Tests keep these lists, and the needs, in
+# step with the two files. use() picks the run's; main() picks it from NEEDS.
+RC_PARTS = [
     ("verify-tag", "Verify ", "Release checks"),
     ("lint", "golangci-lint", "golangci-lint"),
     ("vulncheck", "govulncheck", "govulncheck"),
@@ -74,9 +87,12 @@ PARTS = [
     ("ghcr", "GHCR image", "GHCR image"),
     ("linux-packages", "deb and rpm packages", "deb and rpm packages"),
     ("release-files", "Attestations, SBOMs and reports", "Attestations, SBOMs, reports and logs on the draft"),
-    ("gate-outputs", "Outputs for the jobs after the gates", "Outputs for the jobs after the gates"),
+    ("gate-outputs", "Outputs and the build record", "Outputs and the build record"),
     ("rc-gate", "Gate 1 (rc)", "Gate 1: the rc pre-release"),
     ("assure-rc", "Assurance (rc)", "Assurance report on the rc"),
+]
+FINAL_PARTS = [
+    ("verify-tag", "Verify ", "Release checks"),
     ("approve", "Gate 2 (final)", "Gate 2: the final approval"),
     ("publish", "Publish ", "GitHub release published"),
     ("assure", "Assurance (release)", "Assurance report on the release"),
@@ -85,20 +101,10 @@ PARTS = [
     ("homebrew", "Homebrew tap", "Homebrew tap"),
     ("package-repo", "Package repository", "apt and dnf repository"),
     ("winget", "winget pull request", "winget pull request"),
+    ("readme-row", "main's README", "main's README row"),
 ]
-# The build: everything before the gate. All of it passed (Docker Hub may be
-# skipped where it does not run) means the release was ready to approve.
-BUILD = ["verify-tag", "lint", "vulncheck", "hadolint", "binaries", "github-release", "docker-hub", "ghcr", "linux-packages", "release-files", "gate-outputs"]
-# The assurance reports: checks of what went out, made after it went out - one
-# that fails says so (and opens the failure issue), and the release is still out.
-ASSURANCE = {"assure-rc", "assure"}
-# What a release is: these all passed means it was published, whole.
-PUBLISHING = [p[0] for p in PARTS if p[0] not in ASSURANCE]
-# Docker Hub runs only in dmartsapp/shint (or where the variable DOCKER_HUB is
-# "on"): skipped there - a fork or a rehearsal repository - it is not a gap.
-MAY_SKIP = {"docker-hub", "docker-hub-tags"}
-# Each part's `needs:` in release.yaml - to say why a part was skipped.
-NEEDS_OF = {
+# Each part's `needs:` in its file - to say why a part was skipped.
+RC_NEEDS_OF = {
     "verify-tag": [],
     "lint": ["verify-tag"],
     "vulncheck": ["verify-tag"],
@@ -112,16 +118,49 @@ NEEDS_OF = {
     "gate-outputs": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "release-files"],
     "rc-gate": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "release-files", "gate-outputs"],
     "assure-rc": ["verify-tag", "rc-gate"],
-    "approve": ["verify-tag", "rc-gate", "assure-rc"],
+}
+FINAL_NEEDS_OF = {
+    "verify-tag": [],
+    "approve": ["verify-tag"],
     "publish": ["verify-tag", "approve"],
     "assure": ["verify-tag", "publish"],
-    "docker-hub-tags": ["verify-tag", "docker-hub", "publish"],
-    "ghcr-tags": ["verify-tag", "ghcr", "publish"],
+    "docker-hub-tags": ["verify-tag", "publish"],
+    "ghcr-tags": ["verify-tag", "publish"],
     "homebrew": ["verify-tag", "publish"],
-    "package-repo": ["verify-tag", "linux-packages", "publish"],
+    "package-repo": ["verify-tag", "publish"],
     "winget": ["verify-tag", "publish"],
+    "readme-row": ["verify-tag", "publish"],
 }
-LABEL = {p[0]: p[2] for p in PARTS}
+# The assurance reports: checks of what went out, made after it went out - one
+# that fails says so (and opens the failure issue), and the release is still out.
+ASSURANCE = {"assure-rc", "assure"}
+# Docker Hub runs only in dmartsapp/shint (or where the variable DOCKER_HUB is
+# "on"): skipped there - a fork or a rehearsal repository - it is not a gap.
+MAY_SKIP = {"docker-hub", "docker-hub-tags"}
+# Only the newest line goes to Homebrew and winget: skipped for an older line, they are
+# not a gap either (verify-tag's `newest`).
+NEWEST_ONLY = {"homebrew", "winget"}
+
+
+def use(kind):
+    """The run's parts: "rc" (release.yaml) or "final" (final.yaml)."""
+    global KIND, PARTS, NEEDS_OF, BUILD, PUBLISHING, LABEL
+    KIND = kind
+    PARTS = RC_PARTS if kind == "rc" else FINAL_PARTS
+    NEEDS_OF = RC_NEEDS_OF if kind == "rc" else FINAL_NEEDS_OF
+    # The build: everything before the run's gate.
+    BUILD = [p for p, _, _ in RC_PARTS[:[x[0] for x in RC_PARTS].index("rc-gate")]] if kind == "rc" else ["verify-tag"]
+    # What a release is: these all passed means it was published, whole.
+    PUBLISHING = [p[0] for p in PARTS if p[0] not in ASSURANCE]
+    LABEL = {p[0]: p[2] for p in PARTS}
+
+
+def kind_of(needs):
+    """Which run NEEDS is from: the final run's has its gate, approve."""
+    return "final" if "approve" in needs else "rc"
+
+
+use("rc")
 # The parts after the release that people get shint through, in their words: one that
 # did not pass is named in the announcement ("not out yet") instead of the release
 # counting as failed - the release itself is out (#162).
@@ -232,13 +271,19 @@ def why_skipped(part, needs):
     return None
 
 
+def newest_line(needs):
+    return needs.get("verify-tag", {}).get("outputs", {}).get("newest", "true") != "false"
+
+
 def passed_part(part, needs):
     r = result_of(part, needs)
-    return r == "success" or (r == "skipped" and part in MAY_SKIP)
+    return r == "success" or (r == "skipped" and (part in MAY_SKIP or (part in NEWEST_ONLY and not newest_line(needs))))
 
 
 def classify(needs):
-    """('refused' | 'published' | 'partial' | 'unapproved' | 'failed', parts that passed).
+    """(state, parts that passed). The rc run: 'refused' | 'rc-out' | 'unapproved' | 'failed';
+    the final run: 'refused' | 'published' | 'partial' | 'unapproved' | 'failed'.
+    'rc-out': Gate 1 published the rc as a pre-release - what the rc run is for.
     'partial': the GitHub release is published, and a part after it - an image's
     tags, the tap, the package repository, winget - did not pass: the release is
     out and is announced, with what is not out yet named (#162).
@@ -248,11 +293,17 @@ def classify(needs):
     passed = sum(1 for p, _, _ in PARTS if passed_part(p, needs))
     if result_of("verify-tag", needs) != "success":
         return "refused", passed
+    if KIND == "rc":
+        if result_of("rc-gate", needs) == "success":
+            return "rc-out", passed
+        if all(passed_part(p, needs) for p in BUILD):
+            return "unapproved", passed
+        return "failed", passed
     if all(passed_part(p, needs) for p in PUBLISHING):
         return "published", passed
     if result_of("publish", needs) == "success":
         return "partial", passed
-    if all(passed_part(p, needs) for p in BUILD) and result_of("approve", needs) != "success":
+    if result_of("approve", needs) != "success":
         return "unapproved", passed
     return "failed", passed
 
@@ -265,6 +316,8 @@ def not_out(needs):
 def published(needs):
     """What went out - only the publish phase publishes: the release, each image's
     tags, the tap and the package repository."""
+    if KIND == "rc":
+        return ["the rc pre-release"] if result_of("rc-gate", needs) == "success" else []
     return [LABEL[p] for p in ("publish", "docker-hub-tags", "ghcr-tags", "homebrew", "package-repo") if result_of(p, needs) == "success"]
 
 
@@ -347,15 +400,20 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
         color, headline = AMBER, ":rocket:  *shint %s is released*%s - not everything went out: %s" % (
             tag, " from " + rc if rc else "", ", ".join(missing))
         summary = "%d of %d parts passed  ·  the release is out and announced; re-run the failed jobs once fixed" % (passed, total)
+    elif state == "rc-out":
+        color, headline = GREEN, ":test_tube:  *shint %s is out as a pre-release* - a candidate for %s: test it, then `make release` releases %s from it" % (rc or tag, tag, tag)
+        summary = ("All %d parts passed" % total if passed == total else "%d of %d parts passed" % (passed, total)) + \
+            "  ·  published: the pre-release only - %s waits for its tag and Gate 2" % tag
     elif state == "refused":
-        color, headline = RED, ":no_entry:  *shint %s - the release was refused; nothing was built or published*" % tag
-        summary = "A release is started by a tag vX.Y.Z-rc.N on a commit that is stamped, attested and on top of main, with vX.Y.Z not made yet"
-    elif state == "unapproved" and result_of("rc-gate", needs) != "success":
+        color, headline = RED, ":no_entry:  *shint %s - the release was refused; nothing was built or published*" % (rc or tag)
+        summary = ("An rc run is started by a tag vX.Y.Z-rc.N on a commit that is stamped, attested and on its line, with vX.Y.Z not made yet"
+                   if KIND == "rc" else "A final run is started by the tag vX.Y.Z on the commit of its newest rc, once Gate 1 has published that rc")
+    elif state == "unapproved" and KIND == "rc":
         color, headline = AMBER, ":hand:  *shint %s was built but not published* - Gate 1 (rc) did not pass (%s)" % (rc or tag, result_of("rc-gate", needs))
         summary = "%d of %d parts passed  ·  published: nothing - the rc's draft and the untagged images stay unseen" % (passed, total)
     elif state == "unapproved":
         color, headline = AMBER, ":hand:  *shint %s was not released* - %s is a pre-release, and Gate 2 (final) did not pass (%s)" % (tag, rc or "its rc", result_of("approve", needs))
-        summary = "%d of %d parts passed  ·  published: the rc pre-release only - no tag %s, the images untagged" % (passed, total, tag)
+        summary = "%d of %d parts passed  ·  published: nothing more - %s stays a pre-release, the images untagged" % (passed, total, rc or "the rc")
     else:
         color, headline = RED, ":rotating_light:  *shint %s%s - the release failed*" % (tag, of)
         out = published(needs)
@@ -373,6 +431,9 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
     buttons = []
     if release_url and state in ("published", "partial"):
         buttons.append({"type": "button", "text": {"type": "plain_text", "text": "Release notes"}, "url": release_url, "style": "primary"})
+    pre_url = needs.get("rc-gate", {}).get("outputs", {}).get("url")
+    if pre_url and state == "rc-out":
+        buttons.append({"type": "button", "text": {"type": "plain_text", "text": "The pre-release"}, "url": pre_url, "style": "primary"})
     run_url = "%s/%s/actions/runs/%s" % (server, repo, run_id) if run_id else "%s/%s/actions?query=branch%%3A%s" % (server, repo, tag)
     buttons.append({"type": "button", "text": {"type": "plain_text", "text": "The run"}, "url": run_url})
     if issue:
@@ -386,7 +447,8 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
         {"type": "context", "elements": [{"type": "mrkdwn", "text": "  ·  ".join(context)}]},
         {"type": "actions", "elements": buttons},
     ]
-    fallback = {"published": "shint %s released: %d of %d parts passed" % (tag, passed, total),
+    fallback = {"rc-out": "shint %s is out as a pre-release (%d of %d parts passed)" % (rc or tag, passed, total),
+                "published": "shint %s released: %d of %d parts passed" % (tag, passed, total),
                 "partial": "shint %s released, but not everything went out (%d of %d parts passed)" % (tag, passed, total),
                 "refused": "shint %s: the release was refused, nothing was built" % tag,
                 "unapproved": "shint %s: not released - a gate did not pass" % (rc or tag),
@@ -405,7 +467,8 @@ def issue_body(tag, sha, server, repo, run_id, needs, jobs):
         if state == "partial"
         else " A part that did not pass stopped the parts that need it; the parts beside it ran.")
     lines = ["### CI failure: Release %s" % tag, "",
-             "The Release workflow failed on `%s` (commit `%s`): %d of %d parts passed." % (tag, sha, passed, len(PARTS)), "",
+             "The %s failed on `%s` (commit `%s`): %d of %d parts passed." % (
+                 "rc run (release.yaml)" if KIND == "rc" else "final run (final.yaml)", tag, sha, passed, len(PARTS)), "",
              "**Run:** %s" % run_url, "", went_out, "",
              "| Part | Result |", "|---|---|"]
     lines += part_lines(needs, jobs, slack=False)
@@ -754,6 +817,7 @@ def main(env=None, gh=gh_json, sleep=time.sleep):
         print("REPO, TAG and SHA are required", file=sys.stderr)
         return 2
     needs = parse_needs(env.get("NEEDS", ""))
+    use(kind_of(needs))
     run_id = env.get("RUN_ID", "")
     server = env.get("SERVER_URL", "https://github.com")
 
@@ -793,7 +857,10 @@ def main(env=None, gh=gh_json, sleep=time.sleep):
     title = went_out = None
     rc = needs.get("verify-tag", {}).get("outputs", {}).get("rc") or ""
     entries = summary = None
-    if state in ("published", "partial") or (state == "unapproved" and rc and result_of("rc-gate", needs) == "success"):
+    # An rc whose final run's Gate 2 was rejected is announced on its own: it is out, as a
+    # pre-release, and is not going to be released.
+    rc_alone = KIND == "final" and state == "unapproved" and bool(rc)
+    if state in ("published", "partial") or rc_alone:
         entries = changelog_entries(read_file(env.get("CHANGELOG", "CHANGELOG.md")), tag)
         summary = release_summary(read_file(os.path.join(env.get("RELEASES_DIR", "releases"), tag + ".md")))
     missing = not_out(needs) if state == "partial" else []
@@ -804,7 +871,7 @@ def main(env=None, gh=gh_json, sleep=time.sleep):
         if announcement is None:
             print("The changelog has no entries for %s: no announcement." % tag)
     elif entries is not None:
-        rc_url = needs.get("rc-gate", {}).get("outputs", {}).get("url") or None
+        rc_url = "%s/%s/releases/tag/%s" % (server, repo, rc)
         body = build_rc_discussion(rc, tag, summary, entries, rc_url)
         title, went_out = rc_discussion_title(rc), rc
         if body is None:

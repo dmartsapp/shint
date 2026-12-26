@@ -122,9 +122,10 @@ class Gate(unittest.TestCase):
         self.assertIn(("docker-hub", "digest"), needed)
         self.assertIn(("ghcr", "image"), needed)
         self.assertIn(("verify-tag", "tag"), needed)
-        self.assertIn("docker-hub-tags", needed[("docker-hub", "digest")])
-        self.assertNotIn(("docker-hub", "image"), needed)          # worked out after the gate now
-        self.assertFalse(any(dep in ("rc-gate", "approve", "publish") for dep, _ in needed))   # only jobs before the gates
+        self.assertIn("gate-outputs", needed[("docker-hub", "digest")])    # into the build record, for the final run (#171)
+        self.assertIn("assure-rc", needed[("verify-tag", "rc")])
+        self.assertNotIn(("docker-hub", "image"), needed)          # its name holds a secret: never an output (#162)
+        self.assertFalse(any(dep in ("rc-gate", "gate-outputs") for dep, _ in needed))   # only jobs before the gate
 
     def test_the_release_has_the_check_before_gate_1(self):
         self.assertEqual(jo.gate_problems("release.yaml", release_source()), [])
@@ -137,8 +138,8 @@ class Gate(unittest.TestCase):
 
     def test_it_must_need_every_job_whose_outputs_are_read(self):
         src = release_source().replace(
-            "  gate-outputs:\n    name: Outputs for the jobs after the gates\n    needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, release-files]",
-            "  gate-outputs:\n    name: Outputs for the jobs after the gates\n    needs: [verify-tag, github-release, linux-packages, docker-hub, release-files]", 1)
+            "  gate-outputs:\n    name: Outputs and the build record\n    needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, release-files]",
+            "  gate-outputs:\n    name: Outputs and the build record\n    needs: [verify-tag, github-release, linux-packages, docker-hub, release-files]", 1)
         self.assertNotEqual(src, release_source())
         found = jo.gate_problems("release.yaml", src)
         self.assertTrue(any("must need `ghcr`" in f for f in found), found)
@@ -185,7 +186,7 @@ class Run(unittest.TestCase):
         found = self.run_gate(needs)
         self.assertEqual(len(found), 1, found)
         self.assertIn("needs.docker-hub.outputs.digest is empty", found[0])
-        self.assertIn("docker-hub-tags", found[0])
+        self.assertIn("gate-outputs", found[0])
 
     def test_a_missing_one_stops_it_too(self):
         needs = needs_all()
@@ -203,7 +204,7 @@ class Run(unittest.TestCase):
     def test_a_dropped_output_warning_stops_it(self):
         jobs = [{"name": "Docker Hub image", "status": "completed", "check_run_url": "https://api.github.com/repos/o/r/check-runs/77"},
                 {"name": "GHCR image", "status": "completed", "check_run_url": "https://api.github.com/repos/o/r/check-runs/78"},
-                {"name": "Outputs for the jobs after the gates", "status": "in_progress", "check_run_url": "https://api.github.com/repos/o/r/check-runs/79"}]
+                {"name": "Outputs and the build record", "status": "in_progress", "check_run_url": "https://api.github.com/repos/o/r/check-runs/79"}]
         notes = {"77": [{"level": "warning", "message": "Skip output 'image' since it may contain secret."}],
                  "78": [{"level": "warning", "message": "Node.js 20 actions are deprecated."}]}
         found = self.run_gate(needs_all(), jobs, notes)
