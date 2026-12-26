@@ -1,6 +1,6 @@
 ---
 title: CI/CD workflows
-lead: The GitHub Actions workflows - Release, which a release-candidate tag vX.Y.Z-rc.N starts, Check, which a merge to main starts, the checks of a pull request into main, and the daily vulnerability check - what triggers them, what each job does, what it hands on to the next, and how to watch them.
+lead: The GitHub Actions workflows - Release, which a release-candidate tag vX.Y.Z-rc.N starts, Check, which a merge to main starts, the checks of a pull request into a release line, and the daily vulnerability check - what triggers them, what each job does, what it hands on to the next, and how to watch them.
 description: Documentation of shint's GitHub Actions - the Release workflow (lint, vulnerability check, binaries and the GitHub release, Docker Hub and GHCR images, the two approval gates, the release assurance reports, the Slack and Discussions announcement), Check, the pull request checks and the daily vulnerability check - plus the GitHub-managed automation around them.
 section: Technical
 order: 5
@@ -22,7 +22,7 @@ Everything a release does is a job in that one workflow, so the run's graph on G
 
 **[Check](#check-after-a-merge-to-main)** (`.github/workflows/check.yaml`) runs `make check` after a merge to `main` (and only then), so tests do not wait for release day. It publishes nothing.
 
-**[Pull request](#the-checks-of-a-pull-request)** (`.github/workflows/pull-request.yaml`) runs `make check`, `govulncheck` and the Go tests on macOS and Windows for a pull request into `main`, before it is merged. It can read the code and nothing more: no secret, no environment, no write permission.
+**[Pull request](#the-checks-of-a-pull-request)** (`.github/workflows/pull-request.yaml`) runs `make check`, `govulncheck` and the Go tests on macOS and Windows for a pull request into a release line, `release/vX.Y`, before it is merged - once a first check has found it is one the line takes. It can read the code and nothing more: no secret, no environment, no write permission.
 
 :::html
 <div class="diagram">
@@ -150,7 +150,7 @@ What is ready at Gate 1: the draft with all its files (the binaries and packages
 
 ## The workflow trigger rule
 
-**Only `main` runs actions** - and the checks of a pull request into it. Nothing a branch or a schedule can start may run a workflow, the two things a person may start - a release and the daily check - are held to rules of their own, and so are the pull request checks, the one workflow someone outside the project can start. That rule covers every workflow, including ones not yet written, so it is checked rather than remembered: `python3 .github/scripts/check-workflow-triggers.py`, run by `make workflows` and so by `make check`, reads the `on:` block of every file in `.github/workflows/` and fails on anything else.
+**Only `main` runs actions** - and the checks of a pull request into a release line. Nothing a branch or a schedule can start may run a workflow, the two things a person may start - a release and the daily check - are held to rules of their own, and so are the pull request checks, the one workflow someone outside the project can start. That rule covers every workflow, including ones not yet written, so it is checked rather than remembered: `python3 .github/scripts/check-workflow-triggers.py`, run by `make workflows` and so by `make check`, reads the `on:` block of every file in `.github/workflows/` and fails on anything else.
 
 | A workflow may be started by | Only in this shape |
 |---|---|
@@ -158,7 +158,7 @@ What is ready at Gate 1: the draft with all its files (the binaries and packages
 | A release tag | `push: tags: ['v[0-9]+.[0-9]+.[0-9]+']`, and no other filter (none uses it since v4.6.0) |
 | A merge to `main` | `push: branches: [main]` **with** `paths-ignore: ['.github/**']`, so a merge that only changes workflow files runs nothing |
 | Another workflow | `workflow_call` alone (a reusable workflow; none is used today) |
-| A pull request into `main` (**one file only**: `pull-request.yaml`) | `pull_request: branches: [main]` and nothing else - no other key, no other event, never `pull_request_target`; and the file must have a top-level `permissions:` where every value is `read` or `none`, no `write` or `write-all` anywhere (so no job can ask for more), no secret at all and no `environment:` |
+| A pull request into a release line (**one file only**: `pull-request.yaml`) | `pull_request: branches: ['release/v[0-9]+.[0-9]+']` and nothing else - no other key, no other event, never `pull_request_target`; and the file must have a top-level `permissions:` where every value is `read` or `none`, no `write` or `write-all` anywhere (so no job can ask for more), no secret at all and no `environment:`, a job `guard` that every other job waits for, and `github.head_ref` and `github.event.pull_request.*` (but its `number`) only as the whole value of an environment variable |
 | The clock, or a person (**one file only**: `vulncheck-daily.yaml`) | `schedule:` with a single `- cron:` line, and `workflow_dispatch:` with no inputs - nothing else; and the file must have a top-level `permissions:` that is `read` for everything but `issues` and `discussions`, and use no secret but `GITHUB_TOKEN` and `SLACK_WEBHOOK_URL` |
 
 Everything else - `pull_request`, `schedule` or `workflow_dispatch` in any other file, `pull_request_target` anywhere, `workflow_run`, other branches, a bare `push:` - is refused, and so is any form the checker cannot read (it fails closed: the `on:` block must be written in block style). The check has its own tests (`python3 .github/scripts/test_check_workflow_triggers.py`), including one that runs it over the real workflow files. Today [Release](#the-release-workflow) uses the first shape, [Check](#check-after-a-merge-to-main) the third, [the pull request checks](#the-checks-of-a-pull-request) the fifth and the [daily vulnerability check](#the-daily-vulnerability-check) the last.
@@ -237,19 +237,20 @@ The whole of `make check` takes about three and a half minutes on a runner (roug
 
 `.github/workflows/pull-request.yaml`
 
-`on: pull_request: branches: [main]`: it runs when a pull request into `main` is opened, and again for every push to it (a new push cancels the run of the one before). Nothing else starts it. Its result shows on the pull request, as three checks, and nowhere else: it opens no issue, posts nothing and publishes nothing.
+`on: pull_request: branches: ['release/v[0-9]+.[0-9]+']`: it runs when a pull request into a release line - `release/v4.6`, `release/v4.7` - is opened, and again for every push to it (a new push cancels the run of the one before). Nothing else starts it; a pull request into `main` runs nothing, because none goes there: `main` takes only the README and each release ([#171](https://github.com/dmartsapp/shint/issues/171)). Its result shows on the pull request, as checks, and nowhere else: it opens no issue, posts nothing and publishes nothing.
 
 | Job | What it does |
 |---|---|
+| `Branch and files` (`guard`) | First, in seconds, and every other job waits for it (`.github/scripts/pr-guard.py`): the line takes a pull request from **`dev/vX.Y.Z/<topic>`** - the same X.Y as `release/vX.Y`, and Z its open version, the first `## vX.Y.Z - unreleased` heading in the line's own `CHANGELOG.md` (the merge commit's first parent, so the pull request cannot change it) - or Dependabot's own (author `dependabot[bot]`, branch `dependabot/...`); and nothing that changes `README.md`, which is edited on `main`. So work for v4.7.0 cannot go into `release/v4.6`, and a fix for v4.6.2 waits until v4.6.1 is out. Each reason it says no is an annotation on the pull request with what to do: *open it against `release/v4.7`*, *rename the branch `dev/v4.6.1/web`*. The branch name comes from whoever opened the pull request, so it reaches the script only as an environment variable, and is printed escaped. |
 | `make check` | Installs the same tools as [Check](#check-after-a-merge-to-main) - `golangci-lint` v2.15.0, `govulncheck`, `actionlint`, the packaging tools and Hadolint - and runs the whole **`make check`** on Linux: the tests with the race detector, the black-box battery, lint with gosec for every operating system shint builds for, `govulncheck`, the documentation and workflow checks. There is no quick path: a pull request has no signed local report. |
 | `govulncheck` | [`golang/govulncheck-action`](https://github.com/golang/govulncheck-action) on its own, as in the Release workflow, so a vulnerability is a check of its own on the pull request and not one line in `make check`'s log. |
 | `go test (macos-latest)`, `go test (windows-latest)` | `go test ./...` on macOS and Windows, which `make check` - on Linux - cannot run. |
 
-**What it may do.** Since a pull request can come from anyone, the file is held to a rule of its own by the [trigger check](#the-workflow-trigger-rule): `pull_request` and never `pull_request_target` (which runs with this repository's token and secrets, whatever the pull request contains), `permissions: contents: read` at the top and in every job, no secret and no environment. Checkout keeps no credential (`persist-credentials: false`).
+**What it may do.** Since a pull request can come from anyone, the file is held to a rule of its own by the [trigger check](#the-workflow-trigger-rule): `pull_request` into a release line and never `pull_request_target` (which runs with this repository's token and secrets, whatever the pull request contains), `permissions: contents: read` at the top and in every job, no secret and no environment, a `guard` job every other job waits for, and what the opener chose (`github.head_ref`, `github.event.pull_request.*`) only as the whole value of an environment variable - never written into a script, where a branch named `` x`curl ...` `` would run. Checkout keeps no credential (`persist-credentials: false`).
 
 **What a pull request can change.** For `pull_request`, GitHub runs the workflow files *of the pull request's own merge commit*: a pull request can change what its checks run, or add a workflow of its own. That is GitHub's design, and it is why the limits come from GitHub and not from this file: a pull request from a fork gets a **read-only token and no secrets** whatever its files say, and its runs wait for my approval (Settings > Actions > General > *Approval for running fork pull request workflows*, set to every outside contributor). A branch of this repository itself can only be pushed by someone with write access, who could push anything already. The trigger check keeps the file on `main` honest; reading the pull request's changes to `.github/` before approving its run is my part.
 
-**It does not replace a release's checks.** A green pull request is merged into a branch that is checked again: by Check after it reaches `main`, and by `make attest` and the Release workflow on release day.
+**It does not replace a release's checks.** A green pull request is merged into a line that is checked again on release day, by `make attest` and the Release workflow.
 
 ## Failure issues
 

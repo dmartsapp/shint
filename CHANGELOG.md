@@ -7,6 +7,7 @@ Releases before v3.0.0 predate this file; see the [GitHub releases](https://gith
 ## v4.6.1 - unreleased
 
 - **`web` counts the bytes it sent correctly again ([#159](https://github.com/dmartsapp/shint/issues/159)).** On a busy machine, `bytes_sent` - on the text line and in `--json` - could read 0, or less than was sent, for a request that did go out: Go's HTTP client can hand back the response before its writer has finished counting the request. go-net's `web` module v0.3.2 waits for that count ([go-net#17](https://github.com/dmartsapp/go-net/issues/17)). The timings and the response were always right; only the byte count of the request could be short.
+- Development: **a pull request into a release line is checked, and only one the line takes ([#171](https://github.com/dmartsapp/shint/issues/171)).** Work for a release now arrives on `dev/vX.Y.Z/<topic>` branches as pull requests into its line, `release/vX.Y`. A first check says, in seconds, whether the line takes it: the branch is for the line's open version - `dev/v4.6.1/*` into `release/v4.6` while v4.6.1 is open, not `dev/v4.7.0/*` - or it is Dependabot's, and it does not change `README.md`, which is edited on `main`. Only then do `make check`, `govulncheck` and the Go tests on macOS and Windows run. Pull requests into `main` no longer run anything: none go there. See [The checks of a pull request](https://shint.dmarts.app/docs/tech-ci.html#the-checks-of-a-pull-request).
 
 ## v4.6.0 - 2026-12-24
 
