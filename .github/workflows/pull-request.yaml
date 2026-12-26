@@ -100,6 +100,12 @@ jobs:
           bash .github/scripts/install-tools.sh "$RUNNER_TEMP/tools" hadolint
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
+      # shint offers ping only to a process that can open an ICMP socket (#151), and
+      # the runner's user cannot until its group is in net.ipv4.ping_group_range - as
+      # on most Linux desktops. Without it ping answers "needs root" and its tests fail.
+      - name: Let this user ping
+        run: sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
+
       - name: make check
         run: make check
 
