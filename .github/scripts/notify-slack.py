@@ -74,6 +74,7 @@ PARTS = [
     ("ghcr", "GHCR image", "GHCR image"),
     ("linux-packages", "deb and rpm packages", "deb and rpm packages"),
     ("release-files", "Attestations, SBOMs and reports", "Attestations, SBOMs, reports and logs on the draft"),
+    ("gate-outputs", "Outputs for the jobs after the gates", "Outputs for the jobs after the gates"),
     ("rc-gate", "Gate 1 (rc)", "Gate 1: the rc pre-release"),
     ("assure-rc", "Assurance (rc)", "Assurance report on the rc"),
     ("approve", "Gate 2 (final)", "Gate 2: the final approval"),
@@ -87,7 +88,7 @@ PARTS = [
 ]
 # The build: everything before the gate. All of it passed (Docker Hub may be
 # skipped where it does not run) means the release was ready to approve.
-BUILD = ["verify-tag", "lint", "vulncheck", "hadolint", "binaries", "github-release", "docker-hub", "ghcr", "linux-packages", "release-files"]
+BUILD = ["verify-tag", "lint", "vulncheck", "hadolint", "binaries", "github-release", "docker-hub", "ghcr", "linux-packages", "release-files", "gate-outputs"]
 # The assurance reports: checks of what went out, made after it went out - one
 # that fails says so (and opens the failure issue), and the release is still out.
 ASSURANCE = {"assure-rc", "assure"}
@@ -108,7 +109,8 @@ NEEDS_OF = {
     "ghcr": ["verify-tag", "binaries"],
     "linux-packages": ["verify-tag", "github-release"],
     "release-files": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr"],
-    "rc-gate": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "release-files"],
+    "gate-outputs": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "release-files"],
+    "rc-gate": ["verify-tag", "github-release", "linux-packages", "docker-hub", "ghcr", "release-files", "gate-outputs"],
     "assure-rc": ["verify-tag", "rc-gate"],
     "approve": ["verify-tag", "rc-gate", "assure-rc"],
     "publish": ["verify-tag", "approve"],
@@ -120,6 +122,16 @@ NEEDS_OF = {
     "winget": ["verify-tag", "publish"],
 }
 LABEL = {p[0]: p[2] for p in PARTS}
+# The parts after the release that people get shint through, in their words: one that
+# did not pass is named in the announcement ("not out yet") instead of the release
+# counting as failed - the release itself is out (#162).
+NOT_OUT = {
+    "docker-hub-tags": "the Docker Hub image's version tags (`docker pull farhansabbir/shint:<version>`)",
+    "ghcr-tags": "the GHCR image's version tags (`docker pull ghcr.io/dmartsapp/shint:<version>`)",
+    "homebrew": "Homebrew (`brew upgrade shint`)",
+    "package-repo": "apt and dnf (`apt upgrade`, `dnf upgrade`)",
+    "winget": "winget",
+}
 # What the winget job's `state` output means, in a part's line.
 WINGET_STATES = {
     "submitted": "submitted, waiting for Microsoft's review:",
@@ -226,7 +238,10 @@ def passed_part(part, needs):
 
 
 def classify(needs):
-    """('refused' | 'published' | 'unapproved' | 'failed', parts that passed).
+    """('refused' | 'published' | 'partial' | 'unapproved' | 'failed', parts that passed).
+    'partial': the GitHub release is published, and a part after it - an image's
+    tags, the tap, the package repository, winget - did not pass: the release is
+    out and is announced, with what is not out yet named (#162).
     'unapproved': everything built, and a gate did not pass - rejected, or the run
     cancelled at a gate - so the release was not published (the rc pre-release is,
     when only the final gate did not pass)."""
@@ -235,9 +250,16 @@ def classify(needs):
         return "refused", passed
     if all(passed_part(p, needs) for p in PUBLISHING):
         return "published", passed
+    if result_of("publish", needs) == "success":
+        return "partial", passed
     if all(passed_part(p, needs) for p in BUILD) and result_of("approve", needs) != "success":
         return "unapproved", passed
     return "failed", passed
+
+
+def not_out(needs):
+    """The parts people get shint through that did not pass, in their words."""
+    return [NOT_OUT[p] for p in NOT_OUT if not passed_part(p, needs)]
 
 
 def published(needs):
@@ -320,6 +342,11 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
         color, headline = GREEN, ":rocket:  *shint %s is released*%s" % (tag, " from " + rc if rc else "")
         summary = "All %d parts passed" % total if passed == total else (
             "%d of %d parts passed  ·  the release is out; what did not pass came after it" % (passed, total))
+    elif state == "partial":
+        missing = [LABEL[p] for p in PUBLISHING if not passed_part(p, needs)]
+        color, headline = AMBER, ":rocket:  *shint %s is released*%s - not everything went out: %s" % (
+            tag, " from " + rc if rc else "", ", ".join(missing))
+        summary = "%d of %d parts passed  ·  the release is out and announced; re-run the failed jobs once fixed" % (passed, total)
     elif state == "refused":
         color, headline = RED, ":no_entry:  *shint %s - the release was refused; nothing was built or published*" % tag
         summary = "A release is started by a tag vX.Y.Z-rc.N on a commit that is stamped, attested and on top of main, with vX.Y.Z not made yet"
@@ -344,7 +371,7 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
         context.append("started by %s" % actor)
 
     buttons = []
-    if release_url and state == "published":
+    if release_url and state in ("published", "partial"):
         buttons.append({"type": "button", "text": {"type": "plain_text", "text": "Release notes"}, "url": release_url, "style": "primary"})
     run_url = "%s/%s/actions/runs/%s" % (server, repo, run_id) if run_id else "%s/%s/actions?query=branch%%3A%s" % (server, repo, tag)
     buttons.append({"type": "button", "text": {"type": "plain_text", "text": "The run"}, "url": run_url})
@@ -360,6 +387,7 @@ def build_payload(tag, repo, sha, subject, actor, server, run_id, needs, jobs, r
         {"type": "actions", "elements": buttons},
     ]
     fallback = {"published": "shint %s released: %d of %d parts passed" % (tag, passed, total),
+                "partial": "shint %s released, but not everything went out (%d of %d parts passed)" % (tag, passed, total),
                 "refused": "shint %s: the release was refused, nothing was built" % tag,
                 "unapproved": "shint %s: not released - a gate did not pass" % (rc or tag),
                 "failed": "shint %s: the release failed (%d of %d parts passed)" % (tag, passed, total)}[state]
@@ -373,6 +401,8 @@ def issue_body(tag, sha, server, repo, run_id, needs, jobs):
     out = published(needs)
     went_out = ("**Published:** %s." % ", ".join(out) if out else "**Published:** nothing.") + (
         " The release is whole: what failed came after it." if state == "published"
+        else " The release is out and was announced, with what did not go out named; re-run the failed jobs once fixed."
+        if state == "partial"
         else " A part that did not pass stopped the parts that need it; the parts beside it ran.")
     lines = ["### CI failure: Release %s" % tag, "",
              "The Release workflow failed on `%s` (commit `%s`): %d of %d parts passed." % (tag, sha, passed, len(PARTS)), "",
@@ -461,9 +491,10 @@ def release_page(tag):
     return "https://github.com/dmartsapp/shint/releases/tag/%s" % tag
 
 
-def build_announcement(tag, summary, entries, release_url):
-    """The release announcement, posted after the result when everything passed, or
-    None when the changelog has nothing for this version. Pure: no network."""
+def build_announcement(tag, summary, entries, release_url, missing=None):
+    """The release announcement, posted after the result when the release is out, or
+    None when the changelog has nothing for this version. missing: what people get
+    shint through that is not out yet (NOT_OUT), named in it. Pure: no network."""
     items = [e for e in entries if not e.lower().startswith("release process")]
     if not items:
         return None
@@ -490,6 +521,9 @@ def build_announcement(tag, summary, entries, release_url):
         {"type": "section", "text": {"type": "mrkdwn", "text": intro}},
         {"type": "section", "text": {"type": "mrkdwn", "text": "*What's new*\n" + "\n".join(bullets)}},
     ]
+    if missing:
+        blocks.append({"type": "section", "text": {"type": "mrkdwn", "text":
+                       ":hourglass_flowing_sand:  *Not out yet:* %s. It follows as soon as it is fixed." % mrkdwn("; ".join(missing))}})
     patch = patch_of(tag)
     if patch:
         blocks.append({"type": "section", "text": {"type": "mrkdwn", "text":
@@ -557,6 +591,20 @@ def build_rc_discussion(rc, tag, summary, entries, rc_url):
 # A comment holds at most 65,536 characters; gh takes the body as one argument.
 COMMENT_LIMIT = 60000
 ASSURANCE_MARK = "<!-- shint-assurance-report %s -->"
+NOT_OUT_MARK = "<!-- shint-not-out-yet %s -->"
+
+
+def not_out_comment(tag, missing):
+    """The comment under a release's announcement when part of it is not out yet."""
+    return "\n".join([NOT_OUT_MARK % tag,
+                      "**Not out yet:** %s." % "; ".join(missing), "",
+                      "The release itself is out - the binaries, checksums and attestations on the release page. "
+                      "What is listed here follows as soon as it is fixed, and this comment will say so."]) + "\n"
+
+
+def all_out_comment(tag):
+    """The same comment, once a re-run has put out what was missing."""
+    return "\n".join([NOT_OUT_MARK % tag, "**Everything is out now:** every part of %s is published." % tag]) + "\n"
 
 
 def assurance_comment(tag, report, files_url):
@@ -641,15 +689,18 @@ def announce_in_discussions(gh, repo, tag, body, category="Announcements"):
     return made["url"] if made else None
 
 
-def comment_once(gh, discussion_id, mark, body):
+def comment_once(gh, discussion_id, mark, body, add=True):
     """The comment carrying mark under the discussion: updated if it is there (a
-    re-run), else added. Its URL, or None if it could not be posted."""
+    re-run), else added - unless add is False. Its URL, or None if it was not
+    posted (or, with add False, not there)."""
     try:
         nodes = gh(["api", "graphql", "-f", "query=" + COMMENTS_LOOKUP, "-f", "id=" + discussion_id])["data"]["node"]["comments"]["nodes"]
         mine = [c for c in nodes if mark in (c.get("body") or "")]
         if mine:
             made = gh(["api", "graphql", "-f", "query=" + COMMENT_UPDATE, "-f", "comment=" + mine[0]["id"], "-f", "body=" + body])
             return made["data"]["updateDiscussionComment"]["comment"]["url"]
+        if not add:
+            return None
         made = gh(["api", "graphql", "-f", "query=" + COMMENT_ADD, "-f", "discussion=" + discussion_id, "-f", "body=" + body])
         return made["data"]["addDiscussionComment"]["comment"]["url"]
     except (RuntimeError, KeyError, TypeError) as err:
@@ -742,11 +793,12 @@ def main(env=None, gh=gh_json, sleep=time.sleep):
     title = went_out = None
     rc = needs.get("verify-tag", {}).get("outputs", {}).get("rc") or ""
     entries = summary = None
-    if state == "published" or (state == "unapproved" and rc and result_of("rc-gate", needs) == "success"):
+    if state in ("published", "partial") or (state == "unapproved" and rc and result_of("rc-gate", needs) == "success"):
         entries = changelog_entries(read_file(env.get("CHANGELOG", "CHANGELOG.md")), tag)
         summary = release_summary(read_file(os.path.join(env.get("RELEASES_DIR", "releases"), tag + ".md")))
-    if state == "published":
-        announcement = build_announcement(tag, summary, entries, release_url)
+    missing = not_out(needs) if state == "partial" else []
+    if state in ("published", "partial"):
+        announcement = build_announcement(tag, summary, entries, release_url, missing)
         body = build_discussion(tag, summary, entries, release_url)
         title, went_out = discussion_title(tag), tag
         if announcement is None:
@@ -768,6 +820,8 @@ def main(env=None, gh=gh_json, sleep=time.sleep):
             print(json.dumps(announcement, indent=2))
         if body and discussions:
             print("--- the discussion %r ---\n%s" % (title, body))
+            if missing:
+                print("--- its comment: not out yet ---\n%s" % not_out_comment(tag, missing))
             if comment:
                 print("--- its comment ---\n%s" % comment)
         return 0
@@ -789,6 +843,17 @@ def main(env=None, gh=gh_json, sleep=time.sleep):
         made = discussion(gh, repo, title, body)
         if made:
             print("Announced in Discussions: %s" % made["url"])
+            if made.get("id") and state == "partial":
+                posted = comment_once(gh, made["id"], NOT_OUT_MARK % tag, not_out_comment(tag, missing))
+                if posted:
+                    print("What is not out yet is under it: %s" % posted)
+                else:
+                    print("What is not out yet was not posted under the announcement.", file=sys.stderr)
+                    status = 1
+            elif made.get("id") and state == "published":
+                # a re-run that put out what an earlier run could not: say so under it
+                if comment_once(gh, made["id"], NOT_OUT_MARK % tag, all_out_comment(tag), add=False):
+                    print("Its 'not out yet' comment now says everything is out.")
             if comment and made.get("id"):
                 posted = comment_once(gh, made["id"], ASSURANCE_MARK % went_out, comment)
                 if posted:
