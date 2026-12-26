@@ -35,7 +35,8 @@ def needs(**results):
     out = {}
     # In the workflow's order: a part not given is skipped when a part it needs did
     # not pass, as GitHub does - except where release.yaml's `if:` lets it run
-    # (release-files and rc-gate go on without a Docker Hub image that was skipped).
+    # (release-files, gate-outputs and rc-gate go on without a Docker Hub image that
+    # was skipped).
     for part, _, _ in ns.PARTS:
         key = part.replace("-", "_")
         if key in results:
@@ -43,7 +44,7 @@ def needs(**results):
         else:
             def ok(dep):
                 d = out[dep]["result"]
-                return d == "success" or (dep == "docker-hub" and d == "skipped" and part in ("release-files", "rc-gate")) \
+                return d == "success" or (dep == "docker-hub" and d == "skipped" and part in ("release-files", "gate-outputs", "rc-gate")) \
                     or (part == "approve" and dep == "assure-rc")
             r = "success" if all(ok(d) for d in ns.NEEDS_OF[part]) else "skipped"
         out[part] = {"result": r, "outputs": {}}
@@ -53,7 +54,7 @@ def needs(**results):
     if out["publish"]["result"] == "success":
         out["publish"]["outputs"] = {"url": RELEASE_URL}
     out["vulncheck"]["outputs"] = {"vulnerabilities": "0"}
-    out["docker-hub"]["outputs"] = {"digest": "sha256:" + "ab" * 32, "image": "docker.io/farhansabbir/shint"}
+    out["docker-hub"]["outputs"] = {"digest": "sha256:" + "ab" * 32}   # only the digest: the name holds a secret (#162)
     return out
 
 
@@ -217,8 +218,29 @@ class MessageTests(unittest.TestCase):
         head = lambda p: p["attachments"][0]["blocks"][0]["text"]["text"]
         self.assertIn("*shint v4.5.0-rc.2 was built but not published*", head(payload(with_rc(needs(rc_gate="failure")), release_url=None)))
         self.assertIn("v4.5.0-rc.2 is a pre-release", head(payload(with_rc(needs(approve="failure")), release_url=None)))
-        self.assertIn("*shint v4.5.0 (v4.5.0-rc.2) - the release failed*", head(payload(with_rc(needs(winget="failure")), release_url=None)))
+        self.assertIn("*shint v4.5.0 (v4.5.0-rc.2) - the release failed*", head(payload(with_rc(needs(publish="failure")), release_url=None)))
+        self.assertIn("*shint v4.5.0 is released* from v4.5.0-rc.2 - not everything went out: winget pull request", head(payload(with_rc(needs(winget="failure")))))
         self.assertIn("*shint v4.5.0 is released* from v4.5.0-rc.2", head(payload(with_rc(needs()))))
+
+    def test_a_part_after_the_release_that_failed_leaves_it_released(self):
+        # #162: v4.6.0 was out - release, binaries, apt, Homebrew - while its Docker Hub
+        # tags failed; the run said "the release failed" and nothing was announced.
+        for part in ("docker_hub_tags", "ghcr_tags", "homebrew", "package_repo", "winget"):
+            n = needs(**{part: "failure"})
+            self.assertEqual(ns.classify(n)[0], "partial", part)
+            p = payload(n)
+            head = p["attachments"][0]["blocks"][0]["text"]["text"]
+            self.assertEqual(p["attachments"][0]["color"], ns.AMBER)
+            self.assertIn("*shint v4.5.0 is released* - not everything went out: %s" % ns.LABEL[part.replace("_", "-")], head)
+            self.assertIn("re-run the failed jobs once fixed", head)
+            self.assertIn("Release notes", json.dumps(p))
+            self.assertEqual(ns.not_out(n), [ns.NOT_OUT[part.replace("_", "-")]])
+        self.assertEqual(ns.not_out(needs()), [])
+        self.assertEqual(ns.not_out(needs(docker_hub="skipped")), [])    # no Docker Hub there: not a gap
+        # Before publish, a failure is still a failed release; the assurance report after
+        # it is not a part people get shint through.
+        self.assertEqual(ns.classify(needs(publish="failure"))[0], "failed")
+        self.assertEqual(ns.classify(needs(assure="failure"))[0], "published")
 
     def test_a_skipped_docker_hub_is_not_a_gap(self):
         # A rehearsal repository or a fork has no Docker Hub: the release is still whole there.
@@ -468,6 +490,13 @@ class AnnouncementTests(unittest.TestCase):
         self.assertNotIn("Not this one", t)
         self.assertEqual([b["text"]["text"] for b in [b for b in a["attachments"][0]["blocks"] if b["type"] == "actions"][0]["elements"]], ["Release notes", "Changelog", "Documentation"])
         self.assertIsNone(ns.build_announcement("v4.0.9", None, [], None))
+        self.assertNotIn("Not out yet", t)
+
+    def test_announcement_names_what_is_not_out_yet(self):
+        a = json.dumps(ns.build_announcement("v4.0.6", None, ns.changelog_entries(CHANGELOG, "v4.0.6"), None,
+                                             [ns.NOT_OUT["docker-hub-tags"], ns.NOT_OUT["winget"]]))
+        self.assertIn("*Not out yet:* the Docker Hub image's version tags (`docker pull farhansabbir/shint:&lt;version&gt;`); winget. It follows as soon as it is fixed.", a)
+        self.assertIn("docker pull farhansabbir/shint:4.0.6", a)   # the ways to get it stay: they work once it is out
 
     def test_announcement_counts_what_it_leaves_out(self):
         entries = ["**Item %d %s.**" % (i, "x" * 400) for i in range(12)]
@@ -650,6 +679,30 @@ class AssuranceTests(unittest.TestCase):
         self.assertEqual(len(seen["created"]), 1)
         self.assertEqual(seen["added"], [])
         self.assertIn("No assurance report for v4.5.0", out)
+
+    def test_a_partial_release_is_announced_with_what_is_not_out_yet(self):
+        gh, seen = self.fake()
+        result, out = self.run_main(self.env(needs(docker_hub_tags="failure")), gh)
+        self.assertEqual(result, 0, out)
+        self.assertEqual([t for t, _ in seen["created"]], ["v4.5.0 released"])
+        self.assertEqual(len(seen["added"]), 1)
+        where, body = seen["added"][0]
+        self.assertEqual(where, "D_new")
+        self.assertTrue(body.startswith("<!-- shint-not-out-yet v4.5.0 -->"))
+        self.assertIn("**Not out yet:** the Docker Hub image's version tags", body)
+        self.assertIn("What is not out yet is under it", out)
+
+    def test_a_rerun_that_puts_it_all_out_says_so(self):
+        gh, seen = self.fake(existing=("v4.5.0 released",), comments=("<!-- shint-not-out-yet v4.5.0 -->\n**Not out yet:** winget.",))
+        result, out = self.run_main(self.env(needs()), gh)
+        self.assertEqual(result, 0, out)
+        self.assertEqual((seen["created"], seen["added"]), ([], []))
+        self.assertEqual([c for c, _ in seen["updated"]], ["DC_7"])
+        self.assertIn("**Everything is out now:** every part of v4.5.0 is published.", seen["updated"][0][1])
+        # a release that was whole the first time gets no such comment
+        gh, seen = self.fake()
+        self.run_main(self.env(needs()), gh)
+        self.assertEqual(seen["added"], [])
 
     def test_a_failed_report_does_not_stop_the_announcement(self):
         # The release is out; its assurance job failing says so, and opens the issue.

@@ -703,8 +703,11 @@ jobs:
       # signing certificate, and permission to store the attestations.
       id-token: write
       attestations: write
+    # Only the digest is handed on. The image's name holds the secret
+    # DOCKERHUB_USERNAME, and GitHub drops any job output that contains a secret's
+    # value (a "Skip output" warning, nothing more), so the jobs after the gates
+    # work the name out themselves (#162).
     outputs:
-      image: ${{ steps.image.outputs.image }}
       digest: ${{ steps.push.outputs.digest }}
     steps:
       - name: Checkout code
@@ -1097,16 +1100,51 @@ jobs:
   # Environments: required reviewer, rc tags only); its name, the run's name and
   # the environment's link all name the rc. Approved, the draft is published as the
   # pre-release vX.Y.Z-rc.N - the files to test with; nothing goes outside GitHub.
-  # It runs only when every build part passed (Docker Hub may be skipped where it
-  # does not run).
-  rc-gate:
-    name: "Gate 1 (rc): publish ${{ needs.verify-tag.outputs.rc }} as a pre-release"
+  # Before Gate 1: every output the jobs after the gates read from the jobs before
+  # them is there and not empty - the list is read from this file, so it cannot fall
+  # behind - and no job of this run had an output dropped. GitHub drops a job output
+  # that holds a secret's value and only says so in a "Skip output" warning; v4.6.0's
+  # Docker Hub tags failed that way after Gate 2 (#162). Now it stops the rc here,
+  # before anything is published. .github/scripts/job-outputs.py gate.
+  gate-outputs:
+    name: Outputs for the jobs after the gates
     needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, release-files]
     if: >-
       !cancelled() &&
       needs.github-release.result == 'success' && needs.linux-packages.result == 'success' &&
       needs.ghcr.result == 'success' && needs.release-files.result == 'success' &&
       (needs.docker-hub.result == 'success' || needs.docker-hub.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read   # this run's jobs
+      checks: read    # their warnings (annotations)
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+
+      - name: Check the outputs, and that none was dropped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: python3 .github/scripts/job-outputs.py gate .github/workflows/release.yaml
+
+  # It runs only when every build part passed (Docker Hub may be skipped where it
+  # does not run), and gate-outputs found nothing missing.
+  rc-gate:
+    name: "Gate 1 (rc): publish ${{ needs.verify-tag.outputs.rc }} as a pre-release"
+    needs: [verify-tag, github-release, linux-packages, docker-hub, ghcr, release-files, gate-outputs]
+    if: >-
+      !cancelled() &&
+      needs.github-release.result == 'success' && needs.linux-packages.result == 'success' &&
+      needs.ghcr.result == 'success' && needs.release-files.result == 'success' &&
+      (needs.docker-hub.result == 'success' || needs.docker-hub.result == 'skipped') &&
+      needs.gate-outputs.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:
@@ -1333,15 +1371,16 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # The name from the secret, here: a job output holding it would be dropped (#162).
       - name: Tag the image
         env:
-          IMAGE: ${{ needs.docker-hub.outputs.image }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DIGEST: ${{ needs.docker-hub.outputs.digest }}
           TAG: ${{ needs.verify-tag.outputs.tag }}
           VERSION: ${{ needs.verify-tag.outputs.version }}
           MINOR: ${{ needs.verify-tag.outputs.minor }}
           MAJOR: ${{ needs.verify-tag.outputs.major }}
-        run: bash .github/scripts/image-tags.sh "$IMAGE" "$DIGEST" "$TAG" "$VERSION" "$MINOR" "$MAJOR" latest
+        run: bash .github/scripts/image-tags.sh "docker.io/$DOCKERHUB_USERNAME/shint" "$DIGEST" "$TAG" "$VERSION" "$MINOR" "$MAJOR" latest
 
   ghcr-tags:
     name: GHCR tags
@@ -1425,7 +1464,7 @@ jobs:
   # rejected: a rejection is a decision, and the gate jobs fail only that way.
   report-failure:
     name: Open an issue for the failure
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, rc-gate, assure-rc, approve, publish, assure, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, gate-outputs, rc-gate, assure-rc, approve, publish, assure, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget]
     if: >-
       always() && needs.verify-tag.result == 'success' && contains(needs.*.result, 'failure') &&
       needs.rc-gate.result != 'failure' && needs.approve.result != 'failure'
@@ -1473,7 +1512,7 @@ jobs:
   # says so and succeeds.
   announce:
     name: Announce the result
-    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, rc-gate, assure-rc, approve, publish, assure, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, report-failure]
+    needs: [verify-tag, lint, vulncheck, hadolint, binaries, github-release, docker-hub, ghcr, linux-packages, release-files, gate-outputs, rc-gate, assure-rc, approve, publish, assure, docker-hub-tags, ghcr-tags, homebrew, package-repo, winget, report-failure]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15

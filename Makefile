@@ -309,6 +309,8 @@ workflows:
 	  "python3 .github/scripts/check-workflow-triggers.py" \
 	  "python3 .github/scripts/test_check_pins.py" \
 	  "python3 .github/scripts/check-pins.py" \
+	  "python3 .github/scripts/test_job_outputs.py" \
+	  "python3 .github/scripts/job-outputs.py check" \
 	  "bash .github/scripts/test-verify-release.sh" \
 	  "bash .github/scripts/test-release-tag.sh" \
 	  "bash .github/scripts/test-image-tags.sh" \
