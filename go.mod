@@ -11,7 +11,7 @@ require (
 	github.com/dmartsapp/go-net/speed v0.3.2
 	github.com/dmartsapp/go-net/telnet v0.3.1
 	github.com/dmartsapp/go-net/udp v0.3.2
-	github.com/dmartsapp/go-net/web v0.3.1
+	github.com/dmartsapp/go-net/web v0.3.2
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 	golang.org/x/net v0.65.0
