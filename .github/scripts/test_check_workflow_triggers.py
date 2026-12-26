@@ -260,11 +260,21 @@ PULL = """name: Pull request
 on:
   pull_request:
     branches:
-      - main
+      - 'release/v[0-9]+.[0-9]+'
 permissions:
   contents: read
 jobs:
+  guard:
+    runs-on: x
+    permissions:
+      contents: read
+    steps:
+      - env:
+          HEAD: ${{ github.head_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: python3 .github/scripts/pr-guard.py
   check:
+    needs: guard
     runs-on: x
     permissions:
       contents: read
@@ -274,7 +284,7 @@ jobs:
 
 
 class PullRequestException(unittest.TestCase):
-    """pull-request.yaml alone may run on a pull request into main, and may only read."""
+    """pull-request.yaml alone may run on a pull request into a release line, and may only read."""
 
     check = DailyCheckException.check
     assert_refused = DailyCheckException.assert_refused
@@ -285,16 +295,31 @@ class PullRequestException(unittest.TestCase):
     def test_the_pull_request_checks_are_accepted(self):
         self.assertEqual(self.check(PULL, name="pull-request.yaml"), [])
         self.assertEqual(self.check(PULL.replace("  contents: read\njobs:", "  contents: read\n  actions: none\njobs:"), name="pull-request.yaml"), [])
-        self.assertEqual(self.check(PULL.replace("    branches:\n      - main\n", "    branches: [main]\n"), name="pull-request.yaml"), [])
+        self.assertEqual(self.check(PULL.replace("    branches:\n      - 'release/v[0-9]+.[0-9]+'\n", "    branches: ['release/v[0-9]+.[0-9]+']\n"), name="pull-request.yaml"), [])
 
     def test_only_that_file(self):
         self.assert_refused(PULL, "`pull_request` is not allowed", name="pr.yaml")
         self.assert_refused(PULL, "`pull_request` is not allowed", name="check.yaml")
 
-    def test_only_pull_requests_into_main(self):
-        self.refused(PULL.replace("      - main\n", "      - main\n      - 'release/**'\n"), "may only have `pull_request:` with `branches: [main]`")
-        self.refused(PULL.replace("    branches:\n      - main\n", ""), "may only have `pull_request:` with `branches: [main]`")
-        self.refused(PULL.replace("      - main\n", "      - main\n    paths-ignore: ['docs/**']\n"), "may only have `pull_request:` with `branches: [main]`")
+    def test_only_pull_requests_into_a_release_line(self):
+        line = "      - 'release/v[0-9]+.[0-9]+'\n"
+        wanted = "may only have `pull_request:` with `branches: ['release/v[0-9]+.[0-9]+']`"
+        self.refused(PULL.replace(line, "      - main\n"), wanted)                       # no pull requests into main (#171)
+        self.refused(PULL.replace(line, line + "      - main\n"), wanted)
+        self.refused(PULL.replace(line, "      - 'release/**'\n"), wanted)
+        self.refused(PULL.replace("    branches:\n" + line, ""), wanted)
+        self.refused(PULL.replace(line, line + "    paths-ignore: ['docs/**']\n"), wanted)
+
+    def test_every_job_waits_for_the_guard(self):
+        self.refused(PULL.replace("    needs: guard\n", ""), "job `check` does not wait for `guard`")
+        self.refused(PULL.replace("  guard:\n", "  names:\n").replace("needs: guard", "needs: names"), "need a job `guard`")
+        through = PULL + "  later:\n    needs: check\n    runs-on: x\n    permissions:\n      contents: read\n    steps:\n      - run: x\n"
+        self.assertEqual(self.check(through, name="pull-request.yaml"), [])
+
+    def test_what_the_opener_chose_never_reaches_a_script(self):
+        for expr in ("github.head_ref", "github.event.pull_request.title", "github.event.pull_request.head.ref"):
+            self.refused(PULL.replace("      - run: make check\n", "      - run: echo ${{ %s }}\n" % expr), "may only be the whole value of an environment variable")
+            self.refused(PULL.replace("      - run: make check\n", "      - env:\n          X: x-${{ %s }}\n        run: x\n" % expr), "whole value")
 
     def test_never_pull_request_target(self):
         self.refused(PULL.replace("pull_request:", "pull_request_target:"), "may only have `pull_request:`")
