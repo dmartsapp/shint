@@ -1,17 +1,18 @@
 # Dependabot: a pull request when a dependency has a newer release - the Go modules
 # (go.mod), the actions the workflows use (their commit-SHA pins, and the version comment),
-# and the Dockerfile's base images (their digests). One pull request per kind a week at
-# most, and only for releases at least 14 days old: the rule every action pin already
-# follows (docs: Pinned actions and images).
+# and the Dockerfile's base images (their digests). One pull request per kind and line a
+# week at most, and only for releases at least 14 days old: the rule every action pin
+# already follows (docs: Pinned actions and images).
 #
-# The pull requests are notices, not merges: main moves only at a release. Carry an update
-# into the release branch (or a branch for it), and the pull request closes by itself once
-# main has the update. Nothing here runs a workflow (the workflows start only on a push to
-# main or a tag).
+# Since v4.6.1 (#171) the app lives on its release lines, not on main, so every update is
+# a pull request into each supported line, release/vX.Y: the line's checks and my approval
+# decide, like any other change. Dependabot reads this file only on main, the default
+# branch: when a line is added or its support ends, change the target-branch entries here.
 version: 2
 updates:
   - package-ecosystem: gomod
     directory: /
+    target-branch: release/v4.6
     schedule:
       interval: weekly
     cooldown:
@@ -22,6 +23,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: release/v4.6
     schedule:
       interval: weekly
     cooldown:
@@ -32,6 +34,40 @@ updates:
 
   - package-ecosystem: docker
     directory: /
+    target-branch: release/v4.6
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      base-images:
+        patterns: ["*"]
+
+  - package-ecosystem: gomod
+    directory: /
+    target-branch: release/v4.7
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      go-modules:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: release/v4.7
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: release/v4.7
     schedule:
       interval: weekly
     cooldown:
