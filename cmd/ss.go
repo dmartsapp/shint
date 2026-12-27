@@ -1,6 +1,6 @@
 //go:build !aix
 
-package main
+package cmd
 
 import (
 	"fmt"

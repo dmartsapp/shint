@@ -1,4 +1,4 @@
-package main
+package cmd
 
 import (
 	"bytes"
@@ -22,6 +22,10 @@ import (
 	"golang.org/x/net/dns/dnsmessage"
 )
 
+// testVersion is the version the tests run shint as: main hands the real one
+// to Execute, and no test needs it to be a release.
+const testVersion = "v0.0.0-test"
+
 // TestMain lets the tests below run the real CLI without a build step: when
 // SHINT_TEST_RUN_MAIN is set, this test binary behaves as `shint` itself, so
 // a test can start it as a subprocess and check the actual exit status and
@@ -29,9 +33,9 @@ import (
 func TestMain(m *testing.M) {
 	if os.Getenv("SHINT_TEST_RUN_MAIN") == "1" {
 		testAvailability()
-		main() // exits the process itself
-		return
+		os.Exit(Execute(testVersion))
 	}
+	Version = testVersion
 	os.Exit(m.Run())
 }
 
@@ -80,7 +84,7 @@ func TestProfilesOnlyFromAProfilingBuild(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		bin += ".exe" // Windows starts only a file named .exe; without it Run failed, unnoticed
 	}
-	build := exec.Command("go", "build", "-tags", "profiling", "-o", bin, ".")
+	build := exec.Command("go", "build", "-tags", "profiling", "-o", bin, "..")
 	build.Env = append(os.Environ(), "CGO_ENABLED=0")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("go build -tags profiling: %v\n%s", err, out)

@@ -22,7 +22,7 @@ import (
 //     in JSON, the run-level error) saying how far it got, and reports false, so
 //     the exit status is 1: the run was cut short, like an nmap scan.
 //
-// A second Ctrl+C is not caught (see interruptContext in main.go), so it ends
+// A second Ctrl+C is not caught (see interruptContext in cmd/root.go), so it ends
 // the process at once if something is stuck.
 
 // pause waits d, or until ctx is cancelled, and reports whether the whole pause

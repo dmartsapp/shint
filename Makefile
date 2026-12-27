@@ -214,7 +214,7 @@ vet-host:
 
 test-quick:
 	echo "==> go test (the CLI tests and lib)"
-	go test -count=1 . ./lib
+	go test -count=1 . ./cmd ./lib
 
 # Fail early, with the install command, rather than half-way through a run.
 tools:

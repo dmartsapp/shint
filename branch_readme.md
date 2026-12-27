@@ -63,7 +63,7 @@ Everything planned is built, on what we have: hardware we have no access to (Fib
 |---|---|---|---|
 | Show only what works (#151) - relevance: every command declares the shared flags it uses, and its help and completion list only those; a command is offered only where it runs, as this user; a shared flag given anyway is named (`ignored=`, `params_ignored`) | [#151](https://github.com/dmartsapp/shint/issues/151) | ask before trying (go-net#4) - shint probes `ping` itself until it lands | Done on the branch - help, completion and the notice for every command; platform and privilege (each module decides; `ping` by trying its socket); a real FreeBSD run waits for the VMs |
 | One shape for every command: a Module interface with shared run options and an output sink | [#47](https://github.com/dmartsapp/shint/issues/47) | - | Not started (#151's declarations are its first piece) |
-| Source layout: the commands in a `cmd` package, one `main.go` at the root | [#148](https://github.com/dmartsapp/shint/issues/148) | - | Not started |
+| Source layout: the commands in a `cmd` package, one `main.go` at the root | [#148](https://github.com/dmartsapp/shint/issues/148) | - | Built 2026-12-27 on `dev/v4.7.0/cmd-package`: `cmd/` holds the commands, their flags and their tests (`root.go`, `disk.go`, `speed.go`, `ss.go`, ...); the root keeps one `main.go` with `Version`, handed to `cmd.Execute`; no behaviour change, the install command and every build path the same. The four pages that name the files (Source reference, Architecture, Command-line design, Testing) change on `docs`. Left for the rc: the guard, every binary, `make assurance` byte for byte |
 
 ### Release flow and checks (pipeline: exceptions to the freeze)
 

@@ -1,4 +1,4 @@
-package main
+package cmd
 
 import (
 	"os"
@@ -12,11 +12,11 @@ import (
 // container images must not be built with another Go than the release binaries
 // (a Go patch can be a security fix: 1.27.1 -> 1.27.3 was).
 func TestTheDockerfileBuildsWithTheGoOfGoMod(t *testing.T) {
-	mod, err := os.ReadFile("go.mod")
+	mod, err := os.ReadFile("../go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
-	docker, err := os.ReadFile("Dockerfile")
+	docker, err := os.ReadFile("../Dockerfile")
 	if err != nil {
 		t.Fatal(err)
 	}

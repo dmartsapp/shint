@@ -30,7 +30,7 @@ REPO = "dmartsapp/shint"
 # What the platform-dependent commands do on each platform (and why):
 #   ss:    yes = lists sockets (Linux /proc, Windows iphlpapi, the BSDs' sysctl tables); no = not offered
 #          (#151): left out of the help, and typed anyway one line, exit 2;
-#          absent = not in the binary at all (AIX: main_ss.go is built !aix), exit 2
+#          absent = not in the binary at all (AIX: cmd/ss.go is built !aix), exit 2
 #   route: ip route and ip arp - yes on Linux, macOS, the BSDs and Windows; no elsewhere (not offered, exit 2)
 #   ping:  yes = 127.0.0.1 must answer; sysctl = Linux kernels, where a normal user may ping
 #          only if net.ipv4.ping_group_range allows it, so a permission error is a skip;

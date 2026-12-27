@@ -28,7 +28,7 @@ const module = "speed"
 // already open in their firewalls for this.
 const DefaultPort = 5201
 
-// Options are speed's flags, as main_speed.go read them.
+// Options are speed's flags, as cmd/speed.go read them.
 type Options struct {
 	Reverse, Bidir bool // --reverse: the far machine sends; --bidir: both at once
 	UDP            bool

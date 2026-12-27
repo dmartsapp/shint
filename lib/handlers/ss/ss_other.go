@@ -13,7 +13,7 @@ import (
 // of Linux, Windows, FreeBSD, NetBSD and OpenBSD so far; macOS (#152), Solaris
 // (#113) and illumos (#114) are not done yet, so shint does not offer ss there
 // (#151). AIX builds this file too but never asks: the AIX binary has no ss
-// command (main_ss.go).
+// command (cmd/ss.go).
 func Available() error {
 	issue := map[string]string{"darwin": " (#152)", "solaris": " (#113)", "illumos": " (#114)"}[runtime.GOOS]
 	return errors.New("ss is not in the " + lib.SystemName() + " build yet: it works on Linux, Windows, FreeBSD, NetBSD and OpenBSD" + issue)

@@ -56,7 +56,7 @@ class Platforms(unittest.TestCase):
 
     def test_the_expectations_follow_the_build_constraints(self):
         by = {p.slug: p for p in P.platforms()}
-        self.assertEqual(by["aix-ppc64"].ss, "absent")            # main_ss.go: //go:build !aix
+        self.assertEqual(by["aix-ppc64"].ss, "absent")            # cmd/ss.go: //go:build !aix
         self.assertEqual({p.ss for p in P.platforms() if p.goos in ("linux", "android", "windows")}, {"yes"})
         self.assertEqual({p.route for p in P.platforms() if p.goos in ("aix", "solaris", "illumos")}, {"no"})
         self.assertEqual({p.ping for p in P.platforms() if p.goos in ("linux", "android")}, {"sysctl"})

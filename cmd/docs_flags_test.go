@@ -1,4 +1,4 @@
-package main
+package cmd
 
 import (
 	"os"
@@ -33,7 +33,7 @@ func TestEveryFlagIsDocumented(t *testing.T) {
 		return stdout + stderr
 	}
 	page := func(name string) string {
-		b, err := os.ReadFile(filepath.Join("docs", "src", name+".md"))
+		b, err := os.ReadFile(filepath.Join("..", "docs", "src", name+".md"))
 		if err != nil {
 			t.Fatalf("docs/src/%s.md: %v", name, err)
 		}

@@ -1,4 +1,4 @@
-package main
+package cmd
 
 import (
 	"os"
@@ -17,7 +17,7 @@ import (
 // once did.
 func TestTheManPageHasEveryCommandAndFlag(t *testing.T) {
 	t.Setenv("SHINT_TEST_OFFER_ALL", "1") // the page has every command, offered here or not
-	b, err := os.ReadFile("man/shint.1")
+	b, err := os.ReadFile("../man/shint.1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +111,7 @@ func TestTheManPageIsCleanMdoc(t *testing.T) {
 	if err != nil {
 		t.Skip("mandoc is not installed")
 	}
-	out, err := exec.Command(mandoc, "-Tlint", "-W", "warning", "man/shint.1").CombinedOutput()
+	out, err := exec.Command(mandoc, "-Tlint", "-W", "warning", "../man/shint.1").CombinedOutput()
 	if err != nil {
 		t.Errorf("mandoc -Tlint -W warning man/shint.1:\n%s", out)
 	}
