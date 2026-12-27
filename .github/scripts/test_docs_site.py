@@ -27,10 +27,13 @@ class Guard(unittest.TestCase):
         self.assertTrue(ds.guard("release/v4.6", "dev/docs/x", DOC))
 
     def test_files_outside_the_docs_are_refused(self):
-        for f in ["main.go", "README.md", ".github/workflows/release.yaml", ".github/scripts/release.py", "lib/x.go", "wiki/Home.md"]:
+        for f in ["main.go", "README.md", ".github/workflows/release.yaml", ".github/scripts/release.py", "lib/x.go", "docs.go"]:
             problems = ds.guard("docs", "dev/docs/x", DOC + [f])
             self.assertEqual(len(problems), 1, f)
             self.assertIn(f, problems[0])
+
+    def test_the_old_wiki_folder_counts_as_documentation(self):
+        self.assertEqual(ds.guard("docs", "dev/docs/x", ["wiki/Home.md", "docs/src/project.md"]), [])
 
     def test_its_own_tooling_may_change(self):
         self.assertEqual(ds.guard("docs", "dev/docs/x", [".github/scripts/docs-site.py", ".github/scripts/test_docs_site.py"]), [])

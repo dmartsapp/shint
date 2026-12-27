@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FINAL = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
-DOCS_PATHS = re.compile(r"^(docs/|drafts/|ROADMAP\.md$|LIMITATIONS\.md$|\.github/workflows/docs\.yaml$|\.github/scripts/(docs-site|test_docs_site)\.py$)")
+DOCS_PATHS = re.compile(r"^(docs/|drafts/|wiki/|ROADMAP\.md$|LIMITATIONS\.md$|\.github/workflows/docs\.yaml$|\.github/scripts/(docs-site|test_docs_site)\.py$)")
 APP_DOCS = ["docs", "ROADMAP.md", "LIMITATIONS.md"]
 
 
@@ -146,7 +146,7 @@ def guard(base, head, changed):
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
     if cmd == "guard":
-        changed = git("diff", "--name-only", "HEAD^1", "HEAD").splitlines()
+        changed = git("diff", "--name-only", "--no-renames", "HEAD^1", "HEAD").splitlines()   # a rename: both names
         problems = guard(os.environ.get("BASE", ""), os.environ.get("HEAD", ""), changed)
         for p in problems:
             print("::error::%s" % p if os.environ.get("GITHUB_ACTIONS") else "docs-site: " + p)
