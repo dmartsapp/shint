@@ -43,7 +43,8 @@ class TheList(unittest.TestCase):
         self.assertEqual({(o, a) for o, a, _, _ in D.BINARIES}, matrix_platforms(read(".github", "workflows", "release.yaml")))
 
     def test_matches_the_makefiles_targets(self):
-        make = set(re.findall(r"^\tCGO_ENABLED=0 GOOS=(\S+) GOARCH=(\S+) .*go build", read("Makefile"), re.M))
+        listed = re.search(r"^PLATFORMS\s*:?=(.*)$", read("Makefile").replace("\\\n", " "), re.M).group(1).split()
+        make = {tuple(p.split("/")) for p in listed}
         self.assertEqual({(o, a) for o, a, _, _ in D.BINARIES}, make)
 
     def test_packages_match_linux_packages_sh(self):
@@ -84,7 +85,7 @@ class Markdown(unittest.TestCase):
         self.assertNotIn("/v4.6.0/", self.md)
 
     def test_the_readmes_table_with_each_package_file(self):
-        icon = '<img src="https://raw.githubusercontent.com/o/r/v4.6.0-rc.4/docs/assets/os/%s.svg" width="16" height="16" alt="">'
+        icon = '<img src="https://raw.githubusercontent.com/o/r/docs/docs/assets/os/%s.svg" width="16" height="16" alt="">'
         self.assertIn('<tr><td colspan="2">%s macOS</td><td><a href="%sshint.darwin.arm64">arm64</a> · <a href="%sshint.darwin.amd64">amd64</a></td>'
                       % (icon % "macos", self.URL, self.URL), self.md)
         rows = [line for line in self.md.splitlines() if line.startswith("<tr><td")]
@@ -110,13 +111,18 @@ class Markdown(unittest.TestCase):
                                                 "**Docker**", "**Go**", "**Download a binary**", "Everything else")]
         self.assertEqual(order, sorted(order))
 
-    def test_icons_come_from_the_tags_tree(self):
-        # an rc's page is published before main has the icons, so they load from the tag
+    def test_icons_come_from_the_docs_branch(self):
+        # a release line has no docs/, so its tag's tree has no icons
         self.assertNotIn('src="docs/', self.md)
-        self.assertIn("https://raw.githubusercontent.com/o/r/v4.6.0-rc.4/docs/assets/os/go.svg", self.md)
+        self.assertIn("https://raw.githubusercontent.com/o/r/docs/docs/assets/os/go.svg", self.md)
         self.assertEqual(D.tree_url("https://git.example/o/r", "v1.0.0", "a/b.svg"), "https://git.example/o/r/raw/v1.0.0/a/b.svg")
 
 
+HAS_DOCS = os.path.isdir(os.path.join(TOP, "docs", "src"))
+needs_docs = unittest.skipUnless(HAS_DOCS, "no docs/ here: the branch docs checks this (docs-site.py)")
+
+
+@needs_docs
 class Icons(unittest.TestCase):
     def test_every_system_and_distribution_has_its_icon(self):
         keys = {goos for goos, _, _, _ in D.BINARIES}
@@ -176,6 +182,7 @@ class Readme(unittest.TestCase):
         self.assertIn("go install github.com/dmartsapp/shint/v4@latest", md)
         self.assertIn("curl.exe -fLo shint.exe https://github.com/o/r/releases/latest/download/shint.windows.amd64.exe", md)
 
+    @needs_docs
     def test_every_install_link_has_its_section(self):
         with open(os.path.join(os.path.dirname(__file__), "..", "..", "docs", "install.html")) as f:
             page = f.read()
@@ -183,6 +190,7 @@ class Readme(unittest.TestCase):
             for _, url in managers:
                 self.assertIn('id="%s"' % url.split("#")[1], page)
 
+    @needs_docs
     def test_every_icon_it_names_exists(self):
         import re
         for src in re.findall(r'<img src="([^"]+)"', D.readme()):

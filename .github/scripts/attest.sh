@@ -5,7 +5,7 @@
 # The whole output of the check is kept too, gzipped, as a second note (refs/notes/check-logs):
 # the report signs its SHA-256, and a release attaches it to the rc (make-check.log.gz).
 #
-#   make attest
+#   bash .github/scripts/attest.sh     (make release runs it)
 #   bash .github/scripts/attest.sh
 #
 # Steps: the working tree must be clean; run `make check` (its output is shown and kept);

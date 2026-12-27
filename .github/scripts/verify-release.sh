@@ -56,7 +56,7 @@ if ! [[ "$newest" =~ ^##\ ${tag//./\\.}\ -\ [0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
   fail "$changelog's newest section is '$newest', not '## $tag - <date>': make release stamps it. Nothing was built or published."
 fi
 
-# The tag rules (tag-rules.py, the same as make hooks' pre-push check): an rc goes on a
+# The tag rules (tag-rules.py, the same as make release' pre-push check): an rc goes on a
 # commit of its line, release/vX.Y.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if ! out="$(python3 "$here/tag-rules.py" check "$rc" "$sha" 2>&1)"; then

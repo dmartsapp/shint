@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Start and publish a shint release, each with one command (#171).
 
-    make release-start VERSION=4.6.2    python3 .github/scripts/release.py start 4.6.2
+    make release START=4.6.2            python3 .github/scripts/release.py start 4.6.2
     make release VERSION=4.6.1          python3 .github/scripts/release.py 4.6.1
     make release                        python3 .github/scripts/release.py      (on release/v4.6)
     make release DRY_RUN=1              python3 .github/scripts/release.py --dry-run [4.6.1]
@@ -20,10 +20,10 @@ switches to the line and brings it up to date); without one, on the line. Then:
     1. preflight: a clean tree, the tag free, the changelog section has entries,
        branch_readme.md has a Summary and nothing unchecked under "To do"
     2. stamped: branch_readme.md moved to releases/vX.Y.Z.md; the version and today's date -
-       never typed - into main.go, the changelog heading and the page's title; main's README
+       never typed - into main.go, the changelog heading and the page's title; main's README, ROADMAP.md and LIMITATIONS.md
     3. make profile TAG=vX.Y.Z on the stamped tree, into .profiling/vX.Y.Z/<time>/
     4. the release commit, its message generated from the changelog
-    5. make attest (make check, signed, on this exact commit), make test-live, and
+    5. attest.sh (make check, signed, on this exact commit), make test-live, and
        release-check; a failure undoes the release commit and stops
   "Release vX.Y.Z?"
     6. an older rc's run still waiting is cancelled; the release commit goes to the line,
@@ -36,13 +36,15 @@ switches to the line and brings it up to date); without one, on the line. Then:
        in a merge commit. An older line's patch never goes to main
     9. every job's result shown, the binaries counted, this machine's binary downloaded and its
        checksum, attestation and --version checked, the milestone closed
+   10. a pull request into `docs`, dev/docs/vX.Y.Z, with what the release changes there: the
+       roadmap, coverage, platform results and changelog page. It is merged and published by hand
 
 Every step recognises work already done, so after a failure, a "no" or Ctrl+C the same command
 continues where it stopped. A rejected rc stays on the line: fix it by pull request, and the
 next make release stamps again and pushes the next rc. --dry-run runs the prepare stage in a
 throw-away clone with pushing disabled, and leaves the clone for you to look at.
 
-Environment, all optional: NO_ATTEST=1 (make check instead of make attest: the run's guard
+Environment, all optional: NO_ATTEST=1 (make check without the signed report: the run's guard
 then refuses the rc - for a rehearsal), SKIP_LIVE=1 (no make test-live), RELEASE_YES=1 (answer
 both questions yes), RELEASE_ALLOW_OPEN_TODOS=1 (open to-dos allowed: a rehearsal, rejected at
 Gate 1). For the tests only: RELEASE_TODAY, RELEASE_CHECK_CMD, RELEASE_LIVE_CMD,
@@ -79,7 +81,7 @@ MARKER = "Full changelog for v%s"          # release-check.sh and the GitHub rel
 # What main keeps as its own when a line is merged into it: the documentation (branch `docs`),
 # the README, and what GitHub reads or runs from the default branch only. Everything else on
 # main is the newest released line's, file for file.
-MAIN_OWNS = ["docs", "drafts", "wiki", "ROADMAP.md", "LIMITATIONS.md", "readme.md", "CNAME", ".github/dependabot.yml",
+MAIN_OWNS = ["docs", "drafts", "wiki", "ROADMAP.md", "LIMITATIONS.md", "readme.md", "CNAME", "index.html", ".nojekyll", ".github/dependabot.yml",
              ".github/workflows/docs.yaml", ".github/workflows/scorecard.yaml", ".github/workflows/vulncheck-daily.yaml",
              ".github/scripts/docs-site.py", ".github/scripts/test_docs_site.py", ".github/scripts/vulncheck-daily.py",
              ".github/scripts/test_vulncheck_daily.py", ".github/scripts/waiting.py"]
@@ -173,7 +175,7 @@ def branch_version():
     branch = current_line()
     m = re.search(r"^## v(\d+\.\d+\.\d+) - ", read("CHANGELOG.md"), re.M)
     if not m or line_of(m.group(1)) != branch:
-        raise Stop("CHANGELOG.md's newest section is %s, not a version of %s - open one: make release-start VERSION=X.Y.Z"
+        raise Stop("CHANGELOG.md's newest section is %s, not a version of %s - open one: make release START=X.Y.Z"
                    % ("v" + m.group(1) if m else "missing", branch))
     return m.group(1)
 
@@ -213,7 +215,7 @@ def working_page(version):
         path = "releases/v%s.md" % version
     if not os.path.exists(path):
         raise Stop("branch_readme.md is missing: it is the line's working page, and its Summary line is the "
-                   "release's one-line description (make release-start creates it)")
+                   "release's one-line description (make release START=X.Y.Z creates it)")
     text = read(path)
     m = re.search(r"^Summary:[ \t]*(.*)$", text, re.M)
     summary = m.group(1).strip() if m else ""
@@ -379,9 +381,10 @@ def prepare(version, summary, includes, page, day):
         page = record
     stamp(page, r"^# .*$", "# shint %s - released %s" % (tag, day), "the title")
     say("%s: released %s" % (page, day))
-    if ok("git", "cat-file", "-e", "origin/main:readme.md"):
-        git("checkout", "-q", "origin/main", "--", "readme.md")   # the README is main's; pkg.go.dev shows the release's
-        say("readme.md: main's")
+    for name in ("readme.md", "ROADMAP.md", "LIMITATIONS.md"):     # published on main; the release carries them as they are
+        if ok("git", "cat-file", "-e", "origin/main:" + name):
+            git("checkout", "-q", "origin/main", "--", name)
+            say("%s: main's" % name)
 
     profile(tag, base)
 
@@ -468,7 +471,7 @@ def profile(tag, base):
         run_name = made[-1]
     runs = runs_in(where)
     say("%s/%s: this release's runtime stats, going into the release commit" % (where, run_name))
-    # The other platforms' runs were filed earlier with make profile-import (#132): name every
+    # The other platforms' runs were filed earlier with make profile IMPORT= (#132): name every
     # machine the release was measured on, so a missing one is seen before the release goes out.
     for d in runs:
         try:
@@ -500,7 +503,7 @@ def verify_locally(version, base, dry_run):
     if "RELEASE_CHECK_CMD" in os.environ:
         check = os.environ["RELEASE_CHECK_CMD"]
     else:
-        check = "make check" if dry_run or os.environ.get("NO_ATTEST") == "1" else "make attest"
+        check = "make check" if dry_run or os.environ.get("NO_ATTEST") == "1" else "bash .github/scripts/attest.sh"
     if not shell(check):
         undo("`%s` failed" % check)
     if os.environ.get("SKIP_LIVE") != "1":
@@ -745,6 +748,43 @@ def close_milestones(titles):
         say("milestone %s closed" % title)
 
 
+def documentation(version):
+    """The release's documentation, as a pull request into `docs`. The release is out by now, so
+    nothing here stops it: what goes wrong is said, with the command that does it by hand."""
+    tag, branch = "v" + version, "dev/docs/v" + version
+    step("the documentation")
+    git("fetch", "-q", "origin")
+    if not ok("git", "rev-parse", "-q", "--verify", "refs/remotes/origin/docs"):
+        say("NOTE there is no branch docs on origin: nothing to do")
+        return
+    if git("ls-remote", "--heads", "origin", branch):
+        say("%s is on origin already" % branch)
+        return
+    work = tempfile.mkdtemp(prefix="shint-docs-")
+    tree = os.path.join(work, "docs")
+    try:
+        git("worktree", "add", "-q", "--detach", tree, "origin/docs")
+        r = subprocess.run([sys.executable, ".github/scripts/docs-site.py", "release", tag], cwd=tree, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise Stop((r.stdout + r.stderr).strip()[-1200:])
+        run("git", "-C", tree, "add", "-A")
+        if ok("git", "-C", tree, "diff", "--cached", "--quiet"):
+            say("nothing in it changes with %s" % tag)
+            return
+        run("git", "-C", tree, "commit", "-q", "-m", "Docs: %s is released" % tag)
+        run("git", "-C", tree, "push", "-q", "origin", "HEAD:refs/heads/" + branch)
+        url = gh("pr", "create", "--repo", REPO, "--base", "docs", "--head", branch, "--title", "Docs: %s is released" % tag,
+                 "--body", "What the release of %s changes in the documentation: the roadmap, the coverage, the platform "
+                           "results, the open bugs and the changelog page. Written by make release." % tag)
+        say("waiting for you: approve and merge %s, then publish docs to main" % url)
+    except Stop as e:
+        say("NOTE the documentation was not updated: %s" % e)
+        say("     by hand, on a branch %s from docs: python3 .github/scripts/docs-site.py release %s" % (branch, tag))
+    finally:
+        run("git", "worktree", "remove", "--force", tree, check=False)
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def cancel_older(tag, sha):
     """An older rc's run that still waits at Gate 1 could be approved by mistake: cancel it."""
     runs = gh_json("run", "list", "--repo", REPO, "--workflow", "release.yaml", "--limit", "50",
@@ -882,6 +922,7 @@ def publish(version, summary, includes):
     if os.environ.get("RELEASE_VERIFY_BINARY", "1") != "0" and assets:
         good = verify_binary(tag, assets) and good
     close_milestones([tag] + includes)
+    documentation(version)
     if not good:
         raise Stop("%s is published, but something above failed - look at it; re-run the failed jobs of the run, or fix forward" % tag)
     step("%s is released" % tag)
@@ -916,7 +957,7 @@ def to_line(branch):
     local = ok("git", "rev-parse", "-q", "--verify", "refs/heads/" + branch)
     remote = ok("git", "rev-parse", "-q", "--verify", "refs/remotes/origin/" + branch)
     if not local and not remote:
-        raise Stop("there is no %s, here or on origin - a new minor starts with: make release-start VERSION=%s.0" % (branch, branch[len("release/v"):]))
+        raise Stop("there is no %s, here or on origin - a new minor starts with: make release START=%s.0" % (branch, branch[len("release/v"):]))
     if git("rev-parse", "--abbrev-ref", "HEAD") != branch:
         if local:
             git("switch", "-q", branch)
@@ -946,7 +987,7 @@ def release(dry_run, version=None):
     git("fetch", "-q", "origin", "--tags")
     to_line(branch)
     if version and branch_version() != version:
-        raise Stop("%s is on v%s, not v%s: a version opens with make release-start VERSION=%s" % (branch, branch_version(), version, version))
+        raise Stop("%s is on v%s, not v%s: a version opens with make release START=%s" % (branch, branch_version(), version, version))
     if dry_run:
         where = rehearsal_clone()
         step("rehearsal in %s - nothing will be pushed" % where)
@@ -954,6 +995,9 @@ def release(dry_run, version=None):
     tag = "v" + version
     if not dry_run:
         run(os.environ.get("GH", "gh"), "auth", "status")
+        if os.path.isdir(".githooks") and git("config", "core.hooksPath", check=False) != ".githooks":
+            git("config", "core.hooksPath", ".githooks")
+            say("installed this repository's pre-push hook, which checks every tag against the tag rules (git config core.hooksPath)")
     page, summary, includes, unchecked = working_page(version)
 
     if remote_tag(tag):                       # tagged: only its final run, main and the checks are left
@@ -1011,7 +1055,7 @@ def main(argv):
     try:
         if argv[:1] == ["start"]:
             if len(argv) != 2:
-                raise Stop("usage: release.py start X.Y.Z  (make release-start VERSION=X.Y.Z)")
+                raise Stop("usage: release.py start X.Y.Z  (make release START=X.Y.Z)")
             start(argv[1])
         else:
             dry_run = argv[:1] == ["--dry-run"]

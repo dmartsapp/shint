@@ -3,10 +3,10 @@
 
     make profile                       .profiling/dev/<git describe>/<time>/  (yours; git ignores it)
     make profile TAG=v4.3.0            .profiling/v4.3.0/<time>/  (make release runs this, and commits it)
-    make profile-compare A=v4.2.3 B=v4.3.0
+    make profile COMPARE="v4.2.3 v4.3.0"
     python3 test/profile/profile.py --backfill v4.0.0 v4.2.3 ...   released binaries, measured here
     python3 test/profile/profile.py --binary ./shint.freebsd.amd64 [--tag v4.5.0]
-    make profile-import RUN=<run folder> TAG=v4.6.0
+    make profile IMPORT=<run folder> TAG=v4.6.0
                                        files a run made on another machine under the release
                                        a given binary, nothing built: needs Python 3, not Go -
                                        for the BSDs, Solaris, illumos and Windows (no battery there)
@@ -311,13 +311,12 @@ def _glob_dirs(base, prefixes):
 # --- building -----------------------------------------------------------------------------
 
 def platforms(makefile=None):
-    """(GOOS, GOARCH, GOARM) of every release target, as the Makefile's recipes build them."""
-    seen = []
-    for line in read(makefile or os.path.join(REPO, "Makefile")).splitlines():
-        m = re.search(r"GOOS=(\w+) GOARCH=(\w+)(?: GOARM=(\d+))? go build -o bin/", line)
-        if m and (m.group(1), m.group(2), m.group(3) or "") not in seen:
-            seen.append((m.group(1), m.group(2), m.group(3) or ""))
-    return seen
+    """(GOOS, GOARCH, GOARM) of every release target: the Makefile's PLATFORMS list, whose
+    linux/arm is built with GOARM=6."""
+    text = read(makefile or os.path.join(REPO, "Makefile")).replace("\\\n", " ")
+    m = re.search(r"^PLATFORMS\s*:?=(.*)$", text, re.M)
+    pairs = [p.split("/") for p in m.group(1).split()] if m else []
+    return [(goos, arch, "6" if arch == "arm" else "") for goos, arch in pairs]
 
 
 def go_build(dest, goos=None, goarch=None, goarm="", tags=""):
@@ -1202,7 +1201,7 @@ def history(wanted=None, metric="wall", last=None, dev=False):
     lines.append("")
     lines.append("! : some runs failed (an error, not a timing) - see the run's summary.json")
     lines.append("~ : the first-to-last change is smaller than the runs' own spread (noise). load 1m: the machine's load when the")
-    lines.append("run started - a busy machine is slower for every scenario. Other machines: make profile-machines")
+    lines.append("run started - a busy machine is slower for every scenario. Other machines: make profile MACHINES=1")
     return "\n".join(lines)
 
 

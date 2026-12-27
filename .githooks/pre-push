@@ -3,7 +3,7 @@
 # #171): vX.Y.Z-rc.N on the stamped release commit of release/vX.Y, vX.Y.Z on its newest rc's
 # commit, dev-vX.Y.Z-<label> on a dev/vX.Y.Z/<topic> branch, docs-vX.Y.Z[-revN] on docs/vX.Y.
 # An rc tag also needs a signed check report for its commit (see .github/scripts/attest.sh);
-# this makes one if there is none. Installed by `make hooks`.
+# this makes one if there is none. Installed by `make release`.
 #
 # It is a convenience, not the gate: a hook lives on one machine and `git push --no-verify`
 # skips it. The gates are the release runs, which check the tag again and run the whole suite
@@ -34,10 +34,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   rm -rf "$tmp"
   if [ "$commit" != "$(git rev-parse HEAD)" ] || [ -n "$(git status --porcelain)" ]; then
     echo "pre-push: ${commit:0:12} has no valid signed check report, and it is not the clean checked-out commit, so it cannot be checked here." >&2
-    echo "          Check it out and run make attest, or push with SHINT_SKIP_ATTEST=1 (CI then runs the whole suite)." >&2
+    echo "          Check it out and run bash .github/scripts/attest.sh, or push with SHINT_SKIP_ATTEST=1 (CI then runs the whole suite)." >&2
     exit 1
   fi
-  echo "pre-push: no valid signed check report for ${commit:0:12}: running make attest (a minute or two; SHINT_SKIP_ATTEST=1 skips it)"
-  (cd "$root" && make attest) || { echo "pre-push: the check or the signing failed: not pushing" >&2; exit 1; }
+  echo "pre-push: no valid signed check report for ${commit:0:12}: running attest.sh (a minute or two; SHINT_SKIP_ATTEST=1 skips it)"
+  (cd "$root" && bash .github/scripts/attest.sh) || { echo "pre-push: the check or the signing failed: not pushing" >&2; exit 1; }
 done <<< "$pushing"
 exit 0

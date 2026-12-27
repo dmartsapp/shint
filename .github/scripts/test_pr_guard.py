@@ -82,7 +82,14 @@ class Files(unittest.TestCase):
         self.assertEqual(p, ["it changes README.md, which is edited on main only, not in a release line: take it out of this pull request"])
         self.assertEqual(check("dev/v4.6.1/web", files=("readme.md",)),    # what the file is called here
                          ["it changes readme.md, which is edited on main only, not in a release line: take it out of this pull request"])
-        self.assertEqual(check("dev/v4.6.1/web", files=("docs/src/README.md", "releases/README.md")), [])
+        self.assertEqual(check("dev/v4.6.1/web", files=("test/battery/README.md", "releases/README.md")), [])
+
+    def test_the_documentation_is_for_docs(self):
+        for name in ("docs/src/web.md", "ROADMAP.md", "LIMITATIONS.md", "drafts/v4.7/docs/src/web.md"):
+            p = check("dev/v4.6.1/web", files=(name, "lib/x.go"))
+            self.assertEqual(p, ["it changes documentation (%s), which is on the branch docs: open that part as `dev/docs/<topic>` into docs" % name])
+        self.assertIn("and 2 more", check("dev/v4.6.1/web", files=["docs/%d.html" % i for i in range(7)])[0])
+        self.assertEqual(check("dev/v4.6.1/web", files=("test/docs/x.txt", "docs_flags_test.go")), [])
 
     def test_every_reason_is_given_at_once(self):
         self.assertEqual(len(check("feature/x", files=("README.md",))), 2)

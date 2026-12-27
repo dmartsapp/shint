@@ -228,6 +228,7 @@ func TestKeepAndAMixedPhase(t *testing.T) {
 	dir := t.TempDir()
 	o := quick(dir)
 	o.Mix, o.Keep, o.Sequential, o.BlockSize = 50, true, true, 64<<10
+	o.Duration = time.Second // on a slow disk 150 ms may hold only reads, or only writes
 	doc, stats, ok := runJSON(t, context.Background(), o)
 	if !ok {
 		t.Fatal(doc.Error)
@@ -324,7 +325,7 @@ func TestCtrlCReportsWhatItMeasuredAndCleansUp(t *testing.T) {
 	go func() {
 		for {
 			if m, _ := filepath.Glob(filepath.Join(dir, "shint-disk-*", "job1.dat")); len(m) > 0 {
-				time.Sleep(100 * time.Millisecond)
+				time.Sleep(time.Second) // the file is there before it is filled: a slow disk is still at it
 				cancel()
 				return
 			}

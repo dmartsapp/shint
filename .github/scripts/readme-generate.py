@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the parts of the README, LIMITATIONS.md, ROADMAP.md and the Limitations page that have a source of truth (#134).
 
-    python3 .github/scripts/readme-generate.py                     # make readme: all of it
+    python3 .github/scripts/readme-generate.py                     # readme-generate.py: all of it
     python3 .github/scripts/readme-generate.py --offline           # only what needs no network
     python3 .github/scripts/readme-generate.py --check --offline   # make check: exit 1 on drift
 
@@ -269,11 +269,15 @@ def bugs_region(issues):
                      for i in sorted(issues, key=lambda i: i["number"])) + "\n"
 
 
+def line_of(version):
+    return "release/" + version.rsplit(".", 1)[0]
+
+
 def working_page_summary(version):
-    """The Summary: of release/vX.Y.Z's working page, if this clone knows the branch."""
-    for ref in ("origin/release/%s" % version, "release/%s" % version):
+    """The Summary: of vX.Y.Z's working page, if its line has it open: the line's page is its open version's."""
+    for ref in ("origin/" + line_of(version), line_of(version)):
         out = subprocess.run(["git", "show", "%s:branch_readme.md" % ref], capture_output=True, text=True, cwd=TOP)
-        if out.returncode == 0:
+        if out.returncode == 0 and re.match(r"^# shint %s\b" % re.escape(version), out.stdout):
             m = re.search(r"^Summary:[ \t]*(.+?)\s*$", out.stdout, re.M)
             return (m.group(1) if m else None), True
     return None, False
@@ -290,7 +294,7 @@ def plans(milestones):
             found = re.search(r"^Summary:[ \t]*(.+?)\s*$", m.get("description") or "", re.M)
             summary = found.group(1) if found else None
         out.append({"title": title, "summary": summary, "due_on": m.get("due_on"), "url": m.get("html_url"),
-                    "link": "https://github.com/%s/blob/release/%s/branch_readme.md" % (REPO, title) if branch else None})
+                    "link": "https://github.com/%s/blob/%s/branch_readme.md" % (REPO, line_of(title)) if branch else None})
     return out
 
 
@@ -317,14 +321,19 @@ def install_problems(readme, workflow):
 def generate(readme, limits, limitations, runs, issues=None, workflow=""):
     """(new README, new LIMITATIONS.md, new Limitations page, problems): the regions written, and
     the README's install lines checked; issues None leaves "bugs" as it is. A README without a
-    "downloads" region keeps its text."""
+    "downloads" region keeps its text. No Limitations page (None) on a release line: the
+    documentation is on the branch `docs`."""
     if "downloads" in regions(readme):
         readme = replace_region(readme, "downloads", downloads.readme())
     limits = replace_region(limits, "platforms", platforms_region(runs))
-    limitations = replace_region(limitations, "tested", tested_region(regions(limitations).get("tested", ""), runs))
-    if issues is not None:
-        limitations = replace_region(limitations, "bugs", bugs_region(issues))
+    if limitations is not None:
+        limitations = replace_region(limitations, "tested", tested_region(regions(limitations).get("tested", ""), runs))
+        if issues is not None:
+            limitations = replace_region(limitations, "bugs", bugs_region(issues))
     return readme, limits, limitations, install_problems(readme, workflow)
+
+
+LIMITATIONS_PAGE = os.path.join(TOP, "docs", "src", "limitations.md")
 
 
 def main(argv=None):
@@ -332,14 +341,16 @@ def main(argv=None):
     ap.add_argument("--readme", default=os.path.join(TOP, "readme.md"), help="its download table; checked for the install channels")
     ap.add_argument("--limitations-md", default=os.path.join(TOP, "LIMITATIONS.md"), help="its platform grid")
     ap.add_argument("--roadmap", default=os.path.join(TOP, "ROADMAP.md"), help="its planned rows")
-    ap.add_argument("--limitations", default=os.path.join(TOP, "docs", "src", "limitations.md"), help="the Limitations page")
+    ap.add_argument("--limitations", help="the Limitations page (default: docs/src/limitations.md, where there is one)")
     ap.add_argument("--workflow", default=os.path.join(TOP, ".github", "workflows", "release.yaml"))
     ap.add_argument("--results", default=P.HERE, help="the test/platforms directory")
     ap.add_argument("--offline", action="store_true", help="no GitHub: leave the bugs and the roadmap's plans alone")
     ap.add_argument("--check", action="store_true", help="change nothing; exit 1 if anything would change")
     a = ap.parse_args(argv)
     try:
-        readme, limits, limitations, workflow = read(a.readme), read(a.limitations_md), read(a.limitations), read(a.workflow)
+        readme, limits, limitations, workflow = read(a.readme), read(a.limitations_md), None, read(a.workflow)
+        if a.limitations or os.path.exists(LIMITATIONS_PAGE):
+            limitations = read(a.limitations or LIMITATIONS_PAGE)
         road = new_road = read(a.roadmap) if not a.offline else None
         issues = None
         if not a.offline:
@@ -354,11 +365,11 @@ def main(argv=None):
         return 2
     for p in problems:
         print("readme-generate: %s" % p, file=sys.stderr)
-    files = [(a.readme, readme, new_readme), (a.limitations_md, limits, new_limits), (a.limitations, limitations, new_limitations), (a.roadmap, road, new_road)]
+    files = [(a.readme, readme, new_readme), (a.limitations_md, limits, new_limits), (a.limitations or LIMITATIONS_PAGE, limitations, new_limitations), (a.roadmap, road, new_road)]
     drift = [(path, new) for path, old, new in files if old is not None and old != new]
     if a.check:
         for path, _ in drift:
-            print("readme-generate: %s is not what make readme writes - run make readme" % os.path.relpath(path, TOP), file=sys.stderr)
+            print("readme-generate: %s is not what readme-generate.py writes - run readme-generate.py" % os.path.relpath(path, TOP), file=sys.stderr)
         if not drift and not problems:
             print("readme-generate: the generated parts of the README, LIMITATIONS.md, ROADMAP.md and the Limitations page are current")
         return 1 if drift or problems else 0

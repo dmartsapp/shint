@@ -37,7 +37,6 @@ new_repo() {
   git switch -q -c main 2>/dev/null
   mkdir -p .github/scripts; cp "$here/check-report.py" .github/scripts/
   signer key1 > .github/allowed_signers
-  printf 'attest:\n\tbash %s\n' "$here/attest.sh" > Makefile
   echo one > f; git add -A; git commit -q -m base; base="$(git rev-parse HEAD)"
   echo two > f; git commit -qam change
   git push -q origin main 2>/dev/null
@@ -124,11 +123,11 @@ push() { # local sha, remote ref, environment...
 }
 # the stamped release commit of v1.2.3 on release/v1.2, on top of new_repo's main
 stamped_repo() {
-  new_repo; cp "$here/tag-rules.py" .github/scripts/
+  new_repo; cp "$here/tag-rules.py" "$here/attest.sh" "$here/check-report.py" .github/scripts/
   git switch -q -c release/v1.2
   printf 'package main\n\nvar (\n\tVersion string = "1.2.3"\n)\n' > main.go
   printf '# Changelog\n\n## v1.2.3 - 2026-12-26\n\n- A fix.\n' > CHANGELOG.md
-  git add main.go CHANGELOG.md .github/scripts/tag-rules.py; git commit -q -m "release: v1.2.3"
+  git add main.go CHANGELOG.md .github/scripts; git commit -q -m "release: v1.2.3"
   tip="$(git rev-parse HEAD)"
 }
 stamped_repo; bash "$here/attest.sh" >/dev/null 2>&1; cd "$tmp/work"
@@ -136,7 +135,7 @@ out="$(push "$tip" refs/tags/v1.2.3-rc.1)"; rc=$?
 check "the hook lets an rc with a valid report through" '[ $rc = 0 ] && grep -q "has a valid signed check report" <<<"$out"'
 stamped_repo
 out="$(push "$tip" refs/tags/v1.2.3-rc.1)"; rc=$?
-check "an rc tag with no report makes one" '[ $rc = 0 ] && grep -q "running make attest" <<<"$out" && git notes --ref=checks show "$tip" >/dev/null 2>&1'
+check "an rc tag with no report makes one" '[ $rc = 0 ] && grep -q "running attest.sh" <<<"$out" && git notes --ref=checks show "$tip" >/dev/null 2>&1'
 stamped_repo
 out="$(push "$tip" refs/heads/main)"; rc=$?
 check "a push of a branch is left alone, main too" '[ $rc = 0 ] && [ -z "$out" ]'
@@ -147,14 +146,14 @@ check "a deletion is left alone" '[ $rc = 0 ] && [ -z "$out" ]'
 out="$(push "$tip" refs/tags/not-a-release)"; rc=$?
 check "a tag the repository does not use is refused" '[ $rc = 1 ] && grep -q "is not a tag this repository uses" <<<"$out"'
 out="$(push "$(git rev-parse main)" refs/tags/v1.2.3-rc.1)"; rc=$?
-check "an rc tag off its stamped release commit is refused before anything is attested" '[ $rc = 1 ] && grep -q "Version there is None" <<<"$out" && ! grep -q "make attest" <<<"$out"'
+check "an rc tag off its stamped release commit is refused before anything is attested" '[ $rc = 1 ] && grep -q "Version there is None" <<<"$out" && ! grep -q "attest.sh" <<<"$out"'
 out="$(push "$tip" refs/tags/v1.3.0-rc.1)"; rc=$?
 check "an rc tag of another line is refused" '[ $rc = 1 ] && grep -q "release/v1.3" <<<"$out"'
 out="$(push "$tip" refs/tags/v1.2.3)"; rc=$?
 check "a final tag with no rc is refused" '[ $rc = 1 ] && grep -q "there is no v1.2.3-rc.N" <<<"$out"'
 git -c tag.gpgsign=false tag v1.2.3-rc.1 "$tip"
 out="$(push "$tip" refs/tags/v1.2.3)"; rc=$?
-check "a final tag on its rc's commit goes, with no attesting: the rc was" '[ $rc = 0 ] && ! grep -q "make attest" <<<"$out"'
+check "a final tag on its rc's commit goes, with no attesting: the rc was" '[ $rc = 0 ] && ! grep -q "attest.sh" <<<"$out"'
 out="$(push "$tip" refs/tags/v1.2.3-rc.1 SHINT_SKIP_ATTEST=1)"; rc=$?
 check "SHINT_SKIP_ATTEST pushes an rc without a report, saying so" '[ $rc = 0 ] && grep -q "without a signed check report" <<<"$out" && ! git notes --ref=checks show "$tip" >/dev/null 2>&1'
 stamped_repo; echo dirty >> f

@@ -84,9 +84,10 @@ def platforms():
 
 
 def makefile_platforms(top=TOP):
-    """The os/arch pairs the Makefile builds (its GOOS=... GOARCH=... lines)."""
-    text = read(os.path.join(top, "Makefile"))
-    return sorted(set("%s/%s" % m for m in re.findall(r"GOOS=(\w+) GOARCH=(\w+)[^\n]*? go build", text)))
+    """The os/arch pairs the Makefile builds (its PLATFORMS list)."""
+    text = read(os.path.join(top, "Makefile")).replace("\\\n", " ")
+    m = re.search(r"^PLATFORMS\s*:?=(.*)$", text, re.M)
+    return sorted(set(m.group(1).split())) if m else []
 
 
 def render(p, here=HERE):
@@ -109,7 +110,7 @@ def render(p, here=HERE):
                     "EXPECT_PING=%s    # ping 127.0.0.1: yes = must answer; sysctl = a permission error is a skip; no = must say it cannot open an ICMP socket, and answer as root (raw socket)" % p.ping]
         template = "template.sh"
     header = ["# shint platform test for %s - made by test/platforms/platforms.py from %s:" % (p.name, template),
-              "# edit the template, not this file, then run `make platform-tests`.",
+              "# edit the template, not this file, then run `python3 test/platforms/platforms.py generate`.",
               "#",
               "# Run it on a %s machine with that release's binary, %s:" % (p.name, "in PowerShell" if p.windows else "in a shell"),
               "#   " + run,
@@ -256,12 +257,12 @@ def check(here=HERE, top=TOP):
         expected_results.add(os.path.basename(p.root_results))
         path = os.path.join(here, p.script)
         if not os.path.exists(path):
-            problems.append("%s is missing (make platform-tests)" % p.script)
+            problems.append("%s is missing (python3 test/platforms/platforms.py generate)" % p.script)
         elif read(path, newline="") != render(p, here):
-            problems.append("%s is not what its template makes (make platform-tests)" % p.script)
+            problems.append("%s is not what its template makes (python3 test/platforms/platforms.py generate)" % p.script)
         results = os.path.join(here, p.results)
         if not os.path.exists(results):
-            problems.append("%s is missing (make platform-tests)" % p.results)
+            problems.append("%s is missing (python3 test/platforms/platforms.py generate)" % p.results)
         else:
             for e in validate_results(p, read(results)):
                 problems.append("%s: %s" % (p.results, e))

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Which tags this repository uses, and where each may sit (#171). One set of rules for the
-pre-push hook (make hooks) and the workflows that check their own trigger.
+pre-push hook (make release) and the workflows that check their own trigger.
 
   vX.Y.Z-rc.N           the stamped release commit on release/vX.Y: main.go's Version is
                         X.Y.Z and CHANGELOG.md's newest section is `## vX.Y.Z - <date>`

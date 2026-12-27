@@ -45,6 +45,7 @@ if a[:1] == ["api"]:
     out(state.get("milestones", []))
 if a[:2] == ["issue", "list"]: out(state.get("issues", []))
 if a[:2] == ["run", "cancel"]: sys.exit(0)
+if a[:2] == ["pr", "create"]: print("https://example/pr/1"); sys.exit(0)
 if a[:2] == ["run", "list"] and "--commit" not in a:
     out(state.get("older", []))
 if a[:2] == ["run", "list"]:
@@ -672,7 +673,7 @@ class WithVersion(Fixture):
     def test_a_release_never_started_or_a_bad_version_stops_it(self):
         rc, out = self.rehearse("4.9.0")
         self.assertEqual(rc, 1, out)
-        self.assertIn("make release-start VERSION=4.9.0", out)
+        self.assertIn("make release START=4.9.0", out)
         self.pushed_and_back_on_main()
         rc, out = self.rehearse("4.3.5")
         self.assertEqual(rc, 1, out)
@@ -690,6 +691,42 @@ class WithVersion(Fixture):
         self.assertEqual(rc, 1, out)
         self.assertIn("uncommitted changes", out)
         self.assertEqual(self.branch(), "main")
+
+class Documentation(Fixture):
+    """After the release: a pull request into `docs`, made by that branch's own docs-site.py."""
+
+    def docs_branch(self, script):
+        os.makedirs(os.path.join(self.seed, ".github", "scripts"), exist_ok=True)
+        self.git(self.seed, "switch", "-q", "-c", "docs")
+        self.put(self.seed, ".github/scripts/docs-site.py", script)
+        self.git(self.seed, "add", "-A")
+        self.git(self.seed, "commit", "-q", "-m", "docs")
+        self.git(self.seed, "push", "-q", "origin", "docs")
+
+    def test_a_release_opens_its_pull_request(self):
+        self.docs_branch('import sys\nopen("ROADMAP.md", "w").write(" ".join(sys.argv[1:]))\n')
+        before = self.origin_ref("refs/heads/docs")
+        self.ready()
+        rc, out = self.release()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("approve and merge https://example/pr/1", out)
+        self.assertEqual(self.git(self.origin, "show", "dev/docs/v4.3.0:ROADMAP.md"), "release v4.3.0")
+        self.assertEqual(self.origin_ref("refs/heads/docs"), before)      # by pull request only
+        self.assertEqual(self.git(self.work, "worktree", "list").count("\n"), 0)
+        rc, out = self.release()                                          # again: not twice
+        self.assertEqual(rc, 0, out)
+        self.assertIn("dev/docs/v4.3.0 is on origin already", out)
+        self.assertEqual(self.calls().count('"pr", "create"') + self.calls().count("pr create"), 1)
+
+    def test_a_failure_there_does_not_fail_the_release(self):
+        self.docs_branch('import sys\nsys.exit("the coverage failed")\n')
+        self.ready()
+        rc, out = self.release()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("NOTE the documentation was not updated: the coverage failed", out)
+        self.assertIn("docs-site.py release v4.3.0", out)
+        self.assertIsNone(self.origin_ref("refs/heads/dev/docs/v4.3.0"))
+
 
 class Assurance(unittest.TestCase):
     """What make release says before the second question about the rc's assurance report."""
