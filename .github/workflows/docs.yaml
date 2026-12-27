@@ -1,0 +1,95 @@
+name: Docs
+
+# Checks a pull request into `docs`, or from `docs` into `main`, before it is merged (#171).
+# All of shint's documentation is on `docs`: a change comes in from `dev/docs/<topic>`, and a
+# pull request from `docs` into `main` publishes it - GitHub Pages serves `main`. First the
+# guard (.github/scripts/docs-site.py guard): the branch names, and nothing changed outside
+# the documentation. Then, only if it passed, every folder of the site built against the app
+# it documents and compared with what is committed, with its links and anchors, the
+# generator's tests and every flag documented (docs-site.py check). Last, my approval.
+#
+# Held to what the pull request checks of the release lines are held to: `pull_request`
+# only, never pull_request_target; read-only permissions at the top and in every job; no
+# secret; an environment only for the last job; what the opener chose reaches a step only
+# as an environment variable. It publishes nothing: a failure shows on the pull request,
+# and only there - never on `main`.
+
+on:
+  pull_request:
+    branches:
+      - docs
+      - main
+
+permissions:
+  contents: read
+
+# A new push to the pull request replaces the run of the one before.
+concurrency:
+  group: docs-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: Branch and files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # The merge commit GitHub made: HEAD^1..HEAD is what the pull request changes.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Is it documentation, from the right branch?
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: python3 .github/scripts/docs-site.py guard
+
+  check:
+    name: Build and check
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      # Every tag and branch: each folder is built against its line's newest release tag,
+      # or, for drafts, origin's release/vX.Y.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # A Go to start with; each app's go.mod brings the toolchain it names (GOTOOLCHAIN=auto).
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: The tests of the tool
+        run: python3 .github/scripts/test_docs_site.py
+
+      - name: Every folder, built and checked
+        run: python3 .github/scripts/docs-site.py check
+
+  # The last word is mine: once the checks passed, this waits for my approval in the
+  # environment "pull-request"; the branch's ruleset requires it.
+  approve:
+    name: Approve
+    needs: [guard, check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: pull-request
+    permissions:
+      contents: read
+    steps:
+      - name: Approved
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "Approved - pull request #$NUMBER may be merged." >> "$GITHUB_STEP_SUMMARY"

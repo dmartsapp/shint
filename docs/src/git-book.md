@@ -9,8 +9,8 @@ nav: Learn Git (free book)
 
 :::html
 <div class="hero-actions">
-  <a class="btn primary" href="https://github.com/dmartsapp/shint/raw/book/git-according-to-shint.pdf">Download the PDF</a>
-  <a class="btn" href="https://github.com/dmartsapp/shint/blob/book/git-according-to-shint.pdf">Read it on GitHub</a>
+  <a class="btn primary" href="https://shint.dmarts.app/docs/book/git-according-to-shint.pdf">Download the PDF</a>
+  <a class="btn" href="https://github.com/dmartsapp/shint/blob/main/docs/book/git-according-to-shint.pdf">Read it on GitHub</a>
 </div>
 :::
 
@@ -58,4 +58,24 @@ Go in order: each section uses the files and commits of the sections before it.
 - **Licence:** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). You may share and adapt it, with credit, not for sale, under the same licence. shint itself stays under the MIT License.
 - **Mistakes, or something not clear?** Write to me at farhansabbir@dmarts.app, or open a [discussion](https://github.com/dmartsapp/shint/discussions).
 
-The file lives on the [`book` branch](https://github.com/dmartsapp/shint/tree/book) of shint's repository; earlier editions are in its history.
+The file is part of this site, kept with its licence in [`docs/book/`](https://github.com/dmartsapp/shint/tree/docs/docs/book) on shint's `docs` branch, where all of shint's documentation lives.
+
+## New in revision 1
+
+- Every example has its own picture now, with the hashes from the example.
+- Dangerous commands, tested in a safe place: `reset --hard`, merge, rebase, force push.
+- One big cheat sheet closes Part 1: every command again, and what it changes in the folder, the staging area, the commits and the remote.
+- Part 3: 300 mock exam questions with answers, for CKA and CKS.
+- A plan for Part 2, Kubernetes: only the chapter names for now.
+
+## Coming in the second edition (January 2027)
+
+Part 2, Kubernetes, told the same way as Part 1: how a cluster is built with one node, many nodes and many masters; how its parts talk to each other; the CKA exam; Cilium; and the CKS exam.
+
+## The book and the real shint
+
+The program in the book is a small example that borrows shint's name and idea, not the full shint. Facts about the real shint are from 18 December 2026. For shint's own release steps as they are now, see its [release documentation](https://shint.dmarts.app/docs/tech-release.html).
+
+## Errata
+
+None reported yet. Found a mistake, or something not clear? Write to me at farhansabbir@dmarts.app, or start a [discussion](https://github.com/dmartsapp/shint/discussions).

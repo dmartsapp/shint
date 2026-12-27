@@ -86,7 +86,7 @@ What it costs is everything that needs raw packets: SYN and UDP port scans, OS a
 
 ## Built on what we have
 
-Decided on 2026-12-19. A feature is built only for what the project can run it on: a system it has a machine for, hardware it has in hand. Nothing is written from documentation alone and shipped untested. What cannot be run waits - on the roadmap, in the open - until someone lends the machine or the hardware ([Help wanted](https://github.com/dmartsapp/shint/wiki/Help-wanted)).
+Decided on 2026-12-19. A feature is built only for what the project can run it on: a system it has a machine for, hardware it has in hand. Nothing is written from documentation alone and shipped untested. What cannot be run waits - on the roadmap, in the open - until someone lends the machine or the hardware ([Help wanted](help-wanted.md)).
 
 No hardware, no option: without it there is no command, subcommand or switch for it, and the docs say so plainly. shint ships what it is sure works, and tests it wherever it can. The rule covers what shint does - its commands and subcommands - not which systems a release is built for: every release binary is built, and run where the project can ([Limitations](limitations.md) shows where).
 

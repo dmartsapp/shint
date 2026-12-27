@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packaging shint · shint</title>
+<meta name="description" content="For people who package shint for a distribution, a package manager or an internal mirror.">
+<meta name="google-site-verification" content="f8HZndbzPlmiY4bsjViQCpBxHRTPAp1wtew-RUsIJws" />
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Packaging shint · shint">
+<meta property="og:description" content="For people who package shint for a distribution, a package manager or an internal mirror.">
+<meta property="og:image" content="https://shint.dmarts.app/docs/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("shint-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="burger" aria-hidden="true"><span></span><span></span><span></span></label>
+  <a class="brand" href="index.html"><img src="assets/favicon.svg" width="26" height="26" alt=""><span class="brandname">shint</span></a>
+  <span class="version">v4.6.0</span>
+  <nav class="toplinks" aria-label="Site">
+    <a href="install.html">Install</a>
+    <a href="usage.html">Docs</a>
+    <a href="tech-architecture.html">Technical</a>
+    <a href="https://github.com/dmartsapp/shint/releases/latest">Releases</a>
+    <a href="project.html">Project</a>
+    <a href="https://github.com/dmartsapp/shint">GitHub</a>
+    <button type="button" class="themebtn" id="themebtn" aria-label="Toggle color theme" title="Toggle color theme">&#9680;</button>
+  </nav>
+</header>
+<div class="layout">
+<nav class="sidebar" aria-label="Documentation"><div class="navgroup"><p class="navtitle">Get started</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="usage.html">Using shint</a></li></ul></div><div class="navgroup"><p class="navtitle">Commands</p><ul><li><a href="telnet.html">telnet</a></li><li><a href="ping.html">ping</a></li><li><a href="web.html">web</a></li><li><a href="tls.html">tls</a></li><li><a href="nmap.html">nmap</a></li><li><a href="udp.html">udp</a></li><li><a href="ntp.html">ntp</a></li><li><a href="wol.html">wol</a></li><li><a href="rdns.html">rdns</a></li><li><a href="dns.html">dns</a></li><li><a href="cidr.html">cidr</a></li><li><a href="ip.html">ip</a></li><li><a href="ss.html">ss</a></li><li><a href="listen.html">listen</a></li><li><a href="disk.html">disk</a></li><li><a href="speed.html">speed</a></li></ul></div><div class="navgroup"><p class="navtitle">Guides</p><ul><li><a href="cookbook.html">Cookbook</a></li><li><a href="troubleshooting.html">Troubleshooting &amp; FAQ</a></li><li><a href="git-book.html">Learn Git (free book)</a></li></ul></div><div class="navgroup"><p class="navtitle">Reference</p><ul><li><a href="output.html">Output formats</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="security.html">Security</a></li></ul></div><div class="navgroup"><p class="navtitle">Technical</p><ul><li><a href="tech-process.html">The whole process</a></li><li><a href="tech-architecture.html">Architecture</a></li><li><a href="tech-source.html">Source reference</a></li><li><a href="tech-cli.html">Command-line design</a></li><li><a href="tech-design.html">Design notes</a></li><li><a href="tech-ci.html">CI/CD workflows</a></li><li><a href="tech-release.html">Releases and tagging</a></li><li><a href="tech-testing.html">Testing</a></li><li><a href="tech-performance.html">Performance</a></li><li><a href="tech-docs.html">This documentation</a></li><li><a href="tech-coverage.html">Coverage</a></li></ul></div><div class="navgroup"><p class="navtitle">Project</p><ul><li><a href="project.html">About the project</a></li><li><a href="known-issues.html">Known issues</a></li><li><a href="shint-in-ci-and-automation.html">In CI and automation</a></li><li><a href="packaging-shint.html" class="active" aria-current="page">Packaging shint</a></li><li><a href="distribution-channels.html">Distribution channels</a></li><li><a href="logo-and-name.html">Logo and name</a></li><li><a href="colour-palette.html">Colour palette</a></li><li><a href="supported-versions.html">Supported versions</a></li><li><a href="decisions.html">Decisions</a></li><li><a href="module-history.html">Module history</a></li><li><a href="help-wanted.html">Help wanted</a></li><li><a href="credits.html">Credits</a></li></ul></div></nav>
+<main class="content" id="content">
+<article>
+<p class="eyebrow">Project</p>
+<h1>Packaging shint</h1>
+<p class="lead">For people who package shint for a distribution, a package manager or an internal mirror.</p>
+<p>For people who package shint for a distribution, a package manager or an internal mirror. Thank you - and please <a href="https://github.com/dmartsapp/shint/discussions">tell us</a> about your package, so it can be listed here.</p>
+<h2 id="where-shint-is-packaged">Where shint is packaged<a class="anchor" href="#where-shint-is-packaged" aria-label="Link to this section">#</a></h2>
+<div class="tablewrap"><table><thead><tr><th>Where</th><th>Install</th><th>Kept by</th></tr></thead><tbody><tr><td>Homebrew (macOS, Linux)</td><td><code>brew install dmartsapp/tap/shint</code></td><td>the project: every release updates <a href="https://github.com/dmartsapp/homebrew-tap">dmartsapp/homebrew-tap</a></td></tr><tr><td>apt (Debian, Ubuntu), dnf (Fedora, RHEL, Rocky, Alma) and zypper (openSUSE)</td><td>the repository at <a href="https://pkg.dmarts.app">pkg.dmarts.app</a> - see <a href="https://shint.dmarts.app/docs/install.html">installation</a></td><td>the project: every release fills it</td></tr><tr><td>Docker</td><td><code>ghcr.io/dmartsapp/shint</code>, <code>docker.io/farhansabbir/shint</code></td><td>the project: every release</td></tr><tr><td>Go</td><td><code>go install github.com/dmartsapp/shint/v4@latest</code></td><td>the Go module proxy</td></tr><tr><td>winget (Windows)</td><td><code>winget install dmartsapp.shint</code>, once Microsoft accepts it</td><td>submitted by every release; the first <a href="https://github.com/microsoft/winget-pkgs/pull/504260">pull request</a> waits for Microsoft's review</td></tr><tr><td>Scoop (Windows)</td><td>-</td><td>planned (see the <a href="https://github.com/dmartsapp/shint/blob/main/ROADMAP.md">roadmap</a>)</td></tr></tbody></table></div>
+<p>How each of these gets a new release, and where the official FreeBSD, OpenBSD and NetBSD ports stand: <a href="distribution-channels.html">Distribution channels</a>.</p>
+<h2 id="what-a-release-gives-you">What a release gives you<a class="anchor" href="#what-a-release-gives-you" aria-label="Link to this section">#</a></h2>
+<p>Every release on the <a href="https://github.com/dmartsapp/shint/releases">releases page</a> has:</p>
+<ul><li><strong>one static binary per platform</strong>, <code>shint.&lt;os&gt;.&lt;arch&gt;</code> (<code>.exe</code> on Windows): Linux (amd64, arm64, 32-bit arm, ppc64le), macOS, Windows, FreeBSD, NetBSD, OpenBSD, DragonFly, Solaris, illumos, AIX and Android. Nothing else to install: no libraries, no config file, no data directory;</li><li><strong><code>.deb</code> and <code>.rpm</code> packages</strong> for Linux, with the bash, zsh and fish completions;</li><li><strong>a <code>.sha256</code> file</strong> for each binary and package, and from v4.6.0 one <code>SHA256SUMS</code> for every file;</li><li><strong>build attestations</strong> - signed statements that each file was built by the <code>dmartsapp/shint</code> release workflow from a named commit;</li><li><strong>software bills of materials</strong> (CycloneDX and SPDX) for every binary and image, attested the same way.</li></ul>
+<p>Use the release's own binaries if you can: they are the ones that are attested and scanned.</p>
+<h2 id="verify-what-you-package">Verify what you package<a class="anchor" href="#verify-what-you-package" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">gh</span> attestation verify shint.linux.amd64 <span class="tok-flag">--repo</span> dmartsapp/shint
+<span class="tok-cmd">sha256sum</span> <span class="tok-flag">-c</span> shint.linux.amd64.sha256</code></pre></div>
+<p>The attestation proves the file is genuine; the checksum only that it arrived intact. From v4.6.0, <code>--bundle shint.intoto.jsonl</code> (on the release page) checks against the release's own copy of the attestations - useful on a build machine that cannot reach GitHub's API. See <a href="https://shint.dmarts.app/docs/install.html#verify-your-download">Verify your download</a> and the <a href="https://shint.dmarts.app/docs/security.html#software-bill-of-materials">software bill of materials</a>.</p>
+<h2 id="building-from-source">Building from source<a class="anchor" href="#building-from-source" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">git</span> clone <span class="tok-flag">--branch</span> vX.Y.Z https://github.com/dmartsapp/shint.git
+<span class="tok-cmd">cd</span> shint
+<span class="tok-cmd">make</span> linux-amd64        <span class="tok-com"># or any other target, into ./bin; `make all-platforms` builds them all</span></code></pre></div>
+<p>You need the Go version in <code>go.mod</code> or newer. The release builds use <code>CGO_ENABLED=0</code> and <code>-trimpath</code>. Build from a release tag: the version <code>shint --version</code> prints comes from the source, and only a tagged commit carries the released one.</p>
+<h2 id="shell-completions">Shell completions<a class="anchor" href="#shell-completions" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> completion bash &gt; shint.bash
+<span class="tok-cmd">shint</span> completion zsh  &gt; _shint
+<span class="tok-cmd">shint</span> completion fish &gt; shint.fish</code></pre></div>
+<h2 id="release-schedule">Release schedule<a class="anchor" href="#release-schedule" aria-label="Link to this section">#</a></h2>
+<p>New features come out every three months, at the end of March, June, September and December; fixes and security fixes come out in patch releases as soon as they are ready. If you follow security fixes, watch the <a href="https://github.com/dmartsapp/shint/releases">releases</a> (Watch → Custom → Releases) and the <a href="https://github.com/dmartsapp/shint/blob/main/SECURITY.md">security policy</a>.</p>
+<h2 id="license-and-name">License and name<a class="anchor" href="#license-and-name" aria-label="Link to this section">#</a></h2>
+<p>shint is under the <a href="https://github.com/dmartsapp/shint/blob/main/LICENSE">MIT license</a>. The name and the logo are not covered by it; you may use them to refer to shint - in a package's name and description, for example. See <a href="logo-and-name.html">Logo and name</a>.</p>
+</article>
+<nav class="pager" aria-label="Pagination"><a class="prev" href="shint-in-ci-and-automation.html"><span>Previous</span>shint in CI and automation</a><a class="next" href="distribution-channels.html"><span>Next</span>Distribution channels</a></nav>
+<footer class="pagefoot"><a href="https://github.com/dmartsapp/shint/edit/main/docs/src/packaging-shint.md">Edit this page on GitHub</a><span>shint v4.6.0 &middot; MIT License</span></footer>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toctitle">On this page</p><ul><li class="toc2"><a href="#where-shint-is-packaged">Where shint is packaged</a></li><li class="toc2"><a href="#what-a-release-gives-you">What a release gives you</a></li><li class="toc2"><a href="#verify-what-you-package">Verify what you package</a></li><li class="toc2"><a href="#building-from-source">Building from source</a></li><li class="toc2"><a href="#shell-completions">Shell completions</a></li><li class="toc2"><a href="#release-schedule">Release schedule</a></li><li class="toc2"><a href="#license-and-name">License and name</a></li></ul></aside>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
