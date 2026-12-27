@@ -317,7 +317,6 @@ workflows:
 	  "python3 .github/scripts/test_verify_final.py" \
 	  "python3 .github/scripts/test_readme_row.py" \
 	  "bash .github/scripts/test-image-tags.sh" \
-	  "bash .github/scripts/test-write-ci-failure-issue.sh" \
 	  "bash .github/scripts/test-write-checksums.sh" \
 	  "bash .github/scripts/test-image-binaries.sh" \
 	  "python3 .github/scripts/test_homebrew_formula.py" \
@@ -334,6 +333,7 @@ workflows:
 	  "bash .github/scripts/test-assure-release.sh" \
 	  "bash .github/scripts/test-build-logs.sh" \
 	  "python3 .github/scripts/test_notify_slack.py" \
+	  "python3 .github/scripts/test_notify_gate.py" \
 	  "python3 .github/scripts/test_vulncheck_daily.py" \
 	  "python3 .github/scripts/test_readme_reconcile.py" \
 	  "bash .github/scripts/test-readme-release.sh" \

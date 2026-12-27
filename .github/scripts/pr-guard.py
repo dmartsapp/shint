@@ -7,7 +7,7 @@ release line takes? Nothing else in the run starts unless it is (#171).
     first `## vX.Y.Z - unreleased` heading in the line's CHANGELOG.md. So work for v4.7.0
     cannot be merged into release/v4.6, and work for a patch that is not open yet waits.
     Or Dependabot's own pull request (author dependabot[bot], branch dependabot/...).
-  * Not touching README.md: the README lives on main, and is edited there (#171).
+  * Not touching readme.md, however its case is written: the README lives on main, and is edited there (#171).
 
     python3 .github/scripts/pr-guard.py          in the workflow: BASE, HEAD, AUTHOR from
                                                  the event; the merge commit checked out
@@ -25,7 +25,7 @@ LINE = re.compile(r"^release/v(\d+)\.(\d+)$")
 DEV = re.compile(r"^dev/v(\d+)\.(\d+)\.(\d+)/([a-z0-9][a-z0-9._-]*)$")
 OPEN = re.compile(r"^## v(\d+)\.(\d+)\.(\d+) - unreleased\s*$", re.M)
 DEPENDABOT = "dependabot[bot]"
-MAIN_ONLY = {"README.md"}
+MAIN_ONLY = {"readme.md"}   # compared without regard to case
 
 
 def shown(text):
@@ -64,7 +64,7 @@ def problems(base, head, author, files, changelog):
         elif int(dev.group(3)) != version[2]:
             found.append("the branch is for v%d.%d.%s, but `%s`'s open version is v%d.%d.%d: rename the branch `dev/v%d.%d.%d/%s`" % (
                 x, y, dev.group(3), base, version[0], version[1], version[2], version[0], version[1], version[2], dev.group(4)))
-    for name in sorted(set(files) & MAIN_ONLY):
+    for name in sorted(f for f in set(files) if f.lower() in MAIN_ONLY):
         found.append("it changes %s, which is edited on main only, not in a release line: take it out of this pull request" % name)
     return found
 

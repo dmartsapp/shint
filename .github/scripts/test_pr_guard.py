@@ -80,6 +80,8 @@ class Files(unittest.TestCase):
     def test_the_readme_is_for_main(self):
         p = check("dev/v4.6.1/web", files=("README.md", "lib/x.go"))
         self.assertEqual(p, ["it changes README.md, which is edited on main only, not in a release line: take it out of this pull request"])
+        self.assertEqual(check("dev/v4.6.1/web", files=("readme.md",)),    # what the file is called here
+                         ["it changes readme.md, which is edited on main only, not in a release line: take it out of this pull request"])
         self.assertEqual(check("dev/v4.6.1/web", files=("docs/src/README.md", "releases/README.md")), [])
 
     def test_every_reason_is_given_at_once(self):

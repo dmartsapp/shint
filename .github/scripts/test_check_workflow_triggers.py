@@ -27,11 +27,11 @@ class Accepted(unittest.TestCase):
         self.assertEqual(problems("on:\n  workflow_call:\n"), [])
 
     def test_push_to_main_ignoring_dot_github(self):
-        block = "on:\n  push:\n    branches:\n      - main\n    paths-ignore:\n      - '.github/**'\n"
+        block = "on:\n  push:\n    branches:\n      - main\n    paths-ignore:\n      - '**.md'\n      - 'CNAME'\n"
         self.assertEqual(problems(block), [])
 
     def test_flow_lists_and_comments(self):
-        block = "on:  # what starts it\n  push:\n    branches: [main]\n    paths-ignore: ['.github/**']  # workflows only\n"
+        block = "on:  # what starts it\n  push:\n    branches: [main]\n    paths-ignore: ['**.md', 'CNAME']  # workflows only\n"
         self.assertEqual(problems(block), [])
 
 
@@ -54,7 +54,7 @@ class Refused(unittest.TestCase):
         self.assert_refused("on:\n  workflow_dispatch:\n", "`workflow_dispatch` is not allowed")
 
     def test_release_branches(self):
-        self.assert_refused("on:\n  push:\n    branches:\n      - 'release/**'\n      - main\n    paths-ignore: ['.github/**']\n", "must be exactly [main]")
+        self.assert_refused("on:\n  push:\n    branches:\n      - 'release/**'\n      - main\n    paths-ignore: ['**.md', 'CNAME']\n", "must be exactly [main]")
 
     def test_main_without_ignoring_dot_github(self):
         self.assert_refused("on:\n  push:\n    branches: [main]\n", "paths-ignore")

@@ -11,9 +11,8 @@ The rule (only main runs actions - and, below, the checks of a pull request into
   * The only events are `push` and `workflow_call`. No pull_request, schedule,
     workflow_dispatch, workflow_run, ... - nothing a branch or a person can
     start.
-  * A `push` trigger is `branches: [main]` together with `paths-ignore: ['.github/**']`,
-    so a merge that only touches .github (workflow changes) runs nothing - and nothing
-    else; the two tag triggers are the release's (below).
+  * A `push` trigger is `branches: [main]` together with `paths-ignore: ['**.md', 'CNAME']`,
+    so a change to the README or CNAME alone runs nothing - and nothing else; the two tag triggers are the release's (below).
   * A reusable workflow (`workflow_call`) has no other trigger, so it cannot be
     started directly.
 
@@ -71,7 +70,7 @@ import re
 import sys
 
 TAG_PATTERN = "v[0-9]+.[0-9]+.[0-9]+"
-IGNORED_PATH = ".github/**"
+IGNORED_PATHS = ["**.md", "CNAME"]
 SCHEDULED = {"vulncheck-daily.yaml"}
 SCHEDULED_WRITES = {"issues", "discussions"}
 SCHEDULED_SECRETS = {"GITHUB_TOKEN", "SLACK_WEBHOOK_URL"}
@@ -222,8 +221,8 @@ def problems_in(tree):
         if push["branches"] != ["main"]:
             found.append("`push: branches:` must be exactly [main], found %r" % (push["branches"],))
         ignore = push.get("paths-ignore")
-        if not isinstance(ignore, list) or IGNORED_PATH not in ignore:
-            found.append("a push-to-main workflow must have `paths-ignore: ['%s']`, so merges that only change workflows run nothing" % IGNORED_PATH)
+        if not isinstance(ignore, list) or sorted(ignore) != sorted(IGNORED_PATHS):
+            found.append("a push-to-main workflow must have `paths-ignore: %r`, so a change to the README or CNAME alone runs nothing" % IGNORED_PATHS)
     else:
         found.append("`push:` needs either `tags: ['%s']` or `branches: [main]`" % TAG_PATTERN)
     return found

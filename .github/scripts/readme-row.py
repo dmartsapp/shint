@@ -55,7 +55,7 @@ def main(env, gh=gh_cli):
         print("::warning title=README row::%r is not vX.Y.Z: main's README was left alone" % tag)
         return 0
     try:
-        got = json.loads(gh(["api", "repos/%s/contents/README.md?ref=main" % repo]))
+        got = json.loads(gh(["api", "repos/%s/contents/readme.md?ref=main" % repo]))
         text = base64.b64decode(got["content"]).decode("utf-8")
         changed, old, new = new_row(text, tag, day)
         if changed is None:
@@ -67,7 +67,7 @@ def main(env, gh=gh_cli):
             return 0
         body = json.dumps({"message": "README: the %s row - %s, released %s" % (tag.rsplit(".", 1)[0], tag, day),
                            "content": base64.b64encode(changed.encode("utf-8")).decode(), "sha": got["sha"], "branch": "main"})
-        gh(["api", "-X", "PUT", "repos/%s/contents/README.md" % repo, "--input", "-"], stdin=body)
+        gh(["api", "-X", "PUT", "repos/%s/contents/readme.md" % repo, "--input", "-"], stdin=body)
     except (RuntimeError, ValueError, KeyError) as err:
         print("::warning title=README row::main's README row for %s was not changed (%s): the release is out - edit "
               "the row by hand" % (tag, err))
