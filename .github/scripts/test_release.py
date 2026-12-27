@@ -336,8 +336,8 @@ class Release(Fixture):
         self.assertIn("Full changelog for v4.3.0", msg)
         self.assertIn("**`tls` is new.**", msg)
         self.assertNotRegex(msg, r"(?i)co-authored-by|generated with")
-        # release.py never makes vX.Y.Z: it pushes the rc tag, which starts the run, and the run (here
-        # the fake) makes the tag after the approvals - its message is release-tag.sh's (test-release-tag.sh)
+        # release.py pushes the rc tag, which starts the run, and here the fake makes vX.Y.Z as v4.6.0's
+        # run did. #171 moves that to release.py (the final tag starts final.yaml); this test follows it.
         self.assertEqual(self.origin_ref("refs/tags/v4.3.0-rc.1^{commit}"), head)
         self.assertEqual(self.git(self.work, "tag", "-l", "--format=%(contents:subject)", "v4.3.0-rc.1"), "v4.3.0-rc.1: a release candidate for v4.3.0")
         with open(self.state + ".log") as f:
