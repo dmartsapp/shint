@@ -131,7 +131,6 @@ Every tag this repository uses has one shape and one place, checked by `.github/
 | `vX.Y.Z-rc.N` | the stamped release commit of `release/vX.Y`: `main.go`'s `Version` is `X.Y.Z` and `CHANGELOG.md`'s newest section is `## vX.Y.Z - <date>` | `make release`; starts the rc run |
 | `vX.Y.Z` | the commit of its newest rc, `vX.Y.Z-rc.N` | `make release`, after asking; starts the final run |
 | `dev-vX.Y.Z-<label>` | a commit of a `dev/vX.Y.Z/<topic>` branch | by hand, to mark a point of work; starts nothing |
-| `docs-vX.Y.Z[-revN]` | a commit of `docs/vX.Y` | by hand; deploys the documentation |
 
 Any other tag is refused. A `v*` tag the Go module proxy has seen stays known to it even if deleted, so the hook says so when one is deleted. The rules have their own tests: `python3 .github/scripts/test_tag_rules.py`.
 
@@ -232,7 +231,7 @@ The whole of `make check` takes about three and a half minutes on a runner (roug
 
 `.github/workflows/pull-request.yaml`
 
-`on: pull_request: branches: ['release/v[0-9]+.[0-9]+']`: it runs when a pull request into a release line - `release/v4.6`, `release/v4.7` - is opened, and again for every push to it (a new push cancels the run of the one before). Nothing else starts it; a pull request into `main` runs nothing, because none goes there: `main` takes only the README and each release ([#171](https://github.com/dmartsapp/shint/issues/171)). Its result shows on the pull request, as checks, and nowhere else: it opens no issue, posts nothing and publishes nothing.
+`on: pull_request: branches: ['release/v[0-9]+.[0-9]+']`: it runs when a pull request into a release line - `release/v4.6`, `release/v4.7` - is opened, and again for every push to it (a new push cancels the run of the one before). Nothing else starts it; a pull request into `main` comes only from `site`, and it and the pull requests into `site` have the site's checks instead ([This documentation](tech-docs.md#lines-and-going-live)): `main` takes the README, each newest line's release and the site, and nothing else ([#171](https://github.com/dmartsapp/shint/issues/171)). Its result shows on the pull request, as checks, and nowhere else: it opens no issue, posts nothing and publishes nothing.
 
 | Job | What it does |
 |---|---|
