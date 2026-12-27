@@ -246,7 +246,7 @@ The whole of `make check` takes about three and a half minutes on a runner (roug
 
 **What a pull request can change.** For `pull_request`, GitHub runs the workflow files *of the pull request's own merge commit*: a pull request can change what its checks run, or add a workflow of its own. That is GitHub's design, and it is why the limits come from GitHub and not from this file: a pull request from a fork gets a **read-only token and no secrets** whatever its files say, and its runs wait for my approval (Settings > Actions > General > *Approval for running fork pull request workflows*, set to every outside contributor). A branch of this repository itself can only be pushed by someone with write access, who could push anything already. The trigger check keeps the file on `main` honest; reading the pull request's changes to `.github/` before approving its run is my part.
 
-**It does not replace a release's checks.** A green pull request is merged into a line that is checked again on release day, by `make attest` and the Release workflow.
+**It does not replace a release's checks.** A green pull request is merged into a line that is checked again on release day, by `make attest` and the rc run.
 
 ## Failure issues
 
