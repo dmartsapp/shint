@@ -1,26 +1,33 @@
 name: Pull request
 
-# Checks a pull request into main before it is merged: make check - the tests with the race
+# Checks a pull request into a release line, release/vX.Y, before it is merged (#171). First
+# the guard (.github/scripts/pr-guard.py): the line takes only `dev/vX.Y.Z/<topic>` for its
+# own open version, or Dependabot's pull request, and nothing that changes README.md (it is
+# edited on main). Then, only if the guard passed: make check - the tests with the race
 # detector, the black-box battery, lint with gosec, govulncheck, the documentation and
-# workflow checks - as the maintainer runs it; govulncheck again on its own, so its result is
-# a check of its own on the pull request; and the Go tests on macOS and Windows, which make
-# check (on Linux) cannot run.
+# workflow checks - as I run it; govulncheck again on its own, so its result is a check of
+# its own on the pull request; and the Go tests on Windows, which make check (on Linux)
+# cannot run. Not macOS: every release is made on a Mac, where make attest runs the whole
+# suite, and GitHub's macOS runners are often not there to run it at all. No pull request
+# goes into main: main takes the README and the release.
 #
 # The one exception to "only main runs actions" that someone outside the project can start,
 # and held to more for it by .github/scripts/check-workflow-triggers.py (part of make check):
-#   * `pull_request` into main, and nothing else - never pull_request_target, which would run
-#     with this repository's token and secrets;
+#   * `pull_request` into release/vX.Y, and nothing else - never pull_request_target, which
+#     would run with this repository's token and secrets;
 #   * `permissions:` read-only, at the top and in every job;
-#   * no secret, no environment.
+#   * no secret, no environment;
+#   * what the opener chose - the branch name, the title - reaches a step only as an
+#     environment variable, never written into a `run:` script.
 # GitHub gives a pull request from a fork a read-only token and no secrets whatever this file
-# says, and a first-time contributor's run waits for the maintainer's approval.
+# says, and a first-time contributor's run waits for my approval.
 #
 # It publishes nothing and writes nothing: a failure shows on the pull request, and only there.
 
 on:
   pull_request:
     branches:
-      - main
+      - 'release/v[0-9]+.[0-9]+'
 
 permissions:
   contents: read
@@ -31,8 +38,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Is this a pull request the line takes? Nothing below runs unless it is.
+  guard:
+    name: Branch and files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # The merge commit GitHub made: its first parent is the line, so HEAD^1..HEAD is
+      # what the pull request changes and HEAD^1's CHANGELOG.md is the line's own.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Is it for this line?
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: python3 .github/scripts/pr-guard.py
+
   check:
     name: make check
+    needs: guard
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -70,6 +100,12 @@ jobs:
           bash .github/scripts/install-tools.sh "$RUNNER_TEMP/tools" hadolint
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
+      # shint offers ping only to a process that can open an ICMP socket (#151), and
+      # the runner's user cannot until its group is in net.ipv4.ping_group_range - as
+      # on most Linux desktops. Without it ping answers "needs root" and its tests fail.
+      - name: Let this user ping
+        run: sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
+
       - name: make check
         run: make check
 
@@ -77,6 +113,7 @@ jobs:
   # actions/setup-go, and two cache restores into the same paths collide (#75).
   vulncheck:
     name: govulncheck
+    needs: guard
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -91,6 +128,7 @@ jobs:
 
   test:
     name: go test (${{ matrix.os }})
+    needs: guard
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     permissions:
@@ -98,7 +136,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [windows-latest]
     defaults:
       run:
         shell: bash

@@ -6,7 +6,7 @@
 With no arguments it checks every file in .github/workflows/. Exit status 0
 means every workflow follows the rule; 1 lists what does not.
 
-The rule (only main runs actions - and, below, the checks of a pull request into it):
+The rule (only main runs actions - and, below, the checks of a pull request into a release line):
 
   * The only events are `push` and `workflow_call`. No pull_request, schedule,
     workflow_dispatch, workflow_run, ... - nothing a branch or a person can
@@ -44,10 +44,15 @@ and because it can be started at all, the file itself is held to more:
   * no secret but GITHUB_TOKEN and SLACK_WEBHOOK_URL.
 
 The last exception: the checks of a pull request (PULL_REQUEST, pull-request.yaml) run on
-`pull_request` into main - the one workflow someone outside the project can start, so it can
-read and nothing more:
-  * `pull_request:` with `branches: [main]` and no other key, and no other event - never
-    pull_request_target, which runs with this repository's token and secrets;
+`pull_request` into a release line, release/vX.Y (#171) - the one workflow someone outside the
+project can start, so it can read and nothing more:
+  * `pull_request:` with `branches: ['release/v[0-9]+.[0-9]+']` (PR_BRANCHES) and no other key,
+    and no other event - never pull_request_target, which runs with this repository's token
+    and secrets;
+  * a job `guard` (pr-guard.py: the branch names and the files), which every other job waits
+    for, so nothing runs for a pull request the line does not take;
+  * what the opener chose - `github.head_ref`, `github.event.pull_request.*` - only as the
+    whole value of an environment variable (`NAME: ${{ ... }}`), never inside a script;
   * a top-level `permissions:` block, every value `read` or `none`, and no `write` (nor
     `write-all`) anywhere in the file, so no job can ask for more;
   * no secret at all, and no `environment:`.
@@ -70,6 +75,9 @@ SCHEDULED = {"vulncheck-daily.yaml"}
 SCHEDULED_WRITES = {"issues", "discussions"}
 SCHEDULED_SECRETS = {"GITHUB_TOKEN", "SLACK_WEBHOOK_URL"}
 PULL_REQUEST = {"pull-request.yaml"}
+PR_BRANCHES = "release/v[0-9]+.[0-9]+"
+OPENER_CHOSE = re.compile(r"github\.head_ref|github\.event\.pull_request\.(?!number\b)")
+ENV_VALUE = re.compile(r"^\s+[A-Z][A-Z0-9_]*:\s*\$\{\{[^}]*\}\}\s*$")
 RELEASE = {"release.yaml"}
 RC_TAG_PATTERN = "v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+"
 RC_GATE_JOB, RC_GATE_ENVIRONMENT = "rc-gate", "rc"
@@ -269,8 +277,22 @@ def scheduled_problems(tree, source):
 def pull_request_problems(tree, source):
     """The pull request exception's own rules, for a file in PULL_REQUEST."""
     found = []
-    if set(tree) != {"pull_request"} or tree.get("pull_request") != {"branches": ["main"]}:
-        found.append("the pull request checks may only have `pull_request:` with `branches: [main]`, found: %r" % (tree,))
+    if set(tree) != {"pull_request"} or tree.get("pull_request") != {"branches": [PR_BRANCHES]}:
+        found.append("the pull request checks may only have `pull_request:` with `branches: ['%s']`, found: %r" % (PR_BRANCHES, tree))
+    try:
+        jobs = jobs_of(source)
+    except ValueError as err:
+        jobs, found = {}, found + [str(err)]
+    if "guard" not in jobs:
+        found.append("the pull request checks need a job `guard` (pr-guard.py) that every other job waits for")
+    else:
+        for name in sorted(jobs):
+            if name != "guard" and not waits_for(name, "guard", jobs):
+                found.append("job `%s` does not wait for `guard`: it would run for a pull request the line does not take" % name)
+    for raw in source.splitlines():
+        line = strip_comment(raw)
+        if OPENER_CHOSE.search(line) and not ENV_VALUE.match(line):
+            found.append("`%s` - what the opener chose may only be the whole value of an environment variable" % line.strip())
     try:
         perms = top_level_mapping(source, "permissions")
     except ValueError as err:

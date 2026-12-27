@@ -307,6 +307,7 @@ workflows:
 	python3 .github/scripts/parallel.py -- \
 	  "python3 .github/scripts/test_check_workflow_triggers.py" \
 	  "python3 .github/scripts/check-workflow-triggers.py" \
+	  "python3 .github/scripts/test_pr_guard.py" \
 	  "python3 .github/scripts/test_check_pins.py" \
 	  "python3 .github/scripts/check-pins.py" \
 	  "bash .github/scripts/test-verify-release.sh" \
