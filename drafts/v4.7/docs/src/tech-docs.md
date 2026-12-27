@@ -24,6 +24,8 @@ Since v4.6.1 ([#171](https://github.com/dmartsapp/shint/issues/171)) this tree i
 
 The generator turns each `docs/src/<name>.md` into `docs/<name>.html`, wraps it in the shared layout (top bar, sidebar, "On this page" list, previous/next links), and renders the app's `CHANGELOG.md` as the [Changelog](changelog.md) page - so the changelog has exactly one source of truth.
 
+In the sidebar, `Reference`, `Technical` and `Project` fold: the group of the page being read is open, and the browser remembers the others a reader opens. The page takes at most 80% of the window's width; on a small screen it takes all of it, and the sidebar moves behind the menu button.
+
 ## Changing a page
 
 On a branch of `docs`, by pull request:
@@ -66,7 +68,7 @@ nav: telnet
 | `title` | The page heading and browser title. |
 | `lead` | The larger introductory sentence under the title. |
 | `description` | The `<meta name="description">`. |
-| `section` | Sidebar group: `Get started`, `Commands`, `Guides`, `Reference` or `Technical`. |
+| `section` | Sidebar group: `Get started`, `Commands`, `Guides`, `Reference`, `Technical` or `Project`. |
 | `order` | Position within the group. |
 | `nav` | The sidebar label, if different from `title`. |
 

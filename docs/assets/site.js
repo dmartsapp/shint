@@ -1,4 +1,4 @@
-/* shint docs: copy buttons, theme toggle, mobile-nav close, "on this page" highlight.
+/* shint docs: copy buttons, theme toggle, mobile-nav close, the panel's open groups, "on this page" highlight.
    Everything here is progressive enhancement - the pages read fine without it. */
 (function () {
   "use strict";
@@ -56,6 +56,28 @@
   document.querySelectorAll(".sidebar a").forEach(function (a) {
     a.addEventListener("click", function () { if (toggle) toggle.checked = false; });
   });
+
+  // The left panel's folding groups: keep the ones the reader opened from page to page.
+  // The group of the page being read is open already (build.py).
+  var groups = document.querySelectorAll(".navtree");
+  var opened = [];
+  try { opened = (localStorage.getItem("shint-nav") || "").split(","); } catch (e) {}
+  groups.forEach(function (g) {
+    if (opened.indexOf(g.dataset.group) >= 0) g.open = true;
+    g.querySelector("summary").addEventListener("click", function () {
+      setTimeout(function () { // after the click has opened or closed it
+        var now = [];
+        groups.forEach(function (o) { if (o.open) now.push(o.dataset.group); });
+        try { localStorage.setItem("shint-nav", now.join(",")); } catch (e) {}
+      }, 0);
+    });
+  });
+  // A long panel starts where the page being read is.
+  var active = document.querySelector(".sidebar a.active");
+  if (active) {
+    var panel = active.closest(".sidebar");
+    if (active.offsetTop > panel.clientHeight - 60) panel.scrollTop = active.offsetTop - panel.clientHeight / 2;
+  }
 
   // Highlight the current section in "On this page".
   var links = document.querySelectorAll(".toc a");
