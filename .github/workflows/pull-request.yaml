@@ -153,3 +153,24 @@ jobs:
 
       - name: go test
         run: go test ./...
+
+  # The last word on a pull request is mine: once every check above passed, this waits for
+  # my approval in the environment "pull-request" (required reviewer: me; no secrets, no
+  # branch rule), and the release line's ruleset requires it - nothing is merged into a
+  # line that I have not approved, as GitHub does not let me approve my own pull request.
+  # A new push cancels the wait, with the run.
+  approve:
+    name: Approve
+    needs: [guard, check, vulncheck, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: pull-request
+    permissions:
+      contents: read
+    steps:
+      - name: Approved
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "Approved - pull request #$NUMBER may be merged." >> "$GITHUB_STEP_SUMMARY"
