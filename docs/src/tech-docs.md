@@ -106,7 +106,7 @@ Since v4.6.1 all of shint's documentation is on one branch, **`docs`**: every su
 |---|---|---|
 | `docs/` | the newest released line's pages: the sources in `docs/src/`, the built pages beside them | `/docs/` |
 | `docs/v4.6/` | the line before, once a newer line is released | `/docs/v4.6/` |
-| `drafts/v4.7/` | a line that is not released yet | nowhere, until its release |
+| `drafts/v4.7/` | a line that is not released yet | `/drafts/v4.7/docs/`, marked: a Draft banner on every page, `noindex`, linked from nowhere |
 | `docs/src/`, section Project | the project's own pages - until December 2026 the GitHub wiki: decisions, supported versions, known issues, the project's history | [`/docs/project.html`](project.md) and the pages it lists |
 | `docs/book/` | *Git, according to shint*, the PDF and its licence | `/docs/book/` |
 | `ROADMAP.md`, `LIMITATIONS.md` | the roadmap and the limitations | on GitHub, beside the README |
@@ -122,7 +122,7 @@ Changes reach the site by two pull requests, each checked and approved, as a pul
 
 The docs' checks - `python3 .github/scripts/docs-site.py check`, the same on my machine as in the pull request - build every line against its newest release - the app checked out at its tag, since the pages need its changelog, its version, its downloads and its profiles - and compare the result with what is committed; check every link and anchor; and check that every command and flag in that release's `--help` is documented. A pull request into `docs` may change only documentation, and one into `main` comes only from `docs`.
 
-**Only released pages go live.** A line's pages describe what its newest release does: a page about something not released yet waits in `drafts/`, or on its pull request, until the release is out, and the pull request into `main` is mine to time. `make release` reminds me to publish the docs once a release is out ([Step 6](tech-release.md#step-6-afterwards)).
+**Only released pages are the documentation.** A line's pages describe what its newest release does: a page about something not released yet waits in `drafts/`, or on its pull request, until the release is out, and the pull request into `main` is mine to time. GitHub Pages serves `main`'s whole tree, so `drafts/` is on the site too - deliberately, as a preview: `docs-site.py` builds every draft page with a banner ("Draft: shint 4.7 is not released yet", a link to the released pages) and `noindex`, so search engines leave it out, and no released page links to it. `make release` reminds me to publish the docs once a release is out ([Step 6](tech-release.md#step-6-afterwards)).
 
 ## Publishing the docs, step by step
 
@@ -204,7 +204,7 @@ The same three checks run, on `main` with the documentation merged in; the guard
 curl -sI https://shint.dmarts.app/docs/telnet.html | head -1     # HTTP/2 200
 ```
 
-**When to publish.** Pages that describe released behaviour can go any time. A page about something not released yet - a new flag, a new step of the release - waits in `drafts/`, or stays in `docs` unpublished, until its release is out; `make release` reminds me at the end of a release. The pull request into `main` is mine to time.
+**When to publish.** Pages that describe released behaviour can go any time. A page about something not released yet - a new flag, a new step of the release - waits in `drafts/` (on the site only as a marked draft), or stays in `docs` unpublished, until its release is out; `make release` reminds me at the end of a release. The pull request into `main` is mine to time.
 
 ### 6. When something goes wrong
 

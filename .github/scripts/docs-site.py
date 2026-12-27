@@ -106,10 +106,13 @@ def build(folder, ref, write):
         own = {p.name for p in (src.glob("*.html"))} | {"%s.html" % p.stem for p in (src / "src").glob("*.md")} | {"changelog.html"}
         if folder != "docs":
             own -= {"%s.html" % p.stem for p in project_pages()}
+        draft = re.match(r"^drafts/v(\d+\.\d+)/docs$", folder)
         for name in sorted(own):
             built, committed = tree / "docs" / name, src / name
             if not built.exists():
                 continue
+            if draft:
+                built.write_text(mark_draft(built.read_text(), draft.group(1)))
             if write:
                 shutil.copy2(built, committed)
             elif not committed.exists() or committed.read_bytes() != built.read_bytes():
@@ -128,6 +131,22 @@ def build(folder, ref, write):
             if r.returncode or not ran:
                 problems.append("%s: %s failed:\n%s" % (folder, " ".join(cmd[-2:] if cmd[0] == "go" else cmd[1:]), (r.stdout + r.stderr).strip()[-1500:] or "no test ran"))
     return problems
+
+
+def mark_draft(html, line):
+    """A page of a line not released yet, as the site serves it: noindex, and a banner
+    that says so and points to the released pages. main serves the whole tree, drafts/
+    too, so this is what keeps a draft from passing for the documentation."""
+    if 'name="robots"' not in html:
+        html = html.replace("</head>", '<meta name="robots" content="noindex">\n</head>', 1)
+    banner = ('<div class="draft-banner" role="note" style="background:#fff4d6;color:#3d2e00;'
+              'border-bottom:1px solid #e0c56e;padding:.6em 1em;text-align:center">'
+              '<strong>Draft:</strong> shint %s is not released yet, and these pages may still change. '
+              'The documentation of the released shint is at <a href="/docs/" style="color:inherit">'
+              'shint.dmarts.app/docs</a>.</div>' % line)
+    if "draft-banner" not in html:
+        html = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + banner, html, count=1)
+    return html
 
 
 def guard(base, head, changed):

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tests of docs-site.py's guard: which pull requests may go into docs and main."""
+"""Tests of docs-site.py: the guard (which pull requests may go into docs and main) and the
+draft marking (a page of a line not released yet, as the site serves it)."""
 import importlib.util
 import unittest
 from pathlib import Path
@@ -37,6 +38,23 @@ class Guard(unittest.TestCase):
 
     def test_its_own_tooling_may_change(self):
         self.assertEqual(ds.guard("docs", "dev/docs/x", [".github/scripts/docs-site.py", ".github/scripts/test_docs_site.py"]), [])
+
+
+PAGE = '<!DOCTYPE html>\n<html>\n<head>\n<title>x</title>\n</head>\n<body class="page">\n<main>hi</main>\n</body>\n</html>\n'
+
+
+class Draft(unittest.TestCase):
+    def test_a_draft_page_is_noindex_and_says_so(self):
+        out = ds.mark_draft(PAGE, "4.7")
+        self.assertIn('<meta name="robots" content="noindex">\n</head>', out)
+        self.assertIn('<body class="page">\n<div class="draft-banner"', out)
+        self.assertIn("shint 4.7 is not released yet", out)
+        self.assertIn('href="/docs/"', out)
+
+    def test_marking_twice_changes_nothing(self):
+        once = ds.mark_draft(PAGE, "4.7")
+        self.assertEqual(ds.mark_draft(once, "4.7"), once)
+        self.assertEqual(once.count("draft-banner"), 1)
 
 
 if __name__ == "__main__":
