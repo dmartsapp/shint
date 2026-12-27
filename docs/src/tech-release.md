@@ -9,7 +9,7 @@ nav: Releases and tagging
 
 ## Philosophy
 
-A release is one specific thing: a `vX.Y.Z` tag. An ordinary merge into a release line is not a release by itself - see [Getting work into a line](tech-ci.md#getting-work-into-a-line-a-practical-checklist) for that everyday case; everything below is about the tag. **To make a release, follow [Making a release](#making-a-release)**: one command on its line, step by step.
+For the whole road - develop, release, publish the docs - on one page, see [The whole process](tech-process.md). A release is one specific thing: a `vX.Y.Z` tag. An ordinary merge into a release line is not a release by itself - see [Getting work into a line](tech-ci.md#getting-work-into-a-line-a-practical-checklist) for that everyday case; everything below is about the tag. **To make a release, follow [Making a release](#making-a-release)**: one command on its line, step by step.
 
 **A tag is a release, and a release is forever.** The tag `vX.Y.Z` exists only for a release that went out: a release candidate's tag, `vX.Y.Z-rc.N`, starts the rc run, which builds everything ([CI/CD workflows](tech-ci.md)); `vX.Y.Z` is made on the rc's commit only once that rc is a pre-release, and it starts the final run, which publishes the binaries, the packages and the container images under that version. People download those files and pull those images, so a published tag is treated as **immutable**. It is never moved, deleted or re-pushed. If something is wrong, the answer is a new, higher version.
 
