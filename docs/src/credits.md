@@ -1,3 +1,12 @@
+---
+title: Credits
+lead: shint stands on other people's work: the language and libraries it is built with, the tools that check and ship it, the artwork in its docs, and the command-line tools whose ideas it borrows.
+description: shint stands on other people's work: the language and libraries it is built with, the tools that check and ship it, the artwork in its docs, and the command-line tools whose ideas it borrows.
+section: Project
+order: 12
+nav: Credits
+---
+
 **First, thanks to The Almighty Allah (YHWH), The God of Abraham, Noah, Moses, Jesus and Mohammad, for all praises are to Him alone.**
 
 *The same text is in the repository as [CREDITS.md](https://github.com/dmartsapp/shint/blob/main/CREDITS.md).*
@@ -14,7 +23,7 @@ shint stands on other people's work: the language and libraries it is built with
 - **Shipla, Samia, Ashfaq, Kamrul, Saif Zahur, Alamgir Shahjahan, Arif Rahim and Asfara** - my friends, who were there in shint's first days. Some of you were the spark, some of you nodded patiently while I explained why a port can be "open|filtered", and all of you heard "sorry, can't make it tonight, one more bug" far more often than any friend should. You kept inviting me anyway. I cherish every one of you - and the next hangout is on me, no excuses.
 - **[@littfed](https://github.com/littfed)** - `shint dns` answers from the hosts file and `localhost` before asking a DNS server ([#64](https://github.com/dmartsapp/shint/issues/64), [PR #66](https://github.com/dmartsapp/shint/pull/66)), in v4.2.2.
 - **ChatGPT, Claude and Gemini**, whose outside security reviews found the escaping, credential, redirect and body-size problems fixed in v4.3.0, v4.4.0 and v4.6.0 ([#98](https://github.com/dmartsapp/shint/issues/98), [#99](https://github.com/dmartsapp/shint/issues/99), [#100](https://github.com/dmartsapp/shint/issues/100), [#101](https://github.com/dmartsapp/shint/issues/101), [#102](https://github.com/dmartsapp/shint/issues/102), [#103](https://github.com/dmartsapp/shint/issues/103)).
-- **Everyone who runs a platform test** and sends the result - see [Help wanted](Help-wanted).
+- **Everyone who runs a platform test** and sends the result - see [Help wanted](help-wanted.md).
 
 ## Built with
 

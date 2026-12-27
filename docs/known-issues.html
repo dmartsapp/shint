@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known issues · shint</title>
+<meta name="description" content="Bugs in the current release that are confirmed and not yet fixed, with a way around each until the fix ships.">
+<meta name="google-site-verification" content="f8HZndbzPlmiY4bsjViQCpBxHRTPAp1wtew-RUsIJws" />
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Known issues · shint">
+<meta property="og:description" content="Bugs in the current release that are confirmed and not yet fixed, with a way around each until the fix ships.">
+<meta property="og:image" content="https://shint.dmarts.app/docs/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("shint-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="burger" aria-hidden="true"><span></span><span></span><span></span></label>
+  <a class="brand" href="index.html"><img src="assets/favicon.svg" width="26" height="26" alt=""><span class="brandname">shint</span></a>
+  <span class="version">v4.6.0</span>
+  <nav class="toplinks" aria-label="Site">
+    <a href="install.html">Install</a>
+    <a href="usage.html">Docs</a>
+    <a href="tech-architecture.html">Technical</a>
+    <a href="https://github.com/dmartsapp/shint/releases/latest">Releases</a>
+    <a href="project.html">Project</a>
+    <a href="https://github.com/dmartsapp/shint">GitHub</a>
+    <button type="button" class="themebtn" id="themebtn" aria-label="Toggle color theme" title="Toggle color theme">&#9680;</button>
+  </nav>
+</header>
+<div class="layout">
+<nav class="sidebar" aria-label="Documentation"><div class="navgroup"><p class="navtitle">Get started</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="usage.html">Using shint</a></li></ul></div><div class="navgroup"><p class="navtitle">Commands</p><ul><li><a href="telnet.html">telnet</a></li><li><a href="ping.html">ping</a></li><li><a href="web.html">web</a></li><li><a href="tls.html">tls</a></li><li><a href="nmap.html">nmap</a></li><li><a href="udp.html">udp</a></li><li><a href="ntp.html">ntp</a></li><li><a href="wol.html">wol</a></li><li><a href="rdns.html">rdns</a></li><li><a href="dns.html">dns</a></li><li><a href="cidr.html">cidr</a></li><li><a href="ip.html">ip</a></li><li><a href="ss.html">ss</a></li><li><a href="listen.html">listen</a></li><li><a href="disk.html">disk</a></li><li><a href="speed.html">speed</a></li></ul></div><div class="navgroup"><p class="navtitle">Guides</p><ul><li><a href="cookbook.html">Cookbook</a></li><li><a href="troubleshooting.html">Troubleshooting &amp; FAQ</a></li><li><a href="git-book.html">Learn Git (free book)</a></li></ul></div><div class="navgroup"><p class="navtitle">Reference</p><ul><li><a href="output.html">Output formats</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="security.html">Security</a></li></ul></div><div class="navgroup"><p class="navtitle">Technical</p><ul><li><a href="tech-architecture.html">Architecture</a></li><li><a href="tech-source.html">Source reference</a></li><li><a href="tech-cli.html">Command-line design</a></li><li><a href="tech-design.html">Design notes</a></li><li><a href="tech-ci.html">CI/CD workflows</a></li><li><a href="tech-release.html">Releases and tagging</a></li><li><a href="tech-testing.html">Testing</a></li><li><a href="tech-performance.html">Performance</a></li><li><a href="tech-docs.html">This documentation</a></li><li><a href="tech-coverage.html">Coverage</a></li></ul></div><div class="navgroup"><p class="navtitle">Project</p><ul><li><a href="project.html">About the project</a></li><li><a href="known-issues.html" class="active" aria-current="page">Known issues</a></li><li><a href="shint-in-ci-and-automation.html">In CI and automation</a></li><li><a href="packaging-shint.html">Packaging shint</a></li><li><a href="distribution-channels.html">Distribution channels</a></li><li><a href="logo-and-name.html">Logo and name</a></li><li><a href="colour-palette.html">Colour palette</a></li><li><a href="supported-versions.html">Supported versions</a></li><li><a href="decisions.html">Decisions</a></li><li><a href="module-history.html">Module history</a></li><li><a href="help-wanted.html">Help wanted</a></li><li><a href="credits.html">Credits</a></li></ul></div></nav>
+<main class="content" id="content">
+<article>
+<p class="eyebrow">Project</p>
+<h1>Known issues</h1>
+<p class="lead">Bugs in the current release that are confirmed and not yet fixed, with a way around each until the fix ships.</p>
+<p>Bugs in the current release that are confirmed and not yet fixed, with a way around each until the fix ships. Fixes come out in patch releases as soon as they are ready; each entry links to its issue and is removed when the fix is released. Permanent limits - what shint does not do by design - are in <a href="https://shint.dmarts.app/docs/limitations.html">Limitations</a>, not here.</p>
+<p>Found something that is not listed? Check the <a href="https://github.com/dmartsapp/shint/issues">open issues</a>, then <a href="https://github.com/dmartsapp/shint/issues/new">open one</a>. A security problem goes to the <a href="https://github.com/dmartsapp/shint/blob/main/SECURITY.md">security policy</a> instead.</p>
+<p><em>Last checked: Dec 24, 2026 - v4.6.0, the current release.</em></p>
+<h2 id="web-bytes-sent-can-read-0-on-a-busy-machine-159-https-github-com-dmartsapp-shint-issues-159"><code>web</code>: bytes sent can read 0 on a busy machine (<a href="https://github.com/dmartsapp/shint/issues/159">#159</a>)<a class="anchor" href="#web-bytes-sent-can-read-0-on-a-busy-machine-159-https-github-com-dmartsapp-shint-issues-159" aria-label="Link to this section">#</a></h2>
+<p><strong>What you see.</strong> Now and then <code>shint web</code> reports <code>0</code> bytes sent (or fewer than were sent) for a request that did go out - in the text output, in <code>--json</code> and in <code>--timing</code>. It is rare, and more likely on a loaded machine. The response, the status, the bytes received and the exit code are right; only the sent count is wrong.</p>
+<p><strong>Why.</strong> go-net's web module counted a request's bytes after the write returned, and the server's answer could arrive before that count (<a href="https://github.com/dmartsapp/go-net/issues/17">go-net#17</a>). It is fixed in go-net web v0.3.2; v4.6.0 was built with v0.3.1.</p>
+<p><strong>Until it is fixed</strong> (in v4.7.0, or a v4.6.x patch if one comes first):</p>
+<ul><li>If the bytes sent matter, run the same check again: a second run counts them right.</li></ul>
+</article>
+<nav class="pager" aria-label="Pagination"><a class="prev" href="project.html"><span>Previous</span>The shint project</a><a class="next" href="shint-in-ci-and-automation.html"><span>Next</span>shint in CI and automation</a></nav>
+<footer class="pagefoot"><a href="https://github.com/dmartsapp/shint/edit/main/docs/src/known-issues.md">Edit this page on GitHub</a><span>shint v4.6.0 &middot; MIT License</span></footer>
+</main>
+
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

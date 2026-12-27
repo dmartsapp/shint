@@ -1,3 +1,12 @@
+---
+title: shint in CI and automation
+lead: shint is made for scripts: every command exits 0 when its check passed, 1 when it failed and 2 when it was used wrongly, and takes --json for a machine-readable result.
+description: shint is made for scripts: every command exits 0 when its check passed, 1 when it failed and 2 when it was used wrongly, and takes --json for a machine-readable result.
+section: Project
+order: 2
+nav: In CI and automation
+---
+
 shint is made for scripts: every command exits `0` when its check passed, `1` when it failed and `2` when it was used wrongly, and takes `--json` for a machine-readable result. A failing check fails the step it runs in - no parsing needed. The examples below use the latest release; **pin a version** (a release tag, or an image tag such as `4.5.2`) in anything you depend on.
 
 What each command checks, and its flags, is in the [documentation](https://shint.dmarts.app/docs/usage.html). This page is about wiring shint into other tools, which change on their own schedule.
@@ -72,7 +81,6 @@ The same image is on Docker Hub as `farhansabbir/shint`. See [Docker](https://sh
 ## cron: a daily certificate check
 
 ```bash
-# 07:00 every day; prints - so cron mails - only when the check fails
 0 7 * * * /usr/local/bin/shint tls www.example.com --fail-days 21 > /tmp/shint-tls.log 2>&1 || cat /tmp/shint-tls.log
 ```
 
