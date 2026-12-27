@@ -39,7 +39,10 @@ def main():
     if not m:
         print("docs-flags: CHANGELOG.md has no version", file=sys.stderr)
         return 1
-    r = git("fetch", "-q", "--depth=1", "--no-tags", "origin", "+refs/heads/docs:" + REF)
+    # One commit is enough on a runner, whose clone is shallow already; in a whole clone,
+    # --depth would cut the history of docs off there.
+    shallow = git("rev-parse", "--is-shallow-repository").stdout.strip() == b"true"
+    r = git("fetch", "-q", *(["--depth=1"] if shallow else []), "--no-tags", "origin", "+refs/heads/docs:" + REF)
     if git("rev-parse", "-q", "--verify", REF).returncode != 0:
         print("docs-flags: the branch docs is not here and could not be fetched: %s" % r.stderr.decode().strip()[-200:], file=sys.stderr)
         return 1
