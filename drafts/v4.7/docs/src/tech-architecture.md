@@ -21,9 +21,11 @@ The design follows from a few goals, and most decisions in the code can be trace
 
 ```plain
 shint/
-├── main.go                 command line: cobra commands, flags, validation, exit status
-├── main_ss.go              the ss command, built for every platform but AIX
-├── main_test.go            end-to-end tests: real exit statuses via the test binary
+├── main.go                 Version, handed to cmd.Execute: the module's only root Go file
+├── cmd/                    command line: cobra commands, flags, validation, exit status
+│   ├── root.go             the commands, the shared flags, the exit status
+│   ├── ss.go               the ss command, built for every platform but AIX
+│   └── root_test.go        end-to-end tests: real exit statuses via the test binary
 ├── lib/
 │   ├── lib.go              shared helpers: DNS, dialing, validation, statistics
 │   ├── source.go           --interface: the address the checks send from
@@ -62,7 +64,7 @@ The full, file-by-file description is in the [Source reference](tech-source.md).
 <svg viewBox="0 0 660 372" role="img" aria-label="shint architecture: command line, handlers, shared library, Go standard library">
   <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
   <rect class="box accent" x="110" y="14" width="440" height="62" rx="10"/>
-  <text class="h" x="330" y="41" text-anchor="middle">main.go - the command line</text>
+  <text class="h" x="330" y="41" text-anchor="middle">cmd - the command line</text>
   <text class="sub" x="330" y="61" text-anchor="middle">cobra commands · flags · validation · exit status</text>
   <path class="arrow" d="M330 76V108"/>
   <rect class="box" x="110" y="108" width="300" height="70" rx="10"/>
@@ -85,17 +87,17 @@ The full, file-by-file description is in the [Source reference](tech-source.md).
 </div>
 :::
 
-- **`main.go`** owns everything about *invoking* shint: it defines the commands and flags, validates arguments, and turns a handler's result into the process exit status. It contains no networking.
+- **`cmd`** owns everything about *invoking* shint: it defines the commands and flags, validates arguments, and turns a handler's result into the process exit status. It contains no networking.
 - **`lib/handlers`** owns everything about *running* a check: the concurrency, the timing, the choice between text and JSON output, and the decision of whether every check passed. Each handler takes plain values (not cobra types), which is what makes it directly testable.
 - **`lib`** holds the pieces shared by more than one handler: name resolution, the single-port dial, argument validators, the statistics helpers, and the output types and log formatting that keep every command consistent.
 
-The dependency direction is strictly downward: `main` → `handlers` → `lib`.
+The dependency direction is strictly downward: `main` → `cmd` → `handlers` → `lib`. The root's `main.go` only holds `Version` and calls `cmd.Execute`.
 
 ## Life of a command
 
 Following `shint telnet example.com 443 --count 2`:
 
-1. `main()` adds the commands to the root command and calls `Execute`. cobra parses the arguments into the package-level flag variables and calls `telnetCmd.Run`.
+1. `main()` hands `Version` to `cmd.Execute`, which adds the commands to the root command and runs cobra. cobra parses the arguments into the package-level flag variables and calls `telnetCmd.Run`.
 2. `Run` validates the port and the numeric flags. A bad value calls `usage(...)`, which prints to stderr and records exit status `2`; nothing else runs.
 3. `Run` calls `telnet.Run` (`lib/handlers/telnet`), which resolves the name with `lib.ResolveName` (both A and AAAA records), bounded by `--timeout`.
 4. For each iteration and each address it waits `--delay`, then starts a goroutine that calls `lib.IsPortUp` - a `net.Dialer` with the per-attempt timeout - and records the result under a mutex.
@@ -153,13 +155,13 @@ Cancellation is by `context`. `nmap`, `telnet`, `web`, `tls`, `udp`, `ntp`, `rdn
 | Dual-stack | `lib.NetworkType = "ip"` makes every lookup return A and AAAA records; handlers test each address separately. |
 | Byte counting | `lib/handlers/internal/wire`, shared by `web` and `listen http`. |
 | Timing short intervals | `lib/clock`: Go's clock on Windows moves only every 0.5 to 15.6 ms, so lookups, handshakes and disk I/Os are timed with the performance counter there (go-net's modules do the same inside). |
-| Exit status | `exitCode`, `usage()` and `finish()` in `main.go`; handlers only report success or failure. |
+| Exit status | `exitCode`, `usage()` and `finish()` in `cmd/root.go`; handlers only report success or failure. |
 
 ## Where to change what
 
 | To change... | Look in |
 |---|---|
-| A flag, a default, a help text | `main.go` |
+| A flag, a default, a help text | `cmd/root.go` (`disk`, `speed`, `ss`: their own files in `cmd/`) |
 | What a command does | its package in `lib/handlers/<command>/` |
 | A log line's wording | the handler that prints it (and its test) |
 | A JSON field | `lib/output.go` (and update [Output formats](output.md)) |

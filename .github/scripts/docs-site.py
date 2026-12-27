@@ -118,11 +118,15 @@ def build(folder, ref, write):
             if not (tree / "docs" / name).exists() and (src / name).exists():
                 problems.append("%s/%s has no source any more - delete it" % (folder, name))
 
+        # The flags test is in the command line's package: cmd/ from v4.7 (#148), the
+        # root before. A run that finds no such test is a failure, never a pass.
+        flags_pkg = "./cmd" if (tree / "cmd" / "docs_flags_test.go").exists() else "."
         for cmd in ([sys.executable, "docs/test_build.py"],
-                    ["go", "test", "-count=1", "-run", "TestEveryFlagIsDocumented", "."]):
+                    ["go", "test", "-count=1", "-v", "-run", "^TestEveryFlagIsDocumented$", flags_pkg]):
             r = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
-            if r.returncode:
-                problems.append("%s: %s failed:\n%s" % (folder, " ".join(cmd[-2:] if cmd[0] == "go" else cmd[1:]), (r.stdout + r.stderr).strip()[-1500:]))
+            ran = cmd[0] != "go" or "--- PASS: TestEveryFlagIsDocumented" in r.stdout
+            if r.returncode or not ran:
+                problems.append("%s: %s failed:\n%s" % (folder, " ".join(cmd[-2:] if cmd[0] == "go" else cmd[1:]), (r.stdout + r.stderr).strip()[-1500:] or "no test ran"))
     return problems
 
 

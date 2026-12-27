@@ -11,17 +11,9 @@ nav: Source reference
 
 | File | Purpose |
 |---|---|
-| `main.go` | The command line. Defines the cobra commands (`telnet`, `ping`, `web`, `tls`, `nmap`, `udp`, `ntp`, `wol`, `rdns`, `dns`, `cidr`, `ip`, `listen tcp|udp|http`) and registers `disk` (`main_disk.go`); their flags, argument validation, the exit-status scheme, and `scanContext`. Holds the `Version` constant; `releaseVersion` reads the release out of whatever was stamped into it, for `userAgent`. |
-| `main_ss.go` | The `ss` command and its flags, built for every platform but AIX (`//go:build !aix`). Its `init` adds it to `platformCommands`. See [No `ss` on AIX](tech-design.md#no-ss-on-aix). |
-| `main_disk.go` | The `disk` command and its flags, turned into a `disk.Options` and checked before anything is opened. See [disk](disk.md). |
-| `main_speed.go` | `speed` and `listen speed` (#118) and their flags; `speedPort` (5201 when no port is given). The measuring is go-net's speed module. See [speed](speed.md). |
-| `profiling.go` | Only in a binary built with `-tags profiling`, as `make profile` builds one: `SHINT_CPUPROFILE` and `SHINT_MEMPROFILE` name files for a CPU and a memory profile of the run. Release binaries are built without it. |
-| `main_test.go` | End-to-end tests of the CLI. `TestMain` makes the test binary behave as `shint` when `SHINT_TEST_RUN_MAIN=1`, so tests run it as a subprocess and assert real exit statuses and stdout/stderr. |
-| `main_unix_test.go` | The CLI under a low descriptor limit (`ulimit -n`), against servers in the test process: hundreds of attempts at once still all complete. |
-| `docs_flags_test.go` | Every flag of every command, read from `--help`, is on that command's page, and every shared flag on [Usage](usage.md). |
+| `main.go` | The only Go file at the root: package `main`, which holds `Version` - stamped by `make release`, overridden at link time with `-X main.Version=...` - and hands it to `cmd.Execute`, then exits with the status it returns. The install command, `go install github.com/dmartsapp/shint/v4@latest`, and every build (`go build .`) name this package. The command line is [`cmd/`](#cmd-the-command-line). |
 | `.golangci.yml` | golangci-lint's settings for `make lint`: gosec on every change, a finding that is safe by design explained beside it (`//nolint:gosec`); tests and test tools left out of gosec. |
 | `go.mod`, `go.sum` | The module (`github.com/dmartsapp/shint/v4`), the Go version, and pinned dependencies. The `go` line ({{go}}) is the one place the Go release is chosen: see [Moving to a new Go release](tech-ci.md#moving-to-a-new-go-release). |
-| `toolchain_test.go` | Fails when the `Dockerfile`'s builder image is not the Go `go.mod` names, so the container images and the release binaries are built with the same Go. |
 | `Makefile` | The one place to build and test from: cross-compilation targets for every release platform, the version-string logic for local builds, and the checks (`make check`, `make test-live`, `make test-full`). |
 | `Dockerfile` | The image: a `release` stage that copies a release's Linux binary onto distroless (what releases publish), and a source build - Go build stage, distroless final stage - as the default. |
 | `.dockerignore`, `.gitignore` | What stays out of the Docker build context and out of git (`bin/`, `*.json`, `.DS_Store`). |
@@ -40,14 +32,34 @@ nav: Source reference
 | `LICENSE` | MIT. |
 | `index.html`, `.nojekyll`, `CNAME` | Make GitHub Pages serve the site under `docs/` as plain static files (see [This documentation](tech-docs.md)). |
 
-### main.go in detail
+## cmd - the command line
+
+The package `cmd` (#148): the cobra commands, their flags and their tests, the layout cobra's own generator uses. The root's `main.go` calls `Execute`; nothing else imports the package.
+
+| File | Purpose |
+|---|---|
+| `cmd/root.go` | Defines the cobra commands (`telnet`, `ping`, `web`, `tls`, `nmap`, `udp`, `ntp`, `wol`, `rdns`, `dns`, `cidr`, `ip`, `listen tcp|udp|http`) and registers `disk` (`disk.go`); their flags, argument validation, the exit-status scheme, and `scanContext`. `Execute` takes the version from `main`; `releaseVersion` reads the release out of whatever was stamped into it, for `userAgent`. |
+| `cmd/ss.go` | The `ss` command and its flags, built for every platform but AIX (`//go:build !aix`). Its `init` adds it to `platformCommands`. See [No `ss` on AIX](tech-design.md#no-ss-on-aix). |
+| `cmd/disk.go` | The `disk` command and its flags, turned into a `disk.Options` and checked before anything is opened. See [disk](disk.md). |
+| `cmd/speed.go` | `speed` and `listen speed` (#118) and their flags; `speedPort` (5201 when no port is given). The measuring is go-net's speed module. See [speed](speed.md). |
+| `cmd/shared.go` | Which shared flags each command uses (`delivers`): its help and completion list only those, and one given anyway is named (`ignored=`, `params_ignored`) (#151). |
+| `cmd/available.go` | Which commands run here, as this user (`availableWhen`): a command that cannot is not offered (#151). |
+| `cmd/profiling.go` | Only in a binary built with `-tags profiling`, as `make profile` builds one: `SHINT_CPUPROFILE` and `SHINT_MEMPROFILE` name files for a CPU and a memory profile of the run. Release binaries are built without it. |
+| `cmd/root_test.go` | End-to-end tests of the CLI. `TestMain` makes the test binary behave as `shint` when `SHINT_TEST_RUN_MAIN=1` - it calls `Execute` with the version `v0.0.0-test` - so tests run it as a subprocess and assert real exit statuses and stdout/stderr. |
+| `cmd/unix_test.go` | The CLI under a low descriptor limit (`ulimit -n`), against servers in the test process: hundreds of attempts at once still all complete. |
+| `cmd/shared_test.go`, `cmd/available_test.go` | Each command's help lists only the shared flags it uses, an unused one given is named, and a command is offered only where it runs. |
+| `cmd/docs_flags_test.go` | Every flag of every command, read from `--help`, is on that command's page, and every shared flag on [Usage](usage.md). It reads `../docs/src`. |
+| `cmd/man_test.go` | `man/shint.1` against `--help` (no option shint does not have), and `mandoc -Tlint` when mandoc is installed. |
+| `cmd/toolchain_test.go` | Fails when the `Dockerfile`'s builder image is not the Go `go.mod` names, so the container images and the release binaries are built with the same Go. |
+
+### cmd/root.go in detail
 
 | Symbol | What it is |
 |---|---|
-| `Version` | The version string. `"{{version}}"` for a source build; overridden with `-ldflags "-X main.Version=..."` by the Makefile, the release workflow and the Dockerfile (see [Releases and tagging](tech-release.md#how-the-version-string-gets-into-the-binary)). |
+| `Version` | The version string, which `Execute` takes from `main.Version`: `"{{version}}"` for a source build; overridden with `-ldflags "-X main.Version=..."` by the Makefile, the release workflow and the Dockerfile (see [Releases and tagging](tech-release.md#how-the-version-string-gets-into-the-binary)). |
 | `versionLine()` | What `--version` and `-v` print: `Version`, then the Go toolchain and the platform the binary was built for, in brackets, as `go version` writes them (`runtime.Version()`, `GOOS/GOARCH`), then `projectURL`, the project's page - the same link as in `web`'s User-Agent. |
 | flag variables (`iterations`, `timeout`, ...) | Package-level variables bound to flags in `init()`. Shared flags live on the root command as *persistent* flags. |
-| `exitOK`, `exitFailure`, `exitUsage`, `exitCode` | The exit-status scheme (0 / 1 / 2) and the value `main` exits with. |
+| `exitOK`, `exitFailure`, `exitUsage`, `exitCode` | The exit-status scheme (0 / 1 / 2) and the value `Execute` returns for `main` to exit with. |
 | `usage(msg)` | Prints a usage error to stderr and records status 2. |
 | `finish(ok)` | Records status 1 when a handler reports failure. |
 | `checkRunFlags(usesDelay)`, `checkListenFlags()` | The shared flag ranges, checked once for every command: `--count` at least 1, `--timeout` 1 to a day, `--delay` 0 to a day (`lib.RequireTimeout`, `RequireDelay`, ...); for `listen`, `--count` at least 0 and `--timeout` 0 to a day. |
@@ -55,7 +67,7 @@ nav: Source reference
 | `rootCmd`, `telnetCmd`, `pingCmd`, `webCmd`, `nmapCmd`, `udpCmd`, `ntpCmd`, `wolCmd`, `rdnsCmd`, `dnsCmd`, `cidrCmd`, `ipCmd`, `listenCmd` (+ `listenTCPCmd`, `listenUDPCmd`, `listenHTTPCmd`) | The commands. Each `Run` validates, calls one handler, and passes its result to `finish`. |
 | `interruptContext()` | The context `nmap`, `telnet`, `web`, `udp`, `ntp`, `rdns` and `wol` run under: cancelled by `Ctrl+C`/`SIGTERM`, deliberately without any deadline, and un-registered after the first signal so a second `Ctrl+C` ends the process. |
 | `init()` | Registers all flags. Note `listenCmd` re-declares `--count` (default `0`) and `webCmd` re-declares `--payload` (`-P`, the body), shadowing the root flags. |
-| `main()` | Adds the commands - and `platformCommands`, the ones only some platforms build - runs cobra, exits with `exitUsage` if cobra returned an error, otherwise with `exitCode`. |
+| `Execute(version)` | Sets `Version` and `--version`'s line, adds the commands - and `platformCommands`, the ones only some platforms build - runs cobra, and returns `exitUsage` if cobra returned an error, otherwise `exitCode`. `main` exits with it. |
 
 ## lib - shared code
 
@@ -76,7 +88,7 @@ nav: Source reference
 
 ## lib/handlers - one package per command
 
-Each command is a package of its own under `lib/handlers/`, holding its code, its per-platform files (`_linux.go`, `_windows.go`, ... where the systems differ) and its tests. `main.go` calls each package's entry point - `telnet.Run`, `ip.Routes`, `listen.HTTP` - and nothing else. A package depends on `lib`, on the shared packages in `lib/handlers/internal/` below, and - for the authoritative-server lookup every resolving command prints - on `dns`; no command imports another otherwise.
+Each command is a package of its own under `lib/handlers/`, holding its code, its per-platform files (`_linux.go`, `_windows.go`, ... where the systems differ) and its tests. `cmd` calls each package's entry point - `telnet.Run`, `ip.Routes`, `listen.HTTP` - and nothing else. A package depends on `lib`, on the shared packages in `lib/handlers/internal/` below, and - for the authoritative-server lookup every resolving command prints - on `dns`; no command imports another otherwise.
 
 | Package | Files | What it holds, and what its tests cover |
 |---|---|---|
