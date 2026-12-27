@@ -10,6 +10,12 @@ the app it documents, and guard the pull requests into `docs` and `main`.
     python3 .github/scripts/docs-site.py guard    for a pull request (env BASE, HEAD; run on the
                                                  merge commit, so HEAD^1..HEAD is what it changes)
 
+    python3 .github/scripts/docs-site.py release vX.Y.Z
+                                                 once vX.Y.Z is out: its coverage, platform
+                                                 results, open bugs and roadmap row, then `build`.
+                                                 Changes files, commits nothing (make release
+                                                 commits it and opens the pull request)
+
 The folders, and the app each is built against:
 
     docs/           the newest released line: its newest release tag (v4.6.0, ...)
@@ -74,6 +80,87 @@ def project_pages():
     return pages
 
 
+def app_with(src, home, ref, tree):
+    """The app at ref in the empty folder tree, with the documentation in src as its docs/ and
+    home's ROADMAP.md and LIMITATIONS.md."""
+    archive = subprocess.run(["git", "archive", ref], cwd=ROOT, check=True, capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(tree)], input=archive, check=True)
+    for name in APP_DOCS:
+        p = tree / name
+        shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
+    shutil.copytree(src, tree / "docs", ignore=shutil.ignore_patterns("v[0-9]*"))
+    for name in ("ROADMAP.md", "LIMITATIONS.md"):
+        if (home / name).exists():
+            shutil.copy2(home / name, tree / name)
+
+
+def release_facts(page):
+    """(summary, [folded releases]) from a release's page, releases/vX.Y.Z.md."""
+    summary = re.search(r"^Summary:[ \t]*(.+)$", page, re.M)
+    folded = re.search(r"^Includes:[ \t]*(.*)$", page, re.M)
+    return (summary.group(1).strip() if summary else ""), (folded.group(1).replace(",", " ").split() if folded else [])
+
+
+def link_release(roadmap, tag):
+    """The roadmap's row of tag, linked to the release's page."""
+    return re.sub(r"^\| (?:\[)?\*\*%s\*\*(?:\]\([^)]*\))? \|" % re.escape(tag),
+                  "| [**%s**](releases/%s.md) |" % (tag, tag), roadmap, flags=re.M)
+
+
+def after_release(tag):
+    """What a release changes in its documentation. Returns the problems found.
+
+    The roadmap and LIMITATIONS.md are the newest line's: a release of the
+    line before changes its own folder only."""
+    m = FINAL.match(tag)
+    if not m:
+        return ["%s is not a release tag, vX.Y.Z" % tag]
+    key = (int(m.group(1)), int(m.group(2)))
+    rel, line = releases(), "v%d.%d" % key
+    if rel.get(key) != tag:
+        return ["%s is not the newest release of its line here (git fetch --tags)" % tag]
+    if (ROOT / "drafts" / line).exists():
+        return ["%s's documentation is still in drafts/%s: move docs/ to docs/vX.Y and drafts/%s/docs to docs/ first, "
+                "then run this again" % (tag, line, line)]
+    newest = key == max(rel)
+    folder = "docs" if newest else "docs/" + line
+    if not (ROOT / folder / "src").exists():
+        return ["%s is not here: the %s line has no documentation on this branch" % (folder, line)]
+    problems = []
+    with tempfile.TemporaryDirectory(prefix="docs-release-") as tmp:
+        tree = Path(tmp)
+        app_with(ROOT / folder, ROOT, tag, tree)
+        subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
+        subprocess.run(["git", "fetch", "-q", str(ROOT), "refs/tags/*:refs/tags/*"], cwd=tmp, check=True)
+        steps = [["coverage.py", "--version", tag]]
+        if newest:
+            page = tree / "releases" / (tag + ".md")
+            summary, folded = release_facts(page.read_text()) if page.exists() else ("", [])
+            reconcile = ["readme-reconcile.py", "--tag", tag]
+            if summary:
+                reconcile += ["--summary", summary]
+            if folded:
+                reconcile += ["--folded", ",".join(folded)]
+            steps += [reconcile, ["readme-generate.py"]]
+        for step in steps:
+            r = subprocess.run([sys.executable, ".github/scripts/" + step[0]] + step[1:], cwd=tmp, capture_output=True, text=True)
+            for text in (r.stdout + r.stderr).splitlines():
+                print("    " + text)
+            if r.returncode:
+                problems.append("%s failed (exit %d)" % (step[0], r.returncode))
+        if problems:
+            return problems
+        back = ["docs/coverage.json", "docs/src/tech-coverage.md"]
+        if newest:
+            road = tree / "ROADMAP.md"
+            road.write_text(link_release(road.read_text(), tag))
+            back += ["docs/src/limitations.md", "ROADMAP.md", "LIMITATIONS.md"]
+        for name in back:
+            to = ROOT / (folder + name[len("docs"):] if name.startswith("docs/") else name)
+            shutil.copy2(tree / name, to)
+    return problems
+
+
 def build(folder, ref, write):
     """Build one folder in a scratch copy of the app at ref. Returns the problems found."""
     src = ROOT / folder
@@ -81,15 +168,7 @@ def build(folder, ref, write):
     problems = []
     with tempfile.TemporaryDirectory(prefix="docs-site-") as tmp:
         tree = Path(tmp)
-        archive = subprocess.run(["git", "archive", ref], cwd=ROOT, check=True, capture_output=True).stdout
-        subprocess.run(["tar", "-x", "-C", tmp], input=archive, check=True)
-        for name in APP_DOCS:
-            p = tree / name
-            shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
-        shutil.copytree(src, tree / "docs", ignore=shutil.ignore_patterns("v[0-9]*"))
-        for name in ("ROADMAP.md", "LIMITATIONS.md"):
-            if (home / name).exists():
-                shutil.copy2(home / name, tree / name)
+        app_with(src, home, ref, tree)
         if folder != "docs":
             for page in project_pages():
                 shutil.copy2(page, tree / "docs/src" / page.name)
@@ -128,6 +207,7 @@ def build(folder, ref, write):
         # root before. A run that finds no such test is a failure, never a pass.
         flags_pkg = "./cmd" if (tree / "cmd" / "docs_flags_test.go").exists() else "."
         for cmd in ([sys.executable, "docs/test_build.py"],
+                    [sys.executable, ".github/scripts/test_downloads.py"],   # the icons and install links are here
                     ["go", "test", "-count=1", "-v", "-run", "^TestEveryFlagIsDocumented$", flags_pkg]):
             r = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
             ran = cmd[0] != "go" or "--- PASS: TestEveryFlagIsDocumented" in r.stdout
@@ -177,6 +257,13 @@ def main(argv):
         for p in problems:
             print("::error::%s" % p if os.environ.get("GITHUB_ACTIONS") else "docs-site: " + p)
         return 1 if problems else 0
+    if cmd == "release" and len(argv) == 3:
+        print("==> %s: what the release changes" % argv[2], flush=True)
+        problems = after_release(argv[2])
+        if problems:
+            print("\n".join("docs-site: " + p for p in problems))
+            return 1
+        cmd = "build"
     if cmd not in ("check", "build"):
         print(__doc__)
         return 2
