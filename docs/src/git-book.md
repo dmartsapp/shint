@@ -9,8 +9,8 @@ nav: Learn Git (free book)
 
 :::html
 <div class="hero-actions">
-  <a class="btn primary" href="https://github.com/dmartsapp/shint/raw/book/git-according-to-shint.pdf">Download the PDF</a>
-  <a class="btn" href="https://github.com/dmartsapp/shint/blob/book/git-according-to-shint.pdf">Read it on GitHub</a>
+  <a class="btn primary" href="https://shint.dmarts.app/docs/book/git-according-to-shint.pdf">Download the PDF</a>
+  <a class="btn" href="https://github.com/dmartsapp/shint/blob/main/docs/book/git-according-to-shint.pdf">Read it on GitHub</a>
 </div>
 :::
 
@@ -58,4 +58,4 @@ Go in order: each section uses the files and commits of the sections before it.
 - **Licence:** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). You may share and adapt it, with credit, not for sale, under the same licence. shint itself stays under the MIT License.
 - **Mistakes, or something not clear?** Write to me at farhansabbir@dmarts.app, or open a [discussion](https://github.com/dmartsapp/shint/discussions).
 
-The file lives on the [`book` branch](https://github.com/dmartsapp/shint/tree/book) of shint's repository; earlier editions are in its history.
+The file is part of this site, kept with its licence in [`docs/book/`](https://github.com/dmartsapp/shint/tree/docs/docs/book) on shint's `docs` branch, where all of shint's documentation lives.

@@ -231,7 +231,7 @@ The whole of `make check` takes about three and a half minutes on a runner (roug
 
 `.github/workflows/pull-request.yaml`
 
-`on: pull_request: branches: ['release/v[0-9]+.[0-9]+']`: it runs when a pull request into a release line - `release/v4.6`, `release/v4.7` - is opened, and again for every push to it (a new push cancels the run of the one before). Nothing else starts it; a pull request into `main` comes only from `site`, and it and the pull requests into `site` have the site's checks instead ([This documentation](tech-docs.md#lines-and-going-live)): `main` takes the README, each newest line's release and the site, and nothing else ([#171](https://github.com/dmartsapp/shint/issues/171)). Its result shows on the pull request, as checks, and nowhere else: it opens no issue, posts nothing and publishes nothing.
+`on: pull_request: branches: ['release/v[0-9]+.[0-9]+']`: it runs when a pull request into a release line - `release/v4.6`, `release/v4.7` - is opened, and again for every push to it (a new push cancels the run of the one before). Nothing else starts it; a pull request into `main` comes only from `docs`, and it and the pull requests into `docs` have the docs' checks instead ([This documentation](tech-docs.md#lines-and-going-live)): `main` takes the README, each newest line's release and the documentation, and nothing else ([#171](https://github.com/dmartsapp/shint/issues/171)). Its result shows on the pull request, as checks, and nowhere else: it opens no issue, posts nothing and publishes nothing.
 
 | Job | What it does |
 |---|---|

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting &amp; FAQ · shint</title>
+<meta name="description" content="Answers to common shint questions - timeouts vs refusals, ping permissions, slow scans, UDP results, TLS errors, exit codes and privacy.">
+<meta name="google-site-verification" content="f8HZndbzPlmiY4bsjViQCpBxHRTPAp1wtew-RUsIJws" />
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Troubleshooting &amp; FAQ · shint">
+<meta property="og:description" content="Answers to common shint questions - timeouts vs refusals, ping permissions, slow scans, UDP results, TLS errors, exit codes and privacy.">
+<meta property="og:image" content="https://shint.dmarts.app/docs/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("shint-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="burger" aria-hidden="true"><span></span><span></span><span></span></label>
+  <a class="brand" href="index.html"><img src="assets/favicon.svg" width="26" height="26" alt=""><span class="brandname">shint</span></a>
+  <span class="version">v4.6.0</span>
+  <nav class="toplinks" aria-label="Site">
+    <a href="install.html">Install</a>
+    <a href="usage.html">Docs</a>
+    <a href="tech-architecture.html">Technical</a>
+    <a href="https://github.com/dmartsapp/shint/releases/latest">Releases</a>
+    <a href="https://github.com/dmartsapp/shint/wiki">Wiki</a>
+    <a href="https://github.com/dmartsapp/shint">GitHub</a>
+    <button type="button" class="themebtn" id="themebtn" aria-label="Toggle color theme" title="Toggle color theme">&#9680;</button>
+  </nav>
+</header>
+<div class="layout">
+<nav class="sidebar" aria-label="Documentation"><div class="navgroup"><p class="navtitle">Get started</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="usage.html">Using shint</a></li></ul></div><div class="navgroup"><p class="navtitle">Commands</p><ul><li><a href="telnet.html">telnet</a></li><li><a href="ping.html">ping</a></li><li><a href="web.html">web</a></li><li><a href="tls.html">tls</a></li><li><a href="nmap.html">nmap</a></li><li><a href="udp.html">udp</a></li><li><a href="ntp.html">ntp</a></li><li><a href="wol.html">wol</a></li><li><a href="rdns.html">rdns</a></li><li><a href="dns.html">dns</a></li><li><a href="cidr.html">cidr</a></li><li><a href="ip.html">ip</a></li><li><a href="ss.html">ss</a></li><li><a href="listen.html">listen</a></li><li><a href="disk.html">disk</a></li><li><a href="speed.html">speed</a></li></ul></div><div class="navgroup"><p class="navtitle">Guides</p><ul><li><a href="cookbook.html">Cookbook</a></li><li><a href="troubleshooting.html" class="active" aria-current="page">Troubleshooting &amp; FAQ</a></li><li><a href="git-book.html">Learn Git (free book)</a></li></ul></div><div class="navgroup"><p class="navtitle">Reference</p><ul><li><a href="output.html">Output formats</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="security.html">Security</a></li></ul></div><div class="navgroup"><p class="navtitle">Technical</p><ul><li><a href="tech-architecture.html">Architecture</a></li><li><a href="tech-source.html">Source reference</a></li><li><a href="tech-cli.html">Command-line design</a></li><li><a href="tech-design.html">Design notes</a></li><li><a href="tech-ci.html">CI/CD workflows</a></li><li><a href="tech-release.html">Releases and tagging</a></li><li><a href="tech-testing.html">Testing</a></li><li><a href="tech-performance.html">Performance</a></li><li><a href="tech-docs.html">This documentation</a></li><li><a href="tech-coverage.html">Coverage</a></li></ul></div></nav>
+<main class="content" id="content">
+<article>
+<p class="eyebrow">Guides</p>
+<h1>Troubleshooting &amp; FAQ</h1>
+<p class="lead">The things that most often surprise people, and what they mean.</p>
+<h2 id="connection-refused-or-i-o-timeout">"Connection refused" or "i/o timeout"?<a class="anchor" href="#connection-refused-or-i-o-timeout" aria-label="Link to this section">#</a></h2>
+<p>They mean different things:</p>
+<ul><li><strong><code>connection refused</code></strong> - the target machine answered, and said nothing is listening on that port. The host is up and reachable; the service is stopped or on a different port.</li><li><strong><code>i/o timeout</code></strong> - no answer at all within <code>--timeout</code>. Usually a firewall silently dropping packets, a wrong address, or a host that is down.</li><li><strong><code>no route to host</code> / <code>network is unreachable</code></strong> - this machine has no path to that address. For an IPv6 address, your network probably has no IPv6.</li></ul>
+<h2 id="a-scan-takes-a-long-time">A scan takes a long time<a class="anchor" href="#a-scan-takes-a-long-time" aria-label="Link to this section">#</a></h2>
+<p><code>nmap</code> waits up to <code>--timeout</code> (default 5 seconds) for <em>each</em> port that does not answer, with up to 500 ports at once. A host that drops packets makes every port wait the full timeout - about 90 seconds for 9,000 ports. Add <code>--timeout 1</code> on a fast network. The progress lines show the scan is working. See <a href="nmap.html#how-long-will-it-take">nmap</a>.</p>
+<h2 id="a-scan-says-a-port-is-closed-but-the-service-is-running">A scan says a port is closed, but the service is running<a class="anchor" href="#a-scan-says-a-port-is-closed-but-the-service-is-running" aria-label="Link to this section">#</a></h2>
+<p>TCP scanning cannot tell a stopped service from a firewall that drops packets - both simply produce no connection. Check from a machine on the same network as the service, and make sure the service listens on the address you are scanning (a service bound to <code>127.0.0.1</code> is invisible from other machines).</p>
+<h2 id="ping-says-permission-denied-linux">ping says permission denied (Linux)<a class="anchor" href="#ping-says-permission-denied-linux" aria-label="Link to this section">#</a></h2>
+<p>Unprivileged ICMP is controlled by <code>net.ipv4.ping_group_range</code>. Run as root, or allow everyone:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">sudo</span> sysctl <span class="tok-flag">-w</span> net.ipv4.ping_group_range=<span class="tok-str">"0 2147483647"</span></code></pre></div>
+<p>macOS and Windows do not need this. On FreeBSD, NetBSD, OpenBSD, DragonFly, Solaris, illumos and AIX a normal user's <code>ping</code> fails with <code>protocol not supported</code>: none of them has an unprivileged ICMP socket, so only root can ping there, as with the system's own <code>ping</code> (<a href="ping.html#permissions">ping</a>).</p>
+<h2 id="ping-and-telnet-report-an-ipv6-failure-but-the-host-works">ping and telnet report an IPv6 failure but the host works<a class="anchor" href="#ping-and-telnet-report-an-ipv6-failure-but-the-host-works" aria-label="Link to this section">#</a></h2>
+<p>A name with both IPv4 and IPv6 addresses is tested over both, and each is reported separately. If this machine cannot use IPv6, the IPv6 attempt fails while the IPv4 one succeeds, and the exit status is <code>1</code> because one of the checks failed. Two errors look like this:</p>
+<div class="tablewrap"><table><thead><tr><th>Error</th><th>Meaning</th></tr></thead><tbody><tr><td><code>connect: network is unreachable</code></td><td>The machine has IPv6, but no route to the IPv6 internet (common on networks that only provide IPv4).</td></tr><tr><td><code>socket: address family not supported by protocol</code></td><td>The machine cannot create an IPv6 socket at all: its kernel has IPv6 <strong>disabled</strong> (for example booted with <code>ipv6.disable=1</code>). A Docker container shares its host's kernel, so it inherits this and Docker cannot fix it.</td></tr></tbody></table></div>
+<p>That is real information about the machine, not a fault in the host you are checking. When IPv4 is all you care about, ask for exactly that:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> telnet google.com 443 -4</code></pre></div>
+<p><code>-4</code> resolves and checks only IPv4 addresses (<code>-6</code> does the reverse); see <a href="usage.html#ipv4-only-or-ipv6-only">IPv4 only, or IPv6 only</a>. shint also recognises these two errors on an IPv6 address and adds a hint to the error line - <code>(this system cannot use IPv6; use -4 to check IPv4 only)</code> - so you do not have to decode the errno.</p>
+<p>Before v4.2.0 there was no flag: the workaround was to pass the IPv4 address itself instead of the name.</p>
+<h2 id="udp-says-open-filtered">UDP says <code>open|filtered</code><a class="anchor" href="#udp-says-open-filtered" aria-label="Link to this section">#</a></h2>
+<p>UDP gives no acknowledgement, so silence is ambiguous: the service may simply not reply to input it does not understand, or a firewall may be dropping the packet. Send a payload the service understands with <code>--data</code>. <code>closed</code> (the host explicitly said "port unreachable") is the only definite negative.</p>
+<h2 id="certificate-is-not-trusted-x509-certificate-signed-by-unknown-authority">"certificate is not trusted" / "x509: certificate signed by unknown authority"<a class="anchor" href="#certificate-is-not-trusted-x509-certificate-signed-by-unknown-authority" aria-label="Link to this section">#</a></h2>
+<p><code>web</code> verifies certificates by default. For a service that uses an internal CA, pass <code>--cacert ca.pem</code>. For a quick, unverified look, pass <code>-k</code> - but the answer cannot then be trusted. See <a href="web.html#https-and-certificates">web</a>.</p>
+<h2 id="it-works-with-curl-or-my-browser-but-not-with-shint-behind-a-proxy">It works with curl or my browser but not with shint (behind a proxy)<a class="anchor" href="#it-works-with-curl-or-my-browser-but-not-with-shint-behind-a-proxy" aria-label="Link to this section">#</a></h2>
+<p><code>shint web</code> never uses a proxy: <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> are ignored, and the connection goes straight to the address the name resolves to. On a network where outside access is only possible through a proxy, that connection is blocked, so <code>curl</code> (which honours those variables) succeeds while <code>shint web</code> reports <code>connect failed</code> or <code>i/o timeout</code>. That is the honest answer to "can this machine reach that server directly?" - which is what shint asks - so it points at the network, not at the target. To check the target through the proxy, use <code>curl</code>; to check the proxy itself, <code>shint telnet &lt;proxy-host&gt; &lt;proxy-port&gt;</code>. Go skips proxies for loopback addresses anyway, so this cannot be seen against <code>localhost</code>.</p>
+<h2 id="why-does-my-script-think-a-500-error-succeeded">Why does my script think a 500 error succeeded?<a class="anchor" href="#why-does-my-script-think-a-500-error-succeeded" aria-label="Link to this section">#</a></h2>
+<p><code>web</code> reports the HTTP status but treats any response as a completed request (as <code>curl</code> does without <code>-f</code>), so a 404 or 500 exits <code>0</code>. Check the status yourself:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> web <span class="tok-flag">--json</span> https://example.com/ | jq <span class="tok-flag">-e</span> <span class="tok-str">'.stats[0].status_code &lt; 400'</span></code></pre></div>
+<h2 id="what-are-the-exit-codes">What are the exit codes?<a class="anchor" href="#what-are-the-exit-codes" aria-label="Link to this section">#</a></h2>
+<p><code>0</code> every check passed, <code>1</code> at least one check failed, <code>2</code> the command was used wrongly. See <a href="usage.html#exit-status">Exit status</a> for exactly what counts as a failure for each command.</p>
+<h2 id="a-check-takes-a-second-even-when-it-is-instant">A check takes a second even when it is instant<a class="anchor" href="#a-check-takes-a-second-even-when-it-is-instant" aria-label="Link to this section">#</a></h2>
+<p>Before v4.5.0, <code>--delay</code> (default 1000 ms) was applied before each attempt, including the first. Since v4.5.0 the first attempt starts at once; <code>--delay</code> only separates one attempt from the next, so <code>--count 1</code> against a single address never waits. Use <code>--delay 0</code> to run several attempts back to back.</p>
+<h2 id="macos-says-the-file-cannot-be-opened-because-the-developer-cannot-be-verified">macOS says the file "cannot be opened because the developer cannot be verified"<a class="anchor" href="#macos-says-the-file-cannot-be-opened-because-the-developer-cannot-be-verified" aria-label="Link to this section">#</a></h2>
+<p>A file downloaded through a browser is quarantined. Clear the flag once: <code>xattr -d com.apple.quarantine shint</code>. Files downloaded with <code>curl</code> are not flagged.</p>
+<h2 id="the-listener-asks-to-allow-incoming-connections">The listener asks to allow incoming connections<a class="anchor" href="#the-listener-asks-to-allow-incoming-connections" aria-label="Link to this section">#</a></h2>
+<p>The operating system's firewall is asking whether <code>shint</code> may accept connections from the network. Allow it if you want other machines to reach it, or start the listener with <code>--bind 127.0.0.1</code> to keep it local.</p>
+<h2 id="powershell-shows-timetaken-s-instead-of-timetaken-s">PowerShell shows <code>time_taken_┬╡s</code> instead of <code>time_taken_µs</code><a class="anchor" href="#powershell-shows-timetaken-s-instead-of-timetaken-s" aria-label="Link to this section">#</a></h2>
+<p>shint writes its JSON in UTF-8, and the <code>µ</code> in the field names is two bytes there. PowerShell on Windows reads a program's output in the console's code page unless told otherwise, so a piped <code>--json</code> comes out as <code>time_taken_┬╡s</code>, and <code>ConvertFrom-Json</code> gives you properties by that name. Tell PowerShell the output is UTF-8 first:</p>
+<div class="codeblock lang-powershell"><div class="codebar"><span class="codelabel">POWERSHELL</span></div><pre><code>[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$r = .\shint.exe telnet example.com 443 --json | ConvertFrom-Json
+$r.stats[0].'time_taken_µs'</code></pre></div>
+<p>Redirecting to a file with <code>cmd /c "shint ... --json &gt; out.json"</code> keeps the bytes as they are, too.</p>
+<h2 id="address-already-in-use">"address already in use"<a class="anchor" href="#address-already-in-use" aria-label="Link to this section">#</a></h2>
+<p>Another program owns that port. Pick another, or find the owner: <code>shint ss -l --ports 8080</code> names the process on Linux, Windows and the BSDs (on Linux, as root for another user's process), and <code>lsof -i :8080</code> does on macOS. <code>shint listen</code> exits with status <code>1</code> in this case.</p>
+<h2 id="does-shint-collect-any-data">Does shint collect any data?<a class="anchor" href="#does-shint-collect-any-data" aria-label="Link to this section">#</a></h2>
+<p>No. shint has no telemetry, accounts or configuration files. It sends only what the check itself needs - DNS queries, TCP connections, UDP datagrams, ICMP echo requests and the HTTP requests you ask for - to the addresses you name.</p>
+<h2 id="where-do-i-report-a-problem">Where do I report a problem?<a class="anchor" href="#where-do-i-report-a-problem" aria-label="Link to this section">#</a></h2>
+<p>Open an issue at <a href="https://github.com/dmartsapp/shint/issues">github.com/dmartsapp/shint/issues</a> with the command you ran, its output (with <code>--json</code> if possible) and the version from <code>shint --version</code>.</p>
+</article>
+<nav class="pager" aria-label="Pagination"><a class="prev" href="cookbook.html"><span>Previous</span>Cookbook</a><a class="next" href="git-book.html"><span>Next</span>Git, according to shint</a></nav>
+<footer class="pagefoot"><a href="https://github.com/dmartsapp/shint/edit/main/docs/src/troubleshooting.md">Edit this page on GitHub</a><span>shint v4.6.0 &middot; MIT License</span></footer>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toctitle">On this page</p><ul><li class="toc2"><a href="#connection-refused-or-i-o-timeout">"Connection refused" or "i/o timeout"?</a></li><li class="toc2"><a href="#a-scan-takes-a-long-time">A scan takes a long time</a></li><li class="toc2"><a href="#a-scan-says-a-port-is-closed-but-the-service-is-running">A scan says a port is closed, but the service is running</a></li><li class="toc2"><a href="#ping-says-permission-denied-linux">ping says permission denied (Linux)</a></li><li class="toc2"><a href="#ping-and-telnet-report-an-ipv6-failure-but-the-host-works">ping and telnet report an IPv6 failure but the host works</a></li><li class="toc2"><a href="#udp-says-open-filtered">UDP says <code>open|filtered</code></a></li><li class="toc2"><a href="#certificate-is-not-trusted-x509-certificate-signed-by-unknown-authority">"certificate is not trusted" / "x509: certificate signed by unknown authority"</a></li><li class="toc2"><a href="#it-works-with-curl-or-my-browser-but-not-with-shint-behind-a-proxy">It works with curl or my browser but not with shint (behind a proxy)</a></li><li class="toc2"><a href="#why-does-my-script-think-a-500-error-succeeded">Why does my script think a 500 error succeeded?</a></li><li class="toc2"><a href="#what-are-the-exit-codes">What are the exit codes?</a></li><li class="toc2"><a href="#a-check-takes-a-second-even-when-it-is-instant">A check takes a second even when it is instant</a></li><li class="toc2"><a href="#macos-says-the-file-cannot-be-opened-because-the-developer-cannot-be-verified">macOS says the file "cannot be opened because the developer cannot be verified"</a></li><li class="toc2"><a href="#the-listener-asks-to-allow-incoming-connections">The listener asks to allow incoming connections</a></li><li class="toc2"><a href="#powershell-shows-timetaken-s-instead-of-timetaken-s">PowerShell shows <code>time_taken_┬╡s</code> instead of <code>time_taken_µs</code></a></li><li class="toc2"><a href="#address-already-in-use">"address already in use"</a></li><li class="toc2"><a href="#does-shint-collect-any-data">Does shint collect any data?</a></li><li class="toc2"><a href="#where-do-i-report-a-problem">Where do I report a problem?</a></li></ul></aside>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

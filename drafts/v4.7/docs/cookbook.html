@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookbook · shint</title>
+<meta name="description" content="Practical shint recipes - check reachability, monitor in scripts, find where a request is slow, check a clock, look up an address, wake a machine, compare client and server byte counts, test firewalls and TLS.">
+<meta name="google-site-verification" content="f8HZndbzPlmiY4bsjViQCpBxHRTPAp1wtew-RUsIJws" />
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cookbook · shint">
+<meta property="og:description" content="Practical shint recipes - check reachability, monitor in scripts, find where a request is slow, check a clock, look up an address, wake a machine, compare client and server byte counts, test firewalls and TLS.">
+<meta property="og:image" content="https://shint.dmarts.app/docs/assets/social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.ico" sizes="32x32">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("shint-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+<header class="topbar">
+  <label for="nav-toggle" class="burger" aria-hidden="true"><span></span><span></span><span></span></label>
+  <a class="brand" href="index.html"><img src="assets/favicon.svg" width="26" height="26" alt=""><span class="brandname">shint</span></a>
+  <span class="version">v4.6.0</span>
+  <nav class="toplinks" aria-label="Site">
+    <a href="install.html">Install</a>
+    <a href="usage.html">Docs</a>
+    <a href="tech-architecture.html">Technical</a>
+    <a href="https://github.com/dmartsapp/shint/releases/latest">Releases</a>
+    <a href="https://github.com/dmartsapp/shint/wiki">Wiki</a>
+    <a href="https://github.com/dmartsapp/shint">GitHub</a>
+    <button type="button" class="themebtn" id="themebtn" aria-label="Toggle color theme" title="Toggle color theme">&#9680;</button>
+  </nav>
+</header>
+<div class="layout">
+<nav class="sidebar" aria-label="Documentation"><div class="navgroup"><p class="navtitle">Get started</p><ul><li><a href="index.html">Overview</a></li><li><a href="install.html">Install</a></li><li><a href="usage.html">Using shint</a></li></ul></div><div class="navgroup"><p class="navtitle">Commands</p><ul><li><a href="telnet.html">telnet</a></li><li><a href="ping.html">ping</a></li><li><a href="web.html">web</a></li><li><a href="tls.html">tls</a></li><li><a href="nmap.html">nmap</a></li><li><a href="udp.html">udp</a></li><li><a href="ntp.html">ntp</a></li><li><a href="wol.html">wol</a></li><li><a href="rdns.html">rdns</a></li><li><a href="dns.html">dns</a></li><li><a href="cidr.html">cidr</a></li><li><a href="ip.html">ip</a></li><li><a href="ss.html">ss</a></li><li><a href="listen.html">listen</a></li><li><a href="disk.html">disk</a></li><li><a href="speed.html">speed</a></li></ul></div><div class="navgroup"><p class="navtitle">Guides</p><ul><li><a href="cookbook.html" class="active" aria-current="page">Cookbook</a></li><li><a href="troubleshooting.html">Troubleshooting &amp; FAQ</a></li><li><a href="git-book.html">Learn Git (free book)</a></li></ul></div><div class="navgroup"><p class="navtitle">Reference</p><ul><li><a href="output.html">Output formats</a></li><li><a href="limitations.html">Limitations</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="security.html">Security</a></li></ul></div><div class="navgroup"><p class="navtitle">Technical</p><ul><li><a href="tech-architecture.html">Architecture</a></li><li><a href="tech-source.html">Source reference</a></li><li><a href="tech-cli.html">Command-line design</a></li><li><a href="tech-design.html">Design notes</a></li><li><a href="tech-ci.html">CI/CD workflows</a></li><li><a href="tech-release.html">Releases and tagging</a></li><li><a href="tech-testing.html">Testing</a></li><li><a href="tech-performance.html">Performance</a></li><li><a href="tech-docs.html">This documentation</a></li><li><a href="tech-coverage.html">Coverage</a></li></ul></div></nav>
+<main class="content" id="content">
+<article>
+<p class="eyebrow">Guides</p>
+<h1>Cookbook</h1>
+<p class="lead">Ready-made recipes for the jobs shint is most often used for.</p>
+<h2 id="is-this-service-reachable">Is this service reachable?<a class="anchor" href="#is-this-service-reachable" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> telnet db.internal 5432 <span class="tok-flag">--timeout</span> 2</code></pre></div>
+<p>A refusal or a timeout exits <code>1</code>, so it drops straight into a script:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">if</span> shint telnet db.internal 5432 <span class="tok-flag">--timeout</span> 2 <span class="tok-flag">--delay</span> 0 &gt; /dev/null; then
+  echo <span class="tok-str">"up"</span>
+<span class="tok-cmd">else</span>
+  echo <span class="tok-str">"down"</span>
+<span class="tok-cmd">fi</span></code></pre></div>
+<p>Both the IPv4 and the IPv6 address are tried, and <em>every</em> one must connect for the exit status to be <code>0</code>. If your network has no IPv6 route, the IPv6 attempt fails and so does the exit status - test the IPv4 address directly (<code>shint telnet 192.0.2.10 5432</code>), or read the per-address <code>success</code> fields from <code>--json</code>.</p>
+<h2 id="watch-reachability-over-time">Watch reachability over time<a class="anchor" href="#watch-reachability-over-time" aria-label="Link to this section">#</a></h2>
+<p>Twenty checks, two seconds apart:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> telnet example.com 443 <span class="tok-flag">--count</span> 20 <span class="tok-flag">--delay</span> 2000</code></pre></div>
+<p>The statistics block at the end shows how many succeeded and the minimum, average and maximum connect time.</p>
+<h2 id="health-check-an-http-endpoint-in-a-script">Health-check an HTTP endpoint in a script<a class="anchor" href="#health-check-an-http-endpoint-in-a-script" aria-label="Link to this section">#</a></h2>
+<p><code>web</code> exits <code>0</code> for any HTTP response, so check the status explicitly:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">status</span>=$(shint web <span class="tok-flag">--json</span> https://example.com/health | jq <span class="tok-str">'.stats[0].status_code'</span>)
+[ <span class="tok-str">"$status"</span> = <span class="tok-str">"200"</span> ] || { echo <span class="tok-str">"unhealthy: $status"</span>; exit 1; }</code></pre></div>
+<p>If the request gets no response at all (refused, timeout, TLS failure), <code>web</code> itself exits <code>1</code> and the JSON has <code>"success": false</code> with the reason.</p>
+<h2 id="compare-what-the-client-sent-with-what-the-server-received">Compare what the client sent with what the server received<a class="anchor" href="#compare-what-the-client-sent-with-what-the-server-received" aria-label="Link to this section">#</a></h2>
+<p>Both sides count the same bytes, headers included, so a mismatch points at something in between - a proxy that rewrites headers, say.</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> listen http 8080 <span class="tok-flag">--count</span> 1      <span class="tok-com"># terminal 1</span>
+<span class="tok-cmd">shint</span> web http://127.0.0.1:8080/      <span class="tok-com"># terminal 2</span></code></pre></div>
+<p><code>web</code> reports <code>bytes_sent=97 bytes_received=160</code>; the listener reports <code>bytes_received=97 bytes_sent=160</code>. Point <code>web</code> at a real service instead and compare its numbers with that service's own access logs.</p>
+<h2 id="test-a-firewall-rule">Test a firewall rule<a class="anchor" href="#test-a-firewall-rule" aria-label="Link to this section">#</a></h2>
+<p>On the machine that should accept traffic:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> listen http 9000</code></pre></div>
+<p>From another machine:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> telnet server.example.com 9000 <span class="tok-flag">--timeout</span> 2</code></pre></div>
+<p><code>connect ok</code> means the rule allows it. A timeout means something is dropping the packets; a refusal means the packets got through but nothing was listening (start the listener and retry).</p>
+<h2 id="find-what-is-open-on-a-machine">Find what is open on a machine<a class="anchor" href="#find-what-is-open-on-a-machine" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> nmap 192.168.1.10 <span class="tok-flag">--from</span> 1 <span class="tok-flag">--to</span> 1024 <span class="tok-flag">--timeout</span> 1</code></pre></div>
+<p>Lower <code>--timeout</code> makes scans of hosts with many filtered ports much quicker. See <a href="nmap.html#how-long-will-it-take">nmap</a> for the timing rules.</p>
+<h2 id="find-which-hosts-on-a-subnet-answer-ssh">Find which hosts on a subnet answer SSH<a class="anchor" href="#find-which-hosts-on-a-subnet-answer-ssh" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> nmap 192.168.1.0/24 <span class="tok-flag">-p</span> 22 <span class="tok-flag">--timeout</span> 1</code></pre></div>
+<p>Every address of the <code>/24</code> is tried on port 22, and each one that answers gets a <code>port open ... service=ssh</code> line. List a few ports with <code>-p 22,80,443</code>, or give several subnets and hosts at once. See <a href="nmap.html#prefixes">Prefixes</a>.</p>
+<h2 id="what-is-listening-on-this-machine-and-which-process-holds-it">What is listening on this machine, and which process holds it?<a class="anchor" href="#what-is-listening-on-this-machine-and-which-process-holds-it" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> ss <span class="tok-flag">-l</span></code></pre></div>
+<p>Every listening TCP and UDP socket, one line each, with the process holding it (<code>process=postgres pid=944 fd=7</code>). Run as a normal user, it cannot say which process holds a socket of another user's: those show <code>owner=hidden</code>, and <code>sudo shint ss -l</code> shows them too. On Linux and Windows. See <a href="ss.html">ss</a>.</p>
+<h2 id="which-way-does-traffic-to-an-address-go">Which way does traffic to an address go?<a class="anchor" href="#which-way-does-traffic-to-an-address-go" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> ip route 10.20.30.40</code></pre></div>
+<p>The route that matches it, the gateway, and the interface and source address this machine would send from - the answer to "is that going over the VPN?". <code>shint ip route</code> alone lists the whole table, default routes first. See <a href="ip.html#routes-ip-route">Routes</a>.</p>
+<h2 id="is-the-gateway-there">Is the gateway there?<a class="anchor" href="#is-the-gateway-there" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> ip arp</code></pre></div>
+<p>The neighbour marked <code>gateway=true</code> is your default gateway. With a <code>mac</code> and <code>state=REACHABLE</code> it answered on the local network; with no <code>mac</code> (<code>state=FAILED</code>), nothing at that address is answering ARP - a cable, VLAN or addressing problem, before anything further away is worth looking at. See <a href="ip.html#neighbours-ip-arp">Neighbours</a>.</p>
+<h2 id="check-from-one-interface">Check from one interface<a class="anchor" href="#check-from-one-interface" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> telnet db.internal 5432 <span class="tok-flag">--interface</span> eth1</code></pre></div>
+<p>Sends the check from <code>eth1</code> - or from an address of this machine - rather than wherever the routing table sends it: does the service answer over the second NIC, the VPN, the management network? A wrong name lists the right ones. See <a href="usage.html#sending-from-an-interface-interface">Sending from an interface</a>.</p>
+<h2 id="wait-until-a-service-is-listening">Wait until a service is listening<a class="anchor" href="#wait-until-a-service-is-listening" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">until</span> shint ss <span class="tok-flag">-l</span> <span class="tok-flag">--ports</span> 5432 &gt; /dev/null; do sleep 1; done</code></pre></div>
+<p><code>ss</code> fails (exit status <code>1</code>) while nothing matches, so this loops until something listens on port 5432 here - in a container's entrypoint, say, before starting what depends on it.</p>
+<h2 id="check-a-private-https-service">Check a private HTTPS service<a class="anchor" href="#check-a-private-https-service" aria-label="Link to this section">#</a></h2>
+<p>With an internal certificate authority:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> web <span class="tok-flag">--cacert</span> internal-ca.pem https://intranet.example.com/</code></pre></div>
+<p>With mutual TLS:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> web <span class="tok-flag">--cacert</span> ca.pem <span class="tok-flag">--cert</span> client.pem <span class="tok-flag">--key</span> client-key.pem https://api.example.com/</code></pre></div>
+<p>For a quick look at a service with a self-signed certificate, <code>-k</code> skips verification - but treat the answer as untrusted.</p>
+<h2 id="probe-a-udp-service">Probe a UDP service<a class="anchor" href="#probe-a-udp-service" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> udp 192.168.1.1 53 <span class="tok-flag">--data</span> <span class="tok-str">"hello"</span> <span class="tok-flag">--timeout</span> 3</code></pre></div>
+<p><code>open</code> means it answered; <code>closed</code> means the host said nothing is listening; <code>open|filtered</code> means silence. See <a href="udp.html">udp</a> for how to read that.</p>
+<h2 id="check-only-ipv4-or-only-ipv6">Check only IPv4 (or only IPv6)<a class="anchor" href="#check-only-ipv4-or-only-ipv6" aria-label="Link to this section">#</a></h2>
+<p>A name with both kinds of address is checked over both. On a machine with no IPv6 that fails the IPv6 half, so if IPv4 is what you mean:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> telnet db.internal 5432 -4 <span class="tok-flag">--timeout</span> 2</code></pre></div>
+<p><code>-6</code> is the reverse. Both work on <code>telnet</code>, <code>ping</code>, <code>nmap</code>, <code>udp</code>, <code>web</code>, <code>ntp</code> and <code>rdns</code> (<a href="usage.html#ipv4-only-or-ipv6-only">details</a>).</p>
+<h2 id="find-where-a-request-is-slow">Find where a request is slow<a class="anchor" href="#find-where-a-request-is-slow" aria-label="Link to this section">#</a></h2>
+<p><code>--timing</code> splits each request into DNS, connect, TLS, wait for the first byte, and download, per redirect hop:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> web https://example.com <span class="tok-flag">--timing</span></code></pre></div>
+<p>A large <code>dns</code> points at the resolver, <code>connect</code> at the network path or a firewall, <code>tls</code> at the handshake (or a distant server), <code>wait</code> at the server itself, and <code>download</code> at the size of the response or the bandwidth. The <a href="web.html#timing-where-the-time-went">web page</a> shows real output for each case, and <code>--json</code> gives the same numbers in microseconds for a script to alert on.</p>
+<h2 id="will-a-certificate-expire-soon">Will a certificate expire soon?<a class="anchor" href="#will-a-certificate-expire-soon" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> tls example.com <span class="tok-flag">--fail-days</span> 14</code></pre></div>
+<p>Exit <code>0</code> when every address the name resolves to presents a chain that is trusted, valid for the name, and good for at least 14 more days; <code>1</code> otherwise - an expired or untrusted certificate fails without <code>--fail-days</code> too. A certificate within <code>--warn-days</code> (30 by default) gets a <code>WARN</code> line but passes, so a cron job can renew on the failure and still be told early. <code>--json</code> gives <code>expires_in_days</code> for each address. See <a href="tls.html">tls</a>.</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">for</span> site in example.com mail.example.com:465; do
+  host=${site%%:*}; port=${site#<span class="tok-com">#*:}; [ "$port" = "$site" ] &amp;&amp; port=443</span>
+  shint tls <span class="tok-str">"$host"</span> <span class="tok-str">"$port"</span> <span class="tok-flag">--fail-days</span> 14 <span class="tok-flag">--delay</span> 0 &gt; /dev/null || echo <span class="tok-str">"renew: $site"</span>
+<span class="tok-cmd">done</span></code></pre></div>
+<h2 id="is-this-machine-s-clock-right">Is this machine's clock right?<a class="anchor" href="#is-this-machine-s-clock-right" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> ntp pool.ntp.org <span class="tok-flag">--max-offset</span> 500</code></pre></div>
+<p>Exit <code>0</code> when every server that answered says your clock is within half a second, <code>1</code> if one is further out or nothing answered. The offset is signed - positive when your clock is behind - and <code>--json</code> gives it as <code>offset_µs</code>. See <a href="ntp.html">ntp</a>.</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">if</span> ! shint ntp time.cloudflare.com <span class="tok-flag">--max-offset</span> 500 <span class="tok-flag">--delay</span> 0 &gt; /dev/null; then
+  echo <span class="tok-str">"clock is off (or the time server cannot be reached)"</span>
+<span class="tok-cmd">fi</span></code></pre></div>
+<h2 id="whose-address-is-this">Whose address is this?<a class="anchor" href="#whose-address-is-this" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> rdns 203.0.113.9</code></pre></div>
+<p>Lists the names the address maps back to, or exits <code>1</code> with <code>no such host</code> when it has no PTR record. Given a host name instead, it looks up every address the name has - a quick way to see whether a service's addresses all carry a sensible reverse name. See <a href="rdns.html">rdns</a>.</p>
+<h2 id="what-does-dns-say-and-did-my-change-go-live">What does DNS say - and did my change go live?<a class="anchor" href="#what-does-dns-say-and-did-my-change-go-live" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> dns example.com MX @1.1.1.1
+<span class="tok-cmd">shint</span> dns example.com NS
+<span class="tok-cmd">shint</span> dns example.com SOA @a.iana-servers.net <span class="tok-flag">--no-recurse</span></code></pre></div>
+<p>The first asks a specific resolver for the mail servers. The second lists the zone's name servers. The third asks one of those name servers <strong>directly</strong>: <code>flags=[qr,aa]</code> means an authoritative answer, and the serial number in the SOA tells you whether the version you published is the one being served. If a resolver still shows the old value, the TTL on its line is how many seconds it may keep doing so. A name that does not exist exits <code>1</code> with <code>no such domain (NXDOMAIN)</code> and the zone's SOA. See <a href="dns.html">dns</a>.</p>
+<h2 id="wake-a-machine-on-your-network">Wake a machine on your network<a class="anchor" href="#wake-a-machine-on-your-network" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> wol aa:bb:cc:dd:ee:ff <span class="tok-flag">--broadcast</span> 192.168.1.255</code></pre></div>
+<p>Sends the magic packet to the subnet. Success means the packet was sent; the machine has to be set up for Wake-on-LAN and be on the same network segment (<a href="wol.html">wol</a> explains both). To find the subnet's broadcast address, <code>shint cidr 192.168.1.0/24</code> prints it.</p>
+<h2 id="work-out-a-subnet">Work out a subnet<a class="anchor" href="#work-out-a-subnet" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> cidr 10.20.30.40/22</code></pre></div>
+<p>Prints the network (<code>10.20.28.0/22</code>), netmask, wildcard, first and last address, broadcast, and how many hosts fit - for several prefixes at once, IPv4 and IPv6, with no network involved. See <a href="cidr.html">cidr</a>.</p>
+<h2 id="use-shint-from-docker">Use shint from Docker<a class="anchor" href="#use-shint-from-docker" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">docker</span> run <span class="tok-flag">--rm</span> farhansabbir/shint:latest telnet example.com 443
+<span class="tok-cmd">docker</span> run <span class="tok-flag">--rm</span> farhansabbir/shint:latest web <span class="tok-flag">--json</span> https://example.com/health</code></pre></div>
+<p>Inside a container, "localhost" is the container itself. To test something on the host, use the host's address (<code>host.docker.internal</code> on Docker Desktop) or <code>--network host</code> on Linux.</p>
+<h2 id="imitate-uneven-traffic">Imitate uneven traffic<a class="anchor" href="#imitate-uneven-traffic" aria-label="Link to this section">#</a></h2>
+<p><code>--throttle</code> waits a random 0-10 seconds between attempts, which is useful for exercising monitoring or rate limits:</p>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> web https://example.com/ <span class="tok-flag">--count</span> 10 <span class="tok-flag">--throttle</span></code></pre></div>
+<h2 id="keep-machine-readable-results">Keep machine-readable results<a class="anchor" href="#keep-machine-readable-results" aria-label="Link to this section">#</a></h2>
+<div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> web <span class="tok-flag">--json</span> https://example.com/ &gt; result.json
+<span class="tok-cmd">shint</span> telnet example.com 443 <span class="tok-flag">--json</span> | jq <span class="tok-str">'.stats[] | {address, success, micros: .["time_taken_µs"]}'</span></code></pre></div>
+<p>Failed checks are valid JSON too, so the same pipeline works on failure.</p>
+</article>
+<nav class="pager" aria-label="Pagination"><a class="prev" href="speed.html"><span>Previous</span>speed</a><a class="next" href="troubleshooting.html"><span>Next</span>Troubleshooting &amp; FAQ</a></nav>
+<footer class="pagefoot"><a href="https://github.com/dmartsapp/shint/edit/main/docs/src/cookbook.md">Edit this page on GitHub</a><span>shint v4.6.0 &middot; MIT License</span></footer>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toctitle">On this page</p><ul><li class="toc2"><a href="#is-this-service-reachable">Is this service reachable?</a></li><li class="toc2"><a href="#watch-reachability-over-time">Watch reachability over time</a></li><li class="toc2"><a href="#health-check-an-http-endpoint-in-a-script">Health-check an HTTP endpoint in a script</a></li><li class="toc2"><a href="#compare-what-the-client-sent-with-what-the-server-received">Compare what the client sent with what the server received</a></li><li class="toc2"><a href="#test-a-firewall-rule">Test a firewall rule</a></li><li class="toc2"><a href="#find-what-is-open-on-a-machine">Find what is open on a machine</a></li><li class="toc2"><a href="#find-which-hosts-on-a-subnet-answer-ssh">Find which hosts on a subnet answer SSH</a></li><li class="toc2"><a href="#what-is-listening-on-this-machine-and-which-process-holds-it">What is listening on this machine, and which process holds it?</a></li><li class="toc2"><a href="#which-way-does-traffic-to-an-address-go">Which way does traffic to an address go?</a></li><li class="toc2"><a href="#is-the-gateway-there">Is the gateway there?</a></li><li class="toc2"><a href="#check-from-one-interface">Check from one interface</a></li><li class="toc2"><a href="#wait-until-a-service-is-listening">Wait until a service is listening</a></li><li class="toc2"><a href="#check-a-private-https-service">Check a private HTTPS service</a></li><li class="toc2"><a href="#probe-a-udp-service">Probe a UDP service</a></li><li class="toc2"><a href="#check-only-ipv4-or-only-ipv6">Check only IPv4 (or only IPv6)</a></li><li class="toc2"><a href="#find-where-a-request-is-slow">Find where a request is slow</a></li><li class="toc2"><a href="#will-a-certificate-expire-soon">Will a certificate expire soon?</a></li><li class="toc2"><a href="#is-this-machine-s-clock-right">Is this machine's clock right?</a></li><li class="toc2"><a href="#whose-address-is-this">Whose address is this?</a></li><li class="toc2"><a href="#what-does-dns-say-and-did-my-change-go-live">What does DNS say - and did my change go live?</a></li><li class="toc2"><a href="#wake-a-machine-on-your-network">Wake a machine on your network</a></li><li class="toc2"><a href="#work-out-a-subnet">Work out a subnet</a></li><li class="toc2"><a href="#use-shint-from-docker">Use shint from Docker</a></li><li class="toc2"><a href="#imitate-uneven-traffic">Imitate uneven traffic</a></li><li class="toc2"><a href="#keep-machine-readable-results">Keep machine-readable results</a></li></ul></aside>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
