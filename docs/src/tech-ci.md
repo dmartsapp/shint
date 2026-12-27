@@ -9,6 +9,8 @@ nav: CI/CD workflows
 
 ## Overview
 
+How the workflows fit into the whole road, from a change to a release and the live site, is on [The whole process](tech-process.md).
+
 A release is **two runs**, each started by a tag and by nothing else - not a push to any branch, not a pull request - so that a release is never half-published ([#128](https://github.com/dmartsapp/shint/issues/128)) and each line releases on its own ([#171](https://github.com/dmartsapp/shint/issues/171)):
 
 **[The rc run](#the-release-workflow)** (`.github/workflows/release.yaml`) is started by **a release candidate tag**, `vX.Y.Z-rc.N`, which `make release` makes and pushes on the stamped release commit of the line, `release/vX.Y`:

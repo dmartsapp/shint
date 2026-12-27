@@ -1,6 +1,6 @@
 ---
 title: This documentation
-lead: How the documentation site is built, hosted and maintained - all of it on one branch, docs, live by a pull request into main - and how to add or change a page.
+lead: How the documentation site is built, hosted and maintained - all of it on one branch, docs, live by a pull request into main - and every step from a change to the live site.
 description: How the shint documentation site is structured, built with docs/build.py, and published with GitHub Pages.
 section: Technical
 order: 9
@@ -38,7 +38,7 @@ git push -u origin dev/docs/telnet-timeout
 gh pr create --base docs --fill        # the docs' checks, then Approve
 ```
 
-A documentation change needs no version bump and no app tag - it is not a release. Merging it into `docs` changes nothing on the site: the pages go live with the next pull request from `docs` into `main` ([Lines and going live](#lines-and-going-live)). **A page about something not released yet** waits in `drafts/` until its release is out. **A correction to what is published** is a pull request like any other. **A change both lines need** is one pull request that changes both folders.
+A documentation change needs no version bump and no app tag - it is not a release. Merging it into `docs` changes nothing on the site: the pages go live with the next pull request from `docs` into `main` - every step, with the commands, is in [Publishing the docs, step by step](#publishing-the-docs-step-by-step). **A page about something not released yet** waits in `drafts/` until its release is out. **A correction to what is published** is a pull request like any other. **A change both lines need** is one pull request that changes both folders.
 
 `--check` exits non-zero if an internal link or `#anchor` is broken, **or a published-site URL** (`https://shint.dmarts.app/...`) in `readme.md`, `ROADMAP.md`, `LIMITATIONS.md`, `SECURITY.md`, `CHANGELOG.md` or a page source does not name a page that exists (and an anchor that exists on it). The last rule runs offline: the site is the repository root served as-is, so `.../shint/docs/install.html` must be `docs/install.html` in the repo. It was added after the README linked to `.../shint/install.html` (missing `/docs/`) and every link in that section returned 404 for a release without anything noticing. Use it as a pre-commit or release check.
 
@@ -123,6 +123,98 @@ Changes reach the site by two pull requests, each checked and approved, as a pul
 The docs' checks - `python3 .github/scripts/docs-site.py check`, the same on my machine as in the pull request - build every line against its newest release - the app checked out at its tag, since the pages need its changelog, its version, its downloads and its profiles - and compare the result with what is committed; check every link and anchor; and check that every command and flag in that release's `--help` is documented. A pull request into `docs` may change only documentation, and one into `main` comes only from `docs`.
 
 **Only released pages go live.** A line's pages describe what its newest release does: a page about something not released yet waits in `drafts/`, or on its pull request, until the release is out, and the pull request into `main` is mine to time. `make release` reminds me to publish the docs once a release is out ([Step 6](tech-release.md#step-6-afterwards)).
+
+## Publishing the docs, step by step
+
+Every change to the documentation - a typo, a new page, a Project page, the book - takes the same road, from a working copy to the live site, and nothing else writes to the site:
+
+```text
+your working copy
+  -> dev/docs/<topic>            a branch of docs, pushed as often as you like; nothing runs
+  -> pull request into docs      Branch and files, Build and check, then Approve - merge
+  -> docs                        the documentation as it will go live; nothing is live yet
+  -> pull request into main      the same checks, then Approve - merge
+  -> main                        GitHub Pages publishes it within a minute or two
+```
+
+Merging into `docs` is "accepted"; merging into `main` is "published". The two can be minutes apart, or weeks: several pull requests into `docs` can go live together in one pull request into `main`.
+
+### 1. Start a branch from docs
+
+```bash
+git fetch origin --tags
+git switch -c dev/docs/<topic> origin/docs        # lower case, digits and . _ -: dev/docs/telnet-timeout
+```
+
+The name must start with `dev/docs/`: the guard refuses a pull request into `docs` from any other branch. Where the change goes:
+
+| To change | Edit |
+|---|---|
+| A page of the released line (today 4.6) | `docs/src/<page>.md` |
+| A page of the line not released yet (4.7) | `drafts/v4.7/docs/src/<page>.md` |
+| Something both lines describe | both files, in the same pull request |
+| A Project page - known issues, decisions, supported versions, ... | `docs/src/<page>.md`; its pictures in `docs/assets/project/` |
+| The Git book | `docs/book/` (the PDF, its licence, its notes) and its page, `docs/src/git-book.md` |
+| A new page | `docs/src/<name>.md`, with the header in [Page format](#page-format) |
+| The roadmap, the limitations | `ROADMAP.md`, `LIMITATIONS.md`; their generated parts are written from the app's results, not by hand ([Generated parts of the README](tech-release.md#generated-parts-of-the-readme)) |
+
+Only these paths may change: `docs/`, `drafts/`, `ROADMAP.md`, `LIMITATIONS.md` and the docs' own tool and workflow. A change to the app - its code, its README, its workflows - goes into its line instead ([Getting work into a line](tech-ci.md#getting-work-into-a-line-a-practical-checklist)).
+
+### 2. Edit, build, look
+
+```bash
+$EDITOR docs/src/telnet.md
+python3 .github/scripts/docs-site.py build    # every folder, built against the release it documents
+python3 .github/scripts/docs-site.py check    # what the pull request will check
+open docs/telnet.html                          # the page as the site shows it (xdg-open on Linux)
+```
+
+`build` writes the HTML of every folder: `docs/` against its line's newest release tag, `drafts/v4.7/` against `release/v4.7`. It needs `git`, `python3`, `go` - for the flag check - and the release tags, hence the `--tags` above. Never edit an `.html` file: it is overwritten, and the check refuses a page that is not what its source builds.
+
+### 3. Commit and open the pull request into docs
+
+```bash
+git add docs drafts ROADMAP.md LIMITATIONS.md
+git commit -m "Docs: telnet - what --timeout covers"
+git push -u origin dev/docs/<topic>
+gh pr create --base docs --fill
+```
+
+Commit the sources and the built pages together.
+
+### 4. The checks, then my approval
+
+| Check | It refuses | What to do |
+|---|---|---|
+| **Branch and files** | a branch not named `dev/docs/<topic>`; a file outside the documentation | rename the branch (a new pull request); move the app change to its line |
+| **Build and check** | a page that is not what its source builds; a broken link or anchor; a command or flag of the release that no page documents; a failing test of the generator | run `docs-site.py build`, fix what it says, commit, push - the checks start again |
+| **Approve** | - it waits for me | on the run's page: **Review deployments**, tick `pull-request`, **Approve and deploy** |
+
+Then merge it - **Create a merge commit**, the only way (`gh pr merge <n> --merge --delete-branch`). Nothing is live yet.
+
+### 5. Publish: the pull request from docs into main
+
+```bash
+gh pr create --base main --head docs --title "Docs: publish <what>" --fill
+```
+
+The same three checks run, on `main` with the documentation merged in; the guard takes a pull request into `main` only from `docs`, and only documentation. Approve, then merge it with **Create a merge commit** - never squash or rebase: a squashed copy is not in `docs`' history, and the next pull request would bring the same changes again, in conflict. Merged, GitHub's `pages-build-deployment` runs on `main`, and the site is live within a minute or two:
+
+```bash
+curl -sI https://shint.dmarts.app/docs/telnet.html | head -1     # HTTP/2 200
+```
+
+**When to publish.** Pages that describe released behaviour can go any time. A page about something not released yet - a new flag, a new step of the release - waits in `drafts/`, or stays in `docs` unpublished, until its release is out; `make release` reminds me at the end of a release. The pull request into `main` is mine to time.
+
+### 6. When something goes wrong
+
+- **A check fails:** fix it on the same branch and push; the run of the push before is cancelled.
+- **A mistake went live:** a new pull request into `docs` with the fix, then publish again. Never force-push `docs` or `main`, or edit the documentation on `main` directly: the rulesets refuse a force-push, and an edit on `main` would conflict with the next publish.
+- **`main` and `docs` conflict:** something changed a documentation path on `main` outside this road. Make `dev/docs/sync-main` from `docs`, bring the same change over by hand, and open a pull request into `docs`; `docs` never merges `main`, which would bring the app with it. `make release` keeps `main`'s documentation when it merges a line into `main`, so a release never does this.
+
+### 7. A new minor
+
+When a minor is released, its drafts become the site, in one pull request into `docs`: `docs/`'s line pages move to `docs/v4.6/`, the Project pages, the book and `docs/assets/project/` stay in `docs/`, and `drafts/v4.7/docs/` becomes `docs/` with `drafts/v4.7/ROADMAP.md` and `LIMITATIONS.md` at the top. `docs-site.py check` then builds `docs/` against v4.7.0 and `docs/v4.6/` against the newest v4.6.x. When a line's support ends - 4.6's at v4.8.0 - its folder is removed the same way. A new minor's drafts, `drafts/v4.8/`, come in by pull request when its line starts.
 
 ## Hosting
 
