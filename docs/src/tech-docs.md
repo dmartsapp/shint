@@ -24,6 +24,8 @@ Since v4.6.1 ([#171](https://github.com/dmartsapp/shint/issues/171)) this tree i
 
 The generator turns each `docs/src/<name>.md` into `docs/<name>.html`, wraps it in the shared layout (top bar, sidebar, "On this page" list, previous/next links), and renders the app's `CHANGELOG.md` as the [Changelog](changelog.md) page - so the changelog has exactly one source of truth.
 
+In the sidebar, `Reference`, `Technical` and `Project` fold: the group of the page being read is open, and the browser remembers the others a reader opens. The page takes at most 80% of the window's width; on a small screen it takes all of it, and the sidebar moves behind the menu button.
+
 ## Changing a page
 
 On a branch of `docs`, by pull request:
@@ -66,7 +68,7 @@ nav: telnet
 | `title` | The page heading and browser title. |
 | `lead` | The larger introductory sentence under the title. |
 | `description` | The `<meta name="description">`. |
-| `section` | Sidebar group: `Get started`, `Commands`, `Guides`, `Reference` or `Technical`. |
+| `section` | Sidebar group: `Get started`, `Commands`, `Guides`, `Reference`, `Technical` or `Project`. |
 | `order` | Position within the group. |
 | `nav` | The sidebar label, if different from `title`. |
 
@@ -111,7 +113,7 @@ Since v4.6.1 all of shint's documentation is on one branch, **`docs`**: every su
 | `docs/book/` | *Git, according to shint*, the PDF and its licence | `/docs/book/` |
 | `ROADMAP.md`, `LIMITATIONS.md` | the roadmap and the limitations | on GitHub, beside the README |
 
-At most two lines are on the site. When a new minor is released, its drafts become `docs/` and the line before moves to `docs/v4.6/` - the Project pages stay in `docs/`; when a line's support ends - 4.6's at v4.8.0 - its folder goes. A version menu on every page lists the lines there, and the older line's pages say which version is the newest.
+At most two released lines are on the site, beside the drafts of the line in development. When a new minor is released, its drafts become `docs/` and the line before moves to `docs/v4.6/` - the Project pages stay in `docs/`; when a line's support ends - 4.6's at v4.8.0 - its folder goes. A version menu on every page lists the lines there, and the older line's pages say which version is the newest.
 
 Changes reach the site by two pull requests, each checked and approved, as a pull request into a release line is:
 

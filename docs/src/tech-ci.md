@@ -534,8 +534,8 @@ A release that was not published, and an rc that was not published, is never ann
 `.github/workflows/vulncheck-daily.yaml` runs every day at 06:47 UTC, and whenever it is started by hand (the Actions tab, or `gh workflow run vulncheck-daily.yaml -R dmartsapp/shint`). It runs [`govulncheck`](https://go.dev/doc/security/vuln/) over:
 
 - **`main`**, with the Go of `go.mod`;
-- **each release branch newer than the latest tag** (`release/vX.Y.Z`) - the next release, before it ships;
-- **the latest release's `shint.linux.amd64`** - the release GitHub marks *Latest*, what people install - in binary mode: the dependencies and the Go actually built into what people run;
+- **every release line** (`release/vX.Y`) - the next release of each, before it ships;
+- **the latest release's `shint.linux.amd64`** - the release GitHub marks *Latest*, what people install - in binary mode: the dependencies and the Go actually built into what people run - and the same file of **each line's newest release**, as an older line is still supported;
 - **the newest release candidate's `shint.linux.amd64`**, when one is out after that release (`vX.Y.Z-rc.N`, a pre-release): its files become the next release.
 
 And it reads **go-net's own daily check** (in [dmartsapp/go-net](https://github.com/dmartsapp/go-net), half an hour earlier), from the report that run keeps as its artifact, into the same report - saying so if that report is missing or more than 36 hours old.
@@ -546,6 +546,8 @@ A vulnerability counts when shint's code calls the vulnerable function; one only
 - **the report is added to the Discussion [Security status](https://github.com/dmartsapp/shint/discussions/136)** (Announcements) as a comment, opening with *Status changed* when it has, so watching that discussion tells you; open issues whose vulnerability is no longer found are listed there, to be closed by hand;
 - **the report goes to Slack**, passed or failed: green when shint and go-net are clean, amber when shint is clean but go-net is not (or its report is missing), red when shint itself calls a vulnerability;
 - **the run fails** when shint calls a vulnerability or a scan could not run, so it shows red in the Actions list.
+
+**What is waiting for me** opens the Slack message and the run's page (`.github/scripts/waiting.py`): open pull requests, each with what it waits for - its checks, my approval or the merge; runs waiting at a gate, and runs left behind by a closed pull request; changes merged into a line and not released; workflows whose latest run on `main` failed, GitHub's Pages build included; merged branches not deleted; and actions behind their newest version once that is 14 days old, on `main`, `docs` and every line. It only reads, it stays out of the public Discussion, and it never fails the run.
 
 `make vulncheck-daily` runs the same check locally and prints the report, touching nothing on GitHub. The script's tests run in `make workflows`.
 

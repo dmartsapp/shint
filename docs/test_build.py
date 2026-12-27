@@ -253,5 +253,22 @@ class InstallBoxes(unittest.TestCase):
         with self.assertRaises(ValueError):
             build.render_blocks([":::install winget", ":::"], [], set())
 
+
+class LeftPanel(unittest.TestCase):
+    PAGES = [{"slug": s, "meta": {"title": s, "section": g}} for s, g in
+             [("install", "Get started"), ("output", "Reference"), ("tech-ci", "Technical"), ("project", "Project")]]
+
+    def test_the_long_groups_fold_and_the_pages_own_is_open(self):
+        nav = build.nav_html(self.PAGES, "tech-ci")
+        self.assertIn('<details class="navgroup navtree" data-group="technical" open><summary class="navtitle">Technical</summary>', nav)
+        self.assertIn('data-group="reference"><summary', nav)
+        self.assertIn('data-group="project"><summary', nav)
+        self.assertIn('<div class="navgroup"><p class="navtitle">Get started</p>', nav)
+        self.assertEqual(nav.count("<details"), nav.count("</details>"))
+
+    def test_all_are_folded_on_a_page_of_another_group(self):
+        self.assertNotIn(" open>", build.nav_html(self.PAGES, "install"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
