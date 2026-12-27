@@ -9,7 +9,7 @@ release line takes? Nothing else in the run starts unless it is (#171).
     Or Dependabot's own pull request (author dependabot[bot], branch dependabot/...).
   * Not touching readme.md, however its case is written: it is edited on main (#171).
   * Not touching the documentation - docs/, drafts/, ROADMAP.md, LIMITATIONS.md - which is
-    on the branch docs.
+    on the branch docs. Deleting it is allowed.
 
     python3 .github/scripts/pr-guard.py          in the workflow: BASE, HEAD, AUTHOR from
                                                  the event; the merge commit checked out
@@ -83,7 +83,10 @@ def git(*args):
 def main(env):
     base, head, author = env.get("BASE", ""), env.get("HEAD", ""), env.get("AUTHOR", "")
     try:
-        files = [f for f in git("diff", "--name-only", "HEAD^1", "HEAD").splitlines() if f]
+        files = [f for f in git("diff", "--name-only", "--no-renames", "HEAD^1", "HEAD").splitlines() if f]
+        # taking documentation out of a line is what it is for: only adding or changing it is refused
+        gone = {f for f in git("diff", "--name-only", "--no-renames", "--diff-filter=D", "HEAD^1", "HEAD").splitlines() if DOCS_ONLY.match(f)}
+        files = [f for f in files if f not in gone]
         changelog = git("show", "HEAD^1:CHANGELOG.md")
     except (subprocess.CalledProcessError, OSError) as err:
         print("::error title=Pull request::cannot read the pull request's changes: %s" % err)

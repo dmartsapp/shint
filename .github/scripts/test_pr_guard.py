@@ -106,6 +106,9 @@ class OnAMergeCommit(unittest.TestCase):
         self.git("init", "-q", "-b", "release/v4.6")
         self.write("CHANGELOG.md", LOG46)
         self.write("README.md", "readme\n")
+        os.mkdir(os.path.join(self.dir, "docs"))
+        self.write("docs/old.md", "a page\n")
+        self.write("docs/kept.md", "another\n")
         self.git("add", ".")
         self.git("commit", "-q", "-m", "line")
         self.git("checkout", "-q", "-b", "topic")
@@ -137,6 +140,15 @@ class OnAMergeCommit(unittest.TestCase):
         result, out = self.merge_and_run("dev/v4.6.1/x")
         self.assertEqual(result, 0, out)
         self.assertIn("the line takes it (1 files changed)", out)
+
+    def test_documentation_may_be_taken_out_but_not_changed(self):
+        self.git("rm", "-q", "docs/old.md")
+        self.assertEqual(self.merge_and_run("dev/v4.6.1/x")[0], 0)
+        self.git("checkout", "-q", "topic")
+        self.write("docs/kept.md", "changed\n")
+        result, out = self.merge_and_run("dev/v4.6.1/x")
+        self.assertEqual(result, 1)
+        self.assertIn("it changes documentation (docs/kept.md)", out)
 
     def test_refused_with_annotations(self):
         self.write("README.md", "changed\n")
