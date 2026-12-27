@@ -111,7 +111,7 @@ Since v4.6.1 all of shint's documentation is on one branch, **`docs`**: every su
 | `docs/book/` | *Git, according to shint*, the PDF and its licence | `/docs/book/` |
 | `ROADMAP.md`, `LIMITATIONS.md` | the roadmap and the limitations | on GitHub, beside the README |
 
-At most two lines are on the site. When a new minor is released, its drafts become `docs/` and the line before moves to `docs/v4.6/` - the Project pages stay in `docs/`; when a line's support ends - 4.6's at v4.8.0 - its folder goes. A version menu on every page lists the lines there, and the older line's pages say which version is the newest.
+At most two released lines are on the site, beside the drafts of the line in development. When a new minor is released, its drafts become `docs/` and the line before moves to `docs/v4.6/` - the Project pages stay in `docs/`; when a line's support ends - 4.6's at v4.8.0 - its folder goes. A version menu on every page lists the lines there, and the older line's pages say which version is the newest.
 
 Changes reach the site by two pull requests, each checked and approved, as a pull request into a release line is:
 

@@ -4,7 +4,8 @@ the app it documents, and guard the pull requests into `docs` and `main`.
 
     python3 .github/scripts/docs-site.py check    build each folder in a scratch copy of its app and
                                                  compare with what is committed; links, anchors,
-                                                 the generator's tests, every flag documented
+                                                 the generator's tests, every flag documented.
+                                                 A draft's changelog page is built, not compared
     python3 .github/scripts/docs-site.py build    the same, and write the pages back
     python3 .github/scripts/docs-site.py guard    for a pull request (env BASE, HEAD; run on the
                                                  merge commit, so HEAD^1..HEAD is what it changes)
@@ -115,6 +116,8 @@ def build(folder, ref, write):
                 built.write_text(mark_draft(built.read_text(), draft.group(1)))
             if write:
                 shutil.copy2(built, committed)
+            elif draft and name == "changelog.html":
+                continue    # the line's CHANGELOG.md moves with every change merged there: `build` refreshes it
             elif not committed.exists() or committed.read_bytes() != built.read_bytes():
                 problems.append("%s/%s is not what its sources build - run: python3 .github/scripts/docs-site.py build" % (folder, name))
         for name in sorted(own):

@@ -36,6 +36,7 @@ The dates are planned: a [break](https://shint.dmarts.app/docs/tech-release.html
 1. **One minor back, never more** - about six months of fixes for each minor. Across a major, v4.8 is patched until v5.1.0.
 2. **Hotfixes and security fixes only** - a serious bug, or a vulnerability shint reaches, including one fixed by a Go release or a dependency update.
 3. **On its own Go** - v4.6.x stays on Go 1.27.x. Go patches each of its releases for about a year, longer than a minor is supported, so the older minor's Go is always still patched.
-4. **Carried over, not rewritten** - a fix that would need rewriting for the older code is not backported; upgrading is the answer.
+4. **Newest first** - a fix goes into the newest line first, then into the older one, so an upgrade never brings an old bug back.
+5. **Carried over, not rewritten** - a fix that would need rewriting for the older code is not backported; upgrading is the answer.
 
 Why: [Decisions](decisions.md), 2026-12-19.
