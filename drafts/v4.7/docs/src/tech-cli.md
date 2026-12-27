@@ -49,18 +49,18 @@ Known wrinkles in the contract, kept for compatibility and listed on [Output for
 | `1` | At least one check failed. |
 | `2` | The command was misused; nothing ran. |
 
-The scheme follows `fping` because shint has the same shape of problem: one invocation makes several checks (one per resolved address per iteration), so "the exit status is the verdict on all of them" is the only rule that never lies. The judgement calls, each covered by a test in `main_test.go`:
+The scheme follows `fping` because shint has the same shape of problem: one invocation makes several checks (one per resolved address per iteration), so "the exit status is the verdict on all of them" is the only rule that never lies. The judgement calls, each covered by a test in `cmd/root_test.go`:
 
 - **An HTTP status is data.** A `404` or `500` is a response and exits `0`, as with `curl` without `-f`. Whether that status is acceptable is the caller's policy, and it is one `jq` expression away.
 - **A completed scan is a success**, whatever it found. Finding nothing open is a result. A lookup failure or a scan cut short is a failure.
 - **UDP `open|filtered` is inconclusive**, not a failure: many services never answer input they do not understand. Only `closed` (an explicit ICMP refusal) and errors fail.
-- **Handlers report, `main` decides.** Handlers return a `bool` ("every check passed"); only `main.go` knows about process exit. That keeps handlers testable as ordinary functions.
+- **Handlers report, `cmd` decides.** Handlers return a `bool` ("every check passed"); only `cmd` knows the exit status, and only `main` exits. That keeps handlers testable as ordinary functions.
 
 ## Adding a command
 
 1. **Handler.** Create the package `lib/handlers/<name>/`, with `<name>.go` holding a `<name>Module` constant (it becomes the `[module]` in log lines) and a function that takes plain values plus `jsonoutput *bool` and returns `bool`. Print with `lib.LogWithTimestamp`/`lib.Fields`, and render JSON through `lib.JSONOutput`.
 2. **Output types.** Add a `<Name>Stats` struct to `lib/output.go` with tagged fields, and document it on [Output formats](output.md).
-3. **Command.** In `main.go`, add a `cobra.Command`: `Args:` for the positional shape, `Run` that validates (each failure `usage(...)`; `return`), then calls `finish(<name>.Run(...))`. Register any flag in `init()` and the command in `main()`.
+3. **Command.** In `cmd/root.go` (or a file of its own in `cmd/`), add a `cobra.Command`: `Args:` for the positional shape, `Run` that validates (each failure `usage(...)`; `return`), then calls `finish(<name>.Run(...))`. Register any flag in `init()` and the command in `Execute()`.
 4. **Bound every operation** with `--timeout`, never the whole run.
-5. **Tests.** A handler test with a locally started target; an entry in `TestExitStatus` (main_test.go) for each of the 0, 1 and 2 paths; a `--json` failure case in `TestFailuresUnderJSONAreStillJSON`.
+5. **Tests.** A handler test with a locally started target; an entry in `TestExitStatus` (`cmd/root_test.go`) for each of the 0, 1 and 2 paths; a `--json` failure case in `TestFailuresUnderJSONAreStillJSON`.
 6. **Docs.** A command page under `docs/src/`, a line in [Using shint](usage.md) if it changes the shared tables, and a changelog entry.

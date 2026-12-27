@@ -44,7 +44,7 @@ go test -race -count=3 ./...                   # shake out flakiness
 go test -run TestNmap -v ./lib/handlers/nmap/   # one command's tests, verbosely
 ```
 
-`go test -race` on the root package takes about 15 seconds because its tests start the CLI as subprocesses.
+`go test -race ./cmd` takes about 15 seconds because its tests start the CLI as subprocesses.
 
 ## Building blocks
 
@@ -58,7 +58,7 @@ go test -run TestNmap -v ./lib/handlers/nmap/   # one command's tests, verbosely
 | `testutil.CancelAfter`, `InterruptedCounts`, `RunWithin` | `lib/internal/testutil` | For the `Ctrl+C` tests each command package has (`<command>_cancel_test.go`): a context cancelled after a moment, the numbers on an `interrupted` line, a run that must end in time. |
 | `rawServer` | `lib/handlers/web/wirebytes_test.go` | A bare TCP/TLS responder that knows exactly how many bytes each request occupied, to check `web`'s counts against ground truth. |
 | `recordingListener` | `lib/handlers/web/wirebytes_test.go` | Wraps accepted connections in counters so a test can total what a real server read and wrote. |
-| `runShint`, `TestMain` | `main_test.go` | Runs the *real CLI* as a subprocess and returns its exit status, stdout and stderr. |
+| `runShint`, `TestMain` | `cmd/root_test.go` | Runs the *real CLI* as a subprocess and returns its exit status, stdout and stderr. |
 
 ### Hooks for testing
 
@@ -69,7 +69,7 @@ Two package-level variables exist only so tests can control time and slowness de
 
 ### The CLI as a subprocess
 
-`TestMain` checks `SHINT_TEST_RUN_MAIN=1`. When it is set, the test binary calls `main()` and exits - so `os.Args[0]` *is* shint. `runShint` re-executes the test binary with that variable and a real argument list, and captures the true process exit status and both output streams. There is no build step and no dependence on a `shint` binary on `PATH`. This is how the exit-status rules are tested: what a shell script sees is exactly what is asserted.
+`TestMain` checks `SHINT_TEST_RUN_MAIN=1`. When it is set, the test binary calls `Execute` - as `main` does, with the version `v0.0.0-test` - and exits with its status, so `os.Args[0]` *is* shint. `runShint` re-executes the test binary with that variable and a real argument list, and captures the true process exit status and both output streams. There is no build step and no dependence on a `shint` binary on `PATH`. This is how the exit-status rules are tested: what a shell script sees is exactly what is asserted.
 
 ## What guards what
 

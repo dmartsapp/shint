@@ -148,7 +148,7 @@ Decided on 2026-11-18, when `ss` ([#68](https://github.com/dmartsapp/shint/issue
 
 shint never asks for root, and going through kernel memory or running other programs would break its rules anyway. So no version of `ss` could work on AIX. **The AIX binary is built without the command.** This is the first command that differs between binaries; from v4.7.0 every such difference is made this way ([#151](https://github.com/dmartsapp/shint/issues/151)).
 
-How it is done: a command that only some platforms build lives in a file of its own whose build tag leaves it out (`main_ss.go`, `//go:build !aix`). That file's `init` adds the command to `platformCommands`, which `main` registers with the others. With nothing calling it, the linker drops the handler code from that binary too.
+How it is done: a command that only some platforms build lives in a file of its own whose build tag leaves it out (`cmd/ss.go`, `//go:build !aix`). That file's `init` adds the command to `platformCommands`, which `cmd.Execute` registers with the others. With nothing calling it, the linker drops the handler code from that binary too.
 
 The rule for next time: **leave a command out of a binary only when no version of shint could do it on that system.** When it is merely not written yet - `ss` on macOS and the BSDs ([#105](https://github.com/dmartsapp/shint/issues/105)) - the command stays in and says plainly that it is not supported there yet (exit `1`). A user then learns what is missing, and a script can tell "not yet" from "not on this system" (an unknown command, exit `2`).
 
