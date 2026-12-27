@@ -32,6 +32,7 @@ On a branch of `docs`, by pull request:
 git fetch origin
 git switch -c dev/docs/telnet-timeout origin/docs
 $EDITOR docs/src/telnet.md              # and drafts/v4.7/docs/src/telnet.md, if 4.7 needs it too
+python3 .github/scripts/docs-site.py build   # every folder, built against the release it documents
 git add docs drafts && git commit
 git push -u origin dev/docs/telnet-timeout
 gh pr create --base docs --fill        # the docs' checks, then Approve
@@ -106,11 +107,11 @@ Since v4.6.1 all of shint's documentation is on one branch, **`docs`**: every su
 | `docs/` | the newest released line's pages: the sources in `docs/src/`, the built pages beside them | `/docs/` |
 | `docs/v4.6/` | the line before, once a newer line is released | `/docs/v4.6/` |
 | `drafts/v4.7/` | a line that is not released yet | nowhere, until its release |
-| `wiki/` | the wiki: decisions, supported versions, known issues, the project's history | `/docs/wiki/` |
+| `docs/src/`, section Project | the project's own pages - until December 2026 the GitHub wiki: decisions, supported versions, known issues, the project's history | [`/docs/project.html`](project.md) and the pages it lists |
 | `docs/book/` | *Git, according to shint*, the PDF and its licence | `/docs/book/` |
 | `ROADMAP.md`, `LIMITATIONS.md` | the roadmap and the limitations | on GitHub, beside the README |
 
-At most two lines are on the site. When a new minor is released, its drafts become `docs/` and the line before moves to `docs/v4.6/`; when a line's support ends - 4.6's at v4.8.0 - its folder goes. A version menu on every page lists the lines there, and the older line's pages say which version is the newest.
+At most two lines are on the site. When a new minor is released, its drafts become `docs/` and the line before moves to `docs/v4.6/` - the Project pages stay in `docs/`; when a line's support ends - 4.6's at v4.8.0 - its folder goes. A version menu on every page lists the lines there, and the older line's pages say which version is the newest.
 
 Changes reach the site by two pull requests, each checked and approved, as a pull request into a release line is:
 
@@ -119,7 +120,7 @@ Changes reach the site by two pull requests, each checked and approved, as a pul
 | Change | A branch `dev/docs/<topic>` from `docs`, and a pull request into `docs`. A fix both lines need changes both folders, in the same pull request | The docs' checks (below), then **Approve** |
 | Live | A pull request from `docs` into `main`; merging it publishes | The same checks, then **Approve** |
 
-The docs' checks build every line against its newest release - the app checked out at its tag, since the pages need its changelog, its version, its downloads and its profiles - and compare the result with what is committed; check every link and anchor; and check that every command and flag in that release's `--help` is documented. A pull request into `docs` may change only documentation, and one into `main` comes only from `docs`.
+The docs' checks - `python3 .github/scripts/docs-site.py check`, the same on my machine as in the pull request - build every line against its newest release - the app checked out at its tag, since the pages need its changelog, its version, its downloads and its profiles - and compare the result with what is committed; check every link and anchor; and check that every command and flag in that release's `--help` is documented. A pull request into `docs` may change only documentation, and one into `main` comes only from `docs`.
 
 **Only released pages go live.** A line's pages describe what its newest release does: a page about something not released yet waits in `drafts/`, or on its pull request, until the release is out, and the pull request into `main` is mine to time. `make release` reminds me to publish the docs once a release is out ([Step 6](tech-release.md#step-6-afterwards)).
 

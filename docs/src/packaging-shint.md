@@ -1,3 +1,12 @@
+---
+title: Packaging shint
+lead: For people who package shint for a distribution, a package manager or an internal mirror.
+description: For people who package shint for a distribution, a package manager or an internal mirror.
+section: Project
+order: 3
+nav: Packaging shint
+---
+
 For people who package shint for a distribution, a package manager or an internal mirror. Thank you - and please [tell us](https://github.com/dmartsapp/shint/discussions) about your package, so it can be listed here.
 
 ## Where shint is packaged
@@ -11,7 +20,7 @@ For people who package shint for a distribution, a package manager or an interna
 | winget (Windows) | `winget install dmartsapp.shint`, once Microsoft accepts it | submitted by every release; the first [pull request](https://github.com/microsoft/winget-pkgs/pull/504260) waits for Microsoft's review |
 | Scoop (Windows) | - | planned (see the [roadmap](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md)) |
 
-How each of these gets a new release, and where the official FreeBSD, OpenBSD and NetBSD ports stand: [Distribution channels](Distribution-channels).
+How each of these gets a new release, and where the official FreeBSD, OpenBSD and NetBSD ports stand: [Distribution channels](distribution-channels.md).
 
 ## What a release gives you
 
@@ -58,4 +67,4 @@ New features come out every three months, at the end of March, June, September a
 
 ## License and name
 
-shint is under the [MIT license](https://github.com/dmartsapp/shint/blob/main/LICENSE). The name and the logo are not covered by it; you may use them to refer to shint - in a package's name and description, for example. See [Logo and name](Logo-and-name).
+shint is under the [MIT license](https://github.com/dmartsapp/shint/blob/main/LICENSE). The name and the logo are not covered by it; you may use them to refer to shint - in a package's name and description, for example. See [Logo and name](logo-and-name.md).

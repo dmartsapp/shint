@@ -1,12 +1,25 @@
+---
+title: Colour palette
+lead: dmartsapp's colours - for the project sites, pictures and anything else shint's organisation makes - are worked out, not picked.
+description: dmartsapp's colours - for the project sites, pictures and anything else shint's organisation makes - are worked out, not picked.
+section: Project
+order: 6
+nav: Colour palette
+---
+
 dmartsapp's colours - for the project sites, pictures and anything else shint's organisation makes - are worked out, not picked. The hues come from the name, by arithmetic anyone can redo; saturation and lightness come from what each colour is for, inside two checks every version must pass. The idea of taking the hues from the name is mine (2026-12-18).
 
-**Status: in use by the organisation's avatar** (2026-12-18). shint and the other projects may take it up later; until then they keep their own colours (shint's are on [Logo and name](Logo-and-name)).
+**Status: in use by the organisation's avatar** (2026-12-18). shint and the other projects may take it up later; until then they keep their own colours (shint's are on [Logo and name](logo-and-name.md)).
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/dmartsapp/shint/assets/palette-proposed.svg" alt="The palette: primary #156479, a dark blue-teal; secondary #a88aa2, a dusty mauve; accent #b1c07c, a muted sage. Below them, the three as protanopia, deuteranopia and tritanopia see them, and the colours in use on a link, a button, two tags and a card." width="760"></p>
+:::html
+<p align="center"><img src="assets/project/palette-proposed.svg" alt="The palette: primary #156479, a dark blue-teal; secondary #a88aa2, a dusty mauve; accent #b1c07c, a muted sage. Below them, the three as protanopia, deuteranopia and tritanopia see them, and the colours in use on a link, a button, two tags and a card." width="760"></p>
+:::
 
 ## In use
 
+:::html
 <p align="center"><img src="https://avatars.githubusercontent.com/u/199445257?v=4" alt="The dmartsapp avatar: a hexagon of wavy layers in muted sage, dusty mauve and dark blue-teal" width="160"></p>
+:::
 
 **The organisation's avatar** (2026-12-18): a hexagon of wavy layers in the three colours - the sage about 39% of it, the mauve 25% and the teal 25% - with darker shades of the teal and the mauve along the layers' edges.
 
@@ -85,7 +98,9 @@ Version D passes both: 6.7:1, and its closest pair is 12.2 (the secondary and th
 
 ## How it got here
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/dmartsapp/shint/assets/palette-versions.svg" alt="Versions A to D, each with its three colours, their HSL values, and the three as deuteranopia sees them. A's primary and secondary turn into nearly the same grey-blue." width="760"></p>
+:::html
+<p align="center"><img src="assets/project/palette-versions.svg" alt="Versions A to D, each with its three colours, their HSL values, and the three as deuteranopia sees them. A's primary and secondary turn into nearly the same grey-blue." width="760"></p>
+:::
 
 | Version | What changed | What became of it |
 |---|---|---|
@@ -96,10 +111,10 @@ Version D passes both: 6.7:1, and its closest pair is 12.2 (the secondary and th
 
 ## Reproduce it
 
-Everything on this page - the hues, the HSL and hex values, the checks and both pictures - comes from one script, [dmartsapp-palette.py](https://raw.githubusercontent.com/wiki/dmartsapp/shint/assets/dmartsapp-palette.py): Python 3 and its standard library, nothing else. Its output is the same on every machine, and the pictures on this page are what it writes, byte for byte.
+Everything on this page - the hues, the HSL and hex values, the checks and both pictures - comes from one script, [dmartsapp-palette.py](assets/project/dmartsapp-palette.py): Python 3 and its standard library, nothing else. Its output is the same on every machine, and the pictures on this page are what it writes, byte for byte.
 
 ```sh
-git clone https://github.com/dmartsapp/shint.wiki.git && cd shint.wiki/assets
+git clone --branch docs --depth 1 https://github.com/dmartsapp/shint.git shint-docs && cd shint-docs/docs/assets/project
 python3 dmartsapp-palette.py              # the numbers on this page
 python3 dmartsapp-palette.py --svg out    # the two pictures
 cmp out/palette-proposed.svg palette-proposed.svg && cmp out/palette-versions.svg palette-versions.svg && echo identical

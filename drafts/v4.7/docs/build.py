@@ -47,7 +47,7 @@ _spec.loader.exec_module(downloads)
 
 # Sidebar order. A page's front matter `section` picks its group and `order`
 # its position inside it.
-SECTIONS = ["Get started", "Commands", "Guides", "Reference", "Technical"]
+SECTIONS = ["Get started", "Commands", "Guides", "Reference", "Technical", "Project"]
 
 
 # --------------------------------------------------------------------------
@@ -606,7 +606,7 @@ def render_page(p, pages, version):
     <a href="usage.html">Docs</a>
     <a href="tech-architecture.html">Technical</a>
     <a href="{REPO_URL}/releases/latest">Releases</a>
-    <a href="{REPO_URL}/wiki">Wiki</a>
+    <a href="project.html">Project</a>
     <a href="{REPO_URL}">GitHub</a>
     <button type="button" class="themebtn" id="themebtn" aria-label="Toggle color theme" title="Toggle color theme">&#9680;</button>
   </nav>

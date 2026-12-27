@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""The documentation branch's own tool (#171): build and check every folder of the site against
+the app it documents, and guard the pull requests into `docs` and `main`.
+
+    python3 .github/scripts/docs-site.py check    build each folder in a scratch copy of its app and
+                                                 compare with what is committed; links, anchors,
+                                                 the generator's tests, every flag documented
+    python3 .github/scripts/docs-site.py build    the same, and write the pages back
+    python3 .github/scripts/docs-site.py guard    for a pull request (env BASE, HEAD; run on the
+                                                 merge commit, so HEAD^1..HEAD is what it changes)
+
+The folders, and the app each is built against:
+
+    docs/           the newest released line: its newest release tag (v4.6.0, ...)
+    docs/vX.Y/      the line before, once a newer one is released: its newest release tag
+    drafts/vX.Y/    a line not released yet: origin's release/vX.Y
+
+The Project pages (section: Project in docs/src) belong to the site, not to a line: a build of
+any other folder gets them too, so its links to them resolve. Needs git, python3 and go; reads
+the tags and origin's branches, so a workflow fetches them first. Standard library only.
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FINAL = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+DOCS_PATHS = re.compile(r"^(docs/|drafts/|ROADMAP\.md$|LIMITATIONS\.md$|\.github/workflows/docs\.yaml$|\.github/scripts/(docs-site|test_docs_site)\.py$)")
+APP_DOCS = ["docs", "ROADMAP.md", "LIMITATIONS.md"]
+
+
+def git(*args, cwd=ROOT):
+    return subprocess.run(["git"] + list(args), cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def releases():
+    """{(x, y): newest vX.Y.Z tag} for every line with a release."""
+    newest = {}
+    for tag in git("tag", "-l", "v*").split():
+        m = FINAL.match(tag)
+        if m:
+            key, ver = (int(m.group(1)), int(m.group(2))), tuple(int(g) for g in m.groups())
+            if key not in newest or ver > newest[key][0]:
+                newest[key] = (ver, tag)
+    return {k: v[1] for k, v in newest.items()}
+
+
+def folders():
+    """[(folder, app ref, label)] for every folder of the site on this branch."""
+    rel = releases()
+    if not rel:
+        sys.exit("docs-site: no release tags here - fetch them (git fetch --tags)")
+    newest = max(rel)
+    out = [("docs", rel[newest], "the newest released line, %d.%d" % newest)]
+    for d in sorted((ROOT / "docs").glob("v*.*")):
+        m = re.match(r"^v(\d+)\.(\d+)$", d.name)
+        if m and (int(m.group(1)), int(m.group(2))) in rel:
+            out.append(("docs/" + d.name, rel[(int(m.group(1)), int(m.group(2)))], "the line before"))
+    for d in sorted((ROOT / "drafts").glob("v*.*")):
+        out.append(("drafts/" + d.name + "/docs", "origin/release/" + d.name, "a line not released yet"))
+    return out
+
+
+def project_pages():
+    pages = []
+    for f in sorted((ROOT / "docs/src").glob("*.md")):
+        if re.search(r"^section:\s*Project\s*$", f.read_text().split("\n---", 1)[0], re.M):
+            pages.append(f)
+    return pages
+
+
+def build(folder, ref, write):
+    """Build one folder in a scratch copy of the app at ref. Returns the problems found."""
+    src = ROOT / folder
+    home = src.parent if folder.startswith("drafts/") else ROOT   # where its ROADMAP.md is
+    problems = []
+    with tempfile.TemporaryDirectory(prefix="docs-site-") as tmp:
+        tree = Path(tmp)
+        archive = subprocess.run(["git", "archive", ref], cwd=ROOT, check=True, capture_output=True).stdout
+        subprocess.run(["tar", "-x", "-C", tmp], input=archive, check=True)
+        for name in APP_DOCS:
+            p = tree / name
+            shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
+        shutil.copytree(src, tree / "docs", ignore=shutil.ignore_patterns("v[0-9]*"))
+        for name in ("ROADMAP.md", "LIMITATIONS.md"):
+            if (home / name).exists():
+                shutil.copy2(home / name, tree / name)
+        if folder != "docs":
+            for page in project_pages():
+                shutil.copy2(page, tree / "docs/src" / page.name)
+            if (ROOT / "docs/assets/project").exists():
+                shutil.copytree(ROOT / "docs/assets/project", tree / "docs/assets/project", dirs_exist_ok=True)
+        if (ROOT / "docs/book").exists():
+            shutil.copytree(ROOT / "docs/book", tree / "docs/book", dirs_exist_ok=True)
+        subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
+
+        r = subprocess.run([sys.executable, "docs/build.py"], cwd=tmp, capture_output=True, text=True)
+        problems += [l for l in (r.stdout + r.stderr).splitlines() if l.startswith("PROBLEM")]
+        if r.returncode and not problems:
+            problems.append("docs/build.py failed: " + (r.stderr or r.stdout).strip()[-400:])
+
+        own = {p.name for p in (src.glob("*.html"))} | {"%s.html" % p.stem for p in (src / "src").glob("*.md")} | {"changelog.html"}
+        if folder != "docs":
+            own -= {"%s.html" % p.stem for p in project_pages()}
+        for name in sorted(own):
+            built, committed = tree / "docs" / name, src / name
+            if not built.exists():
+                continue
+            if write:
+                shutil.copy2(built, committed)
+            elif not committed.exists() or committed.read_bytes() != built.read_bytes():
+                problems.append("%s/%s is not what its sources build - run: python3 .github/scripts/docs-site.py build" % (folder, name))
+        for name in sorted(own):
+            if not (tree / "docs" / name).exists() and (src / name).exists():
+                problems.append("%s/%s has no source any more - delete it" % (folder, name))
+
+        for cmd in ([sys.executable, "docs/test_build.py"],
+                    ["go", "test", "-count=1", "-run", "TestEveryFlagIsDocumented", "."]):
+            r = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
+            if r.returncode:
+                problems.append("%s: %s failed:\n%s" % (folder, " ".join(cmd[-2:] if cmd[0] == "go" else cmd[1:]), (r.stdout + r.stderr).strip()[-1500:]))
+    return problems
+
+
+def guard(base, head, changed):
+    """Why this pull request may not go in, or [] if it may."""
+    problems = []
+    if base == "docs":
+        if not re.match(r"^dev/docs/[a-z0-9][a-z0-9._-]*$", head):
+            problems.append("a pull request into docs comes from dev/docs/<topic> (lower case, digits, . _ -), not %s" % head)
+    elif base == "main":
+        if head != "docs":
+            problems.append("a pull request into main comes only from docs, not %s: work for the app goes into its line, release/vX.Y" % head)
+    else:
+        problems.append("this check is for pull requests into docs or main, not %s" % base)
+    outside = [f for f in changed if not DOCS_PATHS.match(f)]
+    if outside:
+        problems.append("it changes files outside the documentation: %s" % ", ".join(outside[:10]) + (" ..." if len(outside) > 10 else ""))
+    return problems
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else ""
+    if cmd == "guard":
+        changed = git("diff", "--name-only", "HEAD^1", "HEAD").splitlines()
+        problems = guard(os.environ.get("BASE", ""), os.environ.get("HEAD", ""), changed)
+        for p in problems:
+            print("::error::%s" % p if os.environ.get("GITHUB_ACTIONS") else "docs-site: " + p)
+        return 1 if problems else 0
+    if cmd not in ("check", "build"):
+        print(__doc__)
+        return 2
+    problems = []
+    for folder, ref, label in folders():
+        print("==> %s, against %s (%s)" % (folder, ref, label), flush=True)
+        found = build(folder, ref, cmd == "build")
+        problems += found
+        print("    %s" % ("ok" if not found else "%d problem(s)" % len(found)), flush=True)
+    for p in problems:
+        print("::error::%s" % p.splitlines()[0] if os.environ.get("GITHUB_ACTIONS") else p)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

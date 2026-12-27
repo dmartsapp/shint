@@ -1,4 +1,13 @@
-Every way shint reaches people, how each one gets a new release, how to check it did, and what to do when it did not. The release jobs themselves - what each runs, its credentials, how to replace a key - are in the documentation's [CI and release pipelines](https://shint.dmarts.app/docs/tech-ci.html), versioned with the code; this page is the part that changes between releases: where each channel stands, and the steps around it. For packaging shint yourself, see [Packaging shint](Packaging-shint).
+---
+title: Distribution channels
+lead: Every way shint reaches people, how each one gets a new release, how to check it did, and what to do when it did not.
+description: Every way shint reaches people, how each one gets a new release, how to check it did, and what to do when it did not.
+section: Project
+order: 4
+nav: Distribution channels
+---
+
+Every way shint reaches people, how each one gets a new release, how to check it did, and what to do when it did not. The release jobs themselves - what each runs, its credentials, how to replace a key - are in the documentation's [CI and release pipelines](https://shint.dmarts.app/docs/tech-ci.html), versioned with the code; this page is the part that changes between releases: where each channel stands, and the steps around it. For packaging shint yourself, see [Packaging shint](packaging-shint.md).
 
 ## The channels
 
@@ -42,7 +51,7 @@ echo "winget:        $(gh pr list --repo microsoft/winget-pkgs --search "dmartsa
 
 Each line should show the release: 58 assets (from v4.6.0: with the assurance report), `download/v$V`, `Version: $V`, `ver="$V"`, `"v$V"`, `200`, `"Version":"v$V"` (the Go proxy can take a few minutes), an `installing ...` line once `make release` has moved `main`, and a winget pull request, open or merged.
 
-Then, for each official BSD channel whose port is in, send the update (below), and add the release's row to [Supported versions](Supported-versions).
+Then, for each official BSD channel whose port is in, send the update (below), and add the release's row to [Supported versions](supported-versions.md).
 
 **When a channel did not follow:** the run's failure issue and the Slack message name the job. Re-run that job on its own: the release is already out, and each publishing job builds nothing, so a re-run only publishes. Each job's section in [CI and release pipelines](https://shint.dmarts.app/docs/tech-ci.html) has the same steps by hand, for when GitHub Actions itself is the problem. A channel that is late is not a reason to pull a release.
 

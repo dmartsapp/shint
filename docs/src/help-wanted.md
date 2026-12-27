@@ -1,4 +1,11 @@
-# Help wanted: machines, hardware and funding
+---
+title: Help wanted
+lead: shint and its network library, go-net, are built for every system they ship on, but tested only where the project has machines.
+description: shint and its network library, go-net, are built for every system they ship on, but tested only where the project has machines.
+section: Project
+order: 10
+nav: Help wanted
+---
 
 shint and its network library, [go-net](https://github.com/dmartsapp/go-net), are built for every system they ship on, but tested only where the project has machines. macOS on Apple silicon and Linux on amd64 run every test with every change, and go-net's tests run on Windows too. Windows, FreeBSD, NetBSD, OpenBSD, Solaris and illumos on amd64 and Linux on arm64 run in virtual machines on my own hardware. For v4.6.0 the BSDs, Solaris, illumos and Linux on arm64 each ran the platform test as a normal user and as root, and were profiled against every v4 release. Some systems and hardware cannot be run at home. If you have them, you can help without writing a line of code.
 
