@@ -18,7 +18,6 @@ import time
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = os.path.join(HERE, "vulncheck-daily.py")
 
 OSV = {"osv": {"id": "GO-2099-0001", "summary": "Crash in Parse", "aliases": ["CVE-2099-1234"]}}
 CALLED = {"finding": {"osv": "GO-2099-0001", "fixed_version": "v0.99.0", "trace": [
@@ -53,6 +52,20 @@ if args[:2] == ["release", "list"]:
     print(json.dumps(st.get("releases", [])))
 elif args[:2] == ["release", "download"]:
     open(os.path.join(arg("--dir"), arg("--pattern")), "w").write("binary")
+elif args[:2] == ["run", "list"] and "-R" not in args:   # shint's own runs (waiting.py)
+    which = "waiting" if "waiting" in args else "commit:" + arg("--commit") if "--commit" in args else "main"
+    if st.get("runs_fail") == which:
+        sys.stderr.write("HTTP 502"); sys.exit(1)
+    print(json.dumps(st.get("runs", {}).get(which, [])))
+elif args[:2] == ["pr", "list"]:
+    print(json.dumps(st.get("pulls", [])))
+elif args[:2] == ["workflow", "list"]:
+    print(json.dumps([{"name": n} for n in st.get("workflows", [])]))
+elif args[0] == "api" and args[1].endswith("/releases/latest"):
+    r = st.get("actions", {}).get(args[1][6:-16])
+    if not r:
+        sys.stderr.write("HTTP 404"); sys.exit(1)
+    print(json.dumps(r))
 elif args[:2] == ["run", "list"]:
     print(json.dumps(st.get("gonet_runs", [])))
 elif args[:2] == ["run", "download"]:
@@ -113,7 +126,7 @@ def sh(cmd, cwd):
 
 
 def make_repo(tmp):
-    """A shint stand-in with an origin: main, release/v4.5.2 (tagged), release/v4.6.0 (not yet), release/v4.1.0 (old, never tagged)."""
+    """A shint stand-in with an origin: main, the lines release/v4.5 (released) and release/v4.6 (not yet), a branch of the old naming, a merged dev branch."""
     origin = os.path.join(tmp, "origin.git")
     sh(["git", "init", "-q", "--bare", "-b", "main", origin], tmp)
     seed = os.path.join(tmp, "seed")
@@ -123,14 +136,15 @@ def make_repo(tmp):
         f.write("module github.com/dmartsapp/shint/v4\n")
     sh(["git", "add", "-A"], seed)
     sh(g + ["commit", "-qm", "main"], seed)
-    sh(["git", "push", "-q", "origin", "HEAD:main", "HEAD:refs/heads/release/v4.5.2", "HEAD:refs/heads/release/v4.6.0", "HEAD:refs/heads/release/v4.1.0", "HEAD:refs/heads/release/notes"], seed)
+    sh(["git", "push", "-q", "origin", "HEAD:main", "HEAD:refs/heads/release/v4.5", "HEAD:refs/heads/release/v4.6", "HEAD:refs/heads/release/v4.1.0", "HEAD:refs/heads/dev/v4.6.0/done"], seed)
     sh(["git", "tag", "v4.5.2"], seed)
     sh(["git", "push", "-q", "origin", "v4.5.2"], seed)
     repo = os.path.join(tmp, "repo")
     sh(["git", "clone", "-q", origin, repo], tmp)
     os.makedirs(os.path.join(repo, ".github", "scripts"), exist_ok=True)
-    with open(SCRIPT) as a, open(os.path.join(repo, ".github", "scripts", "vulncheck-daily.py"), "w") as b:
-        b.write(a.read())
+    for name in ("vulncheck-daily.py", "waiting.py"):
+        with open(os.path.join(HERE, name)) as a, open(os.path.join(repo, ".github", "scripts", name), "w") as b:
+            b.write(a.read())
     return repo
 
 
@@ -194,9 +208,8 @@ class VulncheckDaily(unittest.TestCase):
         self.assertEqual(color, "#2EB67D")
         self.assertIn("shint daily vulnerability check: clean", text)
         self.assertIn("go-net: clean (checked ", text)
-        # main, the release branch newer than every tag (not v4.5.2, tagged, nor the old untagged
-        # v4.1.0, nor release/notes), and the newest release
-        self.assertIn("Scanned: main, release/v4.6.0, v4.5.2 (shint.linux.amd64)", summary)
+        # main, both release lines (not a branch of the old naming, release/v4.1.0) and the newest release
+        self.assertIn("Scanned: main, release/v4.5, release/v4.6, v4.5.2 (shint.linux.amd64)", summary)
         dl = [c for c in calls if c[:2] == ["release", "download"]][0]
         self.assertEqual(dl[dl.index("--pattern") + 1], "shint.linux.amd64")
         self.assertEqual(dl[2], "v4.5.2")
@@ -225,7 +238,7 @@ class VulncheckDaily(unittest.TestCase):
             self.assertEqual(c[c.index("--milestone") + 1], "v4.6.0")             # the open one due soonest
         stdlib = [c for c in creates if "GO-2099-0002" in c[c.index("--title") + 1]][0]
         body = stdlib[stdlib.index("--body") + 1]
-        self.assertIn("main, release/v4.6.0, v4.5.2 (shint.linux.amd64)", body)
+        self.assertIn("main, release/v4.5, release/v4.6, v4.5.2 (shint.linux.amd64)", body)
         self.assertIn("`net/http.Client.Do`", body)
         text, color = self.slack_text()
         self.assertEqual(color, "#E01E5A")
@@ -242,7 +255,7 @@ class VulncheckDaily(unittest.TestCase):
         p, calls, summary = self.go({}, self.state(releases=RELEASES + [RC_OLD, RC_NEW, RC_DRAFT]))
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(self.downloads(calls), ["v4.5.2", "v4.6.0-rc.4"])
-        self.assertIn("Scanned: main, release/v4.6.0, v4.5.2 (shint.linux.amd64), v4.6.0-rc.4 (pre-release, shint.linux.amd64)", summary)
+        self.assertIn("Scanned: main, release/v4.5, release/v4.6, v4.5.2 (shint.linux.amd64), v4.6.0-rc.4 (pre-release, shint.linux.amd64)", summary)
 
     def test_a_finding_in_the_release_candidate_alone_fails_and_names_it(self):
         p, calls, summary = self.go({"binary:v4.6.0-rc.4": [STDLIB, STDLIB_CALLED]}, self.state(releases=RELEASES + [RC_NEW]))
@@ -259,13 +272,13 @@ class VulncheckDaily(unittest.TestCase):
     def test_an_older_release_candidate_is_not_scanned(self):
         _, calls, summary = self.go({}, self.state(releases=RELEASES + [RC_OLD]))
         self.assertEqual(self.downloads(calls), ["v4.5.2"])
-        self.assertIn("Scanned: main, release/v4.6.0, v4.5.2 (shint.linux.amd64) - ", summary)
+        self.assertIn("Scanned: main, release/v4.5, release/v4.6, v4.5.2 (shint.linux.amd64) - ", summary)
 
     def test_the_release_marked_latest_wins_and_only_candidates_is_still_a_scan(self):
         # GitHub's Latest is what install scripts download, even when a newer release is not marked so.
         marked = [dict(RELEASES[0], isLatest=True), dict(RELEASES[1], isLatest=False)]
         _, calls, _ = self.go({}, self.state(releases=marked))
-        self.assertEqual(self.downloads(calls), ["v4.5.1"])
+        self.assertEqual(self.downloads(calls), ["v4.5.1", "v4.5.2"])          # and v4.5.2, its line's newest
         # Older data without isLatest: the newest release that is not a pre-release.
         _, calls, _ = self.go({}, self.state(releases=[{k: v for k, v in r.items() if k != "isLatest"} for r in RELEASES]))
         self.assertEqual(self.downloads(calls), ["v4.5.2"])
@@ -353,6 +366,88 @@ class VulncheckDaily(unittest.TestCase):
         p, _, _ = self.go({}, self.state(), SLACK_WEBHOOK_URL="http://127.0.0.1:1/secret-token-abc")
         self.assertNotIn("secret-token-abc", p.stdout + p.stderr)
         self.assertIn("the report was not posted", p.stdout)
+
+    # ---- each line's newest release
+
+    def test_an_older_supported_lines_release_is_scanned_too(self):
+        rels = RELEASES + [{"tagName": "v4.6.0", "isDraft": False, "isPrerelease": False, "isLatest": True, "publishedAt": "2026-12-24T00:00:00Z"}]
+        rels = [dict(r, isLatest=r["tagName"] == "v4.6.0") for r in rels if not r["isDraft"]]
+        _, calls, _ = self.go({}, self.state(releases=rels))
+        self.assertEqual(self.downloads(calls), ["v4.6.0", "v4.5.2"])          # not v4.5.1; v4.6.0 once
+
+    # ---- what is waiting (waiting.py)
+
+    def pull(self, n, sha, **kw):
+        return dict({"number": n, "title": "Change %d" % n, "url": "https://example.invalid/pull/%d" % n, "createdAt": now_utc(),
+                     "isDraft": False, "baseRefName": "release/v4.6", "headRefOid": sha}, **kw)
+
+    def a_run(self, status="completed", conclusion="success", name="Pull request", **kw):
+        return dict({"workflowName": name, "status": status, "conclusion": conclusion, "event": "pull_request", "headBranch": "b",
+                     "headSha": "x", "url": "https://example.invalid/run/1", "createdAt": now_utc()}, **kw)
+
+    def test_each_pull_request_says_what_it_waits_for(self):
+        runs = {"commit:a": [self.a_run("waiting", "")], "commit:b": [self.a_run(conclusion="failure")],
+                "commit:c": [self.a_run("in_progress", "")], "commit:d": [self.a_run(), self.a_run(conclusion="failure")]}   # d: re-run, passed
+        pulls = [self.pull(1, "a"), self.pull(2, "b"), self.pull(3, "c"), self.pull(4, "d"), self.pull(5, "e", isDraft=True)]
+        p, _, summary = self.go({}, self.state(pulls=pulls, runs=runs))
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        for n, what in ((1, "*waits for your approval*"), (2, "its checks failed"), (3, "its checks are running"),
+                        (4, "*approved, ready to merge*"), (5, "a draft")):
+            self.assertIn("[#%d](https://example.invalid/pull/%d) into `release/v4.6`: %s, open for" % (n, n, what), summary)
+        self.assertIn("<https://example.invalid/pull/1|#1> into", self.slack_text()[0])
+
+    def test_a_gate_and_a_run_left_by_a_closed_pull_request(self):
+        runs = {"waiting": [self.a_run("waiting", "", name="Release", event="push", headBranch="v4.6.0-rc.1"),
+                            self.a_run("waiting", "", headSha="gone", headBranch="dev/v4.6.0/closed"),
+                            self.a_run("waiting", "", headSha="a", headBranch="dev/v4.6.0/open")]}
+        _, _, summary = self.go({}, self.state(pulls=[self.pull(1, "a")], runs=runs))
+        self.assertIn("*v4.6.0-rc.1 is waiting at its gate*: [Release]", summary)
+        self.assertIn("[cancel it](https://example.invalid/run/1) (`dev/v4.6.0/closed`)", summary)
+        self.assertNotIn("(`dev/v4.6.0/open`)", summary)
+
+    def test_a_failure_on_main_counts_only_while_it_is_the_latest_and_the_workflow_exists(self):
+        runs = {"main": [self.a_run(conclusion="failure", name="pages-build-deployment"), self.a_run(name="Scorecard"),
+                         self.a_run(conclusion="failure", name="Scorecard"), self.a_run(conclusion="failure", name="Check")]}
+        _, _, summary = self.go({}, self.state(runs=runs, workflows=["pages-build-deployment", "Scorecard"]))
+        self.assertIn("*pages-build-deployment failed on main*", summary)
+        self.assertNotIn("Scorecard failed", summary)
+        self.assertNotIn("Check failed", summary)
+
+    def test_merged_branches_are_named_and_the_long_lived_ones_never(self):
+        _, _, summary = self.go({}, self.state())
+        self.assertIn("merged, can be deleted: `dev/v4.6.0/done`, `release/v4.1.0`\n", summary)
+
+    def test_what_waits_stays_out_of_the_public_discussion_and_never_fails_the_run(self):
+        p, calls, summary = self.go({}, self.state(runs_fail="waiting"))
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("pull requests and runs could not be read", summary)
+        self.assertNotIn("Waiting for you", " ".join(" ".join(c) for c in calls))
+
+    def test_a_long_list_still_fits_slack(self):
+        self.go({}, self.state(pulls=[self.pull(n, "a", title="T" * 200) for n in range(40)]))
+        text = Slack.posts[0]["attachments"][0]["blocks"][0]["text"]["text"]
+        self.assertLess(len(text), 3000)
+        self.assertRegex(text, r"and \d+ more, on the run's page$")
+
+    def test_somebody_elses_title_cannot_make_a_link(self):
+        self.go({}, self.state(pulls=[self.pull(1, "a", title="[free](http://evil.invalid) <!channel>")]))
+        text, _ = self.slack_text()
+        self.assertNotIn("<http://evil.invalid", text)
+        self.assertNotIn("<!channel>", text)
+
+    def test_actions_behind_wait_for_the_cooldown(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("waiting", os.path.join(HERE, "waiting.py"))
+        w = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(w)
+        pin = "      - uses: actions/checkout@" + "a" * 40 + " # v5.1.0\n"
+        w.branches = lambda: ["main", "release/v4.6"]
+        w.run = lambda cmd: pin
+        now = 1800000000
+        for days, said in ((13, False), (15, True)):
+            when = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - days * 86400))
+            w.gh = lambda *a: {"tag_name": "v7.0.1", "published_at": when}
+            self.assertEqual(w.actions(now), ["`actions/checkout` v7.0.1 is out: v5.1.0 on main, release/v4.6"] if said else [])
 
 
 if __name__ == "__main__":

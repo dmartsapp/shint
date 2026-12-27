@@ -1,14 +1,15 @@
 name: Daily vulnerability check
 
-# govulncheck over main, every release branch newer than the latest tag, and the
-# shint.linux.amd64 of the latest release (GitHub's Latest, what people install) and
-# of a newer release candidate, once a day and whenever started by hand, with
+# govulncheck over main, every release line (release/vX.Y), and the shint.linux.amd64
+# of the latest release (GitHub's Latest, what people install), of each line's newest
+# and of a newer release candidate, once a day and whenever started by hand, with
 # go-net's own daily check (half an hour earlier) in the same report. Each
 # vulnerability shint calls gets an issue assigned to the owner (bug, security,
 # priority-HIGH, on the open milestone due soonest; one per vulnerability, not
 # one a day); the report is added to the Discussion "Security status" as a
 # comment, marked when the status changed; and it goes to Slack, passed or failed
-# (secret SLACK_WEBHOOK_URL). The run fails when shint calls a vulnerability.
+# (secret SLACK_WEBHOOK_URL), after a list of what is waiting for me: pull requests,
+# gates, unreleased changes, failures on main (waiting.py, read only). The run fails when shint calls a vulnerability.
 # Nothing is built or published. The work is in .github/scripts/vulncheck-daily.py.
 #
 # The one exception to the workflow trigger rule (docs/src/tech-ci.md): only this
@@ -24,6 +25,8 @@ permissions:
   contents: read
   issues: write
   discussions: write
+  actions: read         # which runs wait at a gate, and which failed
+  pull-requests: read   # which pull requests wait
 
 concurrency:
   group: vulncheck-daily
@@ -34,11 +37,11 @@ env:
 
 jobs:
   vulncheck:
-    name: govulncheck - main, release branches, the latest release, and go-net's report
+    name: govulncheck - main, the release lines, their releases, and go-net's report
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # the tags and release branches
 

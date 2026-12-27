@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""The daily vulnerability check: shint's main, its release branches, its latest release binary (and a newer rc's), and go-net's latest check.
+"""The daily check: shint's main, its release lines, the latest release binary of each (and a newer rc's), go-net's latest check - and what is waiting for me.
 
     python3 .github/scripts/vulncheck-daily.py
 
 Run by .github/workflows/vulncheck-daily.yaml once a day and whenever started by hand.
 
-  * govulncheck scans main's code, each release branch newer than the latest tag
-    (where the next release is being built), and the shint.linux.amd64 of the latest
-    release - the one GitHub marks Latest, what people install - and of the newest
-    release candidate when one is out after it (its files become the next release)
+  * govulncheck scans main's code, each release line (release/vX.Y), and the
+    shint.linux.amd64 of the latest release - the one GitHub marks Latest, what
+    people install - of each line's newest release, and of the newest release
+    candidate when one is out after the latest (its files become the next release)
     (-mode=binary: the dependencies and the Go actually built into what people run).
     A vulnerability counts when the code calls the vulnerable function; one only
     imported is listed but needs nothing.
@@ -22,7 +22,9 @@ Run by .github/workflows/vulncheck-daily.yaml once a day and whenever started by
     (category Announcements; created on the first run), opening with "Status
     changed" when it has. A comment, not an edit of the post: the workflow's token
     may comment but not edit.
-  * The report goes to Slack, passed or failed, and to the run's summary page.
+  * The report goes to Slack, passed or failed, and to the run's summary page. Both
+    open with what is waiting for me (waiting.py): pull requests, gates, unreleased
+    changes, failures on main, leftovers. That part never fails the run.
   * The run fails when shint calls a vulnerability or a scan could not run.
 
 Environment:
@@ -48,6 +50,8 @@ import sys
 import tempfile
 import time
 import urllib.request
+
+import waiting
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GOVULNCHECK = os.environ.get("GOVULNCHECK", "govulncheck")
@@ -121,17 +125,23 @@ def scan(args, cwd):
     return result
 
 
-def releases_to_scan():
+def releases_to_scan(lines):
     """The published releases whose binary is scanned, as [(tag, label)]: the latest release - the one
-    GitHub marks Latest (else the newest that is not a pre-release), what people install - and the
-    newest pre-release when it was published after it: a release candidate, whose files become the
-    next release. Picking only the newest release scanned the rc and skipped what people run."""
+    GitHub marks Latest (else the newest that is not a pre-release), what people install - then the
+    newest release of each line in `lines` ("v4.6"), as an older line is still supported, and the
+    newest pre-release when it was published after the latest: a release candidate, whose files become
+    the next release. Picking only the newest release scanned the rc and skipped what people run."""
     p = run(["gh", "release", "list", "--limit", "50", "--json", "tagName,isDraft,isPrerelease,isLatest,publishedAt"])
     rels = [r for r in json.loads(p.stdout or "[]") if not r.get("isDraft")]
     rels.sort(key=lambda r: r.get("publishedAt") or "", reverse=True)
     finals = [r for r in rels if not r.get("isPrerelease")]
     latest = next((r for r in finals if r.get("isLatest")), finals[0] if finals else None)
-    out = [(latest["tagName"], "%s (shint.linux.amd64)" % latest["tagName"])] if latest else []
+    tags = [latest["tagName"]] if latest else []
+    for line in lines:
+        mine = [r["tagName"] for r in finals if re.match(r"^%s\.\d+$" % re.escape(line), r["tagName"])]
+        if mine:
+            tags.append(max(mine, key=lambda t: int(t.rsplit(".", 1)[-1])))
+    out = [(t, "%s (shint.linux.amd64)" % t) for t in dict.fromkeys(tags)]
     newest = rels[0] if rels else None
     if newest and newest.get("isPrerelease") and (not latest or (newest.get("publishedAt") or "") > (latest.get("publishedAt") or "")):
         out.append((newest["tagName"], "%s (pre-release, shint.linux.amd64)" % newest["tagName"]))
@@ -139,34 +149,28 @@ def releases_to_scan():
 
 
 def release_branches():
-    """origin's release/vX.Y.Z branches newer than every tag: the releases being built. (An older
-    branch never tagged, like release/v4.1.0, was folded into a later release.)"""
-    run(["git", "fetch", "--quiet", "origin", "+refs/heads/release/*:refs/remotes/origin/release/*", "--tags"], cwd=ROOT)
-    key = lambda v: tuple(int(x) for x in v[1:].split("."))
-    tags = [t for t in run(["git", "tag", "-l", "v*"], cwd=ROOT).stdout.split() if re.match(r"^v\d+\.\d+\.\d+$", t)]
-    newest = max((key(t) for t in tags), default=(0, 0, 0))
-    out = []
-    for ref in run(["git", "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/release/"], cwd=ROOT).stdout.split():
-        version = ref.rsplit("/", 1)[-1]
-        if re.match(r"^v\d+\.\d+\.\d+$", version) and key(version) > newest:
-            out.append(ref)
-    return sorted(out, key=lambda r: key(r.rsplit("/", 1)[-1]))
+    """origin's release lines, release/vX.Y, oldest first: every one is supported or being built (#171)."""
+    run(["git", "fetch", "--quiet", "--prune", "origin", "+refs/heads/release/*:refs/remotes/origin/release/*", "--tags"], cwd=ROOT)
+    refs = run(["git", "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/release/"], cwd=ROOT).stdout.split()
+    return sorted((r for r in refs if re.match(r"^origin/release/v\d+\.\d+$", r)),
+                  key=lambda r: tuple(int(x) for x in r.rsplit("/v", 1)[-1].split(".")))
 
 
 def check_shint(work):
-    """Scan main, the untagged release branches and the binaries of the latest release and a newer
-    release candidate. Returns (targets, vulns, imported, errors)."""
+    """Scan main, the release lines, and the binaries of the latest release, each line's newest and
+    a newer release candidate. Returns (targets, vulns, imported, errors)."""
     places = [("main", ["./..."], ROOT)]
-    errors = []
+    errors, lines = [], []
     try:
         for ref in release_branches():
+            lines.append(ref.rsplit("/", 1)[-1])
             wt = os.path.join(work, ref.replace("/", "_"))
             run(["git", "worktree", "add", "--detach", "--quiet", wt, ref], cwd=ROOT)
             places.append((ref.split("/", 1)[1], ["./..."], wt))
     except RuntimeError as e:
         errors.append(("the release branches", str(e)))
     try:
-        releases = releases_to_scan()
+        releases = releases_to_scan(lines)
     except RuntimeError as e:
         releases = []
         errors.append(("the latest release", str(e)))
@@ -369,13 +373,23 @@ def md_to_slack(text):
     return "".join(out)
 
 
-def slack_payload(markdown, vulns, errors, g, repo):
+def slack_payload(markdown, vulns, errors, g, repo, items=()):
     gtext, gok = gonet_line(g)
     ok = not vulns and not errors
     color = GREEN if ok and gok else (RED if not ok else AMBER)
     head = "%s  *shint daily vulnerability check: %s*" % (":white_check_mark:" if ok else ":rotating_light:", headline(vulns, errors))
     body = [l for l in markdown.splitlines()[1:] if l and not l.startswith("### ")]
-    blocks = [{"type": "section", "text": {"type": "mrkdwn", "text": head}},
+    todo = ["*Waiting for you*"] + ["\u2022 " + i.replace("**", "*") for i in items] if items else ["Nothing is waiting for you."]
+    # Slack refuses a section over 3000 characters: whole lines only, and say what was left out.
+    shown, size = [], 0
+    for n, line in enumerate(md_to_slack(l) for l in todo):
+        if size + len(line) > 2700:
+            shown.append("and %d more, on the run's page" % (len(todo) - n))
+            break
+        shown.append(line)
+        size += len(line) + 1
+    blocks = [{"type": "section", "text": {"type": "mrkdwn", "text": "\n".join(shown)}},
+              {"type": "section", "text": {"type": "mrkdwn", "text": head}},
               {"type": "section", "text": {"type": "mrkdwn", "text": md_to_slack("\n".join(body))[:2900]}}]
     return {"text": "shint daily vulnerability check: %s; %s" % (headline(vulns, errors), gtext.split(" [")[0]),
             "attachments": [{"color": color, "blocks": blocks}]}
@@ -398,7 +412,7 @@ def gql(query, **variables):
 
 def intro(repo):
     return ("The daily [vulnerability check](https://github.com/%s/actions/workflows/vulncheck-daily.yaml) posts its report "
-            "below after every run: govulncheck over shint's `main`, the release branches being built, the latest release's binary and a newer release candidate's, and go-net's own daily check. "
+            "below after every run: govulncheck over shint's `main`, the release lines, the latest release's binary, each line's newest and a newer release candidate's, and go-net's own daily check. "
             "A comment that opens with **Status changed** marks a change. Watch this discussion to be told of each report; "
             "a vulnerability shint calls also opens an issue.\n" % repo)
 
@@ -476,18 +490,20 @@ def main():
             print("::warning title=Discussion::not updated: %s" % why)
             markdown += "- the Security status discussion was not updated: %s\n" % why
 
-    print(markdown)
+    items = waiting.report()          # Slack and the run's page only: the Discussion is for users
+    page = waiting.markdown(items) + "\n" + markdown
+    print(page)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a") as f:
-            f.write(markdown)
+            f.write(page)
 
     webhook = os.environ.get("SLACK_WEBHOOK_URL", "")
     if dry:
         pass
     elif webhook:
         try:
-            post_slack(webhook, slack_payload(markdown, vulns, errors, g, repo))
+            post_slack(webhook, slack_payload(markdown, vulns, errors, g, repo, items))
             print("Posted the report to Slack.")
         except Exception as e:  # never print the webhook; the report is on the summary page anyway
             print("::warning title=Slack::the report was not posted (%s)" % type(e).__name__)
