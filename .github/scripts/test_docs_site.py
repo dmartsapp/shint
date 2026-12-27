@@ -57,5 +57,26 @@ class Draft(unittest.TestCase):
         self.assertEqual(once.count("draft-banner"), 1)
 
 
+class AfterARelease(unittest.TestCase):
+    def test_the_releases_page_gives_the_roadmaps_words(self):
+        self.assertEqual(ds.release_facts("# shint v4.6.1\n\nSummary: a fix \nIncludes: v4.4.0, v4.4.1\n"), ("a fix", ["v4.4.0", "v4.4.1"]))
+        self.assertEqual(ds.release_facts("Summary: a fix\nIncludes:\n\n> v4.6.0 is not folded\n"), ("a fix", []))
+        self.assertEqual(ds.release_facts("nothing"), ("", []))
+
+    def test_the_roadmap_row_links_to_the_releases_page(self):
+        want = "| [**v4.6.1**](releases/v4.6.1.md) | Released | x |\n| **v4.7.0** | y | z |\n"
+        for row in ("**v4.6.1**", "[**v4.6.1**](https://github.com/o/r/blob/release/v4.6/branch_readme.md)", "[**v4.6.1**](releases/v4.6.1.md)"):
+            self.assertEqual(ds.link_release("| %s | Released | x |\n| **v4.7.0** | y | z |\n" % row, "v4.6.1"), want)
+
+    def test_what_it_cannot_do_it_says(self):
+        self.assertIn("not a release tag", ds.after_release("v4.6.1-rc.1")[0])
+        original, ds.releases = ds.releases, lambda: {(4, 6): "v4.6.1", (9, 9): "v9.9.0"}
+        try:
+            self.assertIn("not the newest release of its line", ds.after_release("v4.6.0")[0])
+            self.assertIn("docs/v4.6 is not here", ds.after_release("v4.6.1")[0])   # an older line without its folder
+        finally:
+            ds.releases = original
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
