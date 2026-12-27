@@ -1,6 +1,6 @@
 ---
 title: This documentation
-lead: How the documentation site is built, hosted and maintained - and how to add or change a page.
+lead: How the documentation site is built, hosted and maintained - one branch per release line, live by a docs tag - and how to add or change a page.
 description: How the shint documentation site is structured, built with docs/build.py, and published with GitHub Pages.
 section: Technical
 order: 9
@@ -16,33 +16,28 @@ docs/
 ├── build.py           the generator (Python 3, standard library only)
 ├── src/*.md           one Markdown source per page
 ├── assets/            style.css, site.js, the logo, icons and social card
-└── *.html             generated pages - committed, never edited by hand
-CHANGELOG.md           at the repo root; rendered as the Changelog page
-index.html, .nojekyll  at the repo root; see Hosting
+└── *.html             generated pages - never edited by hand
+ROADMAP.md, LIMITATIONS.md   beside docs/, on the same branch
 ```
 
-The generator turns each `docs/src/<name>.md` into `docs/<name>.html`, wraps it in the shared layout (top bar, sidebar, "On this page" list, previous/next links), and renders `CHANGELOG.md` as the [Changelog](changelog.md) page - so the changelog has exactly one source of truth.
+Since v4.6.1 ([#171](https://github.com/dmartsapp/shint/issues/171)) this tree is a branch of its own for each release line, `docs/vX.Y`, with none of the app's code; the app's lines have no `docs/`. What a page needs from the app - `CHANGELOG.md`, `main.go`'s version, `go.mod`, `.github/scripts/downloads.py`, the profiles in `.profiling/`, the platform results - is read from the app checked out beside it, at its release tag ([Lines and going live](#lines-and-going-live)).
+
+The generator turns each `docs/src/<name>.md` into `docs/<name>.html`, wraps it in the shared layout (top bar, sidebar, "On this page" list, previous/next links), and renders the app's `CHANGELOG.md` as the [Changelog](changelog.md) page - so the changelog has exactly one source of truth.
 
 ## Changing a page
 
+On the line's docs branch - `docs/v4.7` for 4.7, `docs/v4.6` for 4.6 - with the app's line checked out beside it:
+
 ```bash
+git switch docs/v4.7 && git pull --ff-only
 $EDITOR docs/src/telnet.md
-python3 docs/build.py           # regenerate the HTML
-python3 docs/build.py --check   # verify pages are current and every link and anchor resolves
-git add docs && git commit
+python3 docs/build.py --check   # every link and anchor resolves, every flag of the app is documented
+git add docs && git commit && git push
 ```
 
-A documentation change needs no version bump and no tag - it is not a release. Where it goes depends on what it describes. **A change that is not released yet** is documented on its release branch, in the same commits as the change, and reaches `main` - and so the site - with the release. **A correction to what is published** goes straight to `main`, like any other change to `main` ([Merging a branch to main](tech-ci.md#merging-a-branch-to-main-a-practical-checklist)); the next `make release` merges it into the release branch:
+A documentation change needs no version bump and no app tag - it is not a release. A push to `docs/vX.Y` runs only the light checks (spelling, Markdown, links) and changes nothing on the site: the line's pages go live with its next docs tag. **A page about something not released yet** waits on the line until its release is out, then goes live with `docs-vX.Y.Z`. **A correction to what is published** is a commit on the line and a `-revN` tag. **A change both lines need** is two commits, one on each docs line.
 
-```bash
-git fetch origin && git merge --ff-only origin/main   # only if main moved since you started
-make attest                                            # optional: signs a report so Check runs the quick path
-git push origin main
-```
-
-That triggers `Check` - the whole `make check`, or `make check-quick` if `make attest` ran first - and nothing else: no binaries, no release, no tag.
-
-`--check` exits non-zero if a generated page is stale, an internal link or `#anchor` is broken, **or a published-site URL** (`https://shint.dmarts.app/...`) in `readme.md`, `ROADMAP.md`, `LIMITATIONS.md`, `SECURITY.md`, `CHANGELOG.md` or a page source does not name a page that exists (and an anchor that exists on it). The last rule runs offline: the site is the repository root served as-is, so `.../shint/docs/install.html` must be `docs/install.html` in the repo. It was added after the README linked to `.../shint/install.html` (missing `/docs/`) and every link in that section returned 404 for a release without anything noticing. Use it as a pre-commit or release check.
+`--check` exits non-zero if an internal link or `#anchor` is broken, **or a published-site URL** (`https://shint.dmarts.app/...`) in `readme.md`, `ROADMAP.md`, `LIMITATIONS.md`, `SECURITY.md`, `CHANGELOG.md` or a page source does not name a page that exists (and an anchor that exists on it). The last rule runs offline: the site is the repository root served as-is, so `.../shint/docs/install.html` must be `docs/install.html` in the repo. It was added after the README linked to `.../shint/install.html` (missing `/docs/`) and every link in that section returned 404 for a release without anything noticing. Use it as a pre-commit or release check.
 
 The generator has its own tests, also standard-library only: `python3 docs/test_build.py`. They cover the URL check (including a regression test for exactly that README bug) and a few renderer rules.
 
@@ -100,13 +95,23 @@ The page title is drawn from the header, so the body starts at `##`. The Markdow
 - **Every claim checkable.** State versions, defaults and limits exactly as the code has them, and link to the page that goes deeper.
 - **The README stays short.** What shint is, why it exists and how to get it, then links: here, `LIMITATIONS.md`, `ROADMAP.md`, `SECURITY.md`, the changelog. Detail belongs on this site.
 
+## Lines and going live
+
+Since v4.6.1 every supported release line has its own pages: **`/docs/`** is the newest line, **`/docs/v4.7/`** the same pages under a name that stays, and **`/docs/v4.6/`** the line before. A version menu on every page lists the supported lines, each at its newest patch, and the older line's pages say which version is the newest. When a line's support ends - 4.6's at v4.8.0 - its pages go.
+
+| What | How |
+|---|---|
+| A line's pages | `docs/vX.Y`, one branch per line, made by `make release-start` with the line ([Step 1](tech-release.md#step-1-a-new-minor-only-start-its-line-the-first-day-of-its-cycle)) |
+| A push to `docs/vX.Y` | The light checks on the changed files: spelling, Markdown, links. Nothing goes live |
+| Going live | By hand: the tag `docs-vX.Y.Z` on the line's docs branch once its pages describe vX.Y.Z, or `docs-vX.Y.Z-revN` for a correction. The [tag rules](tech-ci.md#the-tag-rules) refuse one anywhere else |
+| The deploy's check | It refuses unless app vX.Y.Z is published and is the newest patch of its line. It checks the app out at `vX.Y.Z`, builds it, and checks that every command and flag in its `--help` is documented; it takes the version and the changelog from that tag, and writes the roadmap, the limitations and the platform grid from that tag's results |
+| What it builds | **Every** live line, each from its newest docs tag: GitHub Pages replaces the whole site on each deploy, so the lines cannot drift apart. The HTML is built by the workflow and committed nowhere |
+| The version shown | The app's - v4.7.0 - for every `-revN` of it |
+
+`make release` reminds me to tag the docs once a release is out ([Step 6](tech-release.md#step-6-afterwards)). Go ignores tags that start with `docs-`, so a docs tag never becomes a shint module version.
+
 ## Hosting
 
-The repository's Pages setting builds from the `main` branch, folder `/`. Two small files at the repository root make that work for a site that lives under `docs/`:
+The site is served by GitHub Pages from the deploy workflow's build: the `github-pages` environment accepts only `docs-v*` tags, so no other ref can change the site. `https://shint.dmarts.app/` lands on the newest line's home page; `install.sh` is served beside the pages, from the newest line's release.
 
-- **`.nojekyll`** tells GitHub Pages to serve files exactly as they are instead of running them through Jekyll (which would try to process the Markdown sources and skip anything starting with `_`).
-- **`index.html`** at the root redirects the site's front door to `docs/`, so `https://shint.dmarts.app/` lands on the home page.
-
-If the Pages source is ever switched to the `/docs` folder, the pages keep working unchanged and the root stub simply becomes unused.
-
-Publishing is automatic: a push to `main` runs GitHub's own `pages-build-deployment` workflow, and the change is live within a minute or two. Nothing in this repository's workflows builds the site, which is why the generated HTML is committed.
+Up to v4.6.0 the Pages setting built from `main`, folder `/`, with the generated HTML committed and two small files at the root - `.nojekyll`, so Pages served the files as they are, and `index.html`, which redirected to `docs/` - and a push to `main` was live within a minute or two. Moving to the deploy is switched once, after a rehearsal in a throw-away public repository ([#171](https://github.com/dmartsapp/shint/issues/171)).

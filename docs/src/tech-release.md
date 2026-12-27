@@ -1,7 +1,7 @@
 ---
 title: Releases and tagging
-lead: The philosophy behind shint's versions and tags, what v4.6.0 changed in how a release is made, how a release is made with two commands, how a change is made and what it sets off, and how the version string gets into every kind of build.
-description: Semantic versioning, tag format, branch conventions, make release-start and make release, commit-message conventions and recovery procedures for shint releases.
+lead: The philosophy behind shint's versions and tags, what v4.6.0 and v4.6.1 changed in how a release is made, how a release is made on its line, how a change is made and what it sets off, and how the version string gets into every kind of build.
+description: Semantic versioning, tag format, release lines, make release-start and make release, commit-message conventions and recovery procedures for shint releases.
 section: Technical
 order: 6
 nav: Releases and tagging
@@ -9,9 +9,9 @@ nav: Releases and tagging
 
 ## Philosophy
 
-A release is one specific thing: a `vX.Y.Z` tag. An ordinary merge to `main` is not a release by itself - see [Merging a branch to main](tech-ci.md#merging-a-branch-to-main-a-practical-checklist) for that everyday case; everything below is about the tag. **To make a release, follow [Making a release](#making-a-release)**: two commands, step by step.
+A release is one specific thing: a `vX.Y.Z` tag. An ordinary merge into a release line is not a release by itself - see [Getting work into a line](tech-ci.md#getting-work-into-a-line-a-practical-checklist) for that everyday case; everything below is about the tag. **To make a release, follow [Making a release](#making-a-release)**: one command on its line, step by step.
 
-**A tag is a release, and a release is forever.** The tag `vX.Y.Z` exists only for a release that went out: since v4.6.0 a release candidate's tag, `vX.Y.Z-rc.N`, starts the release pipeline ([CI/CD workflows](tech-ci.md)), and the run makes `vX.Y.Z` itself, after the final approval, when it publishes the binaries, the packages and the container images under that version. People download those files and pull those images, so a published tag is treated as **immutable**. It is never moved, deleted or re-pushed. If something is wrong, the answer is a new, higher version.
+**A tag is a release, and a release is forever.** The tag `vX.Y.Z` exists only for a release that went out: a release candidate's tag, `vX.Y.Z-rc.N`, starts the rc run, which builds everything ([CI/CD workflows](tech-ci.md)); `vX.Y.Z` is made on the rc's commit only once that rc is a pre-release, and it starts the final run, which publishes the binaries, the packages and the container images under that version. People download those files and pull those images, so a published tag is treated as **immutable**. It is never moved, deleted or re-pushed. If something is wrong, the answer is a new, higher version.
 
 **Versions describe what users experience**, following [semantic versioning](https://semver.org):
 
@@ -23,9 +23,9 @@ A release is one specific thing: a `vX.Y.Z` tag. An ordinary merge to `main` is 
 
 When a patch changes something a script could observe (v4.0.3's exit status is the example), the changelog says so plainly and in bold, rather than the version pretending it did not happen.
 
-**The tag message and the release commit carry the story.** A tag is annotated, with a message of the form `vX.Y.Z: one-line summary` followed by the changelog, and the commit it points at carries the changelog too. `make release` writes the commit from `CHANGELOG.md`; the release run makes the tag from the same two, after the final approval; the GitHub release notes are the changelog's section for the tag.
+**The tag message and the release commit carry the story.** A tag is annotated, with a message of the form `vX.Y.Z: one-line summary` followed by the changelog, and the commit it points at carries the changelog too. `make release` writes the commit from `CHANGELOG.md`, and makes the tag from the same two once the rc is a pre-release; the GitHub release notes are the changelog's section for the tag.
 
-**Built whole, approved twice, then published.** A release is built and checked as a release candidate, `vX.Y.Z-rc.N`, before anything is published; I approve the rc as a pre-release, and then the release ([The approval gates](tech-ci.md#the-approval-gates)): no one sees a half-made release, and the tag `vX.Y.Z` only exists for a release that went out.
+**Built whole, approved twice, then published.** A release is built and checked as a release candidate, `vX.Y.Z-rc.N`, before anything is published; I approve the rc as a pre-release in its run, and then the release in a run of its own ([The approval gates](tech-ci.md#the-approval-gates)): no one sees a half-made release, and the tag `vX.Y.Z` only exists for a release that went out.
 
 ## What v4.6.0 changed
 
@@ -47,87 +47,119 @@ v4.6.0 is the first release made the way this page describes. Up to v4.5.2, `mak
 | Cadence | A release every two weeks | From v4.7.0, a feature release every three months and fixes as soon as they are ready, with hotfixes and security fixes also for the minor before ([Branches and cadence](#branches-and-cadence)) |
 | The pipeline | Changed with every release | Frozen after v4.6.0 ([The release pipeline is frozen](#the-release-pipeline-is-frozen)) |
 
+## What v4.6.1 changed
+
+v4.6.1 is the first release made on a **release line** ([#171](https://github.com/dmartsapp/shint/issues/171)). Up to v4.6.0 every release had a branch of its own, cut from `main`, and `main` was fast-forwarded to it. Since two minors are supported at once ([Branches and cadence](#branches-and-cadence)), the older one needs a branch that lives as long as its support, and its patches cannot move `main`. What changed, and where it is described:
+
+| | Up to v4.6.0 | From v4.6.1 |
+|---|---|---|
+| Branches | `release/vX.Y.Z`, one per release, cut from `main` | `release/vX.Y`, one per minor - its x.y.0 and every patch after it; work comes in by pull request from `dev/vX.Y.Z/<topic>` ([Branches and cadence](#branches-and-cadence)) |
+| Checks | Check, on every push to `main` | [The checks of a pull request](tech-ci.md#the-checks-of-a-pull-request) into a line, ending in my approval; nothing runs on `main` |
+| The run | One run, from the rc tag to the release, with both gates in it | Two: the **rc run** on `vX.Y.Z-rc.N` builds everything and ends at Gate 1, the pre-release; the **final run** on `vX.Y.Z` is Gate 2 and publishes the rc's own files - nothing is built again ([The release workflow](tech-ci.md#the-release-workflow)) |
+| The final tag | Made by the run after Gate 2, through GitHub's API | Made by `make release` on my machine, after asking, on the approved rc's commit ([Tag format](#tag-format)) |
+| Which tag goes where | Any tag could be pushed; only the run checked its own | [The tag rules](tech-ci.md#the-tag-rules): the pre-push hook and both runs refuse a tag that does not fit its branch |
+| `main` | Fast-forwarded to every release | The newest line's code, merged in at each of its releases, and a README with one row per live line, which each final run writes ([README after a release](#readme-after-a-release)) |
+| An older line | - | Its own patches, under its own names: `:X.Y`, `:X.Y.Z`, apt and dnf; never Latest, `:latest`, `:4`, Homebrew or winget |
+| The documentation | `docs/` on every branch; the site deployed from `main` | One branch per line, `docs/vX.Y`, live by a `docs-vX.Y.Z` tag; one site, with a page set per supported line ([This documentation](tech-docs.md#lines-and-going-live)) |
+
 ## Making a release
 
-A release takes **two commands**: `make release-start` when the sprint begins, and `make release` on release day. Everything that used to be typed by hand - the version, the date, the order of the steps - is done by them, and the second one can always be run again after it stops. The steps below use **v4.4.0** as the example; put your version in its place.
-
-:::note From v4.7.0
-This is how v4.6.0 and its patch releases are made. v4.7.0 replaces it ([#147](https://github.com/dmartsapp/shint/issues/147)): each to-do becomes a branch of the release branch, merged only through an approval, the full tests and a merge queue, with signed commits; an rc's run tests everything and records an attestation of what it built and tested; and `main` publishes nothing but a release candidate whose attestation it can verify. This page will describe it once it is built.
-:::
+A release is made on its line with **one command**, `make release`; a new minor also takes `make release-start`, once, on the first day of its cycle. Everything that used to be typed by hand - the version, the date, the order of the steps, both tags - is done by them, and `make release` can always be run again after it stops. The steps below use **v4.7.1**, a patch of the 4.7 line, and **v4.8.0** for a new minor; put your version in their place.
 
 ### Before your first release
 
 Once per machine, check that you have what `make release` uses:
 
 ```bash
-gh auth status          # logged in to GitHub as a maintainer of dmartsapp/shint
+gh auth status          # logged in to GitHub as an admin of dmartsapp/shint
 make check              # the local toolchain is complete: golangci-lint, govulncheck, actionlint, shellcheck, python3
+make hooks              # the pre-push hook: the tag rules, and make attest before an rc tag
 ```
 
 and that your SSH public key is in `.github/allowed_signers`: `make attest` signs the check report with it ([the signed local check report](tech-ci.md#the-signed-local-check-report)), and may ask for the key's passphrase.
 
-### Step 1 - start the release branch (the first day of the sprint)
+### Step 1 - a new minor only: start its line (the first day of its cycle)
 
 ```bash
 git switch main && git pull --ff-only
-make release-start VERSION=4.4.0
+make release-start VERSION=4.8.0
 ```
 
-You are now on `release/v4.4.0`, already pushed. It has two new things: a `## v4.4.0 - unreleased` heading at the top of `CHANGELOG.md`, and the branch's working page, **`branch_readme.md`**, made from a template with the milestone's link and due date and a **To do** checklist. First, the command also points v4.4.0's row in `ROADMAP.md` on `main` at that page (adding an `In progress` row if the release has none) and pushes `main`, so anyone reading the roadmap can follow the release as it is built.
+It makes and pushes two branches from the newest release: **`release/v4.8`**, with a `## v4.8.0 - unreleased` heading at the top of `CHANGELOG.md` and the line's working page, `branch_readme.md`, made from a template with the milestone's link and due date and a **To do** checklist; and **`docs/v4.8`**, from `docs/v4.7`. On `main` it adds the line to `dependabot.yml`. It is the only time `release-start` is needed.
 
-### Step 2 - do the work (during the sprint)
+**A patch needs no step 1.** A line always has its next version open: publishing v4.7.0 opened `## v4.7.1 - unreleased` and a fresh working page on `release/v4.7`.
 
-On `release/v4.4.0`, for every change:
+### Step 2 - do the work
 
-1. **Commit and push it** (`git push`). A push to a release branch starts no workflow, so push as often as you like.
-2. **Add its changelog entry** under `## v4.4.0 - unreleased` in `CHANGELOG.md`: one bullet, its first sentence in bold, saying what changed for users (and, in bold, if it is something a script could notice). Leave the heading as `unreleased` - the date is stamped on release day, never typed.
-3. **Keep the working page current**: `branch_readme.md`'s targets, bugs and other changes, with their issues and commits, and its **To do** list - add what is left to do, check items off (`- [x]`) as they are done. `make release` will not publish while an item is unchecked: an item that will not make it goes to an issue on a later milestone instead.
+Every change reaches the line as a pull request, from a branch named for the version it goes into:
 
-Before release day, fill in the working page's **`Summary:`** line - one plain-language sentence about the release, which becomes its row in `main`'s roadmap, `ROADMAP.md` - and **`Includes:`** if another release is folded into this one (for example `Includes: v4.5.0`). If `main` gets commits of its own meanwhile, do nothing: `make release` merges them in.
+```bash
+git fetch origin
+git switch -c dev/v4.7.1/fix-web origin/release/v4.7
+# ... commit; push as often as you like - a dev branch runs nothing
+git push -u origin dev/v4.7.1/fix-web
+gh pr create --base release/v4.7 --fill
+```
+
+1. **The name says where it goes:** `dev/vX.Y.Z/<topic>`, X.Y the line's and Z its open version. The [guard](tech-ci.md#the-checks-of-a-pull-request) refuses any other name, and any change to `README.md`, which is `main`'s alone.
+2. **Add its changelog entry** under `## v4.7.1 - unreleased` in `CHANGELOG.md`, in the same pull request: one bullet, its first sentence in bold, saying what changed for users (and, in bold, if it is something a script could notice). Leave the heading as `unreleased` - the date is stamped on release day, never typed.
+3. **Keep the working page current**, in the same pull request: `branch_readme.md`'s targets, bugs and other changes, with their issues and commits, and its **To do** list - add what is left to do, check items off (`- [x]`) as they are done. `make release` will not publish while an item is unchecked: an item that will not make it goes to an issue on a later milestone instead.
+4. **The checks run, then wait for me:** Branch and files, `make check`, govulncheck and the Go tests on Windows, then **Approve**, in the environment `pull-request`. Once they pass, approve it on the run's page (**Review deployments**, tick `pull-request`, **Approve and deploy**), and merge. A new push to the pull request starts them again. See [Getting work into a line](tech-ci.md#getting-work-into-a-line-a-practical-checklist).
+
+**A fix both supported lines need** is two pull requests: one into the newest line, then the same commits cherry-picked (`git cherry-pick -x`) onto `dev/v4.6.2/<topic>`, made from `release/v4.6`, and pulled into `release/v4.6` - only a hotfix or a security fix, and only when it applies without being rewritten ([Branches and cadence](#branches-and-cadence)). A fix made first on the older line goes up the same way.
+
+Before release day, fill in the working page's **`Summary:`** line - one plain-language sentence about the release, which becomes its row in the roadmap - and **`Includes:`** if another release is folded into this one (for example `Includes: v4.5.0`).
 
 ### Step 3 - rehearse (optional, the day before)
 
 ```bash
-make release VERSION=4.4.0 DRY_RUN=1
+make release VERSION=4.7.1 DRY_RUN=1
 ```
 
-It runs everything up to the question in a throw-away clone, with pushing disabled, and prints what would be published - and, instead of stopping on them, the to-dos that are still open (a real `make release` stops on those). Read it; the last lines say where the clone is, to look at or delete.
+It runs everything up to the first question in a throw-away clone, with pushing disabled, and prints what would be published - and, instead of stopping on them, the to-dos that are still open (a real `make release` stops on those). Read it; the last lines say where the clone is, to look at or delete.
 
-### Step 4 - release (the last day of the window)
+### Step 4 - release
 
 ```bash
-make release VERSION=4.4.0
+make release VERSION=4.7.1
 ```
 
-From any branch of a clean checkout: it switches to `release/v4.4.0` (made from origin's if this clone has none), brings it up to date with origin's and carries on from there; it stops if the two have diverged. On `release/v4.4.0` itself, `make release` alone does the same without switching.
+From any branch of a clean checkout: it switches to `release/v4.7`, the line of 4.7.1 (made from origin's if this clone has none), brings it up to date with origin's and carries on from there; it stops if the two have diverged, and refuses a version that is not the line's open one. On `release/v4.7` itself, `make release` alone does the same without switching.
 
 What you will see, in order:
 
-1. **`==> main`, `==> stamp`, `==> profile`, `==> the release commit`** - `main` merged in if it moved; the version, today's date and the roadmap row stamped; the stamped tree [profiled](tech-testing.md#profiling) into `.profiling/v4.4.0/`; its [test coverage](tech-coverage.md) measured (`make coverage`), for the site's page and the README's badge; the release commit made, with the profile and the coverage in it. About five minutes, nearly all of it the profile - the first time: a rejected or failed rc takes the release commit off, and its profile with it, so `make release` keeps the last profile in `.git/profile-cache/`, and the next rc whose Go code (`*.go`, `go.mod`, `go.sum`) is the same, byte for byte, gets it back instead of measuring again; it says so. `RELEASE_PROFILE_AGAIN=1 make release` measures anyway.
+1. **`==> stamp`, `==> profile`, `==> the release commit`** - for an x.y.0 only, first a check that the newest release of the line below is in this line: v4.8.0 needs the last v4.7.x merged in (`release-check` says which), which is what lets the line merge into `main` cleanly. Then the version, today's date and the changelog heading stamped; the working page moved to `releases/v4.7.1.md`; `main`'s README copied in as it is; the stamped tree [profiled](tech-testing.md#profiling) into `.profiling/v4.7.1/`; its [test coverage](tech-coverage.md) measured (`make coverage`); the release commit made, with the profile and the coverage in it. About five minutes, nearly all of it the profile - the first time: `make release` keeps the last profile in `.git/profile-cache/`, and the next rc whose Go code (`*.go`, `go.mod`, `go.sum`) is the same, byte for byte, gets it back instead of measuring again; it says so. `RELEASE_PROFILE_AGAIN=1 make release` measures anyway.
 2. **`==> checks on the release commit`** - `make attest` (the whole `make check`, signed), `make test-live` and `make release-check`. A few minutes; this is where it may ask for your SSH key's passphrase.
-3. **`==> ready to publish v4.4.0`** - the commit, the date, the summary, the roadmap row, the changelog's entries, and any issues still open on the milestone. Then the question:
+3. **`==> ready to publish v4.7.1`** - the commit, the date, the summary, the changelog's entries, and any issues still open on the milestone. Then the first question:
 
    ```text
-   Release v4.4.0? This pushes the next release-candidate tag (v4.4.0-rc.N), which starts the release run: it builds everything, then waits at Gate 1 (the rc pre-release) and Gate 2 (the final release) for your approval on GitHub. Nothing is published before Gate 1; main is pushed only once v4.4.0 is out. [y/N]
+   Release v4.7.1? This pushes the release commit to release/v4.7 and the next release-candidate tag (v4.7.1-rc.N), which starts the rc run: it builds everything, then waits at Gate 1 (the rc pre-release) for your approval on GitHub. Nothing is published before Gate 1. [y/N]
    ```
 
    Answer **`y`** to go on. Anything else stops with nothing pushed.
-4. **`==> the release candidate`** - the tag `v4.4.0-rc.1` (the next number, if earlier rcs exist) is made on the release commit and pushed, and the Release workflow starts on it. The run checks the commit - stamped, attested, on top of `main`, `v4.4.0` not yet made - then builds and checks everything - the binaries, the packages, the images - and makes the rc's GitHub release as a **draft**, publishing nothing. About five minutes.
-5. **`==> built - waiting at Gate 1 (rc): publish v4.4.0-rc.1 as a pre-release`** - it prints the draft's link and the run's, and waits:
+4. **`==> the release candidate`** - the release commit is pushed to `release/v4.7` (as an admin, past the line's ruleset; GitHub records the bypass), then the tag `v4.7.1-rc.1` (the next number, if earlier rcs exist) is made on it and pushed, and the rc run starts. Its guard checks the commit - stamped, attested, on `release/v4.7`, `v4.7.1` not yet made - then it builds and checks everything - the binaries, the packages, the images - and makes the rc's GitHub release as a **draft**, publishing nothing. About five minutes.
+5. **`==> built - waiting at Gate 1 (rc): publish v4.7.1-rc.1 as a pre-release`** - it prints the draft's link and the run's, and waits:
 
    ```text
      the draft:   https://github.com/dmartsapp/shint/releases/tag/untagged-...
      approve it:  https://github.com/dmartsapp/shint/actions/runs/...  >  Review deployments  >  rc  >  Approve and deploy
    ```
 
-   **Look at the draft** - its notes, its files - and approve on GitHub (the run's page, **Review deployments**, tick `rc`, **Approve and deploy**), or with GitHub's mobile app. The draft becomes the pre-release `v4.4.0-rc.1`. To stop instead, **Reject** - nothing is published.
-6. **`==> v4.4.0-rc.1 is a pre-release - waiting at Gate 2 (final): release v4.4.0 from v4.4.0-rc.1`** - test the pre-release as long as you need (the run waits up to 30 days), then approve `release` the same way. Only then is the release published: the tag `v4.4.0` is made on the rc's commit, the release is created from the rc's files and the rc's pre-release deleted (its tag stays), the images get their tags, and the Homebrew tap, the apt and dnf repository and winget follow. About two minutes. **Reject** instead and `v4.4.0` is not made; the rc stays a pre-release.
-7. **`==> main`** - once `v4.4.0` exists, `release/v4.4.0` and `main` are pushed to the release commit (a fast-forward of `main`), and Check runs on `main`.
-8. **`==> v4.4.0 is released`** - every job's result printed, the binaries counted - each with its checksum and its two SBOMs - the images' SBOMs and Grype reports and the govulncheck report looked for, this machine's binary downloaded and its checksum, attestation and `--version` checked, the milestone closed. Done.
+   **Look at the draft** - its notes, its files - and approve on GitHub (the run's page, **Review deployments**, tick `rc`, **Approve and deploy**), or with GitHub's mobile app. The draft becomes the pre-release `v4.7.1-rc.1`; the rc run writes the rc's assurance report and its build record, and ends. To stop instead, **Reject** - nothing is published.
+6. **`==> v4.7.1-rc.1 is a pre-release`** - test it as long as you need; `make release` can be stopped here and run again later. Then the second question:
 
-`make release` can be stopped (Ctrl+C) while it waits at a gate: the run keeps waiting, and approving on GitHub goes on all the same; run `make release` again on the branch - it finds the rc tag on the release commit, follows that run, and pushes `main` once the release is out.
+   ```text
+   Release v4.7.1 from v4.7.1-rc.1? This pushes the tag v4.7.1 on the rc's commit, which starts the final run: it waits at Gate 2 for your approval, then publishes the rc's files - nothing is built again. [y/N]
+   ```
 
-**A rejection, or a failed build, takes the release commit off.** `make release` then stops with `... was not released`, and the branch is as it was before the release commit. Fix what needs fixing, commit, and run `make release` again: it stamps again and pushes the next rc, `v4.4.0-rc.2`, with its own run, draft and gates. An rc tag is never reused or moved.
+   **`y`** makes the annotated tag `v4.7.1` - `v4.7.1: <Summary>` and the changelog - on the rc's commit and pushes it. The final run starts; its guard (`verify-final.py`) checks that the tag is on the newest rc's commit and that the rc's run passed Gate 1.
+7. **`==> waiting at Gate 2 (final): release v4.7.1 from v4.7.1-rc.1`** - approve `release` on the final run's page, the same way. Only then is the release published: created from the rc's files and the notes the rc run wrote, the rc's pre-release deleted (its tag stays), the images given their tags, and the packages updated - on the newest line also GitHub's Latest, `:latest`, `:4`, Homebrew and winget; on an older line only its own names, apt and dnf. About two minutes. **Reject** instead and nothing is published; the tag `v4.7.1` then stays with no release on it ([Tag format](#tag-format) says what to do).
+8. **`==> main`** - for the newest line, `release/v4.7` is merged into `main` (`main`'s README wins) and pushed; an older line's release leaves `main` alone. Either way the final run has written the line's row in `main`'s README. Then the line's next version is opened - `## v4.7.2 - unreleased` and a fresh working page - and pushed to `release/v4.7`.
+9. **`==> v4.7.1 is released`** - every job's result printed, the binaries counted - each with its checksum and its two SBOMs - the images' SBOMs and Grype reports and the govulncheck report looked for, this machine's binary downloaded and its checksum, attestation and `--version` checked, the milestone closed, and a reminder to tag the docs, `docs-v4.7.1`. Done.
+
+`make release` can be stopped (Ctrl+C) at either question, or while it waits at a gate: the run keeps waiting, and approving on GitHub goes on all the same; run `make release` again on the line - it finds the rc tag, or the release tag, on the release commit, follows its run, and carries on from there.
+
+**A rejection, or a failed build, leaves the line as it is.** The release commit stays on `release/v4.7` - a line is never rewound - and `make release` stops with `... was not released`. The fix comes in by pull request like any other change; then `make release` stamps again on top of it and pushes the next rc, `v4.7.1-rc.2`, with its own run, draft and gate. An rc tag is never reused or moved.
 
 ### Step 5 - if it stops
 
@@ -135,48 +167,50 @@ It prints `release: STOPPED - ` and the reason. Fix what it says and run `make r
 
 | It stopped at | What it means | What to do |
 |---|---|---|
-| `the working tree has uncommitted changes` | Something is not committed | Commit it (or `git stash`), then `make release` |
-| `there is no release/v4.4.0` | The version is wrong, or the release was never started | Check the version; start it with `make release-start VERSION=4.4.0` |
-| `have diverged` | This clone's `release/v4.4.0` and origin's both have commits the other lacks | Look at both (`git log --oneline --left-right release/v4.4.0...origin/release/v4.4.0`), bring them together (`git pull --rebase` or a merge), push, `make release` |
-| `has no 'Summary:' line` | The working page has no summary | Write the `Summary:` line in `branch_readme.md`, commit, `make release` |
-| `to-do item(s) in branch_readme.md are still open` | Something on the **To do** list is not checked off | Finish it and check it off (`- [x]`), or move it to an issue on a later milestone and remove it; commit, `make release` |
-| `has no entries yet`, or `says '...', not 'unreleased'` | The changelog section is empty, or its heading was dated by hand | Add the entries / put the heading back to `## v4.4.0 - unreleased`, commit, `make release` |
-| `does not merge cleanly` | `main` moved and conflicts with the branch | `git merge origin/main`, resolve, `git commit`, `make release` |
-| `The stamping was undone` | `make profile` failed, or wrote no run | Nothing was committed or pushed, and the branch is as it was. Fix, commit, `make release` |
-| `failed. The release commit was taken back off` | `make attest`, `make test-live` or `make release-check` failed | Nothing was pushed and the branch is as it was. Fix, commit, `make release` |
-| You answered anything but `y` | - | Nothing was pushed. `make release` again when ready (it asks again), or take the release commit off with the `git reset` it printed |
-| `ended '...' and vX.Y.Z was not released` | The build or the guard failed, a gate was rejected, or `publish` did not run: `vX.Y.Z` was not made, the version is not used up, and the release commit was taken back off | Read the run (its failure issue, or its guard's annotation, names the step). Fix it on the branch, commit, and `make release`: it pushes the next rc, which builds again |
-| `main has commits the release commit does not` | The release is out, but `main` moved after the guard checked it, so it cannot be fast-forwarded | Merge the release branch into `main` by hand and push |
-| `is published, but something above failed` | The release is public; a publish step, the asset count or the binary check failed | Re-run the failed jobs of the run (**Re-run failed jobs**, or `gh run rerun <run-id> --failed`) - nothing is built again - then `make release` to check again. If the content is wrong, the answer is the next patch release |
+| `the working tree has uncommitted changes` | Something is not committed | Commit it on a dev branch and pull it in, or `git stash`; then `make release` |
+| `there is no release/v4.7` | The version is wrong, or the line was never started | Check the version; a new minor starts with `make release-start VERSION=4.8.0` |
+| `is not the line's open version` | The line has another version open (`## v4.7.2 - unreleased`, say) | Use that version |
+| `have diverged` | This clone's `release/v4.7` and origin's both have commits the other lacks | Look at both (`git log --oneline --left-right release/v4.7...origin/release/v4.7`); keep origin's (`git reset --hard origin/release/v4.7` once your own commits are on a dev branch), `make release` |
+| `has no 'Summary:' line` | The working page has no summary | Add it in a pull request, then `make release` |
+| `to-do item(s) in branch_readme.md are still open` | Something on the **To do** list is not checked off | Finish it and check it off (`- [x]`), or move it to an issue on a later milestone; by pull request, then `make release` |
+| `has no entries yet`, or `says '...', not 'unreleased'` | The changelog section is empty, or its heading was dated by hand | Add the entries / put the heading back to `## v4.7.1 - unreleased`, by pull request, then `make release` |
+| `the newest release of the line below is not in here` (an x.y.0) | v4.8.0, but the last v4.7.x is not merged into `release/v4.8` | Merge it in by pull request (`dev/v4.8.0/merge-v4.7.N`), then `make release` |
+| `The stamping was undone` | `make profile` failed, or wrote no run | Nothing was committed or pushed, and the line is as it was. Fix, `make release` |
+| `failed. The release commit was taken back off` | `make attest`, `make test-live` or `make release-check` failed | Nothing was pushed: the release commit was only on this machine. Fix it by pull request, `make release` |
+| You answered anything but `y` | - | At the first question nothing was pushed; at the second the rc stays a pre-release. `make release` again when ready (it asks again) |
+| `ended '...' and vX.Y.Z was not released` | The build or a guard failed, a gate was rejected, or `publish` did not run: the version is not used up | Read the run (its failure issue, or its guard's annotation, names the step). Fix it by pull request, and `make release`: it stamps again and pushes the next rc |
+| `release/v4.7 does not merge cleanly into main` | The release is out, but `main` has commits of its own that conflict | Merge it into `main` by hand, `main`'s README winning, and push |
+| `is published, but something above failed` | The release is public; a publish step, the asset count or the binary check failed | Re-run the failed jobs of the final run (**Re-run failed jobs**, or `gh run rerun <run-id> --failed`) - nothing is built again - then `make release` to check again. If the content is wrong, the answer is the next patch release |
 
 ### Step 6 - afterwards
 
-Nothing. `main`'s roadmap already shows the release, its row links to `releases/v4.4.0.md` - the working page, moved there by the release commit - which is on `main` as the release's record, and the milestone is closed. The release branch can stay: it is history. The next sprint starts again at step 1.
+Tag the docs once they describe the release: `docs-v4.7.1` on `docs/v4.7` ([This documentation](tech-docs.md#lines-and-going-live)). The line's README row on `main` and the milestone are already done, and `releases/v4.7.1.md` - the working page, moved there by the release commit - is the release's record on its line. The line has its next version open; the next release starts again at step 2.
 
 ### What `make release` does, stage by stage
 
 | Stage | What happens | Reversible? |
 |---|---|---|
-| Preflight | A clean tree; the tag is free; the changelog section has entries and still says `unreleased`; the working page has a `Summary:` and nothing unchecked under **To do**. The milestone's open issues are listed. | - |
-| Main | If `origin/main` moved since the branch was cut, it is merged in. A conflict stops here. | yes |
-| Stamp | `branch_readme.md` moves to `releases/vX.Y.Z.md`; the version from the branch name and **today's date from the clock** go into `main.go`, the changelog heading and the page's title; the release's roadmap row goes into `ROADMAP.md` (`readme-reconcile.py --summary`), now linking to the record; then the [generated parts](#generated-parts-of-the-readme) of `LIMITATIONS.md`, `ROADMAP.md` and the Limitations page are written again (`readme-generate.py`). | yes |
-| Profile | `make profile TAG=vX.Y.Z` on the stamped tree: runtime stats, profiles and the machine they were measured on, into `.profiling/vX.Y.Z/<time>/` ([Profiling](tech-testing.md#profiling)) - or, for a later rc with the same Go code, the earlier rc's run from `.git/profile-cache/`. A failure undoes the stamping. Then the site is rebuilt (`docs/build.py`), its [Performance](tech-performance.md) page now including this release. | yes |
+| Preflight | A clean tree on the line; the version is the line's open one and its tag is free; the changelog section has entries and still says `unreleased`; the working page has a `Summary:` and nothing unchecked under **To do**; for an x.y.0, the newest release of the line below is in the line. The milestone's open issues are listed. | - |
+| Stamp | `branch_readme.md` moves to `releases/vX.Y.Z.md`; the version and **today's date from the clock** go into `main.go`, the changelog heading and the page's title; `main`'s README is copied in as it is, so pkg.go.dev shows one. | yes |
+| Profile | `make profile TAG=vX.Y.Z` on the stamped tree: runtime stats, profiles and the machine they were measured on, into `.profiling/vX.Y.Z/<time>/` ([Profiling](tech-testing.md#profiling)) - or, for a later rc with the same Go code, the earlier rc's run from `.git/profile-cache/`. A failure undoes the stamping. | yes |
 | Release commit | Its message is generated from the changelog (see [Commit messages](#commit-messages)); the profile is part of it. | yes |
-| Checks | [`make attest`](tech-ci.md#the-signed-local-check-report) - the whole `make check`, signed and attached to **this exact commit** - then `make test-live`, then `make release-check`. A failure takes the release commit back off the branch. | yes |
-| **Publish v4.4.0? [y/N]** | The summary of what is about to go out. The one question. | - |
-| Release candidate | The annotated tag `vX.Y.Z-rc.N` (`vX.Y.Z-rc.N: a release candidate for vX.Y.Z`) made on the release commit and pushed; it starts the Release workflow, whose [guard](tech-ci.md#the-release-guard) checks the commit is stamped, attested and on top of `main`. | the rc tag stays (an rc number is used once) |
-| Build | Everything built, checked and attested, the rc's release drafted, the images pushed by digest. It stops at Gate 1, and `make release` prints the draft and where to approve. | yes: nothing is published |
-| **Gate 1** (on GitHub) | I look at the draft and approve the run's `rc` environment: the draft becomes the pre-release `vX.Y.Z-rc.N`. | the pre-release stays (it can be deleted) |
-| **Gate 2** (on GitHub) | I approve the run's `release` environment. The run makes the annotated tag - `vX.Y.Z: <Summary>` and the changelog - on the rc's commit, creates the release from the rc's files, tags the images, and updates the tap, the package repository and winget. | **no** |
-| Main | Once `vX.Y.Z` exists: `release/vX.Y.Z` and `main` pushed to the release commit (`main` fast-forwarded); Check runs on it. A rejected or failed run takes the release commit off instead. | - |
+| Checks | [`make attest`](tech-ci.md#the-signed-local-check-report) - the whole `make check`, signed and attached to **this exact commit** - then `make test-live`, then `make release-check`. A failure takes the release commit back off: it was never pushed. | yes |
+| **Release vX.Y.Z? [y/N]** | The summary of what is about to go out. | - |
+| Release candidate | The release commit pushed to `release/vX.Y`; the annotated tag `vX.Y.Z-rc.N` (`vX.Y.Z-rc.N: a release candidate for vX.Y.Z`) made on it and pushed. The pre-push hook checks it against [the tag rules](tech-ci.md#the-tag-rules) and runs `make attest` if the report is missing. | the commit stays on the line; an rc number is used once |
+| rc run | Everything built, checked and attested, the rc's release drafted, the images pushed by digest. It stops at Gate 1, and `make release` prints the draft and where to approve. | yes: nothing is published |
+| **Gate 1** (on GitHub) | I look at the draft and approve the run's `rc` environment: the draft becomes the pre-release `vX.Y.Z-rc.N`; the rc's assurance report and build record are written. | the pre-release stays (it can be deleted) |
+| **Release vX.Y.Z from vX.Y.Z-rc.N? [y/N]** | The second question, once the rc is a pre-release. | - |
+| Release tag | The annotated tag `vX.Y.Z` - `vX.Y.Z: <Summary>` and the changelog - made on the rc's commit and pushed; the final run starts. | the tag stays; without a release on it, it is deleted before the next rc |
+| **Gate 2** (on GitHub) | I approve the final run's `release` environment. It creates the release from the rc's files, tags the images, and updates the packages: on the newest line also Latest, `:latest`, `:4`, the tap and winget. | **no** |
+| Main | For the newest line, the line merged into `main` (`main`'s README wins) and pushed; the final run writes the line's README row either way. Then the next version is opened on the line. | - |
 | Verify | The run watched to the end, every job's result printed; the binaries counted against the previous release's, each checked for its checksum, and every package of the version and the four files with the rest (`SHA256SUMS`, `shint.intoto.jsonl`, `shint.sboms.zip`, `shint.reports.zip`; see [The release files](tech-ci.md#the-release-files)) looked for; this machine's binary downloaded and its checksum - beside it and in `SHA256SUMS` - its [attestation](install.md#verify-your-download), from GitHub and from `shint.intoto.jsonl`, and its `--version` checked; the milestone closed if it has no open issues. | - |
 
-**The run first, `main` last.** The rc is built and checked from the release branch, before `main` moves: the guard checks the signed check report on the commit (`make attest`, so the run trusts what the whole suite said on this exact commit) and that `main` can be fast-forwarded to it. `main` moves only to a commit that was released, so it never shows a release that did not go out. The irreversible part - the tag, the release, the image tags - happens only after I have approved twice. The script does the waiting, so the order cannot be got wrong.
+**Two runs, one tag each, and `main` last.** The rc is built and checked on its line: the guard checks the signed check report on the commit (`make attest`, so the run trusts what the whole suite said on this exact commit) and that the commit is on the line of its version. The release tag can only sit on the commit the rc run built and Gate 1 published, so what is released is exactly what was checked. The irreversible part - the release, the image tags - happens only after I have approved twice, once per run. `main` moves only for the newest line, and only to a released commit.
 
-**Options:** `NO_ATTEST=1` uses `make check` instead of `make attest` (the run's guard then refuses the rc: it needs the signed report - for a rehearsal only); `SKIP_LIVE=1` leaves out the live smoke test; `RELEASE_YES=1` answers the question for you - for automation only; `RELEASE_ALLOW_OPEN_TODOS=1` lets a rehearsal through with to-dos still open.
+**Options:** `NO_ATTEST=1` uses `make check` instead of `make attest` (the rc run's guard then refuses the rc: it needs the signed report - for a rehearsal only); `SKIP_LIVE=1` leaves out the live smoke test; `RELEASE_YES=1` answers both questions for you - for automation only; `RELEASE_ALLOW_OPEN_TODOS=1` lets a rehearsal through with to-dos still open.
 
 :::note Doing it by hand
-`.github/scripts/release.py` is the reference for the order. By hand, the same release is: merge `origin/main` into the branch if it moved; set `Version` in `main.go`; date the changelog heading with today's date; run `python3 .github/scripts/readme-reconcile.py --tags-file <every tag and its date, plus the new one> --tag vX.Y.Z --summary "<Summary>"`; `python3 docs/build.py`; `make profile TAG=vX.Y.Z`; commit everything, `.profiling/` included, with the generated message; `make attest`; `make release-check`; push the branch; `git tag -a vX.Y.Z-rc.N -m "vX.Y.Z-rc.N: a release candidate for vX.Y.Z"` and push it; when the run waits at Gate 1, look at the draft and approve `rc` on the run's page, then `release` at Gate 2; once `vX.Y.Z` exists, push the release commit to `main`.
+`.github/scripts/release.py` is the reference for the order. By hand, the same release is: on the line, set `Version` in `main.go`; date the changelog heading with today's date; move `branch_readme.md` to `releases/vX.Y.Z.md`; copy `main`'s `README.md` in; `make profile TAG=vX.Y.Z`; commit everything, `.profiling/` included, with the generated message; `make attest`; `make release-check`; push the line; `git tag -a vX.Y.Z-rc.N -m "vX.Y.Z-rc.N: a release candidate for vX.Y.Z"` and push it; when the rc run waits at Gate 1, look at the draft and approve `rc`; once it is a pre-release, `git tag -a vX.Y.Z` on the same commit, with the release's message, and push it; approve `release` at Gate 2; for the newest line, merge the line into `main` and push; open the next version on the line.
 :::
 
 ## Changing something: where to edit, and what follows
@@ -185,13 +219,13 @@ Most of what people read about shint - the README's install section, the documen
 
 ### The steps, for any change
 
-On the release branch:
+On a dev branch of the line for the app's sources (`downloads.py`, `install.sh`, `CHANGELOG.md`, the results files), or on the docs line, `docs/vX.Y`, for a page:
 
 1. **Edit the source** - the table below says which one.
 2. **Generate**, in this order: `make readme`, then `python3 docs/build.py`. `make readme` writes the generated parts of the README, `LIMITATIONS.md`, `ROADMAP.md` and the Limitations page's source; `docs/build.py` then turns every page's source into the site's HTML, so it runs second.
 3. **Check**: `make check`. It fails if anything generated is stale, a link or an anchor is broken, or a test of the generators fails.
-4. **Commit the source and what it generated together**, and the change's `CHANGELOG.md` bullet if a user would notice it ([Step 2](#step-2-do-the-work-during-the-sprint)).
-5. **Push the branch.** A push to `release/**` starts nothing. The change reaches `main`, the site and the release page with the release; a correction to what is already published goes to `main` instead ([Changing a page](tech-docs.md#changing-a-page)).
+4. **Commit the source and what it generated together**, and the change's `CHANGELOG.md` bullet if a user would notice it ([Step 2](#step-2-do-the-work)).
+5. **Get it in.** An app source goes into its line by pull request ([Step 2](#step-2-do-the-work)) and reaches the release page with the release, and `main` with the newest line's. A page is pushed to its docs line and goes live with the next docs tag ([Changing a page](tech-docs.md#changing-a-page)).
 
 ### What each source feeds
 
@@ -201,7 +235,7 @@ On the release branch:
 | `install.sh`, the one-command installer | What `curl -fsSL https://shint.dmarts.app/install.sh \| sh` does: served from `main`, as the site is, so a change reaches people with the release. Its package repository and its list of binaries must match `downloads.py`'s; its command box comes from `downloads.py` | - | `test_install_script.py` (which way it picks on each system, and that it matches `downloads.py`), `shellcheck -s sh install.sh` |
 | `docs/assets/os/*.svg`, an icon | The icons in those three tables | - | Every icon file must have its row in `docs/assets/os/README.md` (`test_downloads.py`); `CREDITS.md` is kept by hand |
 | `CHANGELOG.md` | The [Changelog](changelog.md) page; the release commit's message; the tag's message; the release page's **What's new**, and for a patch, **Also in this release** | `docs/build.py`; `make release` (the commit); the Release workflow (the tag and the notes) | `docs/build.py --check` |
-| `docs/src/*.md`, a page | The site: `docs/*.html`, served from `main` | `docs/build.py` | `docs/build.py --check`, `docs/test_build.py` |
+| `docs/src/*.md`, a page | The site: its line's pages, live with the line's next docs tag | `docs/build.py` | `docs/build.py --check`, `docs/test_build.py` |
 | `test/platforms/results/*.txt`, a platform test's results | `LIMITATIONS.md`'s platform grid; the Limitations page's **Last run** column | `make readme`, then `docs/build.py` | `readme-generate.py --check` |
 | On GitHub: the milestones, and the open issues labelled `bug` | `ROADMAP.md`'s planned rows; the Limitations page's open bugs | `make readme` (it asks GitHub) | no - it needs GitHub |
 | `branch_readme.md`: `Summary:`, `Includes:`, **To do** | The release's row in `ROADMAP.md`, its commit and its tag; `make release` will not publish while a to-do is open | `make release` | `make release`'s preflight |
@@ -214,10 +248,10 @@ What a push then starts is in [the table above](#branches-and-cadence) ("What ea
 
 ## Tag format
 
-- `v` + `MAJOR.MINOR.PATCH`, **digits only**: `v4.0.3`. A release candidate adds `-rc.N`: `v4.6.0-rc.1`. The Release workflow starts on `v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+` and nothing else - no `-rc1`, no `+build`, no letter suffixes, and not the final `vX.Y.Z`.
-- **Annotated**, never lightweight, so a tag has an author, a date and a message: `vX.Y.Z: <Summary>` and the changelog's section. Since v4.6.0 the release run makes it, after the final approval (`.github/scripts/release-tag.sh`, through GitHub's API), so its tagger is the workflow (`github-actions[bot]`) and its approver is in the `release` environment's history; tags up to v4.5.2 were made by `make release` on my machine.
-- The tag points at the commit that contains the version bump and the changelog - the rc's commit, the one the run built - and the run checks it does. The rc tags stay beside it (`make release` makes them, annotated: `vX.Y.Z-rc.N: a release candidate for vX.Y.Z`); Go's module proxy lists them as pre-releases, so `@latest` never picks one.
-- **Nobody pushes a final tag.** No workflow starts on `vX.Y.Z`, so a final tag pushed by hand would publish nothing - and would make the [guard](tech-ci.md#the-release-guard) refuse every rc of that version. Don't. rc tags are pushed by `make release`.
+- `v` + `MAJOR.MINOR.PATCH`, **digits only**: `v4.0.3`. A release candidate adds `-rc.N`: `v4.6.0-rc.1`. The rc run starts on `v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+`, the final run on `v[0-9]+.[0-9]+.[0-9]+` - no `-rc1`, no `+build`, no letter suffixes. Every tag must also follow [the tag rules](tech-ci.md#the-tag-rules) (#171), which the pre-push hook and both runs check: which tag goes on which branch.
+- **Annotated**, never lightweight, so a tag has an author, a date and a message: `vX.Y.Z: <Summary>` and the changelog's section. Since v4.6.1 `make release` makes it on my machine, after asking, on the newest rc's commit once that rc is a pre-release, and pushing it starts the final run - whose Gate 2 is the approval. For v4.6.0 alone the release run made it after Gate 2, through GitHub's API (its tagger is `github-actions[bot]`); tags up to v4.5.2 were made by `make release`, as now.
+- The tag points at the commit that contains the version bump and the changelog - the rc's commit, the one the rc run built - and the final run checks it does. The rc tags stay beside it (`make release` makes them, annotated: `vX.Y.Z-rc.N: a release candidate for vX.Y.Z`); Go's module proxy lists them as pre-releases, so `@latest` never picks one.
+- **A final tag goes only on a published rc.** Pushed anywhere else it is refused by the pre-push hook, and the final run's guard refuses it and publishes nothing. If Gate 2 is rejected, the tag stays with no release on it: delete it (`git push origin :refs/tags/vX.Y.Z`) before the next rc, whose guard refuses a version whose tag exists.
 
 :::note History you will see in the tag list
 Tags up to `v2.2.6` predate the current process, and the list contains a run of letter-suffixed tags (`v2.2.2a`, `v2.2.4ae`, ...) that appear to have been created while the CI pipeline was being developed. They are historical; the current rule is one tag per real release. Since v4.0.4 a tag like those - or `v3.0.0-dryrun-test`, which once started a build - would start nothing: the pattern does not match it. The tags that are real releases (`v3.0.0`, `v3.1.0`, `v4.0.0` ... `v4.0.3`) all match.
@@ -225,15 +259,25 @@ Tags up to `v2.2.6` predate the current process, and the list contains a run of 
 
 ## Branches and cadence
 
-`main` always contains the latest release. A repository ruleset (`protect_mother`) forbids deleting it and forbids non-fast-forward pushes to it, so its history is linear: a release is a fast-forward of `main`, and the tag, the release branch tip and `main` all end up on the same commit. No other branch is restricted.
+Since v4.6.1 ([#171](https://github.com/dmartsapp/shint/issues/171)) each minor has a **release line**, a branch that carries its x.y.0 and every patch after it, and work reaches a line only by pull request:
 
-**One release branch per release: `release/vX.Y.Z`**, created from `main` when the release's sprint starts, pushed at once, and ending with the release commit. Never name a branch like a tag: a branch and a tag both called `v4.0.1` make `git` warn that the name is ambiguous. The older version-named branches on the remote (`v3`, `v3.1`, `v4.0.0`, `v4.0.1`) are history and are left alone.
+| Branch | Holds | Changes by |
+|---|---|---|
+| `dev/vX.Y.Z/<topic>` (`dev/v4.7.1/fix-web`) | work towards one release; as many as needed, merged at different points | pushes - nothing runs |
+| `release/vX.Y` (`release/v4.7`, `release/v4.6`) | one line: its x.y.0 and every patch after it | pull requests from `dev/vX.Y.Z/*` and Dependabot, each [checked and approved](tech-ci.md#the-checks-of-a-pull-request); `make release`'s release commits |
+| `main` (the default branch) | the newest line's code, the README with one row per live line, and what GitHub reads only from the default branch | the newest line's merge at each of its releases; README rows by the final runs; my own README edits |
+| `docs/vX.Y` (`docs/v4.7`, `docs/v4.6`) | that line's documentation, with `ROADMAP.md` and `LIMITATIONS.md` | pushes ([This documentation](tech-docs.md#lines-and-going-live)) |
+| `wiki` | the wiki | by hand |
 
-**Cadence: new features every three months, fixes as soon as they are ready.** Up to v4.6.0 every release came out on a two-week sprint. From v4.7.0 a feature release (`vX.Y.0`) comes out every three months - at the end of March, June, September and December - and its window is those three months. Fixes and security fixes do not wait for it: they come out in patch releases (`vX.Y.Z`) and take priority over feature work. A serious one - wrong results, a crash, a vulnerability that shint's code reaches - is released within 48 hours; any other fix goes into the next patch release, without waiting for the next feature release. A patch release's window is the two weeks that end on its milestone's due date. A patch can come out while a feature release is still being built: `make release` merges `main` into the release branch first, so the feature release keeps the fix. The roadmap, [`ROADMAP.md`](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md) on `main`, lists the planned releases and their windows; `make readme-reconcile` reads each window from its milestone's due date.
+`main` keeps real code on purpose: the dependency graph, CodeQL, Scorecard and Go Report Card read only the default branch. A repository ruleset (`protect_mother`) forbids deleting it and forbids non-fast-forward pushes to it. A ruleset on `release/**` makes a line's checks, **Approve** included, required for every merge, and forbids rewinding or deleting a line; as an admin I can bypass it - `make release` does, to push the release commit - and GitHub records every bypass.
+
+**A line lives as long as its minor is supported**: `release/v4.6` takes v4.6.x patches until v4.8.0 comes out, and then stays as history. From the first day of a new minor's cycle two lines are open at once - `release/v4.8` beside `release/v4.7` - and a fix both need lands in both, by cherry-pick either way; the working page has a line for it. Never name a branch like a tag: a branch and a tag both called `v4.0.1` make `git` warn that the name is ambiguous. The branches of the releases up to v4.6.0, one per release, were removed on 2026-12-26; every one of those releases keeps its tag.
+
+**Cadence: new features every three months, fixes as soon as they are ready.** Up to v4.6.0 every release came out on a two-week sprint. From v4.7.0 a feature release (`vX.Y.0`) comes out every three months - at the end of March, June, September and December - and its window is those three months. Fixes and security fixes do not wait for it: they come out in patch releases (`vX.Y.Z`) and take priority over feature work. A serious one - wrong results, a crash, a vulnerability that shint's code reaches - is released within 48 hours; any other fix goes into the next patch release, without waiting for the next feature release. A patch release's window is the two weeks that end on its milestone's due date. A patch can come out while a feature release is still being built: they are on different lines, and the fix is cherry-picked into the newer one, so the feature release keeps it. The roadmap, [`ROADMAP.md`](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md) on `main`, lists the planned releases and their windows; `make readme-reconcile` reads each window from its milestone's due date.
 
 **The date holds** (owner's decision, 2026-12-19). A feature release comes out on its date. Its features freeze on the 15th of its last month - March 15 for v4.7.0 - and the two weeks after that go to the docs, the platform tests, the profiles and the release candidates. A feature not ready by the freeze moves to the next minor; the release does not wait for it.
 
-**One minor back, for what cannot wait** (owner's decision, 2026-12-19). From v4.7.0, hotfixes and security fixes also go to the minor before the newest: once v4.7.0 is out, such a fix comes out as v4.7.x and, when v4.6 has the problem too, as v4.6.x. A hotfix is a serious bug - wrong results, a crash; a security fix includes a new Go release or a dependency update for a vulnerability shint reaches. Other fixes, and features, go into the newest minor only. Enterprises do not update their tools often, and with a minor every three months a release is replaced quickly: one minor back gives each release about six months of these fixes, and stays manageable for me alone. Across a major, v4.8 is the minor before v5.0.0 and gets them until v5.1.0. The [maintenance rules](security.md#supported-versions) are strict: one minor back and never more; hotfixes and security fixes only; a patch of the older minor stays on its own Go - the newest patch of the Go it was released with, moved to a newer Go only when that one gets no more security fixes; and a fix that would have to be rewritten for the older code, or would be riskier than the problem, is not backported - the older minor's answer is then to upgrade. How a patch of the older minor is built and published without moving `main` - which always has the newest release - is part of v4.7.0's new release flow ([#147](https://github.com/dmartsapp/shint/issues/147)); until v4.7.0 ships there is nothing to backport to. See [Supported versions](security.md#supported-versions).
+**One minor back, for what cannot wait** (owner's decision, 2026-12-19). From v4.7.0, hotfixes and security fixes also go to the minor before the newest: once v4.7.0 is out, such a fix comes out as v4.7.x and, when v4.6 has the problem too, as v4.6.x. A hotfix is a serious bug - wrong results, a crash; a security fix includes a new Go release or a dependency update for a vulnerability shint reaches. Other fixes, and features, go into the newest minor only. Enterprises do not update their tools often, and with a minor every three months a release is replaced quickly: one minor back gives each release about six months of these fixes, and stays manageable for me alone. Across a major, v4.8 is the minor before v5.0.0 and gets them until v5.1.0. The [maintenance rules](security.md#supported-versions) are strict: one minor back and never more; hotfixes and security fixes only; a patch of the older minor stays on its own Go - the newest patch of the Go it was released with, moved to a newer Go only when that one gets no more security fixes; and a fix that would have to be rewritten for the older code, or would be riskier than the problem, is not backported - the older minor's answer is then to upgrade. A patch of the older minor is made on its own line, `release/v4.6`, exactly as any release is; it moves only its own names, and `main` stays on the newest release. See [Supported versions](security.md#supported-versions).
 
 :::html
 <div class="diagram" id="support-timeline">
@@ -243,22 +287,27 @@ Tags up to `v2.2.6` predate the current process, and the list contains a run of 
 
 **Breaks.** Now and then the project stops for a while - my holidays. A break moves every release planned after it: their milestones' due dates move, and the roadmap follows them (`make readme-reconcile` reads each window from its milestone). The release before a break comes out on the last day before it, and its milestone's due date says so. During a break nothing is released, and issues, reports and pull requests wait; the [daily vulnerability check](tech-ci.md#the-daily-vulnerability-check) keeps running, so a vulnerability is still found the next morning. `ROADMAP.md` says when the next break is, above its table. **The first: Dec 25, 2026 to Jan 15, 2027.** v4.6.0 comes out on Dec 24 instead of Jan 3. The break is the start of v4.7.0's window (Jan 1 - Mar 31), the first three-month one; v4.8.0 follows it, Apr 1 - Jun 30.
 
-**Ready is not published.** Finishing a feature early does not mean shipping it early: finished work waits on its branch, and the feature release happens on the last day of its window. That keeps the cadence predictable for users, and keeps `main` - which the documentation site deploys from, and whose `main.go` gives the site its version - in step with what is actually published. Fixes are different: a fix is released in a patch release as soon as it is ready, without waiting for a window.
+**Ready is not published.** Finishing a feature early does not mean shipping it early: finished work waits on its branch, and the feature release happens on the last day of its window. That keeps the cadence predictable for users, and keeps `main` and the documentation - which goes live with a docs tag only once its release is out - in step with what is actually published. Fixes are different: a fix is released in a patch release as soon as it is ready, without waiting for a window.
 
-**The working page is `branch_readme.md`.** A release branch keeps what it is for - the milestone's targets, the bugs it fixes, what changed, and a **To do** checklist - in `branch_readme.md` at its root, updated as the branch moves, alongside the milestone's issues: the page is the branch-level tracking, the issues the project-level one. Two lines in it are read by `make release`: **`Summary:`**, one plain-language sentence that becomes the release's row in `main`'s roadmap (`ROADMAP.md`), and **`Includes:`**, releases folded into this one, if any; and it will not publish while a to-do is unchecked. The release commit moves the file to [`releases/vX.Y.Z.md`](https://github.com/dmartsapp/shint/tree/main/releases), so it merges into `main` as the release's record and `main` never has a `branch_readme.md`. (Up to v4.2.2 the working page was the branch's own `readme.md`; those branches still have it, and v4.2.2's record is also in `releases/`.)
+**The working page is `branch_readme.md`.** A line keeps what its open version is for - the milestone's targets, the bugs it fixes, what changed, and a **To do** checklist - in `branch_readme.md` at its root, updated as the branch moves, alongside the milestone's issues: the page is the branch-level tracking, the issues the project-level one. Two lines in it are read by `make release`: **`Summary:`**, one plain-language sentence that becomes the release's row in `main`'s roadmap (`ROADMAP.md`), and **`Includes:`**, releases folded into this one, if any; and it will not publish while a to-do is unchecked. The release commit moves the file to [`releases/vX.Y.Z.md`](https://github.com/dmartsapp/shint/tree/main/releases), the release's record on its line - and on `main`, once the newest line is merged in - and opening the next version starts a fresh one, so `main` never has a `branch_readme.md`. (Up to v4.2.2 the working page was the branch's own `readme.md`; those branches still have it, and v4.2.2's record is also in `releases/`.)
 
-**The README and the roadmap change with the release.** The README is short since v4.6.0 - what shint is, why, how to get it - and links to [`LIMITATIONS.md`](https://github.com/dmartsapp/shint/blob/main/LIMITATIONS.md), [`ROADMAP.md`](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md) (every milestone and release), `SECURITY.md` and the changelog; it shows the latest release's version dynamically (its *Latest release* badge points at "latest"; the Release workflow's status badge is gone, [below](#readme-after-a-release)). Each release's row in `ROADMAP.md` links to its tracking page: `make release-start` points it at the branch's `branch_readme.md` (live, while the release is built), and the release commit writes the row - from `Summary:` - pointing at `releases/vX.Y.Z.md`, so the roadmap is right the moment `main` has the release. Anything else the release changes in these files - a platform it now supports, a limitation it lifts - is edited on the release branch like any other file and reaches `main` with the release, in the same fast-forward. A correction that cannot wait for a release is a commit on `main` touching only those files; `make release` merges `main` into the branch first, so the next release keeps it.
+**The README is `main`'s; the roadmap is the docs'.** Since v4.6.1 the README lives on `main` alone - what shint is, why, how to get it - with one row per live line between `<!-- line vX.Y -->` markers, which that line's final run writes ([README after a release](#readme-after-a-release)); `make release` copies it into each release commit as it is, so the line's tree, and pkg.go.dev, show one. A pull request into a line may not change it. [`ROADMAP.md`](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md) and [`LIMITATIONS.md`](https://github.com/dmartsapp/shint/blob/main/LIMITATIONS.md) live on the docs lines, `docs/vX.Y`, and the documentation build generates their release-dependent parts from the app's tag ([This documentation](tech-docs.md#lines-and-going-live)).
 
 What each kind of push starts (see [CI/CD workflows](tech-ci.md)):
 
 | Push | Starts |
 |---|---|
+| a `dev/**` branch, a `dev-vX.Y.Z-<label>` tag | nothing |
+| a pull request into `release/vX.Y` | [the checks of a pull request](tech-ci.md#the-checks-of-a-pull-request), ending in **Approve** |
 | a `release/**` branch | nothing |
-| `main` (a merge) | the documentation site deploy, CodeQL, the [Check](tech-ci.md#check-after-a-merge-to-main) workflow (`make check`) and [Scorecard](tech-ci.md#openssf-scorecard) - but no release workflow. Nothing at all if the push only changes `.github/`, apart from the site deploy and CodeQL, which GitHub manages |
-| an rc tag `vX.Y.Z-rc.N` | the [Release workflow](tech-ci.md#the-release-workflow) - `make release` pushes it |
-| any other tag | nothing |
+| `main` | CodeQL, which GitHub manages - no check and no release. Scorecard and the daily vulnerability check run on a schedule, from `main` |
+| an rc tag `vX.Y.Z-rc.N` | the [rc run](tech-ci.md#the-release-workflow) - `make release` pushes it |
+| a release tag `vX.Y.Z` | the [final run](tech-ci.md#the-final-run) - `make release` pushes it, after asking |
+| a `docs/vX.Y` branch | the light checks: spelling, Markdown, links |
+| a docs tag `docs-vX.Y.Z[-revN]` | the documentation build, its check against the app, and the deploy |
+| any other tag | nothing - and the pre-push hook refuses it ([the tag rules](tech-ci.md#the-tag-rules)) |
 
-So `make release` starts the release run by pushing an rc tag - the build, then Gate 1 (the pre-release), then Gate 2 and the publish. For a commit not stamped, not attested or not on top of `main`, or a version already released, the [guard](tech-ci.md#the-release-guard) refuses it and nothing is built or published.
+So `make release` starts both runs, one tag each: the rc tag the build and Gate 1, the release tag Gate 2 and the publish. For a commit not stamped, not attested or not on its line, or a version already released, the rc run's [guard](tech-ci.md#the-release-guard) refuses it; for a release tag anywhere but on a published rc's commit, the final run's guard does; and nothing is built or published.
 
 ## Commit messages
 
@@ -314,6 +363,10 @@ The result is **PASS** (exit status 0) when every check passed, **FAIL** when on
 
 ## Generated parts of the README
 
+:::note Since v4.6.1
+`LIMITATIONS.md`, `ROADMAP.md` and the Limitations page are on the docs lines, `docs/vX.Y`, with `readme-generate.py`; the documentation build writes their generated parts from the app's tag, not `make release`. The README is `main`'s, and only its download table and install channels are generated. The rest of this section is how the parts are made.
+:::
+
 Some of what the README links to - `LIMITATIONS.md` and `ROADMAP.md`, sections of the README itself until v4.6.0 - and the [Limitations](limitations.md) page change with every release, and after v4.5.0 none of those changes were made: the platform table still said v4.4.0, the planned rows described old plans, the Limitations page listed three bugs v4.5.0 had fixed, and Homebrew sat under "Later" ([#134](https://github.com/dmartsapp/shint/issues/134)). So those parts are no longer written by hand. `.github/scripts/readme-generate.py` (`make readme`) writes them from where the facts are kept:
 
 | What | Where it comes from | Checked by `make check` |
@@ -328,6 +381,10 @@ Some of what the README links to - `LIMITATIONS.md` and `ROADMAP.md`, sections o
 Each written part sits between `<!-- generated: NAME ... -->` and `<!-- end generated: NAME -->`, so the script touches nothing else, and the site's builder leaves the markers out. **When:** `make release` writes all of it into the release commit, so `main` is right the moment the release lands; `make readme` does it at any time; and `make check` fails when the offline parts - the platform parts, the download table and the install channels - drift, so a committed results file and its cell in `LIMITATIONS.md` always travel together. A platform's results are committed on the release branch when a tester's file comes in, and reach `main` with the release.
 
 ## README after a release
+
+:::note Since v4.6.1
+`main`'s README has one row per live line - its newest release, the date, what it is - between `<!-- line vX.Y -->` and the end of that row. The line's final run replaces that row, and nothing else, through GitHub's API (`.github/scripts/readme-row.py`), so the commit is GitHub's and signed; if it cannot, it warns and the release stays green, and the row is edited by hand. `readme-reconcile.py`, below, keeps `ROADMAP.md` on the docs lines.
+:::
 
 `main`'s README and roadmap are written by hand, and hand-kept pages drift: after v4.2.0 the README still said v4.0.4 was the newest release, and a donate line that had been queued on a branch never landed. `.github/scripts/readme-reconcile.py` reads the README and `ROADMAP.md` as they are and changes only what the release facts say it should - the rows in `ROADMAP.md`, the rest in the README:
 
@@ -359,11 +416,11 @@ make readme-reconcile TAG=v{{version}} PUSH=1   # ... or in one go: push it and 
 - **Never move or delete a published tag.** Binaries and images built from it are already out there; a moved tag makes the source disagree with what people have.
 - **A bug in a published release:** fix it, and publish the next patch version.
 - **`make release` stopped:** read why, fix it, and run `make release` again - it carries on from where it stopped ([Making a release](#making-a-release)). Before the question nothing has left your machine; before Gate 1 nothing is public; after it, the stop message says what is.
-- **The build failed** (before Gate 1): nothing was published and the version is not used up. `make release` takes the release commit off; fix it, commit, and `make release` pushes the next rc. This is what used to cost a version - v4.5.1 became v4.5.2 for a step that failed after the release went out.
-- **You rejected an rc at a gate:** at Gate 1 nothing was published, and the draft stays, unseen (delete it on the releases page if you like); at Gate 2 the rc stays a pre-release and `vX.Y.Z` is not made. Either way `make release` takes the release commit off, and the next run pushes the next rc.
+- **The build failed** (before Gate 1): nothing was published and the version is not used up. The release commit stays on the line; the fix comes in by pull request, and `make release` stamps again and pushes the next rc. This is what used to cost a version - v4.5.1 became v4.5.2 for a step that failed after the release went out.
+- **You rejected an rc at a gate:** at Gate 1 nothing was published, and the draft stays, unseen (delete it on the releases page if you like); at Gate 2 the rc stays a pre-release and nothing is released; delete the tag `vX.Y.Z` ([Tag format](#tag-format)). Either way the release commit stays on the line, and the next `make release` stamps again and pushes the next rc.
 - **Two rcs at once:** each gate's name says which rc and which tag it is for. Reject the older one; `publish` refuses an older rc anyway once a newer one exists.
 - **A publish step failed** (a flaky registry login, say, after the approval): re-run the failed jobs (`gh run rerun <run-id> --failed`) - they use what the build made. Only if the *content* was wrong does it need a new version.
-- **The guard refused the run** (`verify-tag` is red): nothing was built or published; its annotation says why - not an rc tag, a version not stamped, no valid signed check report, a commit `main` cannot be fast-forwarded to, or a version already released.
+- **A guard refused the run** (`verify-tag` is red): nothing was built or published; its annotation says why. In the rc run: not an rc tag, a version not stamped, no valid signed check report, a commit not on its line, or a version already released. In the final run: a release tag not on the newest rc's commit, or an rc whose run did not pass Gate 1.
 - **A release published by mistake:** if nothing has been downloaded, remove the release and the image tags first, then the tag, and say so. This is the one case for deleting a tag, and it should be a deliberate, announced act.
 
 ## The release pipeline is frozen
@@ -377,6 +434,8 @@ From v4.6.0 (owner's call, 2026-12-18) the release pipeline - `.github/workflows
 - updates of pinned actions, images and tools (Dependabot's pull requests, security fixes);
 - an exception I approve: its own issue, labelled `pipeline`, put in a milestone.
 
+The release lines of [#171](https://github.com/dmartsapp/shint/issues/171) - the pull request checks, the two runs, the tag rules - are such an exception, approved on 2026-12-25 and built for v4.6.1.
+
 **What waits:** new jobs, new release files, new checks, new announcements, new channels. Their issues are labelled `pipeline` and have no milestone until I lift one out as an exception.
 
 **Held at release time:** the working page's to-do list has the line *the release pipeline is unchanged since vX.Y.Z, or changed only as the freeze allows*, with any change listed, and `make release` refuses to publish while it is unchecked; `git diff --stat vX.Y.Z -- .github Makefile Dockerfile` shows what changed.
@@ -389,7 +448,7 @@ A release's own steps are rehearsed by the gates: everything is built and looked
 
 1. **Make the release commit**, without publishing anything: `SKIP_LIVE=1 RELEASE_CHECK_CMD="echo 'left to the rehearsal repository'" make release DRY_RUN=1` - the real stamping, profile and `release-check` in a throw-away clone; the last lines say where it is.
 2. **Sign it with a throw-away key**, never mine: in that clone, make a key for the rehearsal (`ssh-keygen -t ed25519 -N "" -f <scratch>/key`), put a rehearsal-only commit under the release commit that puts its public half in `.github/allowed_signers` (the guard reads the file from the commit before the release commit), and cherry-pick the release commit onto it. Point the clone's `origin` at a local bare repository, so nothing reaches GitHub, and sign: `SHINT_SIGNING_KEY=<scratch>/key make attest` (a whole `make check`; do not set `NO_PUSH`, attest's own tests read it). Then give the two notes a history of their own - the notes' history carries the old address that GitHub now refuses (below): `git notes --ref=rehearsal-checks add -C "$(git notes --ref=checks list HEAD)" HEAD`, and the same for `check-logs`.
-3. **Fork the repository** (`gh repo fork dmartsapp/shint --fork-name shint-rehearsal-<version> --clone=false`), public, with the description "Throw-away release rehearsal of dmartsapp/shint - not a release; deleted after the run", Discussions on. A fork, because since 2026-12-18 GitHub refuses a push of commits that show a private e-mail address and shint's history has them: a new repository cannot take the history, a fork gets it - and every tag - on GitHub's side. Give it the environments `rc` and `release` with me as required reviewer (deployment tags `v*-rc.*`), Issues on (a fork starts with them off, and the failure issue then cannot be opened) and the label `ci-failure`; turn Actions on (`gh api -X PUT repos/<repo>/actions/permissions -F enabled=false`, then `enabled=true`: a fork starts with its workflows held). Leave out every publishing secret: the tap, the package repository and winget then skip, and Docker Hub does not run there.
+3. **Fork the repository** (`gh repo fork dmartsapp/shint --fork-name shint-rehearsal-<version> --clone=false`), public, with the description "Throw-away release rehearsal of dmartsapp/shint - not a release; deleted after the run", Discussions on. A fork, because since 2026-12-18 GitHub refuses a push of commits that show a private e-mail address and shint's history has them: a new repository cannot take the history, a fork gets it - and every tag - on GitHub's side. Give it the environments `rc` (deployment tags `v*-rc.*`), `release` (deployment tags `v*.*.*`) and `pull-request`, each with me as required reviewer, Issues on (a fork starts with them off, and the failure issue then cannot be opened) and the label `ci-failure`; turn Actions on (`gh api -X PUT repos/<repo>/actions/permissions -F enabled=false`, then `enabled=true`: a fork starts with its workflows held). Leave out every publishing secret: the tap, the package repository and winget then skip, and Docker Hub does not run there.
 4. **Push the rehearsal-only commit as its `main` with Actions off**, so no Check and no Scorecard run start (a Scorecard run would publish a score for the copy); then turn Actions on and disable Scorecard and the daily vulnerability check there (`gh workflow disable scorecard.yaml -R <repo>`, the same for `vulncheck-daily.yaml`; cancel a Scorecard run that started anyway). Then the release commit as its branch, with the notes and an rc tag on it - numbered after the version's rcs the fork brought along: `git push <remote> HEAD:refs/heads/release/vX.Y.Z +refs/notes/rehearsal-checks:refs/notes/checks +refs/notes/rehearsal-check-logs:refs/notes/check-logs`, `git tag -a vX.Y.Z-rc.N -m "vX.Y.Z-rc.N: a release candidate for vX.Y.Z"`, `git push <remote> vX.Y.Z-rc.N`. The tag starts the run; look at its draft at Gate 1, approve both gates, and watch the publish. To rehearse an rc that is not released too, reject Gate 2 of a first rc, then tag the same commit with the next rc and approve both. (Before the rc flow, this step pushed the release commit as `main` and started the run by hand.)
 5. **Read the result**: every job, the draft's files, the image check, the tag and the release. Anything that failed is fixed on the release branch, and the rehearsal repeated (force-push the new release commit; delete the rehearsal's tag and release first if it got that far).
 6. **Keep the evidence, then delete the repository** - the run's log (`gh run view <id> -R <repo> --log > rehearsal.log`) and what it found go into the release branch's working page; then `gh repo delete <repo> --yes` and `gh api -X DELETE /user/packages/container/<repo>` (its GHCR image is a package of its own). I delete it: it needs the `delete_repo` and `delete:packages` scopes.
