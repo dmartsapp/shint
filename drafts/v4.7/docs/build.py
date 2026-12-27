@@ -49,6 +49,9 @@ _spec.loader.exec_module(downloads)
 # its position inside it.
 SECTIONS = ["Get started", "Commands", "Guides", "Reference", "Technical", "Project"]
 
+# The long groups fold in the left panel; the one holding the page being read starts open.
+FOLDING = {"Reference", "Technical", "Project"}
+
 
 # --------------------------------------------------------------------------
 # Inline Markdown
@@ -534,11 +537,16 @@ def nav_html(pages, current):
         items = sorted(groups.get(section, []), key=lambda p: int(p["meta"].get("order", 99)))
         if not items:
             continue
-        out.append('<div class="navgroup"><p class="navtitle">%s</p><ul>' % section)
+        if section in FOLDING:
+            is_open = " open" if any(p["slug"] == current for p in items) else ""
+            out.append('<details class="navgroup navtree" data-group="%s"%s><summary class="navtitle">%s</summary><ul>'
+                       % (slugify(section), is_open, section))
+        else:
+            out.append('<div class="navgroup"><p class="navtitle">%s</p><ul>' % section)
         for p in items:
             cls = ' class="active" aria-current="page"' if p["slug"] == current else ""
             out.append('<li><a href="%s.html"%s>%s</a></li>' % (p["slug"], cls, html.escape(p["meta"].get("nav", p["meta"]["title"]))))
-        out.append("</ul></div>")
+        out.append("</ul></details>" if section in FOLDING else "</ul></div>")
     return "".join(out)
 
 
