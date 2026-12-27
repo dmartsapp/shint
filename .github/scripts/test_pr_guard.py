@@ -80,7 +80,16 @@ class Files(unittest.TestCase):
     def test_the_readme_is_for_main(self):
         p = check("dev/v4.6.1/web", files=("README.md", "lib/x.go"))
         self.assertEqual(p, ["it changes README.md, which is edited on main only, not in a release line: take it out of this pull request"])
-        self.assertEqual(check("dev/v4.6.1/web", files=("docs/src/README.md", "releases/README.md")), [])
+        self.assertEqual(check("dev/v4.6.1/web", files=("readme.md",)),    # what the file is called here
+                         ["it changes readme.md, which is edited on main only, not in a release line: take it out of this pull request"])
+        self.assertEqual(check("dev/v4.6.1/web", files=("test/battery/README.md", "releases/README.md")), [])
+
+    def test_the_documentation_is_for_docs(self):
+        for name in ("docs/src/web.md", "ROADMAP.md", "LIMITATIONS.md", "drafts/v4.7/docs/src/web.md"):
+            p = check("dev/v4.6.1/web", files=(name, "lib/x.go"))
+            self.assertEqual(p, ["it changes documentation (%s), which is on the branch docs: open that part as `dev/docs/<topic>` into docs" % name])
+        self.assertIn("and 2 more", check("dev/v4.6.1/web", files=["docs/%d.html" % i for i in range(7)])[0])
+        self.assertEqual(check("dev/v4.6.1/web", files=("test/docs/x.txt", "docs_flags_test.go")), [])
 
     def test_every_reason_is_given_at_once(self):
         self.assertEqual(len(check("feature/x", files=("README.md",))), 2)
@@ -97,6 +106,9 @@ class OnAMergeCommit(unittest.TestCase):
         self.git("init", "-q", "-b", "release/v4.6")
         self.write("CHANGELOG.md", LOG46)
         self.write("README.md", "readme\n")
+        os.mkdir(os.path.join(self.dir, "docs"))
+        self.write("docs/old.md", "a page\n")
+        self.write("docs/kept.md", "another\n")
         self.git("add", ".")
         self.git("commit", "-q", "-m", "line")
         self.git("checkout", "-q", "-b", "topic")
@@ -128,6 +140,15 @@ class OnAMergeCommit(unittest.TestCase):
         result, out = self.merge_and_run("dev/v4.6.1/x")
         self.assertEqual(result, 0, out)
         self.assertIn("the line takes it (1 files changed)", out)
+
+    def test_documentation_may_be_taken_out_but_not_changed(self):
+        self.git("rm", "-q", "docs/old.md")
+        self.assertEqual(self.merge_and_run("dev/v4.6.1/x")[0], 0)
+        self.git("checkout", "-q", "topic")
+        self.write("docs/kept.md", "changed\n")
+        result, out = self.merge_and_run("dev/v4.6.1/x")
+        self.assertEqual(result, 1)
+        self.assertIn("it changes documentation (docs/kept.md)", out)
 
     def test_refused_with_annotations(self):
         self.write("README.md", "changed\n")

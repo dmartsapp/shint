@@ -187,14 +187,14 @@ class Tree(unittest.TestCase):
     def test_a_hand_edited_script_is_caught(self):
         with open(os.path.join(self.here, "freebsd-amd64.sh"), "a") as f:
             f.write("echo edited\n")
-        self.assertEqual(P.check(self.here), ["freebsd-amd64.sh is not what its template makes (make platform-tests)"])
+        self.assertEqual(P.check(self.here), ["freebsd-amd64.sh is not what its template makes (python3 test/platforms/platforms.py generate)"])
 
     def test_stray_and_missing_files_are_caught(self):
         os.remove(os.path.join(self.here, "results", "aix-ppc64.txt"))
         open(os.path.join(self.here, "plan9-amd64.sh"), "w").close()
         open(os.path.join(self.here, "results", "plan9-amd64.txt"), "w").close()
         self.assertEqual(P.check(self.here), [
-            "results/aix-ppc64.txt is missing (make platform-tests)",
+            "results/aix-ppc64.txt is missing (python3 test/platforms/platforms.py generate)",
             "plan9-amd64.sh is not the script of any platform",
             "results/plan9-amd64.txt is not the results file of any platform"])
 

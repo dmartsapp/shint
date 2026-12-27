@@ -1,5 +1,5 @@
 # shint platform test for windows/arm64 - made by test/platforms/platforms.py from template.ps1:
-# edit the template, not this file, then run `make platform-tests`.
+# edit the template, not this file, then run `python3 test/platforms/platforms.py generate`.
 #
 # Run it on a windows/arm64 machine with that release's binary, in PowerShell:
 #   powershell -ExecutionPolicy Bypass -File .\windows-arm64.ps1 .\shint.windows.arm64.exe

@@ -1072,6 +1072,21 @@ jobs:
           path: build-record/build.json
           if-no-files-found: error
 
+      # The run says nothing while it waits at the gate, so Slack is told now. It never
+      # fails the run.
+      - name: Tell Slack that Gate 1 waits for me
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          SERVER_URL: ${{ github.server_url }}
+          RC: ${{ needs.verify-tag.outputs.rc }}
+          TAG: ${{ needs.verify-tag.outputs.tag }}
+          DRAFT_URL: ${{ needs.github-release.outputs.url }}
+        run: python3 .github/scripts/notify-gate.py 1
+
   # It runs only when every build part passed (Docker Hub may be skipped where it
   # does not run), and gate-outputs found nothing missing.
   rc-gate:

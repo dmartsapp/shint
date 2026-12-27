@@ -13,7 +13,7 @@ make test-battery BATTERY_ARGS="--list"         # what there is
 python3 test/battery/run.py --bin ./shint       # against a binary you already have (v4.0.5 works too)
 ```
 
-`make test` (and so `make check`) runs it after the Go tests.
+`make check` runs it after the Go tests.
 
 ## How a case is judged
 

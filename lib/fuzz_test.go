@@ -7,7 +7,7 @@ import (
 )
 
 // The fuzz tests. `go test` (and so make check) runs each over its seeds, like any
-// other test; `make fuzz` runs them on generated input as well, looking for what
+// other test; `.github/scripts/fuzz.sh` runs them on generated input as well, looking for what
 // the seeds did not think of. An input that breaks one is saved under
 // testdata/fuzz/<name>/ and is a seed from then on.
 

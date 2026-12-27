@@ -351,7 +351,7 @@ class Compare(unittest.TestCase):
 
 
 class Import(unittest.TestCase):
-    """make profile-import: a run from another platform, filed under its release (#132)."""
+    """make profile IMPORT=: a run from another platform, filed under its release (#132)."""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

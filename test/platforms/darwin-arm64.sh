@@ -1,6 +1,6 @@
 #!/bin/sh
 # shint platform test for darwin/arm64 - made by test/platforms/platforms.py from template.sh:
-# edit the template, not this file, then run `make platform-tests`.
+# edit the template, not this file, then run `python3 test/platforms/platforms.py generate`.
 #
 # Run it on a darwin/arm64 machine with that release's binary, in a shell:
 #   sh darwin-arm64.sh ./shint.darwin.arm64

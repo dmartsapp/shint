@@ -172,7 +172,7 @@ class Plans(unittest.TestCase):
             rg.working_page_summary = original
         self.assertEqual(out, [
             {"title": "v4.6.0", "summary": "from the page", "due_on": "2027-01-03T00:00:00Z", "url": "m6",
-             "link": "https://github.com/dmartsapp/shint/blob/release/v4.6.0/branch_readme.md"},
+             "link": "https://github.com/dmartsapp/shint/blob/release/v4.6/branch_readme.md"},
             {"title": "v4.7.0", "summary": "inspect and fc", "due_on": None, "url": "m7", "link": None},
             {"title": "v4.8.0", "summary": None, "due_on": None, "url": "m8", "link": None}])
 
@@ -259,7 +259,7 @@ class CommandLine(unittest.TestCase):
     def test_check_finds_drift_then_make_readme_fixes_it(self):
         code, out = self.main("--check")
         self.assertEqual(code, 1)
-        self.assertIn("LIMITATIONS.md is not what make readme writes - run make readme", out)
+        self.assertIn("LIMITATIONS.md is not what readme-generate.py writes - run readme-generate.py", out)
         self.assertEqual(self.main()[0], 0)
         self.assertEqual(self.main("--check")[0], 0)
         with open(os.path.join(self.tmp, "readme.md")) as f:

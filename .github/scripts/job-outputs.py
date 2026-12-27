@@ -10,7 +10,7 @@ output get an empty string. v4.6.0's Docker Hub tags failed that way: the image'
 name was a job output made from the secret DOCKERHUB_USERNAME, and the job that
 tags the image runs after Gate 2, so it only failed once the release was out.
 
-check (make workflows; every file in .github/workflows/ without arguments):
+check (make check; every file in .github/workflows/ without arguments):
   * no job output is built from a secret: its expression names `secrets.`, or the
     step it comes from writes it to $GITHUB_OUTPUT from a variable that step sets
     from a secret. A job that needs such a value works it out itself, from the

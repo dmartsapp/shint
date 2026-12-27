@@ -1,6 +1,6 @@
 #!/bin/sh
 # shint platform test for aix/ppc64 - made by test/platforms/platforms.py from template.sh:
-# edit the template, not this file, then run `make platform-tests`.
+# edit the template, not this file, then run `python3 test/platforms/platforms.py generate`.
 #
 # Run it on a aix/ppc64 machine with that release's binary, in a shell:
 #   sh aix-ppc64.sh ./shint.aix.ppc64

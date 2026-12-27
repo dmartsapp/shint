@@ -2,11 +2,10 @@ name: Pull request
 
 # Checks a pull request into a release line, release/vX.Y, before it is merged (#171). First
 # the guard (.github/scripts/pr-guard.py): the line takes only `dev/vX.Y.Z/<topic>` for its
-# own open version, or Dependabot's pull request, and nothing that changes README.md (it is
-# edited on main). Then, only if the guard passed: make check - the tests with the race
+# own open version, or Dependabot's pull request, and nothing that changes the README (it is
+# edited on main) or the documentation (it is on `docs`). Then, only if the guard passed: make check - the tests with the race
 # detector, the black-box battery, lint with gosec, govulncheck, the documentation and
-# workflow checks - as I run it; govulncheck again on its own, so its result is a check of
-# its own on the pull request; and the Go tests on Windows, which make check (on Linux)
+# workflow checks - as I run it; and the Go tests on Windows, which make check (on Linux)
 # cannot run. Not macOS: every release is made on a Mac, where make attest runs the whole
 # suite, and GitHub's macOS runners are often not there to run it at all. No pull request
 # goes into main: main takes the README and the release.
@@ -78,7 +77,7 @@ jobs:
           go-version-file: go.mod
           check-latest: true
 
-      # The tools make check runs, as Check installs them: golangci-lint pinned to the
+      # The tools make check runs: golangci-lint pinned to the
       # version the release workflows use (make check refuses any other).
       - name: Install the checking tools
         run: |
@@ -87,8 +86,7 @@ jobs:
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-      # The packaging tools the deb and rpm tests need, and shellcheck for actionlint - the
-      # same list as Check's.
+      # The packaging tools the deb and rpm tests need, and shellcheck for actionlint.
       - name: Install the packaging tools
         run: |
           sudo apt-get update -q
@@ -102,23 +100,6 @@ jobs:
 
       - name: make check
         run: make check
-
-  # No "Set up Go" here, as in the Release workflow: golang/govulncheck-action runs its own
-  # actions/setup-go, and two cache restores into the same paths collide (#75).
-  vulncheck:
-    name: govulncheck
-    needs: guard
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: govulncheck
-        uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
 
   test:
     name: go test (${{ matrix.os }})
@@ -155,7 +136,7 @@ jobs:
   # A new push cancels the wait, with the run.
   approve:
     name: Approve
-    needs: [guard, check, vulncheck, test]
+    needs: [guard, check, test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:

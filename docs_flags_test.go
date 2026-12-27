@@ -14,7 +14,18 @@ import (
 // flags come from --help itself, so a new command or flag is checked without
 // touching this test. After v4.4.0, --interface was on the usage page only and
 // missing from all nine pages of the commands that take it.
+//
+// The pages are on the branch docs: .github/scripts/docs-flags.py, part of make
+// check, names their folder in SHINT_DOCS_SRC, and the docs' own check puts them in
+// docs/src. A plain go test has neither, and skips.
 func TestEveryFlagIsDocumented(t *testing.T) {
+	src := os.Getenv("SHINT_DOCS_SRC")
+	if src == "" {
+		src = filepath.Join("docs", "src")
+		if _, err := os.Stat(src); err != nil {
+			t.Skip("no documentation here: make check runs this against the branch docs")
+		}
+	}
 	flagRe := regexp.MustCompile(`(?m)^\s+(?:-\w, )?(--[a-z0-9-]+)`)
 	commandRe := regexp.MustCompile(`(?m)^  ([a-z0-9-]+)\s`)
 	section := func(help, heading string) string {
@@ -33,7 +44,7 @@ func TestEveryFlagIsDocumented(t *testing.T) {
 		return stdout + stderr
 	}
 	page := func(name string) string {
-		b, err := os.ReadFile(filepath.Join("docs", "src", name+".md"))
+		b, err := os.ReadFile(filepath.Join(src, name+".md"))
 		if err != nil {
 			t.Fatalf("docs/src/%s.md: %v", name, err)
 		}

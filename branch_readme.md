@@ -16,15 +16,16 @@ Includes:
 - [ ] every target and bug below is done, or moved to a later milestone
 - [ ] the changelog has an entry for every change a user would notice
 - [ ] `Summary:` above says what this release is, in plain language
-- [ ] every platform test run for this release has its results file committed in `test/platforms/results/` (`.root.txt` for a run as root), and `make readme` has written `LIMITATIONS.md` and the Limitations page from them
-- [ ] #159's and #162's fixes are on `release/v4.7` too (PRs #175, #176)
+- [ ] every platform test run for this release has its results file committed in `test/platforms/results/` (`.root.txt` for a run as root), and `readme-generate.py` has written `LIMITATIONS.md` and the Limitations page from them
+- [ ] a full rehearsal of this release, in a throwaway repository, went through without a stop
+- [x] #159's and #162's fixes are on `release/v4.7` too
 - [ ] the release pipeline is unchanged since v4.6.0, or changed only as [the freeze](https://shint.dmarts.app/docs/tech-release.html#the-release-pipeline-is-frozen) allows - a fix, a change GitHub forced, an update of a pinned action or tool, or an exception with its issue, listed here (`git diff --stat v4.6.0 -- .github Makefile Dockerfile` shows what changed)
 
 ## Targets
 
 | Target | Issue | State |
 |---|---|---|
-| The first release of a release line: `release/v4.6` releases v4.6.1 with #171's flow (pipeline: an exception to the freeze) | [#171](https://github.com/dmartsapp/shint/issues/171) | Not started - built on its own |
+| The first release of a release line: `release/v4.6` releases v4.6.1 with #171's flow (pipeline: an exception to the freeze) | [#171](https://github.com/dmartsapp/shint/issues/171) | Built; a rehearsal of the whole release comes before it |
 
 ## Bugs
 

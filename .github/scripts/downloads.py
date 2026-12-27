@@ -13,8 +13,8 @@ named --tag (an rc's page links to the rc's files); --version names the packages
 binaries of the latest release, whose names carry no version, so it changes only with this list.
 
 Each system has a small icon from docs/assets/os/ (ICONS; their sources and licences are in
-docs/assets/os/README.md). The release page loads them from the tag's own tree, so an rc's page
-shows them before main has them.
+docs/assets/os/README.md), on the branch `docs`: a release line has no docs/ (#171), so the release
+page loads them from there.
 
 test_downloads.py keeps the list in step with the Release workflow's build matrix, the
 Makefile's targets and linux-packages.sh's architectures. Standard library only, like the
@@ -60,6 +60,7 @@ PACKAGES = [
 # Each system's icon in docs/assets/os/, by GOOS.
 # Solaris and AIX have no logo that may be reused, so they share a plain server.
 ICON_DIR = "docs/assets/os"
+ICON_REF = "docs"  # the branch that has them
 ICONS = {"darwin": "macos", "linux": "linux", "windows": "windows", "freebsd": "freebsd",
          "openbsd": "openbsd", "netbsd": "netbsd", "solaris": "server", "illumos": "illumos",
          "aix": "server", "android": "android"}
@@ -297,7 +298,7 @@ def markdown(tag, version, repo_url=REPO_URL):
     table, the install commands (an rc's only Go's and the binaries': the package systems get a
     release when it is published) and the four files with the rest."""
     base = "%s/releases/download/%s/" % (repo_url, tag)
-    remote = lambda name: tree_url(repo_url, tag, "%s/%s.svg" % (ICON_DIR, name))  # noqa: E731
+    remote = lambda name: tree_url(repo_url, ICON_REF, "%s/%s.svg" % (ICON_DIR, name))  # noqa: E731
     final = tag == "v" + version
     extras = ["- [`%s`](%s%s) - %s." % (name, base, name, what) for name, what in EXTRAS]
     return "\n".join(

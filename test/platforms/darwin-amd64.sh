@@ -1,6 +1,6 @@
 #!/bin/sh
 # shint platform test for darwin/amd64 - made by test/platforms/platforms.py from template.sh:
-# edit the template, not this file, then run `make platform-tests`.
+# edit the template, not this file, then run `python3 test/platforms/platforms.py generate`.
 #
 # Run it on a darwin/amd64 machine with that release's binary, in a shell:
 #   sh darwin-amd64.sh ./shint.darwin.amd64

@@ -7,7 +7,9 @@ release line takes? Nothing else in the run starts unless it is (#171).
     first `## vX.Y.Z - unreleased` heading in the line's CHANGELOG.md. So work for v4.7.0
     cannot be merged into release/v4.6, and work for a patch that is not open yet waits.
     Or Dependabot's own pull request (author dependabot[bot], branch dependabot/...).
-  * Not touching README.md: the README lives on main, and is edited there (#171).
+  * Not touching readme.md, however its case is written: it is edited on main (#171).
+  * Not touching the documentation - docs/, drafts/, ROADMAP.md, LIMITATIONS.md - which is
+    on the branch docs. Deleting it is allowed.
 
     python3 .github/scripts/pr-guard.py          in the workflow: BASE, HEAD, AUTHOR from
                                                  the event; the merge commit checked out
@@ -25,7 +27,8 @@ LINE = re.compile(r"^release/v(\d+)\.(\d+)$")
 DEV = re.compile(r"^dev/v(\d+)\.(\d+)\.(\d+)/([a-z0-9][a-z0-9._-]*)$")
 OPEN = re.compile(r"^## v(\d+)\.(\d+)\.(\d+) - unreleased\s*$", re.M)
 DEPENDABOT = "dependabot[bot]"
-MAIN_ONLY = {"README.md"}
+MAIN_ONLY = {"readme.md"}   # compared without regard to case
+DOCS_ONLY = re.compile(r"^(docs/|drafts/|wiki/|roadmap\.md$|limitations\.md$)", re.I)
 
 
 def shown(text):
@@ -64,8 +67,12 @@ def problems(base, head, author, files, changelog):
         elif int(dev.group(3)) != version[2]:
             found.append("the branch is for v%d.%d.%s, but `%s`'s open version is v%d.%d.%d: rename the branch `dev/v%d.%d.%d/%s`" % (
                 x, y, dev.group(3), base, version[0], version[1], version[2], version[0], version[1], version[2], dev.group(4)))
-    for name in sorted(set(files) & MAIN_ONLY):
+    for name in sorted(f for f in set(files) if f.lower() in MAIN_ONLY):
         found.append("it changes %s, which is edited on main only, not in a release line: take it out of this pull request" % name)
+    docs = sorted(f for f in set(files) if DOCS_ONLY.match(f))
+    if docs:
+        found.append("it changes documentation (%s), which is on the branch docs: open that part as `dev/docs/<topic>` into docs"
+                     % ", ".join(shown(f) for f in docs[:5]) + (" and %d more" % (len(docs) - 5) if len(docs) > 5 else ""))
     return found
 
 
@@ -76,7 +83,10 @@ def git(*args):
 def main(env):
     base, head, author = env.get("BASE", ""), env.get("HEAD", ""), env.get("AUTHOR", "")
     try:
-        files = [f for f in git("diff", "--name-only", "HEAD^1", "HEAD").splitlines() if f]
+        files = [f for f in git("diff", "--name-only", "--no-renames", "HEAD^1", "HEAD").splitlines() if f]
+        # taking documentation out of a line is what it is for: only adding or changing it is refused
+        gone = {f for f in git("diff", "--name-only", "--no-renames", "--diff-filter=D", "HEAD^1", "HEAD").splitlines() if DOCS_ONLY.match(f)}
+        files = [f for f in files if f not in gone]
         changelog = git("show", "HEAD^1:CHANGELOG.md")
     except (subprocess.CalledProcessError, OSError) as err:
         print("::error title=Pull request::cannot read the pull request's changes: %s" % err)

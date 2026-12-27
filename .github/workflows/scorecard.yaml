@@ -3,7 +3,8 @@ name: Scorecard
 # OpenSSF Scorecard (https://scorecard.dev): an automated look at how the project is run -
 # pinned dependencies, token permissions, signed releases, fuzzing, a security policy, a
 # dependency-update tool, branch protection, code review and more - each scored 0 to 10.
-# It runs after every merge to main (main moves at a release), publishes the result to
+# It runs after every push to main but one that changes only Markdown or CNAME (main moves
+# at a release or when the docs are published), publishes the result to
 # scorecard.dev, which the README's badge reads, and keeps it as the run's artifact. The
 # details, and what to do about each check, are at
 # https://scorecard.dev/viewer/?uri=github.com/dmartsapp/shint
@@ -14,15 +15,15 @@ name: Scorecard
 # upload-artifact, upload-sarif, harden-runner and scorecard-action as steps. Keep it that
 # way, or the result is refused (docs: Security posture).
 #
-# Its trigger is the push-to-main shape make check allows (check-workflow-triggers.py). It
-# builds nothing and changes nothing in the repository.
+# It builds nothing and changes nothing in the repository.
 
 on:
   push:
     branches:
       - main
     paths-ignore:
-      - '.github/**'
+      - '**.md'
+      - 'CNAME'
 
 permissions: {}
 

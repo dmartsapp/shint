@@ -78,6 +78,20 @@ jobs:
           REPO: ${{ github.repository }}
         run: python3 .github/scripts/verify-final.py
 
+      # The run says nothing while it waits at the gate, so Slack is told now. It never
+      # fails the run.
+      - name: Tell Slack that Gate 2 waits for me
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          SERVER_URL: ${{ github.server_url }}
+          RC: ${{ steps.verify.outputs.rc }}
+          TAG: ${{ steps.verify.outputs.tag }}
+        run: python3 .github/scripts/notify-gate.py 2
+
   # Gate 2: my approval in the environment "release" (required reviewer, release
   # tags only); the environment's page keeps who approved which release, and when.
   # Nothing after it starts without it.
@@ -398,7 +412,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write    # README.md on main
+      contents: write    # readme.md on main
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
