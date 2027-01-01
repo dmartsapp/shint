@@ -254,14 +254,13 @@ An attestation proves where a file came from. It does not stop macOS or Windows 
 
 ## Build from source
 
-You need [Go](https://go.dev/dl/) (the version in [go.mod](https://github.com/dmartsapp/shint/blob/main/go.mod) or newer) and, optionally, `make`.
+You need [Go](https://go.dev/dl/) (the version in [go.mod](https://github.com/dmartsapp/shint/blob/main/go.mod) or newer).
 
 ```bash
 git clone https://github.com/dmartsapp/shint.git
 cd shint
 go build -o shint .          # a binary for this machine
-make linux-amd64             # or any other target, into ./bin
-make all-platforms           # every release target
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o shint.linux.arm64 .   # for another system
 ```
 
 Or let Go fetch and build it: see [Go](#go).

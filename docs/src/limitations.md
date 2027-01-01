@@ -11,7 +11,7 @@ nav: Limitations
 
 shint is built for 18 platforms. Every release ships all of them. But only two are tested regularly, and that is the biggest limitation there is.
 
-<!-- generated: tested - make readme writes the "Last run" column from test/platforms/results/; the rest is written by hand -->
+<!-- generated: tested - readme-generate.py writes the "Last run" column from test/platforms/results/; the rest is written by hand -->
 | Platform | Binaries | Last run | Notes |
 |---|---|---|---|
 | macOS on Apple silicon | `shint.darwin.arm64` | **Every change**: `make check` on the maintainer's Mac | The unit and command-line tests, a battery of more than 500 black-box cases, lint and the vulnerability check. A live smoke test against real hosts runs before each release. |
@@ -83,7 +83,7 @@ These are choices, not gaps waiting to be filled. Each one keeps shint simple, s
 
 The open issues labelled `bug` when this page was last written - each release writes it again. The [issue tracker](https://github.com/dmartsapp/shint/issues?q=is%3Aissue+is%3Aopen+label%3Abug) always has the current list.
 
-<!-- generated: bugs - make readme writes this from the open issues labelled bug -->
+<!-- generated: bugs - readme-generate.py writes this from the open issues labelled bug -->
 - [#141](https://github.com/dmartsapp/shint/issues/141): udp and dns on Windows: a closed UDP port reads as open|filtered
 - [#153](https://github.com/dmartsapp/shint/issues/153): ping: without an ICMP socket, it waits --delay between requests before saying so
 - [#155](https://github.com/dmartsapp/shint/issues/155): make check leaves temp folders behind
