@@ -34,12 +34,22 @@ class Branches(unittest.TestCase):
         self.assertEqual(check("dev/v4.6.1/docker-hub-tags"), [])
         self.assertEqual(check("dev/v4.6.1/go1.27.6_bump"), [])
 
-    def test_the_open_version_is_the_first_unreleased_heading(self):
+    def test_the_open_version_is_the_newest_heading(self):
         # release/v4.7 also carries v4.6.1's section; its own open version is v4.7.0
         self.assertEqual(check("dev/v4.7.0/web", base="release/v4.7", changelog=LOG47), [])
         self.assertIn("open version is v4.7.0", check("dev/v4.7.1/web", base="release/v4.7", changelog=LOG47)[0])
         self.assertEqual(guard.open_version(LOG47), (4, 7, 0))
         self.assertIsNone(guard.open_version("## v4.6.0 - 2026-12-24\n"))
+
+    def test_a_dated_version_is_open_until_its_tag_exists(self):
+        # make release dates the heading for the rc; a rejected rc is fixed by pull request (v4.6.1's rehearsal)
+        dated = LOG46.replace("v4.6.1 - unreleased", "v4.6.1 - 2026-12-31")
+        asked = []
+        self.assertEqual(guard.open_version(dated, lambda tag: asked.append(tag)), (4, 6, 1))
+        self.assertEqual(asked, ["v4.6.1"])
+        self.assertEqual(guard.problems("release/v4.6", "dev/v4.6.1/fix", ME, ["lib/x.go"], dated, lambda tag: False), [])
+        self.assertIn("has no open version", guard.problems("release/v4.6", "dev/v4.6.1/fix", ME, ["lib/x.go"], dated, lambda tag: True)[0])
+        self.assertIn("open version is v4.6.1", guard.problems("release/v4.6", "dev/v4.6.2/fix", ME, ["lib/x.go"], dated, lambda tag: False)[0])
 
     def test_work_for_another_line_is_refused(self):
         p = check("dev/v4.7.0/web")
@@ -140,6 +150,33 @@ class OnAMergeCommit(unittest.TestCase):
         result, out = self.merge_and_run("dev/v4.6.1/x")
         self.assertEqual(result, 0, out)
         self.assertIn("the line takes it (1 files changed)", out)
+
+    def test_a_fix_after_a_rejected_rc(self):
+        self.write("CHANGELOG.md", LOG46.replace("v4.6.1 - unreleased", "v4.6.1 - 2026-12-31"))
+        self.git("commit", "-q", "-am", "the release commit of a rejected rc")
+        self.git("branch", "-q", "-f", "release/v4.6", "topic")
+        self.git("init", "-q", "--bare", "origin.git")
+        self.git("remote", "add", "origin", os.path.join(self.dir, "origin.git"))
+        self.write(".git/info/exclude", "origin.git\n")
+        self.write("x.go", "package x\n")
+        result, out = self.merge_and_run("dev/v4.6.1/x")
+        self.assertEqual(result, 0, out)
+        self.git("tag", "v4.6.1")
+        self.git("push", "-q", "origin", "v4.6.1")
+        self.git("checkout", "-q", "topic")
+        self.write("x.go", "package y\n")
+        result, out = self.merge_and_run("dev/v4.6.1/x")
+        self.assertEqual(result, 1)
+        self.assertIn("has no open version", out)
+
+    def test_an_origin_that_cannot_be_asked_refuses(self):
+        self.write("CHANGELOG.md", LOG46.replace("v4.6.1 - unreleased", "v4.6.1 - 2026-12-31"))
+        self.git("commit", "-q", "-am", "dated")
+        self.git("branch", "-q", "-f", "release/v4.6", "topic")
+        self.write("x.go", "package x\n")
+        result, out = self.merge_and_run("dev/v4.6.1/x")          # no remote here at all
+        self.assertEqual(result, 1)
+        self.assertIn("cannot read the pull request's changes", out)
 
     def test_documentation_may_be_taken_out_but_not_changed(self):
         self.git("rm", "-q", "docs/old.md")
