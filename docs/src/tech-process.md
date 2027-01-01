@@ -21,7 +21,7 @@ dev/vX.Y.Z/<topic>                                       dev/docs/<topic>
 release/vX.Y   one line: x.y.0 and every patch           docs   every line's pages, the Project
   |                                                        |      pages, the Git book
   |  make release, on my machine: stamp, profile,          |
-  |  make attest, test-live, release-check                 |
+  |  attest.sh, test-live, release-check.sh                |
   |  "Release vX.Y.Z?"                                     |
   v                                                        |
 vX.Y.Z-rc.N  ->  the rc run: everything built,             |
@@ -108,14 +108,14 @@ On the line, when I decide:
 make release VERSION=4.7.1
 ```
 
-1. **On my machine:** the version and today's date stamped, the working page moved to `releases/v4.7.1.md`, the profile and the coverage, the release commit; then `make attest` - the whole `make check`, signed - `make test-live` and `make release-check`.
+1. **On my machine:** the version and today's date stamped, the working page moved to `releases/v4.7.1.md`, the profile and the coverage, the release commit; then `attest.sh` - the whole `make check`, signed - `make test-live` and `release-check.sh`.
 2. **First question - "Release v4.7.1?"** `y` pushes the release commit to the line and the tag `v4.7.1-rc.1`. The **rc run** checks it is stamped, attested and on its line, builds everything and drafts the release, then waits at **Gate 1**. I look at the draft and approve `rc`: it becomes the pre-release.
 3. **Second question - "Release v4.7.1 from v4.7.1-rc.1?"**, once I have tested the pre-release. `y` pushes the tag `v4.7.1` on the rc's commit. The **final run** checks it, waits at **Gate 2**; I approve `release`, and it publishes the rc's own files: the release, the image tags, the packages - and, for the newest line, Latest, `:latest`, Homebrew and winget - and writes the line's README row on `main`.
 4. **Afterwards:** for the newest line, the line is merged into `main`; the line opens its next version; the milestone is closed; and a reminder to publish the docs.
 
 A rejected rc, or a failed build, leaves the line as it is; the fix comes in by pull request, and the next `make release` stamps again and pushes the next rc. Every step, and what to do when it stops: [Making a release](tech-release.md#making-a-release); the runs themselves: [The release workflow](tech-ci.md#the-release-workflow).
 
-A new minor starts its line once, on the first day of its cycle: `make release-start VERSION=4.8.0` ([Step 1](tech-release.md#step-1-a-new-minor-only-start-its-line-the-first-day-of-its-cycle)).
+A new minor starts its line once, on the first day of its cycle: `make release START=4.8.0` ([Step 1](tech-release.md#step-1-open-the-version)).
 
 ## Publish the documentation
 
@@ -162,6 +162,6 @@ Settings on GitHub, so that the process is not only a habit:
 | Ruleset "docs", on `docs` | the same, with the docs' three checks |
 | Ruleset "release tags", on `v*` tags | only an admin creates, moves or deletes one |
 | Ruleset `protect_mother`, on `main` | no deleting, no force-push |
-| The pre-push hook (`make hooks`) | a tag that does not fit its branch never leaves my machine |
+| The pre-push hook (`make release` installs it) | a tag that does not fit its branch never leaves my machine |
 
 I can bypass a ruleset as an admin - `make release` does, to push its release commit - and GitHub records every bypass. A pull request is merged with a **merge commit**, never squashed or rebased: the `docs` and `main` histories must stay joined.
