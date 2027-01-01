@@ -121,6 +121,14 @@ curl.exe -fLo shint.exe https://github.com/dmartsapp/shint/releases/latest/downl
 
 Checksums, signed attestations and how to use each command: the **[documentation](https://shint.dmarts.app/)**, starting with [Install](https://shint.dmarts.app/docs/install.html).
 
+## Which version?
+
+| Line | Newest | Released | Gets |
+|---|---|---|---|
+| **4.6** | [v4.6.0](https://github.com/dmartsapp/shint/releases/tag/v4.6.0) | 2026-12-24 | every fix, in patch releases | <!-- line v4.6 -->
+
+Older versions get no fixes: move to the newest. What is supported, and until when: [Supported versions](https://shint.dmarts.app/docs/supported-versions.html).
+
 ## Help wanted
 
 shint is tested only where the project has machines. If you run AIX, Solaris, illumos, the BSDs or an arm64 system, or have Fibre Channel or SAS storage, NICs with LACP or a tape drive, you can help without writing code: lend access to a machine, lend hardware, run a release's test script, or [sponsor](https://github.com/sponsors/dmartsapp) the hardware and machine time. The same goes for [go-net](https://github.com/dmartsapp/go-net), the network library shint is built on. See [Help wanted](https://github.com/dmartsapp/shint/wiki/Help-wanted), or write to farhansabbir@dmarts.app.
