@@ -4,8 +4,10 @@ release line takes? Nothing else in the run starts unless it is (#171).
 
   * Into a release line, `release/vX.Y`, and nothing else.
   * From `dev/vX.Y.Z/<topic>`: the same X.Y as the line, and Z its open version - the
-    first `## vX.Y.Z - unreleased` heading in the line's CHANGELOG.md. So work for v4.7.0
-    cannot be merged into release/v4.6, and work for a patch that is not open yet waits.
+    newest heading in the line's CHANGELOG.md, `## vX.Y.Z - unreleased`, or dated but with
+    no tag vX.Y.Z yet: an rc was made and not released, and its fix comes in like any other
+    (#171). So work for v4.7.0 cannot be merged into release/v4.6, and work for a patch that
+    is not open yet waits.
     Or Dependabot's own pull request (author dependabot[bot], branch dependabot/...).
   * Not touching README.md: the README lives on main, and is edited there (#171).
 
@@ -23,7 +25,7 @@ import sys
 
 LINE = re.compile(r"^release/v(\d+)\.(\d+)$")
 DEV = re.compile(r"^dev/v(\d+)\.(\d+)\.(\d+)/([a-z0-9][a-z0-9._-]*)$")
-OPEN = re.compile(r"^## v(\d+)\.(\d+)\.(\d+) - unreleased\s*$", re.M)
+NEWEST = re.compile(r"^## v(\d+)\.(\d+)\.(\d+) - (unreleased|\d{4}-\d{2}-\d{2})\s*$", re.M)
 DEPENDABOT = "dependabot[bot]"
 MAIN_ONLY = {"README.md"}
 
@@ -33,13 +35,16 @@ def shown(text):
     return "".join(c if c.isprintable() and c not in "`\\" else "\\x%02x" % ord(c) for c in text)[:200]
 
 
-def open_version(changelog):
-    """The line's open version from its CHANGELOG.md, as (X, Y, Z) - or None."""
-    m = OPEN.search(changelog or "")
-    return tuple(int(n) for n in m.groups()) if m else None
+def open_version(changelog, is_out=lambda tag: True):
+    """The line's open version from its CHANGELOG.md, as (X, Y, Z) - or None. make release dates
+    the heading for its rc, so a dated version is open until is_out says its tag exists."""
+    m = NEWEST.search(changelog or "")
+    if not m or (m.group(4) != "unreleased" and is_out("v%s.%s.%s" % m.groups()[:3])):
+        return None
+    return tuple(int(n) for n in m.groups()[:3])
 
 
-def problems(base, head, author, files, changelog):
+def problems(base, head, author, files, changelog, is_out=lambda tag: True):
     """Why this pull request is not one the line takes; empty when it is."""
     found = []
     line = LINE.match(base or "")
@@ -51,14 +56,14 @@ def problems(base, head, author, files, changelog):
             found.append("`%s` is a Dependabot branch name, but the pull request is by `%s`: use `dev/v%d.%d.Z/<topic>`" % (shown(head), shown(author), x, y))
     else:
         dev = DEV.match(head or "")
-        version = open_version(changelog)
+        version = open_version(changelog, is_out)
         if not dev:
             found.append("the branch `%s` is not `dev/vX.Y.Z/<topic>` (a topic in lower case: letters, digits, `.`, `_`, `-`)" % shown(head or ""))
         elif (int(dev.group(1)), int(dev.group(2))) != (x, y):
             found.append("the branch is for v%s.%s.%s, but `%s` is the v%d.%d line: open it against `release/v%s.%s`" % (
                 dev.group(1), dev.group(2), dev.group(3), base, x, y, dev.group(1), dev.group(2)))
         elif version is None:
-            found.append("`%s` has no open version (no `## vX.Y.Z - unreleased` in its CHANGELOG.md): open the next one first" % base)
+            found.append("`%s` has no open version (the newest in its CHANGELOG.md is released): open the next one first" % base)
         elif version[:2] != (x, y):
             found.append("`%s`'s open version is v%d.%d.%d, not on its own line: fix its CHANGELOG.md" % ((base,) + version))
         elif int(dev.group(3)) != version[2]:
@@ -73,15 +78,20 @@ def git(*args):
     return subprocess.run(["git"] + list(args), check=True, capture_output=True, text=True).stdout
 
 
+def tag_on_origin(tag):
+    """Whether the release tag exists on origin. The checkout has no tags; asking needs no login."""
+    return git("ls-remote", "--tags", "origin", "refs/tags/" + tag).strip() != ""
+
+
 def main(env):
     base, head, author = env.get("BASE", ""), env.get("HEAD", ""), env.get("AUTHOR", "")
     try:
         files = [f for f in git("diff", "--name-only", "HEAD^1", "HEAD").splitlines() if f]
         changelog = git("show", "HEAD^1:CHANGELOG.md")
+        found = problems(base, head, author, files, changelog, tag_on_origin)
     except (subprocess.CalledProcessError, OSError) as err:
         print("::error title=Pull request::cannot read the pull request's changes: %s" % err)
         return 1
-    found = problems(base, head, author, files, changelog)
     prefix = "::error title=Pull request::" if env.get("GITHUB_ACTIONS") == "true" else "error: "
     for p in found:
         print(prefix + p)
