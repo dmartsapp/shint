@@ -81,9 +81,9 @@ CHANNELS = [("homebrew", "brew install dmartsapp/tap/shint", "Homebrew"),
             ("package-repo", "dnf install shint", "dnf"),
             ("docker-hub", "docker run --rm farhansabbir/shint", "Docker"),
             ("winget", "winget install dmartsapp.shint", "winget")]
-# winget lists a package only once Microsoft has merged its pull request: until then
-# the README must not tell anyone to install from it. Set this when it is listed.
-WINGET_LISTED = False
+# winget lists a package only once Microsoft has merged its first pull request: until then the
+# README must not tell anyone to install from it. Listed since 2026-12-31 (#123).
+WINGET_LISTED = True
 
 NO_RUN = "**No run committed.**"
 
