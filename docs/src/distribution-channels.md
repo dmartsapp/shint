@@ -11,7 +11,7 @@ Every way shint reaches people, how each one gets a new release, how to check it
 
 ## The channels
 
-As of 2026-12-22.
+As of 2026-12-31.
 
 | Channel | People run | A release gets there | State |
 |---|---|---|---|
@@ -21,7 +21,7 @@ As of 2026-12-22.
 | apt, dnf, zypper | `apt install shint`, `dnf install shint`, `zypper install shint` from [pkg.dmarts.app](https://pkg.dmarts.app) | the `linux-packages` job rewrites [dmartsapp/packages](https://github.com/dmartsapp/packages) | live |
 | Docker | `ghcr.io/dmartsapp/shint`, `docker.io/farhansabbir/shint` | pushed by digest during the build, tagged by `ghcr-tags` and `docker-hub-tags` after the second gate | live |
 | Go | `go install github.com/dmartsapp/shint/v4@latest` | the Go module proxy, from the tag | live |
-| winget | `winget install dmartsapp.shint` | the `winget` job opens a pull request on [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs); Microsoft merges it | first version waiting for Microsoft: [#504260](https://github.com/microsoft/winget-pkgs/pull/504260) |
+| winget | `winget install dmartsapp.shint` | the `winget` job opens a pull request on [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs); Microsoft merges it | live since 2026-12-31 ([#504260](https://github.com/microsoft/winget-pkgs/pull/504260), v4.4.0); the release run submits each version from v4.6.1 |
 | FreeBSD ports | `pkg install shint` | a port update, sent by me on FreeBSD's Bugzilla; FreeBSD's builders make the packages | v4.5.2 submitted 2026-12-22 as [bug 302374](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=302374), in review |
 | OpenBSD ports | `pkg_add shint` | a port update, sent by me to ports@openbsd.org | waiting for OpenBSD's Go to reach 1.27.5 |
 | NetBSD pkgsrc | `pkgin install shint` | a package update in pkgsrc | package ready at v4.5.2, not submitted yet |

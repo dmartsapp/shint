@@ -17,7 +17,7 @@ For people who package shint for a distribution, a package manager or an interna
 | apt (Debian, Ubuntu), dnf (Fedora, RHEL, Rocky, Alma) and zypper (openSUSE) | the repository at [pkg.dmarts.app](https://pkg.dmarts.app) - see [installation](https://shint.dmarts.app/docs/install.html) | the project: every release fills it |
 | Docker | `ghcr.io/dmartsapp/shint`, `docker.io/farhansabbir/shint` | the project: every release |
 | Go | `go install github.com/dmartsapp/shint/v4@latest` | the Go module proxy |
-| winget (Windows) | `winget install dmartsapp.shint`, once Microsoft accepts it | submitted by every release; the first [pull request](https://github.com/microsoft/winget-pkgs/pull/504260) waits for Microsoft's review |
+| winget (Windows) | `winget install dmartsapp.shint` | the project: submitted by every release, and offered once [Microsoft](https://github.com/microsoft/winget-pkgs) has accepted it |
 | Scoop (Windows) | - | planned (see the [roadmap](https://github.com/dmartsapp/shint/blob/main/ROADMAP.md)) |
 
 How each of these gets a new release, and where the official FreeBSD, OpenBSD and NetBSD ports stand: [Distribution channels](distribution-channels.md).
