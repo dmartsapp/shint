@@ -20,6 +20,7 @@ Releases before v3.0.0 predate this file; see the [GitHub releases](https://gith
 - Development: **five make commands instead of over fifty ([#171](https://github.com/dmartsapp/shint/issues/171)):** `build`, `check`, `release`, `profile` and `assurance`; `make` alone lists them with their settings. One platform's binary is now `make build PLATFORM=linux/arm64` (it was `make linux-arm64`), all of them `make build PLATFORM=all`, and a new version is opened with `make release START=4.6.2`. The names of the binaries are the releases' own, `bin/shint.linux.arm64`.
 - Development: **the documentation is no longer in a release line ([#171](https://github.com/dmartsapp/shint/issues/171)).** `docs/`, for every version, is on the branch `docs`; a pull request into a line that changes documentation is refused and says where it goes. `make check` still fails on a command-line flag the documentation does not mention: it reads the pages from that branch. The release page's icons come from there too.
 - Development: **a pull request runs `govulncheck` once ([#171](https://github.com/dmartsapp/shint/issues/171)).** It was a job of its own and also a part of `make check`, which stays.
+- Development: **a push from a second git worktree no longer runs the tests in the repository itself.** git starts the pre-push hook there with `GIT_DIR` set, and the check the hook can run inherited it, so the tests that make repositories of their own committed and pushed in this one. Found in this release's rehearsal, in a copy; the hook now clears it.
 
 ## v4.6.0 - 2026-12-24
 

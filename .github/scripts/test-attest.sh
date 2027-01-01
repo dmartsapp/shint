@@ -162,6 +162,13 @@ check "a dirty tree cannot be attested by the hook: the push is refused" '[ $rc 
 stamped_repo
 out="$(push "$tip" refs/tags/v1.2.3-rc.1 CHECK_CMD="bash $tmp/badcheck.sh")"; rc=$?
 check "a failing check refuses the push" '[ $rc = 1 ] && grep -q "not pushing" <<<"$out"'
+# A real push from a second worktree: git sets GIT_DIR for the hook there, and a check that makes
+# a repository of its own - as shint's tests do - must not end up working in this one.
+stamped_repo; rm -rf "$tmp/second" "$tmp/own"
+git -c tag.gpgsign=false tag v1.2.3-rc.1 "$tip"; git worktree add -q --detach "$tmp/second" "$tip"
+printf 'mkdir "%s" && cd "%s" && git init -q && git commit -q --allow-empty -m stray && bash "%s"\n' "$tmp/own" "$tmp/own" "$tmp/goodcheck.sh" > "$tmp/owncheck.sh"
+out="$(cd "$tmp/second" && CHECK_CMD="bash $tmp/owncheck.sh" git -c core.hooksPath="$here/../../.githooks" push -q origin refs/tags/v1.2.3-rc.1 2>&1)"; rc=$?
+check "from a second worktree, the check cannot touch this repository" '[ $rc = 0 ] && [ "$(git -C "$tmp/second" rev-parse HEAD)" = "$tip" ] && [ "$(git -C "$tmp/own" log -1 --format=%s)" = stray ]'
 
 echo
 if [ "$failures" = 0 ]; then echo "all passed"; else echo "$failures FAILED"; exit 1; fi
