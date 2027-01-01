@@ -119,6 +119,12 @@ curl.exe -fLo shint.exe https://github.com/dmartsapp/shint/releases/latest/downl
 ```
 <!-- end generated: downloads -->
 
+<img src="docs/assets/os/windows.svg" width="16" height="16" alt=""> **winget** - Windows 10 and 11; Microsoft checks each version first, so a new one can arrive a few days late
+
+```powershell
+winget install dmartsapp.shint
+```
+
 Checksums, signed attestations and how to use each command: the **[documentation](https://shint.dmarts.app/)**, starting with [Install](https://shint.dmarts.app/docs/install.html).
 
 ## Help wanted
