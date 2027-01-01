@@ -56,6 +56,7 @@ README = """# shint
 
 ```bash
 brew install dmartsapp/tap/shint
+winget install dmartsapp.shint
 sudo apt install shint      # or: sudo dnf install shint
 docker run --rm farhansabbir/shint telnet example.com 443
 ```
@@ -189,10 +190,20 @@ class Install(unittest.TestCase):
         self.assertEqual(rg.install_problems(README.replace("brew install dmartsapp/tap/shint\n", ""),
                                              WORKFLOW.replace("  homebrew:\n", "  other:\n")), [])
 
-    def test_winget_only_once_listed(self):
-        shown = README.replace("```bash\n", "```bash\nwinget install dmartsapp.shint\n")
-        self.assertEqual(len(rg.install_problems(shown, WORKFLOW)), 1)
-        self.assertIn("winget has not listed shint yet", rg.install_problems(shown, WORKFLOW)[0])
+    def test_winget_is_required_once_listed(self):
+        self.assertTrue(rg.WINGET_LISTED)
+        problems = rg.install_problems(README.replace("winget install dmartsapp.shint\n", ""), WORKFLOW)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("lacks `winget install dmartsapp.shint`", problems[0])
+
+    def test_winget_is_refused_until_listed(self):
+        rg.WINGET_LISTED = False
+        try:
+            problems = rg.install_problems(README, WORKFLOW)
+        finally:
+            rg.WINGET_LISTED = True
+        self.assertEqual(len(problems), 1)
+        self.assertIn("winget has not listed shint yet", problems[0])
 
     def test_the_real_readme_and_workflow(self):
         with open(os.path.join(TOP, "readme.md")) as r, open(os.path.join(TOP, ".github", "workflows", "release.yaml")) as w:
