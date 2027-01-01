@@ -1,7 +1,7 @@
 ---
 title: Install
 lead: shint is a single file. Download it, make it executable, and run it.
-description: Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - with Homebrew, apt, dnf or zypper, from Docker, with Go, from a release, or built from source.
+description: Install shint on Linux, macOS, Windows, the BSDs, Solaris or Android - with Homebrew, winget, apt, dnf or zypper, from Docker, with Go, from a release, or built from source.
 section: Get started
 order: 2
 nav: Install
@@ -67,7 +67,7 @@ sh install.sh --dry-run
 sh install.sh
 ```
 
-It was run on macOS (Apple silicon), and in containers on Debian 12 and 13, Ubuntu 22.04 and 24.04, Fedora, Rocky 9, Alma 9, CentOS Stream 9, Oracle Linux 8 and 9, Red Hat's UBI 9, Amazon Linux 2023, openSUSE Leap 15.6 and Tumbleweed, Alpine and Arch - each as root and as a normal user, and, where there is apt, dnf or zypper, as a user sudo lets in. The containers are rerun by `test/install/run.sh`. On the BSDs, Solaris, illumos, AIX and Android it would install the release binary the same way, but it has not been run there yet: use [the binary](#install-a-downloaded-binary) by hand. Windows has its own steps: [Windows](#windows).
+It was run on macOS (Apple silicon), and in containers on Debian 12 and 13, Ubuntu 22.04 and 24.04, Fedora, Rocky 9, Alma 9, CentOS Stream 9, Oracle Linux 8 and 9, Red Hat's UBI 9, Amazon Linux 2023, openSUSE Leap 15.6 and Tumbleweed, Alpine and Arch - each as root and as a normal user, and, where there is apt, dnf or zypper, as a user sudo lets in. The containers are rerun by `test/install/run.sh`. On the BSDs, Solaris, illumos, AIX and Android it would install the release binary the same way, but it has not been run there yet: use [the binary](#install-a-downloaded-binary) by hand. Windows has its own ways: [winget](#windows-winget), or [the binary](#windows).
 
 ## Homebrew (macOS and Linux)
 
@@ -104,6 +104,16 @@ Add the repository once, then install, on:
 zypper asks once to trust the repository's key, as dnf does. Tested on openSUSE Leap 15.6 and Tumbleweed.
 
 The packages hold the release's own binaries - amd64, arm64, 32-bit arm and ppc64le - with the bash, zsh and fish completions, and `apt upgrade`, `dnf upgrade` or `zypper update` moves to each new release. The repository and every `.rpm` are signed, and the repository keeps the last five releases. Each release also has the packages themselves - in the [Download](#download) table - to install one without the repository: `sudo apt install ./shint_{{version}}_amd64.deb`.
+
+## Windows (winget)
+
+In PowerShell or a command prompt, on Windows 10 and 11:
+
+```powershell
+winget install dmartsapp.shint
+```
+
+winget installs the release's own binary, for amd64 or arm64, and puts `shint` on your `PATH`; open a new terminal to use it. `winget upgrade dmartsapp.shint` moves to a new release. Microsoft checks each version before winget offers it, so a new release can arrive there a few days late; until then, [download the binary](#windows).
 
 ## Docker
 
