@@ -10,6 +10,12 @@
 # whenever there is no valid report. SHINT_SKIP_ATTEST=1 pushes an rc without a report, on purpose.
 set -uo pipefail
 root="$(git rev-parse --show-toplevel)"
+# In a second worktree git runs this with GIT_DIR set to the repository, and everything started from
+# here inherits it. The tests make and push to repositories of their own; with GIT_DIR they did it to
+# this one, and its origin (found in v4.6.1's rehearsal). Without it, git goes by the directory.
+# shellcheck disable=SC2046  # one name per word
+unset $(git rev-parse --local-env-vars)
+cd "$root" || exit 1
 zeros='^0+$'
 rc_tag='^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$'
 
