@@ -170,12 +170,11 @@
 <p><strong>A software bill of materials</strong> says what a binary is made of - the Go release and every module, with versions - in CycloneDX (<code>shint.darwin.arm64.cdx.json</code>) and SPDX (<code>shint.darwin.arm64.spdx.json</code>). From v4.6.0 every binary's and image's SBOM is in <code>shint.sboms.zip</code>; v4.0.0 to v4.5.2 have them next to each binary, and from v4.3.0 each is attested too. See <a href="security.html#software-bill-of-materials">Software bill of materials</a>.</p>
 <p><strong>The whole release at once</strong>, from a clone of the repository: <code>make assurance VERSION=4.6.0</code> checks every file's checksum and attestation, builds every binary again from the tagged commit and compares it byte for byte, verifies my signed check report and the SBOMs, runs <code>govulncheck</code> on the released binary, and writes a report of it all. It changes nothing. The release's own report, made the moment it went live, is on the <a href="https://github.com/dmartsapp/shint/releases/tag/v4.6.0">release page</a> as <code>shint-v4.6.0-assurance.md</code>. See <a href="tech-release.html#release-assurance">Release assurance</a>.</p>
 <h2 id="build-from-source">Build from source<a class="anchor" href="#build-from-source" aria-label="Link to this section">#</a></h2>
-<p>You need <a href="https://go.dev/dl/">Go</a> (the version in <a href="https://github.com/dmartsapp/shint/blob/main/go.mod">go.mod</a> or newer) and, optionally, <code>make</code>.</p>
+<p>You need <a href="https://go.dev/dl/">Go</a> (the version in <a href="https://github.com/dmartsapp/shint/blob/main/go.mod">go.mod</a> or newer).</p>
 <div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">git</span> clone https://github.com/dmartsapp/shint.git
 <span class="tok-cmd">cd</span> shint
 <span class="tok-cmd">go</span> build <span class="tok-flag">-o</span> shint .          <span class="tok-com"># a binary for this machine</span>
-<span class="tok-cmd">make</span> linux-amd64             <span class="tok-com"># or any other target, into ./bin</span>
-<span class="tok-cmd">make</span> all-platforms           <span class="tok-com"># every release target</span></code></pre></div>
+<span class="tok-cmd">CGO_ENABLED</span>=0 GOOS=linux GOARCH=arm64 go build <span class="tok-flag">-trimpath</span> <span class="tok-flag">-o</span> shint.linux.arm64 .   <span class="tok-com"># for another system</span></code></pre></div>
 <p>Or let Go fetch and build it: see <a href="#go">Go</a>.</p>
 <h2 id="shell-completion">Shell completion<a class="anchor" href="#shell-completion" aria-label="Link to this section">#</a></h2>
 <p>shint can generate completion scripts for your shell:</p>

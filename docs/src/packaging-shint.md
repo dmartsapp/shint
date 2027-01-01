@@ -48,7 +48,7 @@ The attestation proves the file is genuine; the checksum only that it arrived in
 ```bash
 git clone --branch vX.Y.Z https://github.com/dmartsapp/shint.git
 cd shint
-make linux-amd64        # or any other target, into ./bin; `make all-platforms` builds them all
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o shint .   # your system and architecture
 ```
 
 You need the Go version in `go.mod` or newer. The release builds use `CGO_ENABLED=0` and `-trimpath`. Build from a release tag: the version `shint --version` prints comes from the source, and only a tagged commit carries the released one.

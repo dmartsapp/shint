@@ -56,7 +56,7 @@
 <h2 id="building-from-source">Building from source<a class="anchor" href="#building-from-source" aria-label="Link to this section">#</a></h2>
 <div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">git</span> clone <span class="tok-flag">--branch</span> vX.Y.Z https://github.com/dmartsapp/shint.git
 <span class="tok-cmd">cd</span> shint
-<span class="tok-cmd">make</span> linux-amd64        <span class="tok-com"># or any other target, into ./bin; `make all-platforms` builds them all</span></code></pre></div>
+<span class="tok-cmd">CGO_ENABLED</span>=0 GOOS=linux GOARCH=amd64 go build <span class="tok-flag">-trimpath</span> <span class="tok-flag">-ldflags</span> <span class="tok-str">"-s -w"</span> <span class="tok-flag">-o</span> shint .   <span class="tok-com"># your system and architecture</span></code></pre></div>
 <p>You need the Go version in <code>go.mod</code> or newer. The release builds use <code>CGO_ENABLED=0</code> and <code>-trimpath</code>. Build from a release tag: the version <code>shint --version</code> prints comes from the source, and only a tagged commit carries the released one.</p>
 <h2 id="shell-completions">Shell completions<a class="anchor" href="#shell-completions" aria-label="Link to this section">#</a></h2>
 <div class="codeblock lang-bash"><div class="codebar"><span class="codelabel">Shell</span></div><pre><code><span class="tok-cmd">shint</span> completion bash &gt; shint.bash
